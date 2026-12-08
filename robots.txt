@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://talathibhausaheb712.github.io/talathi-bhausaheb/sitemap.xml
