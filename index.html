@@ -95,10 +95,10 @@ mark{background:light-dark(#ffe28a,#6b5200);color:inherit;border-radius:3px}
 @media(max-width:760px){.hero{grid-template-columns:1fr}.fig{min-height:130px}}
 /* ---- मोबाईल ---- */
 @media(max-width:700px){
- body{font-size:16px;padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+ body{font-size:16px;padding-bottom:calc(44px + env(safe-area-inset-bottom))}
  .top{padding:8px 14px}.logo{font-size:20px}
- nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:var(--grad);padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(20,10,50,.25)}
- nav a{flex-direction:column;gap:2px;padding:6px 2px;font-size:13px;min-height:56px;justify-content:center;text-align:center;border-radius:10px}
+ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:var(--grad);padding:2px 4px calc(2px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(20,10,50,.25)}
+ nav a{flex-direction:column;gap:1px;padding:4px 2px;font-size:12px;min-height:34px;justify-content:center;text-align:center;border-radius:8px}
  nav a.on{background:rgba(255,255,255,.2);box-shadow:none}
  nav .lg{display:none}nav .sm{display:inline}
  .band{padding:20px 14px}
@@ -115,7 +115,7 @@ mark{background:light-dark(#ffe28a,#6b5200);color:inherit;border-radius:3px}
  .srch{padding:12px;margin-inline:-2px}.res{max-height:none}
  .doc{padding:14px;font-size:13.5px;line-height:1.6}.doc table{font-size:12px}.doc th,.doc td{padding:4px!important}
  .info .box{padding:16px}
- footer{padding-bottom:84px!important}
+ footer{padding-bottom:52px!important}
 }
 @media(max-width:600px){.row{grid-template-columns:1fr}.row3{grid-template-columns:1fr 1fr;padding:6px 0 10px;border-bottom:1px dashed var(--line)}.row3>div:last-child{grid-column:1/-1}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 @page{size:A4;margin:0}@media print{.a4wrap{height:auto!important;box-shadow:none;margin:0;overflow:visible}.a4{position:static;transform:none!important}#p-income .panel{max-width:none;margin:0}.doc{font-size:14px!important;line-height:1.5!important}header,footer,.noprint,.tabs,.who,.srch,#p-income h1,#p-income h1+p{display:none!important}.panel{border:0;padding:0}.band{padding:0}body{background:#fff}.doc{border:0;padding:0}.page{display:none!important}.page.on{display:block!important}}
@@ -130,7 +130,7 @@ mark{background:light-dark(#ffe28a,#6b5200);color:inherit;border-radius:3px}
     <a href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>मुख्यपृष्ठ</span></a>
     <a href="#mycerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 13l2 2 4-4"/></svg><span class="lg">माझे दाखले</span><span class="sm">माझे दाखले</span></a>
     <a href="#mitalathi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 21v-1.5A5.5 5.5 0 0 1 10.5 14h3a5.5 5.5 0 0 1 5.5 5.5V21"/><path d="M8.6 5.2h6.8"/></svg><span>मी तलाठी</span></a>
-    <a href="#bazar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9"/><path d="M12 12c0-4 3-7 8-7 0 4-3 7-8 7z"/><path d="M12 14c0-3-2.5-5.5-7-5.5 0 3 2.5 5.5 7 5.5z"/><path d="M6 21h12"/></svg><span>शेतकरी</span></a>
+    <span style="display:flex;flex-direction:column;gap:1px;padding:4px 2px;font-size:12px;min-height:34px;justify-content:center;text-align:center;border-radius:8px;color:rgba(255,255,255,.5);cursor:default;align-items:center"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none"><path d="M12 21v-9"/><path d="M12 12c0-4 3-7 8-7 0 4-3 7-8 7z"/><path d="M12 14c0-3-2.5-5.5-7-5.5 0 3 2.5 5.5 7 5.5z"/><path d="M6 21h12"/></svg><span>शेतकरी</span><span style="font-size:10px;color:#ffd166;font-weight:700;line-height:1.1">🔒 लवकरच</span></span>
   </nav>
 </div></header>
 
