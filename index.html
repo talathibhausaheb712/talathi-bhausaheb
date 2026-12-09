@@ -31,6 +31,7 @@ nav{display:flex;flex-wrap:wrap;gap:4px}
 nav a{color:#fff;text-decoration:none;padding:10px 14px;border-radius:8px;font-weight:500;display:flex;align-items:center;gap:6px}
 nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 nav .sm{display:none}
+nav .navlock{color:#fff;opacity:.6;padding:4px 10px;border-radius:8px;font-weight:500;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;cursor:default;font-size:14px}nav .navlock svg{width:18px;height:18px}nav .navlock small{font-size:10px;font-weight:700;color:var(--y);opacity:1}
 nav a.on,nav a:hover{background:rgba(255,255,255,.16)}nav a.on{box-shadow:inset 0 -3px 0 var(--y)}
 .hero{background:var(--grad);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center}
 .hero p{font-size:19px;opacity:.92;max-width:34em}
@@ -130,7 +131,7 @@ mark{background:light-dark(#ffe28a,#6b5200);color:inherit;border-radius:3px}
     <a href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>मुख्यपृष्ठ</span></a>
     <a href="#mycerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 13l2 2 4-4"/></svg><span class="lg">माझे दाखले</span><span class="sm">माझे दाखले</span></a>
     <a href="#mitalathi"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 21v-1.5A5.5 5.5 0 0 1 10.5 14h3a5.5 5.5 0 0 1 5.5 5.5V21"/><path d="M8.6 5.2h6.8"/></svg><span>मी तलाठी</span></a>
-    <a href="#bazar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9"/><path d="M12 12c0-4 3-7 8-7 0 4-3 7-8 7z"/><path d="M12 14c0-3-2.5-5.5-7-5.5 0 3 2.5 5.5 7 5.5z"/><path d="M6 21h12"/></svg><span>शेतकरी</span></a>
+    <div class="navlock" aria-label="शेतकरी — लवकरच सुरू होईल" title="लवकरच सुरू होईल"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-9"/><path d="M12 12c0-4 3-7 8-7 0 4-3 7-8 7z"/><path d="M12 14c0-3-2.5-5.5-7-5.5 0 3 2.5 5.5 7 5.5z"/><path d="M6 21h12"/></svg><span>शेतकरी</span><small>🔒 लवकरच</small></div>
   </nav>
 </div></header>
 
