@@ -44,7 +44,7 @@ nav .navlock{color:#fff;opacity:.6;padding:4px 10px;border-radius:8px;font-weigh
 nav a.on,nav a:hover{background:rgba(255,255,255,.16)}nav a.on{box-shadow:inset 0 -3px 0 var(--y)}
 .hero{background:var(--grad);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center}
 .hero p{font-size:19px;opacity:.92;max-width:34em}
-.hero.band{padding-block:clamp(16px,2.4vw,38px)}.fig{position:relative;min-height:180px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.hero.band{padding-block:clamp(10px,1.1vw,22px)}.fig{position:relative;min-height:180px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border-radius:10px;border:0;font:700 17px Mukta;cursor:pointer;text-decoration:none}
 .btn.y{background:var(--y);color:#2a1a00}.btn.g{background:var(--g);color:#fff}.btn.g:hover{background:var(--p)}.btn.o{background:transparent;border:2px solid var(--g);color:var(--ink)}
 .btn:focus-visible,input:focus-visible,select:focus-visible,nav a:focus-visible,.tab:focus-visible{outline:3px solid var(--y);outline-offset:2px}
@@ -105,17 +105,17 @@ mark{background:light-dark(#ffe28a,#6b5200);color:inherit;border-radius:3px}
 @media(max-width:760px){.hero{grid-template-columns:1fr}.fig{min-height:130px}}
 /* ---- मोबाईल ---- */
 @media(max-width:700px){
- body{font-size:16px;padding-bottom:calc(54px + env(safe-area-inset-bottom))}
+ body{font-size:16px;padding-bottom:calc(62px + env(safe-area-inset-bottom))}
  .top{padding:8px 14px}.logo{font-size:20px}
- nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:var(--grad);padding:2px 4px calc(2px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(20,10,50,.25)}
- nav a{flex-direction:column;gap:1px;padding:4px 2px;font-size:12px;min-height:34px;justify-content:center;text-align:center;border-radius:8px}
+ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:var(--grad);padding:2.5px 4px calc(2.5px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(20,10,50,.25)}
+ nav a{flex-direction:column;gap:2px;padding:6px 2px;font-size:12.5px;min-height:44px;justify-content:center;text-align:center;border-radius:8px}
  nav a.on{background:rgba(255,255,255,.2);box-shadow:none}
  nav .lg{display:none}nav .sm{display:inline;font-size:inherit;padding:0;min-height:0}
- nav .navlock{padding:4px 2px;font-size:12px;min-height:34px;gap:1px}nav .navlock small{display:none}nav .navlock span::after{content:" 🔒";font-size:10px}nav svg{width:18px;height:18px}
+ nav .navlock{padding:6px 2px;font-size:12.5px;min-height:44px;gap:2px}nav .navlock small{display:none}nav .navlock span::after{content:" 🔒";font-size:10px}nav svg{width:18px;height:18px}
  .band{padding:20px 14px}
  h1{font-size:28px}h2{font-size:24px}
  .hero{gap:10px;padding-bottom:0}.hero p{font-size:17px;margin:6px 0 14px}.hero .btn{width:100%}
- .fig{min-height:90px;margin:0 -14px}.hero h1{margin-bottom:12px}
+ .fig{min-height:67px;margin:0 -14px}.hero h1{margin-bottom:12px}
  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
  .cert{padding:12px;gap:4px;border-radius:12px}.cert h3{font-size:16px;margin:0}.cert p{font-size:13px;line-height:1.35}.cert .st{font-size:13px}
  .cert .n{width:28px;height:28px;font-size:13px}
