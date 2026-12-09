@@ -1797,9 +1797,9 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
  const me=()=>sess.mt?D.mem.find(m=>m.mob===sess.mt):null;
  const isMaster=()=>!!sess.mst;
  const holder=(lvl,post,dist,tal)=>D.mem.find(m=>m.role&&m.role.lvl===lvl&&m.role.post===post&&(lvl==="state"||m.dist===dist)&&(lvl!=="tal"||m.tal===tal));
- const isSP=x=>x&&x.role&&x.role.lvl==="state"&&x.role.post==="राज्याध्यक्ष";
- const isDP=x=>x&&x.role&&x.role.lvl==="dist"&&x.role.post==="जिल्हाध्यक्ष";
- const isTP=x=>x&&x.role&&x.role.lvl==="tal"&&x.role.post==="तालुकाध्यक्ष";
+ const isSP=x=>x&&x.role&&!x.role.self&&x.role.lvl==="state"&&x.role.post==="राज्याध्यक्ष";
+ const isDP=x=>x&&x.role&&!x.role.self&&x.role.lvl==="dist"&&x.role.post==="जिल्हाध्यक्ष";
+ const isTP=x=>x&&x.role&&!x.role.self&&x.role.lvl==="tal"&&x.role.post==="तालुकाध्यक्ष";
  const lvlOf=x=>x&&x.role?x.role.lvl:"";
  /* परवानग्या */
  const canEdit=x=>{const m=me();if(isMaster())return true;if(!m)return false;if(x.mob===m.mob)return true;if(isSP(m))return true;
@@ -1810,7 +1810,7 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
   if(lvl==="tal")return (isDP(m)&&m.dist===dist)||(isTP(m)&&m.dist===dist&&m.tal===tal&&post!=="तालुकाध्यक्ष");return false};
  /* संदेश फलक — कोण संदेश लिहू शकतो */
  const BP={state:["राज्याध्यक्ष","कार्याध्यक्ष","सरचिटणीस"],dist:["जिल्हाध्यक्ष","सरचिटणीस"],tal:["तालुकाध्यक्ष"]};
- const canPostAt=(lvl,dist,tal)=>{if(isMaster())return true;const m=me();if(!m||!m.role||m.role.lvl!==lvl||!BP[lvl].includes(m.role.post))return false;
+ const canPostAt=(lvl,dist,tal)=>{if(isMaster())return true;const m=me();if(!m||!m.role||m.role.self||m.role.lvl!==lvl||!BP[lvl].includes(m.role.post))return false;
   if(lvl==="state")return true;if(m.dist!==dist)return false;return lvl==="dist"||m.tal===tal};
  const canMod=n=>{if(isMaster())return true;const m=me();if(!m)return false;if(n.by&&n.by===m.mob)return true;if(isSP(m))return true;
   const L=n.lvl||"state";return L!=="state"&&isDP(m)&&m.dist===n.dist};
@@ -1821,10 +1821,12 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
   return `<div class="card" style="margin:0;padding:10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;${big?"border:2px solid var(--p);grid-column:1/-1;":""}">
    ${av(x,big?84:58)}<span class="pill p" style="font-size:12px">${esc(post)}</span>
    ${x?`<b style="font-size:${big?18:15}px;line-height:1.2">${esc(x.nm)}</b><a href="tel:+91${esc(x.mob)}" style="font-size:13px;color:var(--g);text-decoration:none">📞 ${esc(mr(x.mob))}</a><small style="color:var(--mute)">${esc(x.type||"")}${x.saja?` · ${esc(x.saja)}`:""}</small>`:`<span style="color:var(--mute);font-size:14px">रिक्त पद</span>`}
+   ${x&&x.role.self?`<span class="pill" style="font-size:11px;background:light-dark(#fff1cc,#3a2e0c);color:light-dark(#7a5300,#ffd27a)">⏳ स्वतः निवडले — मान्यता प्रलंबित</span>`:""}
+   ${ca&&x&&x.role.self?`<button type="button" class="btn g sm" data-mtok="${x.id}" style="margin-top:4px">✓ मान्य करा</button>`:""}
    ${ca?`<button type="button" class="btn o sm" data-mta="${lvl}|${esc(post)}|${esc(dist||"")}|${esc(tal||"")}" style="margin-top:4px">${x?"बदला":"नेमणूक करा"}</button>`:""}</div>`};
  const memRow=x=>{const ce=canEdit(x);return `<div style="display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)">
    <div style="flex:0 0 64px">${av(x,64)}</div><div style="flex:1;min-width:0">
-    <b style="font-size:16px">${esc(x.nm)}</b>${x.demo?` <span class="pill d" style="font-size:11px">नमुना</span>`:""}${x.role&&x.role.lvl?` <span class="pill p" style="font-size:11px">${esc(x.role.post)}</span>`:""}
+    <b style="font-size:16px">${esc(x.nm)}</b>${x.demo?` <span class="pill d" style="font-size:11px">नमुना</span>`:""}${x.role&&x.role.lvl?` <span class="pill p" style="font-size:11px">${esc(roleName(x.role))}${x.role.self?" ⏳":""}</span>`:""}
     <div style="font-size:14px">${esc(x.post||x.type)} · ${x.type==="मंडळ अधिकारी"?"मंडळ":"सजा"} : <b>${esc(x.saja||"-")}</b></div>
     <div style="font-size:13px;color:var(--mute)">📍 ${esc(x.place||"")}${x.tal?`, ता. ${esc(x.tal)}`:""}${x.dist?`, जि. ${esc(x.dist)}`:""}${x.org?` · ${esc(x.org)}`:""}</div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><a class="btn g sm" href="tel:+91${esc(x.mob)}" style="text-decoration:none">📞 ${esc(mr(x.mob))}</a>${ce?`<button type="button" class="btn o sm" data-mte="${x.id}">बदला</button><button type="button" class="btn o sm" data-mtd="${x.id}">काढा</button>`:""}</div></div></div>`};
@@ -1869,9 +1871,13 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
   b.querySelectorAll("[data-mna]").forEach(x=>x.onclick=async()=>{const[id,i]=x.dataset.mna.split("|"),n=D.news.find(y=>y.id===id),a=n&&n.att&&n.att[+i];if(!a)return;
    try{const bl=await (await fetch(a.u)).blob(),u=URL.createObjectURL(bl);const w=window.open(u,"_blank");if(!w)await saveFile(bl,a.n||(a.t==="pdf"?"संदेश.pdf":"फोटो.jpg"))}catch(e){alert("फाईल उघडता आली नाही.")}})};
  const talsOf=d=>[...new Set((TALS[d]||[]).concat(D.mem.filter(m=>m.dist===d).map(m=>m.tal).filter(Boolean)))];
+ const LVLN={state:"राज्य",dist:"जिल्हा",tal:"तालुका"};
+ const roleName=r=>r&&r.lvl?`${LVLN[r.lvl]} ${r.post}`:"";
+ const roleOpts=f=>{const cur=f.rsel!==undefined?f.rsel:(f.role&&f.role.lvl?f.role.lvl+"|"+f.role.post:"");const o=(lvl,list,lab)=>`<optgroup label="${lab}">${list.map(p=>{const v=lvl+"|"+p;return `<option value="${esc(v)}" ${v===cur?"selected":""}>${esc(LVLN[lvl]+" "+p)}</option>`}).join("")}</optgroup>`;
+  return `<option value="">सभासद (कोणतेही पद नाही)</option>`+o("tal",TP,"तालुका कार्यकारिणी (आपला तालुका)")+o("dist",DP,"जिल्हा कार्यकारिणी (आपला जिल्हा)")+o("state",SP,"राज्य कार्यकारिणी")};
  const formHTML=()=>{const f=st.form,mo=f.type==="मंडळ अधिकारी";
   return `<div class="card" style="border:2px solid var(--p)"><h3 style="margin:0 0 4px">${f.id?"माहिती बदला":`📝 ${esc(f.type)} नोंदणी`}</h3><p style="font-size:14px;color:var(--mute);margin:0 0 8px">${f.id?"":"आपली माहिती भरा — ती आपल्या जिल्हा व तालुक्याच्या फोल्डरमध्ये दिसेल."}</p>
-   <label style="margin-top:0">फोटो</label><div style="display:flex;gap:10px;align-items:center">${av(f.pic?f:null,64)}<input id="mtP" type="file" accept="image/*">${f.pic?`<button type="button" class="btn o sm" id="mtPx">फोटो काढा</button>`:""}</div>
+   <label style="margin-top:0">फोटो <small>(हाच फोटो कार्यकारिणीत आपल्या पदाच्या जागी दिसेल)</small></label><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${av(f.pic?f:null,64)}<label class="btn g sm" style="margin:0;cursor:pointer">📷 कॅमेरा (सेल्फी)<input id="mtPc" type="file" accept="image/*" capture="user" hidden></label><span class="or2">किंवा</span><input id="mtP" type="file" accept="image/*" style="flex:1 1 200px;min-height:40px;padding:6px">${f.pic?`<button type="button" class="btn o sm" id="mtPx">फोटो काढा</button>`:""}</div>
    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 10px">
     <div><label>पूर्ण नाव</label><input id="mtN" value="${esc(f.nm||"")}" placeholder="उदा. रामेश्वर भागवत गोरे"></div>
     <div><label>मोबाईल नंबर</label><input id="mtM" type="tel" inputmode="numeric" maxlength="20" value="${esc(f.mob||"")}" ${f.id&&!isMaster()&&!(me()&&isSP(me()))?"readonly":""}></div>
@@ -1881,17 +1887,74 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
     <div><label>तालुका</label><input id="mtT" list="mtTl" value="${esc(f.tal||"")}" autocomplete="off"><datalist id="mtTl">${talsOf(f.dist).map(t=>`<option value="${esc(t)}">`).join("")}</datalist></div>
     <div><label>${mo?"मंडळ":"सजा"}</label><input id="mtS" value="${esc(f.saja||"")}" placeholder="${mo?"उदा. बेलवंडी मंडळ":"उदा. हिरडगाव"}"></div>
     <div><label>संघटना</label><select id="mtO"><option value="">— निवडा —</option>${D.orgs.map(o=>`<option ${o===f.org?"selected":""}>${esc(o)}</option>`).join("")}</select></div>
+    <div><label>📁 संघटनेतील आपले पद</label><select id="mtR">${roleOpts(f)}</select></div>
    </div>
    <label>पत्ता</label><textarea id="mtA" rows="2" style="width:100%;box-sizing:border-box">${esc(f.addr||"")}</textarea>
    <div class="err" id="mtE"></div>
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn g" id="mtSave">${f.id?"बदल जतन करा":"नोंदणी करा"}</button><button type="button" class="btn o" id="mtCancel">रद्द करा</button></div></div>`};
- const readF=()=>{const f=st.form,g=id=>(document.getElementById(id)||{}).value||"";Object.assign(f,{nm:g("mtN").trim(),mob:en(g("mtM")).trim(),post:g("mtPo"),place:g("mtPl").trim(),dist:g("mtD"),tal:g("mtT").trim(),saja:g("mtS").trim(),org:g("mtO"),addr:g("mtA").trim()})};
+ const readF=()=>{const f=st.form,g=id=>(document.getElementById(id)||{}).value||"";Object.assign(f,{nm:g("mtN").trim(),mob:en(g("mtM")).trim(),post:g("mtPo"),place:g("mtPl").trim(),dist:g("mtD"),tal:g("mtT").trim(),saja:g("mtS").trim(),org:g("mtO"),addr:g("mtA").trim(),rsel:g("mtR")})};
  const shrink=(fl,m,q)=>new Promise((ok,no)=>{const u=URL.createObjectURL(fl),im=new Image();im.onload=()=>{const k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",q))};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u});
  window.mtReset=()=>{st.dist="";st.tal="";st.form=null;st.assign=null;st.login=null;st.q=""};
  document.querySelectorAll('#nav a[href="#mitalathi"]').forEach(a=>a.addEventListener("click",()=>window.mtReset()));
  window.mtBackStep=()=>{if(st.form){st.form=null;mtRender();return true}if(st.assign){st.assign=null;mtRender();return true}if(st.tal){st.tal="";mtRender();return true}if(st.dist){st.dist="";mtRender();return true}return false};
- window.mtRender=()=>{const b=document.getElementById("mtBox");if(!b)return;const go=()=>mtRender(),m=me();
-  const top=`<div class="who" style="margin:0 0 10px">${sess.mt?`<span>लॉग इन : ${esc(sess.mt)}${m?` — ${esc(m.nm)}${m.role&&m.role.lvl?` (${esc(m.role.post)})`:""}`:" (अजून नोंदणी नाही)"}</span><button class="btn o sm" id="mtOut">लॉग आउट</button>`:`<span>पाहण्यासाठी लॉग इनची गरज नाही. नोंदणी / बदलांसाठी लॉग इन करा.</span><button class="btn g sm" id="mtIn">लॉग इन</button>`}</div>`;
+ /* ===== मी तलाठी — सेवार्थ ID + पासवर्ड लॉग इन (पासवर्ड रिसेट : WhatsApp OTP) ===== */
+ D.acc=D.acc||{};
+ /* WhatsApp OTP पाठवणारी सर्व्हर सेवा (WhatsApp Business API) जोडल्यावर तिचा पत्ता येथे लिहा. रिकामा असल्यास नमुना आवृत्ती : OTP स्क्रीनवर दिसतो. */
+ const WA_OTP_API="";
+ const sidN=v=>String(v||"").toUpperCase().replace(/[०-९]/g,d=>"०१२३४५६७८९".indexOf(d)).replace(/[^A-Z0-9]/g,"");
+ const okSid=v=>/^[A-Z0-9]{6,20}$/.test(v);
+ const mask=m=>m?"XXXXXX"+String(m).slice(-4):"";
+ async function pwHash(pw,salt){const t=salt+"|"+pw;
+  try{if(crypto&&crypto.subtle){const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,"0")).join("")}}catch(e){}
+  let h1=0x811c9dc5,h2=0x01000193;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h1=Math.imul(h1^c,16777619)>>>0;h2=Math.imul(h2+c,2246822519)>>>0}return "f"+h1.toString(16)+h2.toString(16)}
+ const newSalt=()=>{try{const a=new Uint8Array(12);crypto.getRandomValues(a);return [...a].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return String(Math.random()).slice(2)+Date.now()}};
+ async function sendWaOtp(mob,otp){if(!WA_OTP_API)return false;try{const r=await fetch(WA_OTP_API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mobile:"91"+mob,otp})});return r.ok}catch(e){return false}}
+ let au={tab:"in",sid:"",fp:null};
+ const pwRow=(id,lab,ph)=>`<label for="${id}">${lab}</label><div style="display:flex;gap:6px"><input id="${id}" type="password" autocomplete="${id==="auP"?"current-password":"new-password"}" placeholder="${ph||""}" style="flex:1"><button type="button" class="btn o sm" data-eye="${id}" aria-label="पासवर्ड दाखवा" style="margin:0">👁</button></div>`;
+ function mtAuth(b){const go=()=>mtAuth(b),t=au.tab;
+  const tabs=`<div class="tabs" role="tablist" style="grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 14px">${[["in","🔐 लॉग इन"],["reg","📝 नवीन खाते"],["fp","🔑 पासवर्ड विसरलात?"]].map(([k,l])=>`<button type="button" class="tab ${t===k?"on":""}" data-au="${k}" style="font-size:15px;line-height:1.2;padding:4px 6px">${l}</button>`).join("")}</div>`;
+  let body="";
+  if(t==="in")body=`<form id="auF" novalidate><label for="auS" style="margin-top:0">सेवार्थ ID</label><input id="auS" autocomplete="username" autocapitalize="characters" value="${esc(au.sid)}" placeholder="आपला सेवार्थ ID">${pwRow("auP","पासवर्ड")}<div class="err" id="auE"></div><button class="btn g" style="width:100%;margin-top:6px">लॉग इन करा</button></form>
+   <p style="font-size:14px;color:var(--mute);margin:10px 0 0">पहिल्यांदा येत असाल तर <a href="#" data-au="reg">“नवीन खाते”</a> उघडा — सेवार्थ ID व स्वतःचा पासवर्ड सेट करा.</p>`;
+  else if(t==="reg")body=`<form id="auF" novalidate><label for="auS" style="margin-top:0">सेवार्थ ID</label><input id="auS" autocomplete="username" autocapitalize="characters" value="${esc(au.sid)}" placeholder="आपला सेवार्थ ID">
+   <label for="auM">WhatsApp मोबाईल नंबर <small>(पासवर्ड विसरल्यास OTP याच नंबरवर)</small></label><input id="auM" type="tel" inputmode="numeric" maxlength="20" placeholder="१० अंकी नंबर">
+   ${pwRow("auP","नवीन पासवर्ड सेट करा","किमान ६ अक्षरे")}${pwRow("auP2","पासवर्ड पुन्हा टाका")}
+   <div class="err" id="auE"></div><button class="btn g" style="width:100%;margin-top:6px">खाते तयार करा</button></form>`;
+  else{const f=au.fp;
+   body=!f?`<form id="auF" novalidate><label for="auS" style="margin-top:0">सेवार्थ ID</label><input id="auS" autocapitalize="characters" value="${esc(au.sid)}" placeholder="आपला सेवार्थ ID"><div class="err" id="auE"></div><button class="btn g" style="width:100%;margin-top:6px">WhatsApp वर OTP पाठवा</button></form>`
+   :`<div class="ok" style="margin:0 0 6px">सेवार्थ ID <b>${esc(f.sid)}</b> — WhatsApp नंबर <b>${esc(mask(f.mob))}</b> वर ६ अंकी OTP पाठवला आहे.</div>
+    ${f.sent?"":`<div class="note" style="margin:6px 0">नमुना आवृत्ती : WhatsApp वर OTP पाठवण्याची सेवा अजून जोडलेली नाही, म्हणून OTP येथेच दाखवला आहे — <b style="font-size:18px;letter-spacing:2px">${f.otp}</b></div>`}
+    <form id="auF" novalidate><label for="auO" style="margin-top:0">OTP</label><input id="auO" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="६ अंकी OTP">${pwRow("auP","नवीन पासवर्ड","किमान ६ अक्षरे")}${pwRow("auP2","नवीन पासवर्ड पुन्हा टाका")}
+    <div class="err" id="auE"></div><button class="btn g" style="width:100%;margin-top:6px">पासवर्ड बदला</button></form>
+    <p style="font-size:14px;margin:10px 0 0"><a href="#" id="auRe">OTP पुन्हा पाठवा</a> · <a href="#" id="auBk">सेवार्थ ID बदला</a></p>`}
+  b.innerHTML=`<div class="card" style="max-width:520px;margin:0 auto;border:2px solid var(--p)"><h3 style="margin:0 0 4px">🔐 मी तलाठी — लॉग इन</h3><p style="font-size:14px;color:var(--mute);margin:0 0 12px">“मी तलाठी” विभागात प्रवेशासाठी आधी लॉग इन करा. लॉग इन ID म्हणजे आपला <b>सेवार्थ ID</b>.</p>${tabs}${body}</div>`;
+  const E=m=>{const e=document.getElementById("auE");if(e)e.textContent=m},V=id=>(document.getElementById(id)||{}).value||"";
+  b.querySelectorAll("[data-au]").forEach(x=>x.onclick=e=>{e.preventDefault();const s=document.getElementById("auS");if(s)au.sid=sidN(s.value);au.tab=x.dataset.au;au.fp=null;go()});
+  b.querySelectorAll("[data-eye]").forEach(x=>x.onclick=()=>{const i=document.getElementById(x.dataset.eye);i.type=i.type==="password"?"text":"password"});
+  const sI=document.getElementById("auS");if(sI)sI.addEventListener("input",()=>{const p=sI.selectionStart,v=sidN(sI.value);if(v!==sI.value){sI.value=v;try{sI.setSelectionRange(p,p)}catch(e){}}});
+  const F=document.getElementById("auF");if(!F)return;
+  F.onsubmit=async e=>{e.preventDefault();
+   if(t==="in"){const sid=sidN(V("auS")),pw=V("auP");au.sid=sid;if(!okSid(sid))return E("योग्य सेवार्थ ID टाका (६ ते २० अक्षरे/अंक).");
+    const a=D.acc[sid];if(!a)return E("या सेवार्थ ID चे खाते नाही — आधी “नवीन खाते” तयार करा.");
+    if(await pwHash(pw,a.salt)!==a.h)return E("पासवर्ड चुकीचा आहे. विसरला असल्यास “पासवर्ड विसरलात?” वापरा.");
+    sess.mt=a.mob;sess.mtSid=sid;au={tab:"in",sid:"",fp:null};mtRender();scrollTo(0,0)}
+   else if(t==="reg"){const sid=sidN(V("auS")),mob=en(V("auM")).replace(/\D/g,"").slice(-10),p1=V("auP"),p2=V("auP2");au.sid=sid;
+    if(!okSid(sid))return E("योग्य सेवार्थ ID टाका (६ ते २० अक्षरे/अंक).");if(D.acc[sid])return E("या सेवार्थ ID चे खाते आधीच आहे — लॉग इन करा किंवा पासवर्ड रिसेट करा.");
+    if(!okMob(mob))return E("योग्य १० अंकी WhatsApp मोबाईल नंबर टाका.");if(Object.values(D.acc).some(a=>a.mob===mob))return E("हा मोबाईल नंबर दुसऱ्या सेवार्थ ID ला जोडलेला आहे.");
+    if(p1.length<6)return E("पासवर्ड किमान ६ अक्षरांचा ठेवा.");if(p1!==p2)return E("दोन्ही पासवर्ड जुळत नाहीत.");
+    const salt=newSalt();D.acc[sid]={sid,mob,salt,h:await pwHash(p1,salt),ts:Date.now()};if(!save()){delete D.acc[sid];return E("खाते जतन झाले नाही — पुन्हा प्रयत्न करा.")}
+    sess.mt=mob;sess.mtSid=sid;au={tab:"in",sid:"",fp:null};mtRender();scrollTo(0,0)}
+   else if(!au.fp){const sid=sidN(V("auS"));au.sid=sid;if(!okSid(sid))return E("योग्य सेवार्थ ID टाका.");const a=D.acc[sid];if(!a)return E("या सेवार्थ ID चे खाते सापडले नाही.");
+    const otp=String(Math.floor(100000+Math.random()*900000));au.fp={sid,mob:a.mob,otp,exp:Date.now()+10*60e3,tries:0,sent:await sendWaOtp(a.mob,otp)};go()}
+   else{const f=au.fp,o=en(V("auO")).replace(/\D/g,""),p1=V("auP"),p2=V("auP2");
+    if(Date.now()>f.exp)return E("OTP ची मुदत (१० मिनिटे) संपली — “OTP पुन्हा पाठवा” दाबा.");if(++f.tries>5)return E("खूप वेळा चुकीचा OTP — “OTP पुन्हा पाठवा” दाबा.");
+    if(o!==f.otp)return E("OTP चुकीचा आहे.");if(p1.length<6)return E("पासवर्ड किमान ६ अक्षरांचा ठेवा.");if(p1!==p2)return E("दोन्ही पासवर्ड जुळत नाहीत.");
+    const a=D.acc[f.sid];a.salt=newSalt();a.h=await pwHash(p1,a.salt);a.ts=Date.now();save();sess.mt=a.mob;sess.mtSid=f.sid;au={tab:"in",sid:"",fp:null};mtRender();scrollTo(0,0)}};
+  const re=document.getElementById("auRe");if(re)re.onclick=async e=>{e.preventDefault();const f=au.fp;f.otp=String(Math.floor(100000+Math.random()*900000));f.exp=Date.now()+10*60e3;f.tries=0;f.sent=await sendWaOtp(f.mob,f.otp);go()};
+  const bk=document.getElementById("auBk");if(bk)bk.onclick=e=>{e.preventDefault();au.fp=null;go()};
+  const f0=document.getElementById(t==="fp"&&au.fp?"auO":"auS");if(f0&&!f0.value)try{f0.focus({preventScroll:true})}catch(e){}}
+ window.mtRender=()=>{const b=document.getElementById("mtBox");if(!b)return;if(!sess.mtSid&&!isMaster()){mtAuth(b);return};const go=()=>mtRender(),m=me();
+  const top=`<div class="who" style="margin:0 0 10px">${sess.mt?`<span>लॉग इन : ${sess.mtSid?"सेवार्थ ID "+esc(sess.mtSid):isMaster()&&!sess.mt?"मास्टर":esc(sess.mt)}${m?` — ${esc(m.nm)}${m.role&&m.role.lvl?` (${esc(m.role.post)})`:""}`:" — अजून आपली माहिती भरलेली नाही (खाली “तलाठी नोंदणी” करा)"}</span><button class="btn o sm" id="mtOut">लॉग आउट</button>`:`<span>👑 मास्टर लॉगिन चालू आहे.</span>`}</div>`;
   /* लॉग इन */
   if(st.login){b.innerHTML=`<div class="card"><h3 style="margin:0 0 6px">मी तलाठी — लॉग इन</h3><form id="mtL" novalidate><label for="mtLm" style="margin-top:0">मोबाईल नंबर</label><input id="mtLm" type="tel" inputmode="numeric" maxlength="20" value="${esc(TEST_MOB)}"><div class="err" id="mtLe"></div><div style="display:flex;gap:10px"><button class="btn g">लॉग इन करा</button><button type="button" class="btn o" id="mtLc">रद्द करा</button></div></form></div>`;
    document.getElementById("mtL").onsubmit=e=>{e.preventDefault();const v=en(document.getElementById("mtLm").value);if(!okMob(v))return document.getElementById("mtLe").textContent="कृपया योग्य १० अंकी मोबाईल नंबर टाका.";sess.mt=v;const nx=st.login;st.login=null;if(nx&&nx.form&&!D.mem.find(x=>x.mob===v))st.form=Object.assign(nx.form,{mob:v});else if(nx&&nx.form){st.form=null}go()};
@@ -1899,14 +1962,20 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
   /* नोंदणी / बदल फॉर्म */
   if(st.form){b.innerHTML=formHTML();const f=st.form;
    document.getElementById("mtD").onchange=()=>{readF();f.tal="";go()};
-   document.getElementById("mtP").onchange=async e=>{readF();const fl=e.target.files[0];if(!fl)return;try{f.pic=await shrink(fl,240,.7)}catch(x){}go()};
+   const onPic=async e=>{readF();const fl=e.target.files[0];if(!fl)return;try{f.pic=await shrink(fl,240,.7)}catch(x){}go()};document.getElementById("mtP").onchange=onPic;document.getElementById("mtPc").onchange=onPic;
    const px=document.getElementById("mtPx");if(px)px.onclick=()=>{readF();f.pic="";go()};
    document.getElementById("mtCancel").onclick=()=>{st.form=null;go();scrollTo(0,0)};
    document.getElementById("mtSave").onclick=()=>{readF();const E=document.getElementById("mtE");
     if(!f.nm)return E.textContent="पूर्ण नाव लिहा.";if(!okMob(f.mob))return E.textContent="योग्य १० अंकी मोबाईल नंबर लिहा.";if(!f.tal)return E.textContent="तालुका लिहा.";if(!f.saja)return E.textContent=(f.type==="मंडळ अधिकारी"?"मंडळ":"सजा")+" लिहा.";
     if(D.mem.some(x=>x.mob===f.mob&&x.id!==f.id))return E.textContent="या मोबाईल नंबरची नोंदणी आधीच झाली आहे.";
-    const r={id:f.id||("m"+Date.now()),type:f.type,nm:f.nm,mob:f.mob,post:f.post,place:f.place,dist:f.dist,tal:f.tal,saja:f.saja,org:f.org,addr:f.addr,pic:f.pic||"",role:f.role||null,demo:f.demo||0,ts:f.ts||Date.now()};
-    if(r.role&&(r.role.lvl==="dist"&&r.dist!==(D.mem.find(x=>x.id===r.id)||{}).dist||r.role.lvl==="tal"&&(r.dist!==(D.mem.find(x=>x.id===r.id)||{}).dist||r.tal!==(D.mem.find(x=>x.id===r.id)||{}).tal)))r.role=null;
+    /* संघटनेतील पद — स्वतः निवडलेले पद "मान्यता प्रलंबित"; ज्यांना नेमणुकीचा अधिकार आहे त्यांनी निवडल्यास लगेच मान्य */
+    let role=null,oldH=null;const prevR=f.role&&f.role.lvl?f.role.lvl+"|"+f.role.post:"";
+    if(f.rsel){const[lvl,post]=f.rsel.split("|");const same=f.rsel===prevR&&(lvl==="state"||(D.mem.find(x=>x.id===f.id)||{}).dist===f.dist)&&(lvl!=="tal"||(D.mem.find(x=>x.id===f.id)||{}).tal===f.tal);
+     const h=holder(lvl,post,f.dist,f.tal);
+     if(h&&h.id!==f.id){if(!canAssign(lvl,post,f.dist,f.tal))return E.textContent=`“${roleName({lvl,post})}” हे पद आधीच ${h.nm} यांच्याकडे आहे. चूक असल्यास अध्यक्ष दुरुस्त करतील — सध्या दुसरे पद निवडा.`;oldH=h}
+     role=same?f.role:{lvl,post,self:canAssign(lvl,post,f.dist,f.tal)?0:1}}
+    const r={id:f.id||("m"+Date.now()),type:f.type,nm:f.nm,mob:f.mob,post:f.post,place:f.place,dist:f.dist,tal:f.tal,saja:f.saja,org:f.org,addr:f.addr,pic:f.pic||"",role,demo:f.demo||0,ts:f.ts||Date.now()};
+    if(oldH)oldH.role=null;
     const i=D.mem.findIndex(x=>x.id===r.id);if(i>=0)D.mem[i]=r;else D.mem.push(r);if(!save())return E.textContent="जतन झाले नाही — फोटो लहान करा.";
     st.form=null;st.dist=r.dist;st.tal=r.tal;st.tab=r.type;go();scrollTo(0,0)};return}
   /* पद नेमणूक */
@@ -1959,8 +2028,9 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
   bindBoard(b,"state","","");
   bindCommon(b)};
  const bindCommon=b=>{const go=()=>mtRender();
-  const o=document.getElementById("mtOut");if(o)o.onclick=()=>{sess.mt=null;go()};
+  const o=document.getElementById("mtOut");if(o)o.onclick=()=>{sess.mt=null;sess.mtSid=null;go();scrollTo(0,0)};
   const i=document.getElementById("mtIn");if(i)i.onclick=()=>{st.login={};go()};
+  b.querySelectorAll("[data-mtok]").forEach(x=>x.onclick=()=>{const r=D.mem.find(y=>y.id===x.dataset.mtok);if(!r||!r.role||!canAssign(r.role.lvl,r.role.post,r.dist,r.tal))return;r.role.self=0;save();go()});
   b.querySelectorAll("[data-mta]").forEach(x=>x.onclick=()=>{const[lvl,post,dist,tal]=x.dataset.mta.split("|");st.assign={lvl,post,dist,tal};st.q="";go();scrollTo(0,0)});
   b.querySelectorAll("[data-mte]").forEach(x=>x.onclick=()=>{const r=D.mem.find(y=>y.id===x.dataset.mte);if(!r||!canEdit(r))return;st.form=Object.assign({},r);go();scrollTo(0,0)});
   b.querySelectorAll("[data-mtd]").forEach(x=>x.onclick=()=>{const r=D.mem.find(y=>y.id===x.dataset.mtd);if(!r||!canEdit(r))return;if(!confirm(`${r.nm} यांची नोंदणी काढायची?`))return;D.mem=D.mem.filter(y=>y.id!==r.id);if(r.mob===sess.mt)sess.mt=null;save();go()})};
