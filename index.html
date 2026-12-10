@@ -1812,6 +1812,16 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
  const BP={state:["राज्याध्यक्ष","कार्याध्यक्ष","सरचिटणीस"],dist:["जिल्हाध्यक्ष","सरचिटणीस"],tal:["तालुकाध्यक्ष"]};
  const canPostAt=(lvl,dist,tal)=>{if(isMaster())return true;const m=me();if(!m||!m.role||m.role.self||m.role.lvl!==lvl||!BP[lvl].includes(m.role.post))return false;
   if(lvl==="state")return true;if(m.dist!==dist)return false;return lvl==="dist"||m.tal===tal};
+ /* संदेश लिहिता येत नसेल तर कारण दाखवा */
+ const whyNoPost=(lvl,dist,tal)=>{const m=me();if(isMaster())return "";
+  const box=t=>`<div class="note" style="font-size:14px;margin:12px 0 0;background:light-dark(#fff1cc,#3a2e0c);color:light-dark(#7a5300,#ffd27a);border-radius:10px;padding:10px 12px">${t}</div>`;
+  if(!m)return sess.mt?box("✍️ संदेश लिहिण्यासाठी आधी “तलाठी नोंदणी” करून आपली माहिती भरा."):"";
+  if(!m.role||m.role.lvl!==lvl||!BP[lvl].includes(m.role.post))return "";
+  const pn=lvl==="dist"&&m.role.post==="सरचिटणीस"?"जिल्हा सरचिटणीस":m.role.post;
+  if(m.role.self)return box(`⏳ आपण स्वतः “${esc(pn)}” हे पद निवडले आहे, पण त्याला अजून <b>मान्यता मिळालेली नाही</b>. म्हणून संदेश लिहिण्याची जागा दिसत नाही.<br>${lvl==="tal"?"जिल्हाध्यक्ष / राज्याध्यक्ष":"राज्याध्यक्ष"} किंवा मास्टर लॉगिनमधून कार्यकारिणीतील आपल्या पदाखालील “✓ मान्य करा” बटण दाबल्यावर लगेच संदेश लिहिता येईल.`);
+  if(lvl!=="state"&&m.dist!==dist)return box(`आपण <b>${esc(m.dist)}</b> जिल्ह्याचे ${esc(pn)} आहात — संदेश फक्त आपल्या जिल्ह्याच्या फोल्डरमध्ये लिहिता येतो. <button type="button" class="btn o sm" data-mtgo="${esc(m.dist)}|${lvl==="tal"?esc(m.tal):""}">${esc(m.dist)} फोल्डर उघडा →</button>`);
+  if(lvl==="tal"&&m.tal!==tal)return box(`आपण ता. <b>${esc(m.tal)}</b> चे ${esc(pn)} आहात — संदेश फक्त आपल्या तालुक्याच्या फोल्डरमध्ये लिहिता येतो. <button type="button" class="btn o sm" data-mtgo="${esc(m.dist)}|${esc(m.tal)}">ता. ${esc(m.tal)} फोल्डर उघडा →</button>`);
+  return ""};
  const canMod=n=>{if(isMaster())return true;const m=me();if(!m)return false;if(n.by&&n.by===m.mob)return true;if(isSP(m))return true;
   const L=n.lvl||"state";return L!=="state"&&isDP(m)&&m.dist===n.dist};
  const inBoard=(n,lvl,dist,tal)=>(n.lvl||"state")===lvl&&(lvl==="state"||n.dist===dist)&&(lvl!=="tal"||n.tal===tal);
@@ -1839,14 +1849,14 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
  const newsHTML=(lvl="state",dist="",tal="")=>{const key=lvl+"|"+dist+"|"+tal;if(st.bk!==key){st.bk=key;st.newsEdit=null;st.draft="";st.att=[]}
   const N=D.news.filter(n=>inBoard(n,lvl,dist,tal)).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.ts-a.ts),cp=canPostAt(lvl,dist,tal);
   const pend=(st.att||[]).map((a,i)=>`<span class="pill d" style="font-size:13px;display:inline-flex;align-items:center;gap:6px;margin:4px 6px 0 0">${a.t==="pdf"?"📄":"🖼️"} ${esc(a.n)} <button type="button" data-mnx="${i}" aria-label="काढा" style="border:0;background:none;color:var(--r);font-weight:800;cursor:pointer;font-size:15px;padding:0 2px">✕</button></span>`).join("");
-  return `<details class="card" style="border:2px solid var(--p);margin:0 0 14px" ${N.length||cp||lvl==="state"?"open":""}><summary style="cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:24px">📂</span><b style="font-size:18px">📢 ${boardTitle(lvl,dist,tal)}</b><span class="pill p" style="font-size:12px">${mr(N.length)} संदेश</span><span style="margin-left:auto">▾</span></summary>
+  return `<details class="card" style="border:2px solid var(--p);margin:0 0 14px" ${N.length||cp||lvl==="state"||whyNoPost(lvl,dist,tal)?"open":""}><summary style="cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:24px">📂</span><b style="font-size:18px">📢 ${boardTitle(lvl,dist,tal)}</b><span class="pill p" style="font-size:12px">${mr(N.length)} संदेश</span><span style="margin-left:auto">▾</span></summary>
    <div style="margin-top:8px">${N.length?N.map(n=>`<div style="padding:10px 0;border-bottom:1px dashed var(--line)">${n.pin?`<span class="pill p" style="font-size:11px">📌 महत्त्वाचे</span> `:""}${n.txt?`<div style="white-space:pre-wrap;font-size:15px">${esc(n.txt)}</div>`:""}${attHTML(n.id,n.att)}<div style="font-size:12px;color:var(--mute);margin-top:4px">— ${esc(n.nm)} (${esc(n.post)}) · ${esc(n.at)}</div>${canMod(n)?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn o sm" data-mnp="${n.id}">${n.pin?"सामान्य करा":"📌 वर ठेवा"}</button><button type="button" class="btn o sm" data-mne="${n.id}">बदला</button><button type="button" class="btn o sm" data-mnd="${n.id}">काढा</button></div>`:""}</div>`).join(""):`<p style="color:var(--mute);margin:0">अजून एकही संदेश नाही.</p>`}
    ${cp?`<div class="card" style="margin:12px 0 0;background:var(--g2)"><b>${st.newsEdit?"✏️ संदेश बदला":"✍️ नवीन संदेश"}</b>
     <textarea id="mtNT" rows="4" style="width:100%;box-sizing:border-box;margin-top:6px;font:16px Mukta;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)" placeholder="${lvl==="state"?"राज्यातील सर्व तलाठी बांधवांसाठी संदेश टाइप करा":lvl==="dist"?"जिल्ह्यातील तलाठी बांधवांसाठी संदेश टाइप करा":"तालुक्यातील तलाठी बांधवांसाठी संदेश टाइप करा"}">${esc(st.draft||"")}</textarea>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><label class="btn o sm" style="margin:0;cursor:pointer">📄 PDF फाईल जोडा<input type="file" id="mtNF" accept="application/pdf,.pdf" hidden></label><label class="btn o sm" style="margin:0;cursor:pointer">🖼️ फोटो जोडा<input type="file" id="mtNI" accept="image/*" multiple hidden></label></div>
     <div>${pend}</div><div class="err" id="mtNE"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn g sm" id="mtNS">${st.newsEdit?"बदल जतन करा":"संदेश प्रसिद्ध करा"}</button>${st.newsEdit?`<button type="button" class="btn o sm" id="mtNC">रद्द</button>`:""}</div>
-    <p style="font-size:12px;color:var(--mute);margin:6px 0 0">संदेश टाइप करा, किंवा PDF फाईल / फोटो जोडा (एकत्रही चालेल). PDF जास्तीत जास्त १.५ MB; फोटो आपोआप लहान केले जातात.</p></div>`:""}
+    <p style="font-size:12px;color:var(--mute);margin:6px 0 0">संदेश टाइप करा, किंवा PDF फाईल / फोटो जोडा (एकत्रही चालेल). PDF जास्तीत जास्त १.५ MB; फोटो आपोआप लहान केले जातात.</p></div>`:whyNoPost(lvl,dist,tal)}
    <p style="font-size:12px;color:var(--mute);margin:8px 0 0">येथे संदेश फक्त ${boardWho(lvl)} लिहू शकतात${lvl==="state"?"":" — आपापल्या "+(lvl==="dist"?"जिल्ह्यासाठी":"तालुक्यासाठी")}. संदेश बदलणे / काढणे : लिहिणारे स्वतः${lvl==="state"?"":lvl==="dist"?", राज्याध्यक्ष":", जिल्हाध्यक्ष, राज्याध्यक्ष"}${lvl==="state"?" व राज्याध्यक्ष":""}.</p></div></details>`};
  const bindBoard=(b,lvl="state",dist="",tal="")=>{const go=()=>mtRender(),E=()=>document.getElementById("mtNE");
   const ta=document.getElementById("mtNT");if(ta)ta.oninput=()=>{st.draft=ta.value};
@@ -1864,6 +1874,7 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
    else{const mm=me();D.news.push({id:"n"+Date.now(),lvl,dist:lvl==="state"?"":dist,tal:lvl==="tal"?tal:"",txt:t,att,by:mm?mm.mob:"",nm:mm?mm.nm:"मास्टर",post:mm&&mm.role?(lvl==="dist"&&mm.role.post==="सरचिटणीस"?"जिल्हा सरचिटणीस":mm.role.post):"प्रशासक",at:today(),ts:Date.now()})}
    if(!save()){D.news=JSON.parse(old);E().textContent="जतन झाले नाही — जागा अपुरी. PDF / फोटो लहान करा किंवा जुने संदेश काढा.";return}
    st.newsEdit=null;st.draft="";st.att=[];go()};
+  b.querySelectorAll("[data-mtgo]").forEach(x=>x.onclick=()=>{const[d,t]=x.dataset.mtgo.split("|");st.dist=d;st.tal=t||"";go();scrollTo(0,0)});
   const nc=document.getElementById("mtNC");if(nc)nc.onclick=()=>{st.newsEdit=null;st.draft="";st.att=[];go()};
   b.querySelectorAll("[data-mne]").forEach(x=>x.onclick=()=>{const n=D.news.find(y=>y.id===x.dataset.mne);if(!n||!canMod(n))return;st.newsEdit=n.id;st.draft=n.txt||"";st.att=(n.att||[]).slice();go();setTimeout(()=>{const t=document.getElementById("mtNT");if(t){t.focus();t.scrollIntoView({block:"center"})}},0)});
   b.querySelectorAll("[data-mnp]").forEach(x=>x.onclick=()=>{const n=D.news.find(y=>y.id===x.dataset.mnp);if(!n||!canMod(n))return;n.pin=!n.pin;save();go()});
