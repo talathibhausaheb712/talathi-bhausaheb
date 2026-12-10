@@ -1883,8 +1883,9 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
     <div><label>मोबाईल नंबर</label><input id="mtM" type="tel" inputmode="numeric" maxlength="20" value="${esc(f.mob||"")}" ${f.id&&!isMaster()&&!(me()&&isSP(me()))?"readonly":""}></div>
     <div><label>सध्या कार्यरत पद</label><select id="mtPo">${(mo?["मंडळ अधिकारी","अतिरिक्त कार्यभार — मंडळ अधिकारी","निवृत्त"]:["तलाठी (ग्राम महसूल अधिकारी)","अतिरिक्त कार्यभार — तलाठी","निवृत्त"]).map(x=>`<option ${x===f.post?"selected":""}>${x}</option>`).join("")}</select></div>
     <div><label>पदाचे ठिकाण <small>(गाव / कार्यालय)</small></label><input id="mtPl" value="${esc(f.place||"")}"></div>
-    <div><label>जिल्हा</label><select id="mtD">${DIST.map(d=>`<option ${d===f.dist?"selected":""}>${d}</option>`).join("")}</select></div>
-    <div><label>तालुका</label><input id="mtT" list="mtTl" value="${esc(f.tal||"")}" autocomplete="off"><datalist id="mtTl">${talsOf(f.dist).map(t=>`<option value="${esc(t)}">`).join("")}</datalist></div>
+    <div><label>जिल्हा</label><select id="mtD">${f.dist?"":`<option value="" selected>— जिल्हा निवडा —</option>`}${DIST.map(d=>`<option ${d===f.dist?"selected":""}>${d}</option>`).join("")}</select></div>
+    <div><label>तालुका ${f.dist?`<small>(${mr(talsOf(f.dist).length)} तालुके)</small>`:""}</label>${(()=>{const T=talsOf(f.dist),oth=f.talO||(f.tal&&!T.includes(f.tal));
+     return `<select id="mtT" ${f.dist?"":"disabled"}><option value="">${f.dist?"— तालुका निवडा —":"आधी जिल्हा निवडा"}</option>${T.map(t=>`<option ${t===f.tal&&!oth?"selected":""}>${esc(t)}</option>`).join("")}${f.dist?`<option value="__o" ${oth?"selected":""}>इतर (यादीत नाही — स्वतः लिहा)</option>`:""}</select>${oth?`<input id="mtTo" value="${esc(T.includes(f.tal)?"":f.tal||"")}" placeholder="तालुक्याचे नाव लिहा" style="margin-top:6px">`:""}`})()}</div>
     <div><label>${mo?"मंडळ":"सजा"}</label><input id="mtS" value="${esc(f.saja||"")}" placeholder="${mo?"उदा. बेलवंडी मंडळ":"उदा. हिरडगाव"}"></div>
     <div><label>संघटना</label><select id="mtO"><option value="">— निवडा —</option>${D.orgs.map(o=>`<option ${o===f.org?"selected":""}>${esc(o)}</option>`).join("")}</select></div>
     <div><label>📁 संघटनेतील आपले पद</label><select id="mtR">${roleOpts(f)}</select></div>
@@ -1892,7 +1893,7 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
    <label>पत्ता</label><textarea id="mtA" rows="2" style="width:100%;box-sizing:border-box">${esc(f.addr||"")}</textarea>
    <div class="err" id="mtE"></div>
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn g" id="mtSave">${f.id?"बदल जतन करा":"नोंदणी करा"}</button><button type="button" class="btn o" id="mtCancel">रद्द करा</button></div></div>`};
- const readF=()=>{const f=st.form,g=id=>(document.getElementById(id)||{}).value||"";Object.assign(f,{nm:g("mtN").trim(),mob:en(g("mtM")).trim(),post:g("mtPo"),place:g("mtPl").trim(),dist:g("mtD"),tal:g("mtT").trim(),saja:g("mtS").trim(),org:g("mtO"),addr:g("mtA").trim(),rsel:g("mtR")})};
+ const readF=()=>{const f=st.form,g=id=>(document.getElementById(id)||{}).value||"";Object.assign(f,{nm:g("mtN").trim(),mob:en(g("mtM")).trim(),post:g("mtPo"),place:g("mtPl").trim(),dist:g("mtD"),talO:g("mtT")==="__o",tal:(g("mtT")==="__o"?g("mtTo"):g("mtT")).trim(),saja:g("mtS").trim(),org:g("mtO"),addr:g("mtA").trim(),rsel:g("mtR")})};
  const shrink=(fl,m,q)=>new Promise((ok,no)=>{const u=URL.createObjectURL(fl),im=new Image();im.onload=()=>{const k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",q))};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u});
  window.mtReset=()=>{st.dist="";st.tal="";st.form=null;st.assign=null;st.login=null;st.q=""};
  document.querySelectorAll('#nav a[href="#mitalathi"]').forEach(a=>a.addEventListener("click",()=>window.mtReset()));
@@ -1965,11 +1966,12 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
   /* नोंदणी / बदल फॉर्म */
   if(st.form){b.innerHTML=formHTML();const f=st.form;
    document.getElementById("mtD").onchange=()=>{readF();f.tal="";go()};
+   document.getElementById("mtT").onchange=()=>{const o=document.getElementById("mtT").value==="__o";if(o!==!!document.getElementById("mtTo")){readF();go();if(o)setTimeout(()=>{const i=document.getElementById("mtTo");if(i)i.focus()},0)}};
    const onPic=async e=>{readF();const fl=e.target.files[0];if(!fl)return;try{f.pic=await shrink(fl,240,.7)}catch(x){}go()};document.getElementById("mtP").onchange=onPic;document.getElementById("mtPc").onchange=onPic;
    const px=document.getElementById("mtPx");if(px)px.onclick=()=>{readF();f.pic="";go()};
    document.getElementById("mtCancel").onclick=()=>{st.form=null;go();scrollTo(0,0)};
    document.getElementById("mtSave").onclick=()=>{readF();const E=document.getElementById("mtE");
-    if(!f.nm)return E.textContent="पूर्ण नाव लिहा.";if(!okMob(f.mob))return E.textContent="योग्य १० अंकी मोबाईल नंबर लिहा.";if(!f.tal)return E.textContent="तालुका लिहा.";if(!f.saja)return E.textContent=(f.type==="मंडळ अधिकारी"?"मंडळ":"सजा")+" लिहा.";
+    if(!f.nm)return E.textContent="पूर्ण नाव लिहा.";if(!okMob(f.mob))return E.textContent="योग्य १० अंकी मोबाईल नंबर लिहा.";if(!f.dist)return E.textContent="जिल्हा निवडा.";if(!f.tal)return E.textContent=f.talO?"तालुक्याचे नाव लिहा.":"तालुका निवडा.";if(!f.saja)return E.textContent=(f.type==="मंडळ अधिकारी"?"मंडळ":"सजा")+" लिहा.";
     if(D.mem.some(x=>x.mob===f.mob&&x.id!==f.id))return E.textContent="या मोबाईल नंबरची नोंदणी आधीच झाली आहे.";
     /* संघटनेतील पद — स्वतः निवडलेले पद "मान्यता प्रलंबित"; ज्यांना नेमणुकीचा अधिकार आहे त्यांनी निवडल्यास लगेच मान्य */
     let role=null,oldH=null;const prevR=f.role&&f.role.lvl?f.role.lvl+"|"+f.role.post:"";
