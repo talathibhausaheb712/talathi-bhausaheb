@@ -1808,6 +1808,15 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
  const canAssign=(lvl,post,dist,tal)=>{const m=me();if(isMaster())return true;if(!m)return false;if(isSP(m))return true;
   if(lvl==="dist")return isDP(m)&&m.dist===dist&&post!=="जिल्हाध्यक्ष";
   if(lvl==="tal")return (isDP(m)&&m.dist===dist)||(isTP(m)&&m.dist===dist&&m.tal===tal&&post!=="तालुकाध्यक्ष");return false};
+ /* पदाला मान्यता: प्रत्येक अध्यक्षाला त्याच स्तरावरील सचिव, सचिव स्वतःला, इतर सर्व पदाधिकाऱ्यांना त्याच स्तरावरील अध्यक्ष (मास्टर लॉगिनला सर्व) */
+ const PRES={state:"राज्याध्यक्ष",dist:"जिल्हाध्यक्ष",tal:"तालुकाध्यक्ष"};
+ const sameScope=(a,x)=>a&&a.role&&x&&x.role&&a.role.lvl===x.role.lvl&&(x.role.lvl==="state"||a.dist===x.dist)&&(x.role.lvl!=="tal"||a.tal===x.tal);
+ const canApprove=x=>{if(!x||!x.role||!x.role.self)return false;if(isMaster())return true;const m=me();if(!m||!m.role||!m.role.lvl)return false;
+  if(x.role.post==="सचिव")return m.mob===x.mob;
+  if(m.role.self||!sameScope(m,x))return false;
+  if(x.role.post===PRES[x.role.lvl])return m.role.post==="सचिव";
+  return m.role.post===PRES[x.role.lvl]};
+ const approverOf=r=>{const L=LVLN[r.lvl]||"";if(r.post==="सचिव")return "स्वतः सचिव";if(r.post===PRES[r.lvl])return L+" सचिव";return PRES[r.lvl]||"अध्यक्ष"};
  /* संदेश फलक — कोण संदेश लिहू शकतो */
  const BP={state:["राज्याध्यक्ष","कार्याध्यक्ष","सरचिटणीस"],dist:["जिल्हाध्यक्ष","सरचिटणीस"],tal:["तालुकाध्यक्ष"]};
  const canPostAt=(lvl,dist,tal)=>{if(isMaster())return true;const m=me();if(!m||!m.role||m.role.self||m.role.lvl!==lvl||!BP[lvl].includes(m.role.post))return false;
@@ -1818,7 +1827,7 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
   if(!m)return sess.mt?box("✍️ संदेश लिहिण्यासाठी आधी “तलाठी नोंदणी” करून आपली माहिती भरा."):"";
   if(!m.role||m.role.lvl!==lvl||!BP[lvl].includes(m.role.post))return "";
   const pn=lvl==="dist"&&m.role.post==="सरचिटणीस"?"जिल्हा सरचिटणीस":m.role.post;
-  if(m.role.self)return box(`⏳ आपण स्वतः “${esc(pn)}” हे पद निवडले आहे, पण त्याला अजून <b>मान्यता मिळालेली नाही</b>. म्हणून संदेश लिहिण्याची जागा दिसत नाही.<br>${lvl==="tal"?"जिल्हाध्यक्ष / राज्याध्यक्ष":"राज्याध्यक्ष"} किंवा मास्टर लॉगिनमधून कार्यकारिणीतील आपल्या पदाखालील “✓ मान्य करा” बटण दाबल्यावर लगेच संदेश लिहिता येईल.`);
+  if(m.role.self)return box(`⏳ आपण स्वतः “${esc(pn)}” हे पद निवडले आहे, पण त्याला अजून <b>मान्यता मिळालेली नाही</b>. म्हणून संदेश लिहिण्याची जागा दिसत नाही.<br>${esc(approverOf(m.role))} किंवा मास्टर लॉगिनमधून कार्यकारिणीतील आपल्या पदाखालील “✓ मान्य करा” बटण दाबल्यावर लगेच संदेश लिहिता येईल.`);
   if(lvl!=="state"&&m.dist!==dist)return box(`आपण <b>${esc(m.dist)}</b> जिल्ह्याचे ${esc(pn)} आहात — संदेश फक्त आपल्या जिल्ह्याच्या फोल्डरमध्ये लिहिता येतो. <button type="button" class="btn o sm" data-mtgo="${esc(m.dist)}|${lvl==="tal"?esc(m.tal):""}">${esc(m.dist)} फोल्डर उघडा →</button>`);
   if(lvl==="tal"&&m.tal!==tal)return box(`आपण ता. <b>${esc(m.tal)}</b> चे ${esc(pn)} आहात — संदेश फक्त आपल्या तालुक्याच्या फोल्डरमध्ये लिहिता येतो. <button type="button" class="btn o sm" data-mtgo="${esc(m.dist)}|${esc(m.tal)}">ता. ${esc(m.tal)} फोल्डर उघडा →</button>`);
   return ""};
@@ -1831,8 +1840,8 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
   return `<div class="card" style="margin:0;padding:10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;${big?"border:2px solid var(--p);grid-column:1/-1;":""}">
    ${av(x,big?84:58)}<span class="pill p" style="font-size:12px">${esc(post)}</span>
    ${x?`<b style="font-size:${big?18:15}px;line-height:1.2">${esc(x.nm)}</b><a href="tel:+91${esc(x.mob)}" style="font-size:13px;color:var(--g);text-decoration:none">📞 ${esc(mr(x.mob))}</a><small style="color:var(--mute)">${esc(x.type||"")}${x.saja?` · ${esc(x.saja)}`:""}</small>`:`<span style="color:var(--mute);font-size:14px">रिक्त पद</span>`}
-   ${x&&x.role.self?`<span class="pill" style="font-size:11px;background:light-dark(#fff1cc,#3a2e0c);color:light-dark(#7a5300,#ffd27a)">⏳ स्वतः निवडले — मान्यता प्रलंबित</span>`:""}
-   ${ca&&x&&x.role.self?`<button type="button" class="btn g sm" data-mtok="${x.id}" style="margin-top:4px">✓ मान्य करा</button>`:""}
+   ${x&&x.role.self?`<span class="pill" style="font-size:11px;background:light-dark(#fff1cc,#3a2e0c);color:light-dark(#7a5300,#ffd27a)">⏳ स्वतः निवडले — मान्यता प्रलंबित</span><small style="font-size:11px;color:var(--mute)">मान्यता देणार: ${esc(approverOf(x.role))}</small>`:""}
+   ${canApprove(x)?`<button type="button" class="btn g sm" data-mtok="${x.id}" style="margin-top:4px">✓ मान्य करा</button>`:""}
    ${ca?`<button type="button" class="btn o sm" data-mta="${lvl}|${esc(post)}|${esc(dist||"")}|${esc(tal||"")}" style="margin-top:4px">${x?"बदला":"नेमणूक करा"}</button>`:""}</div>`};
  const memRow=x=>{const ce=canEdit(x);return `<div style="display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)">
    <div style="flex:0 0 64px">${av(x,64)}</div><div style="flex:1;min-width:0">
@@ -2076,7 +2085,7 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
  const bindCommon=b=>{const go=()=>mtRender();
   const o=document.getElementById("mtOut");if(o)o.onclick=()=>{sess.mt=null;sess.mtSid=null;go();scrollTo(0,0)};
   const i=document.getElementById("mtIn");if(i)i.onclick=()=>{st.login={};go()};
-  b.querySelectorAll("[data-mtok]").forEach(x=>x.onclick=()=>{const r=D.mem.find(y=>y.id===x.dataset.mtok);if(!r||!r.role||!canAssign(r.role.lvl,r.role.post,r.dist,r.tal))return;r.role.self=0;save();go()});
+  b.querySelectorAll("[data-mtok]").forEach(x=>x.onclick=()=>{const r=D.mem.find(y=>y.id===x.dataset.mtok);if(!r||!r.role||!canApprove(r))return;r.role.self=0;save();go()});
   b.querySelectorAll("[data-mta]").forEach(x=>x.onclick=()=>{const[lvl,post,dist,tal]=x.dataset.mta.split("|");st.assign={lvl,post,dist,tal};st.q="";go();scrollTo(0,0)});
   b.querySelectorAll("[data-mte]").forEach(x=>x.onclick=()=>{const r=D.mem.find(y=>y.id===x.dataset.mte);if(!r||!canEdit(r))return;st.form=Object.assign({},r);go();scrollTo(0,0)});
   b.querySelectorAll("[data-mtd]").forEach(x=>x.onclick=()=>{const r=D.mem.find(y=>y.id===x.dataset.mtd);if(!r||!canEdit(r))return;if(!confirm(`${r.nm} यांची नोंदणी काढायची?`))return;D.mem=D.mem.filter(y=>y.id!==r.id);if(r.mob===sess.mt)sess.mt=null;save();go()})};
