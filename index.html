@@ -1871,12 +1871,40 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
   b.querySelectorAll("[data-mna]").forEach(x=>x.onclick=async()=>{const[id,i]=x.dataset.mna.split("|"),n=D.news.find(y=>y.id===id),a=n&&n.att&&n.att[+i];if(!a)return;
    try{const bl=await (await fetch(a.u)).blob(),u=URL.createObjectURL(bl);const w=window.open(u,"_blank");if(!w)await saveFile(bl,a.n||(a.t==="pdf"?"संदेश.pdf":"फोटो.jpg"))}catch(e){alert("फाईल उघडता आली नाही.")}})};
  const talsOf=d=>[...new Set((TALS[d]||[]).concat(D.mem.filter(m=>m.dist===d).map(m=>m.tal).filter(Boolean)))];
+ /* ===== इंग्रजीत टाइप केलेले आपोआप मराठीत (सदस्य नोंदणी — वैयक्तिक माहिती) ===== */
+ const MRK="tb-mr-type-v1";const mrOn=()=>{try{return localStorage.getItem(MRK)!=="0"}catch(e){return true}};
+ const MR_C=[["ksh","क्ष"],["dny","ज्ञ"],["gny","ज्ञ"],["chh","छ"],["Sh","ष"],["sh","श"],["ch","च"],["Th","ठ"],["th","थ"],["Dh","ढ"],["dh","ध"],["kh","ख"],["gh","घ"],["jh","झ"],["ph","फ"],["bh","भ"],["T","ट"],["D","ड"],["N","ण"],["L","ळ"],["k","क"],["g","ग"],["c","क"],["q","क"],["j","ज"],["z","झ"],["t","त"],["d","द"],["n","न"],["p","प"],["f","फ"],["b","ब"],["m","म"],["y","य"],["r","र"],["l","ल"],["v","व"],["w","व"],["s","स"],["h","ह"],["x","क्स"]];
+ const MR_V=[["aa","आ","ा"],["ai","ऐ","ै"],["au","औ","ौ"],["ou","औ","ौ"],["ee","ई","ी"],["ii","ई","ी"],["oo","ऊ","ू"],["uu","ऊ","ू"],["A","आ","ा"],["I","ई","ी"],["U","ऊ","ू"],["a","अ",""],["i","इ","ि"],["u","उ","ु"],["e","ए","े"],["o","ओ","ो"]];
+ const mrFind=(A,w,k)=>{for(const x of A)if(w.startsWith(x[0],k))return x;const lw=w.toLowerCase();for(const x of A)if(x[0]===x[0].toLowerCase()&&lw.startsWith(x[0],k))return x;return null};
+ const mrWord=w0=>{let w=w0.charAt(0).toLowerCase()+w0.slice(1);w=w.replace(/aon$/i,"aav").replace(/sht/g,"ShT").replace(/^shri/,"shree");let o="",i=0;const L=w.length;
+  while(i<L){const ch=w[i];if(/[0-9]/.test(ch)){o+="०१२३४५६७८९"[+ch];i++;continue}
+   if(ch==="M"){o+="ं";i++;continue}
+   if(i>0&&(ch==="n"||ch==="m")&&i+1<L){const nx=mrFind(MR_C,w,i+1);const ok=ch==="n"?nx&&!/^[nyhm]$/i.test(nx[0])&&nx[0]!=="dny":nx&&/^(p|ph|b|bh)$/.test(nx[0]);if(ok&&/[aeiouAIU]/.test(w[i-1]||"")){o+="ं";i++;continue}}
+   const c=mrFind(MR_C,w,i);if(c){o+=c[1];i+=c[0].length;const v=mrFind(MR_V,w,i);
+    if(v){const end=i+v[0].length>=L;let m=v[2];if(end&&L>2){if(v[0]==="a")m="ा";else if(v[0]==="i")m="ी";else if(v[0]==="u")m="ू"}o+=m;i+=v[0].length}
+    else if(i<L&&mrFind(MR_C,w,i))o+="्";continue}
+   const v=mrFind(MR_V,w,i);if(v){o+=v[1];i+=v[0].length;continue}
+   o+=ch;i++}
+  return o};
+ const mrLocal=t=>String(t).replace(/[A-Za-z0-9]+/g,w=>/[A-Za-z]/.test(w)?mrWord(w):w.replace(/[0-9]/g,d=>"०१२३४५६७८९"[+d]));
+ const mrAll=()=>{if(mrOn())["mtN","mtPl","mtS","mtA","mtTo"].forEach(id=>{const e=document.getElementById(id);if(e&&/[A-Za-z0-9]/.test(e.value))e.value=mrLocal(e.value)})};
+ const mrCache={};
+ async function mrGoogle(w){if(mrCache[w])return mrCache[w];try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),1500);
+   const r=await fetch("https://inputtools.google.com/request?text="+encodeURIComponent(w)+"&itc=mr-t-i0-und&num=1&cp=0&cs=1&ie=utf-8&oe=utf-8",{signal:ac.signal});clearTimeout(tm);
+   const j=await r.json();const v=j&&j[0]==="SUCCESS"&&j[1]&&j[1][0]&&j[1][0][1]&&j[1][0][1][0];if(v&&/^[ऀ-ॿ]+$/.test(v))return mrCache[w]=v}catch(e){}return null}
+ const mrBind=el=>{if(!el||el.dataset.mr)return;el.dataset.mr="1";
+  el.addEventListener("input",()=>{if(!mrOn())return;const v=el.value,p=el.selectionStart;if(p==null||p<2)return;if(!/[\s,.\-/()]/.test(v.charAt(p-1)))return;
+   const m=v.slice(0,p-1).match(/([A-Za-z][A-Za-z0-9]*)$/);if(!m)return;const w=m[1],s0=p-1-w.length,loc=mrLocal(w);
+   el.value=v.slice(0,s0)+loc+v.slice(p-1);const np=s0+loc.length+1;try{el.setSelectionRange(np,np)}catch(x){}
+   mrGoogle(w.toLowerCase()).then(g=>{if(!g||g===loc)return;const cur=el.value,ix=cur.lastIndexOf(loc);if(ix<0)return;const cp=el.selectionStart,d=g.length-loc.length;el.value=cur.slice(0,ix)+g+cur.slice(ix+loc.length);if(document.activeElement===el&&cp!=null){const q=cp>ix?cp+d:cp;try{el.setSelectionRange(q,q)}catch(x){}}})});
+  el.addEventListener("blur",()=>{if(mrOn()&&/[A-Za-z0-9]/.test(el.value))el.value=mrLocal(el.value)})};
+ const mrBar=()=>`<label style="display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:14px;font-weight:600;background:var(--g2);padding:8px 10px;border-radius:10px;cursor:pointer"><input type="checkbox" id="mtMr" ${mrOn()?"checked":""} style="width:20px;height:20px;margin:0;flex:0 0 auto"> <span>✍️ इंग्रजीत टाइप करा — आपोआप मराठीत येईल <small style="font-weight:400;color:var(--mute)">(उदा. ramesh gore → रमेश गोरे)</small></span></label>`;
  const LVLN={state:"राज्य",dist:"जिल्हा",tal:"तालुका"};
  const roleName=r=>r&&r.lvl?`${LVLN[r.lvl]} ${r.post}`:"";
  const roleOpts=f=>{const cur=f.rsel!==undefined?f.rsel:(f.role&&f.role.lvl?f.role.lvl+"|"+f.role.post:"");const o=(lvl,list,lab)=>`<optgroup label="${lab}">${list.map(p=>{const v=lvl+"|"+p;return `<option value="${esc(v)}" ${v===cur?"selected":""}>${esc(LVLN[lvl]+" "+p)}</option>`}).join("")}</optgroup>`;
   return `<option value="">सभासद (कोणतेही पद नाही)</option>`+o("tal",TP,"तालुका कार्यकारिणी (आपला तालुका)")+o("dist",DP,"जिल्हा कार्यकारिणी (आपला जिल्हा)")+o("state",SP,"राज्य कार्यकारिणी")};
  const formHTML=()=>{const f=st.form,mo=f.type==="मंडळ अधिकारी";
-  return `<div class="card" style="border:2px solid var(--p)"><h3 style="margin:0 0 4px">${f.id?"माहिती बदला":`📝 ${esc(f.type)} नोंदणी`}</h3><p style="font-size:14px;color:var(--mute);margin:0 0 8px">${f.id?"":"आपली माहिती भरा — ती आपल्या जिल्हा व तालुक्याच्या फोल्डरमध्ये दिसेल."}</p>
+  return `<div class="card" style="border:2px solid var(--p)"><h3 style="margin:0 0 4px">${f.id?"माहिती बदला":`📝 ${esc(f.type)} नोंदणी`}</h3><p style="font-size:14px;color:var(--mute);margin:0 0 8px">${f.id?"":"आपली माहिती भरा — ती आपल्या जिल्हा व तालुक्याच्या फोल्डरमध्ये दिसेल."}</p>${mrBar()}
    <label style="margin-top:0">फोटो <small>(हाच फोटो कार्यकारिणीत आपल्या पदाच्या जागी दिसेल)</small></label><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${av(f.pic?f:null,64)}<label class="btn g sm" style="margin:0;cursor:pointer">📷 कॅमेरा (सेल्फी)<input id="mtPc" type="file" accept="image/*" capture="user" hidden></label><span class="or2">किंवा</span><input id="mtP" type="file" accept="image/*" style="flex:1 1 200px;min-height:40px;padding:6px">${f.pic?`<button type="button" class="btn o sm" id="mtPx">फोटो काढा</button>`:""}</div>
    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 10px">
     <div><label>पूर्ण नाव</label><input id="mtN" value="${esc(f.nm||"")}" placeholder="उदा. रामेश्वर भागवत गोरे"></div>
@@ -1921,7 +1949,7 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
    <p style="font-size:14px;color:var(--mute);margin:10px 0 0">पहिल्यांदा येत असाल तर <a href="#" data-au="reg">“नवीन खाते”</a> उघडा — सेवार्थ ID व स्वतःचा पासवर्ड सेट करा.</p>`;
   else if(t==="reg")body=`<form id="auF" novalidate><label for="auS" style="margin-top:0">सेवार्थ ID</label><input id="auS" autocomplete="username" autocapitalize="characters" value="${esc(au.sid)}" placeholder="आपला सेवार्थ ID">
    <label for="auM">WhatsApp मोबाईल नंबर <small>(पासवर्ड विसरल्यास OTP याच नंबरवर)</small></label><input id="auM" type="tel" inputmode="numeric" maxlength="20" placeholder="१० अंकी नंबर">
-   ${pwRow("auP","नवीन पासवर्ड सेट करा","किमान ६ अक्षरे")}${pwRow("auP2","पासवर्ड पुन्हा टाका")}
+   <label for="auP">पासवर्ड सेट करा <small>(टाकलेला पासवर्ड येथे दिसतो — लक्षात ठेवा)</small></label><input id="auP" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="किमान ६ अक्षरे">
    <div class="err" id="auE"></div><button class="btn g" style="width:100%;margin-top:6px">नोंदणी करा व पुढे चला</button></form>
    <p style="font-size:14px;color:var(--mute);margin:10px 0 0">एकदा नोंदणी केली की या मोबाईलवर पुन्हा ID-पासवर्ड टाकावा लागत नाही. आधीच खाते असेल तर <a href="#" data-au="in">“लॉग इन”</a> उघडा.</p>`;
   else{const f=au.fp;
@@ -1945,7 +1973,7 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
    else if(t==="reg"){const sid=sidN(V("auS")),mob=en(V("auM")).replace(/\D/g,"").slice(-10),p1=V("auP"),p2=V("auP2");au.sid=sid;
     if(!okSid(sid))return E("योग्य सेवार्थ ID टाका (६ ते २० अक्षरे/अंक).");if(D.acc[sid])return E("या सेवार्थ ID चे खाते आधीच आहे — लॉग इन करा किंवा पासवर्ड रिसेट करा.");
     if(!okMob(mob))return E("योग्य १० अंकी WhatsApp मोबाईल नंबर टाका.");if(Object.values(D.acc).some(a=>a.mob===mob))return E("हा मोबाईल नंबर दुसऱ्या सेवार्थ ID ला जोडलेला आहे.");
-    if(p1.length<6)return E("पासवर्ड किमान ६ अक्षरांचा ठेवा.");if(p1!==p2)return E("दोन्ही पासवर्ड जुळत नाहीत.");
+    if(p1.length<6)return E("पासवर्ड किमान ६ अक्षरांचा ठेवा.");
     const salt=newSalt();D.acc[sid]={sid,mob,salt,h:await pwHash(p1,salt),ts:Date.now()};if(!save()){delete D.acc[sid];return E("खाते जतन झाले नाही — पुन्हा प्रयत्न करा.")}
     sess.mt=mob;sess.mtSid=sid;au={tab:auTab(),sid:"",fp:null};mtRender();scrollTo(0,0)}
    else if(!au.fp){const sid=sidN(V("auS"));au.sid=sid;if(!okSid(sid))return E("योग्य सेवार्थ ID टाका.");const a=D.acc[sid];if(!a)return E("या सेवार्थ ID चे खाते सापडले नाही.");
@@ -1965,12 +1993,14 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
    document.getElementById("mtLc").onclick=()=>{st.login=null;go()};return}
   /* नोंदणी / बदल फॉर्म */
   if(st.form){b.innerHTML=formHTML();const f=st.form;
-   document.getElementById("mtD").onchange=()=>{readF();f.tal="";go()};
-   document.getElementById("mtT").onchange=()=>{const o=document.getElementById("mtT").value==="__o";if(o!==!!document.getElementById("mtTo")){readF();go();if(o)setTimeout(()=>{const i=document.getElementById("mtTo");if(i)i.focus()},0)}};
+   ["mtN","mtPl","mtS","mtA","mtTo"].forEach(id=>mrBind(document.getElementById(id)));
+   {const k=document.getElementById("mtMr");if(k)k.onchange=()=>{try{localStorage.setItem(MRK,k.checked?"1":"0")}catch(e){}}}
+   document.getElementById("mtD").onchange=()=>{mrAll();readF();f.tal="";go()};
+   document.getElementById("mtT").onchange=()=>{const o=document.getElementById("mtT").value==="__o";if(o!==!!document.getElementById("mtTo")){mrAll();readF();go();if(o)setTimeout(()=>{const i=document.getElementById("mtTo");if(i)i.focus()},0)}};
    const onPic=async e=>{readF();const fl=e.target.files[0];if(!fl)return;try{f.pic=await shrink(fl,240,.7)}catch(x){}go()};document.getElementById("mtP").onchange=onPic;document.getElementById("mtPc").onchange=onPic;
    const px=document.getElementById("mtPx");if(px)px.onclick=()=>{readF();f.pic="";go()};
    document.getElementById("mtCancel").onclick=()=>{st.form=null;go();scrollTo(0,0)};
-   document.getElementById("mtSave").onclick=()=>{readF();const E=document.getElementById("mtE");
+   document.getElementById("mtSave").onclick=()=>{mrAll();readF();const E=document.getElementById("mtE");
     if(!f.nm)return E.textContent="पूर्ण नाव लिहा.";if(!okMob(f.mob))return E.textContent="योग्य १० अंकी मोबाईल नंबर लिहा.";if(!f.dist)return E.textContent="जिल्हा निवडा.";if(!f.tal)return E.textContent=f.talO?"तालुक्याचे नाव लिहा.":"तालुका निवडा.";if(!f.saja)return E.textContent=(f.type==="मंडळ अधिकारी"?"मंडळ":"सजा")+" लिहा.";
     if(D.mem.some(x=>x.mob===f.mob&&x.id!==f.id))return E.textContent="या मोबाईल नंबरची नोंदणी आधीच झाली आहे.";
     /* संघटनेतील पद — स्वतः निवडलेले पद "मान्यता प्रलंबित"; ज्यांना नेमणुकीचा अधिकार आहे त्यांनी निवडल्यास लगेच मान्य */
