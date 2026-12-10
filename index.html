@@ -1909,17 +1909,20 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
   let h1=0x811c9dc5,h2=0x01000193;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h1=Math.imul(h1^c,16777619)>>>0;h2=Math.imul(h2+c,2246822519)>>>0}return "f"+h1.toString(16)+h2.toString(16)}
  const newSalt=()=>{try{const a=new Uint8Array(12);crypto.getRandomValues(a);return [...a].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return String(Math.random()).slice(2)+Date.now()}};
  async function sendWaOtp(mob,otp){if(!WA_OTP_API)return false;try{const r=await fetch(WA_OTP_API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mobile:"91"+mob,otp})});return r.ok}catch(e){return false}}
- let au={tab:"in",sid:"",fp:null};
+ /* नवीन व्यक्ती (या उपकरणावर एकही खाते नाही) → थेट नोंदणी फॉर्म; खाते असल्यास लॉग इन */
+ const auTab=()=>Object.keys(D.acc||{}).length?"in":"reg";
+ let au={tab:auTab(),sid:"",fp:null};
  const pwRow=(id,lab,ph)=>`<label for="${id}">${lab}</label><div style="display:flex;gap:6px"><input id="${id}" type="password" autocomplete="${id==="auP"?"current-password":"new-password"}" placeholder="${ph||""}" style="flex:1"><button type="button" class="btn o sm" data-eye="${id}" aria-label="पासवर्ड दाखवा" style="margin:0">👁</button></div>`;
  function mtAuth(b){const go=()=>mtAuth(b),t=au.tab;
-  const tabs=`<div class="tabs" role="tablist" style="grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 14px">${[["in","🔐 लॉग इन"],["reg","📝 नवीन खाते"],["fp","🔑 पासवर्ड विसरलात?"]].map(([k,l])=>`<button type="button" class="tab ${t===k?"on":""}" data-au="${k}" style="font-size:15px;line-height:1.2;padding:4px 6px">${l}</button>`).join("")}</div>`;
+  const tabs=`<div class="tabs" role="tablist" style="grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 14px">${[["reg","📝 नवीन खाते (नोंदणी)"],["in","🔐 लॉग इन"],["fp","🔑 पासवर्ड विसरलात?"]].map(([k,l])=>`<button type="button" class="tab ${t===k?"on":""}" data-au="${k}" style="font-size:15px;line-height:1.2;padding:4px 6px">${l}</button>`).join("")}</div>`;
   let body="";
   if(t==="in")body=`<form id="auF" novalidate><label for="auS" style="margin-top:0">सेवार्थ ID</label><input id="auS" autocomplete="username" autocapitalize="characters" value="${esc(au.sid)}" placeholder="आपला सेवार्थ ID">${pwRow("auP","पासवर्ड")}<div class="err" id="auE"></div><button class="btn g" style="width:100%;margin-top:6px">लॉग इन करा</button></form>
    <p style="font-size:14px;color:var(--mute);margin:10px 0 0">पहिल्यांदा येत असाल तर <a href="#" data-au="reg">“नवीन खाते”</a> उघडा — सेवार्थ ID व स्वतःचा पासवर्ड सेट करा.</p>`;
   else if(t==="reg")body=`<form id="auF" novalidate><label for="auS" style="margin-top:0">सेवार्थ ID</label><input id="auS" autocomplete="username" autocapitalize="characters" value="${esc(au.sid)}" placeholder="आपला सेवार्थ ID">
    <label for="auM">WhatsApp मोबाईल नंबर <small>(पासवर्ड विसरल्यास OTP याच नंबरवर)</small></label><input id="auM" type="tel" inputmode="numeric" maxlength="20" placeholder="१० अंकी नंबर">
    ${pwRow("auP","नवीन पासवर्ड सेट करा","किमान ६ अक्षरे")}${pwRow("auP2","पासवर्ड पुन्हा टाका")}
-   <div class="err" id="auE"></div><button class="btn g" style="width:100%;margin-top:6px">खाते तयार करा</button></form>`;
+   <div class="err" id="auE"></div><button class="btn g" style="width:100%;margin-top:6px">नोंदणी करा व पुढे चला</button></form>
+   <p style="font-size:14px;color:var(--mute);margin:10px 0 0">एकदा नोंदणी केली की या मोबाईलवर पुन्हा ID-पासवर्ड टाकावा लागत नाही. आधीच खाते असेल तर <a href="#" data-au="in">“लॉग इन”</a> उघडा.</p>`;
   else{const f=au.fp;
    body=!f?`<form id="auF" novalidate><label for="auS" style="margin-top:0">सेवार्थ ID</label><input id="auS" autocapitalize="characters" value="${esc(au.sid)}" placeholder="आपला सेवार्थ ID"><div class="err" id="auE"></div><button class="btn g" style="width:100%;margin-top:6px">WhatsApp वर OTP पाठवा</button></form>`
    :`<div class="ok" style="margin:0 0 6px">सेवार्थ ID <b>${esc(f.sid)}</b> — WhatsApp नंबर <b>${esc(mask(f.mob))}</b> वर ६ अंकी OTP पाठवला आहे.</div>
@@ -1927,7 +1930,7 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
     <form id="auF" novalidate><label for="auO" style="margin-top:0">OTP</label><input id="auO" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="६ अंकी OTP">${pwRow("auP","नवीन पासवर्ड","किमान ६ अक्षरे")}${pwRow("auP2","नवीन पासवर्ड पुन्हा टाका")}
     <div class="err" id="auE"></div><button class="btn g" style="width:100%;margin-top:6px">पासवर्ड बदला</button></form>
     <p style="font-size:14px;margin:10px 0 0"><a href="#" id="auRe">OTP पुन्हा पाठवा</a> · <a href="#" id="auBk">सेवार्थ ID बदला</a></p>`}
-  b.innerHTML=`<div class="card" style="max-width:520px;margin:0 auto;border:2px solid var(--p)"><h3 style="margin:0 0 4px">🔐 मी तलाठी — लॉग इन</h3><p style="font-size:14px;color:var(--mute);margin:0 0 12px">“मी तलाठी” विभागात प्रवेशासाठी आधी लॉग इन करा. लॉग इन ID म्हणजे आपला <b>सेवार्थ ID</b>.</p>${tabs}${body}</div>`;
+  b.innerHTML=`<div class="card" style="max-width:520px;margin:0 auto;border:2px solid var(--p)"><h3 style="margin:0 0 4px">${t==="reg"?"📝 मी तलाठी — नवीन नोंदणी":"🔐 मी तलाठी — लॉग इन"}</h3><p style="font-size:14px;color:var(--mute);margin:0 0 12px">${t==="reg"?"पहिल्यांदा आलात? खाली सेवार्थ ID, WhatsApp मोबाईल नंबर व पासवर्ड टाका — नोंदणी होताच थेट “मी तलाठी” विभाग उघडेल.":"“मी तलाठी” विभागात प्रवेशासाठी लॉग इन करा. लॉग इन ID म्हणजे आपला <b>सेवार्थ ID</b>."}</p>${tabs}${body}</div>`;
   const E=m=>{const e=document.getElementById("auE");if(e)e.textContent=m},V=id=>(document.getElementById(id)||{}).value||"";
   b.querySelectorAll("[data-au]").forEach(x=>x.onclick=e=>{e.preventDefault();const s=document.getElementById("auS");if(s)au.sid=sidN(s.value);au.tab=x.dataset.au;au.fp=null;go()});
   b.querySelectorAll("[data-eye]").forEach(x=>x.onclick=()=>{const i=document.getElementById(x.dataset.eye);i.type=i.type==="password"?"text":"password"});
@@ -1937,19 +1940,19 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
    if(t==="in"){const sid=sidN(V("auS")),pw=V("auP");au.sid=sid;if(!okSid(sid))return E("योग्य सेवार्थ ID टाका (६ ते २० अक्षरे/अंक).");
     const a=D.acc[sid];if(!a)return E("या सेवार्थ ID चे खाते नाही — आधी “नवीन खाते” तयार करा.");
     if(await pwHash(pw,a.salt)!==a.h)return E("पासवर्ड चुकीचा आहे. विसरला असल्यास “पासवर्ड विसरलात?” वापरा.");
-    sess.mt=a.mob;sess.mtSid=sid;au={tab:"in",sid:"",fp:null};mtRender();scrollTo(0,0)}
+    sess.mt=a.mob;sess.mtSid=sid;au={tab:auTab(),sid:"",fp:null};mtRender();scrollTo(0,0)}
    else if(t==="reg"){const sid=sidN(V("auS")),mob=en(V("auM")).replace(/\D/g,"").slice(-10),p1=V("auP"),p2=V("auP2");au.sid=sid;
     if(!okSid(sid))return E("योग्य सेवार्थ ID टाका (६ ते २० अक्षरे/अंक).");if(D.acc[sid])return E("या सेवार्थ ID चे खाते आधीच आहे — लॉग इन करा किंवा पासवर्ड रिसेट करा.");
     if(!okMob(mob))return E("योग्य १० अंकी WhatsApp मोबाईल नंबर टाका.");if(Object.values(D.acc).some(a=>a.mob===mob))return E("हा मोबाईल नंबर दुसऱ्या सेवार्थ ID ला जोडलेला आहे.");
     if(p1.length<6)return E("पासवर्ड किमान ६ अक्षरांचा ठेवा.");if(p1!==p2)return E("दोन्ही पासवर्ड जुळत नाहीत.");
     const salt=newSalt();D.acc[sid]={sid,mob,salt,h:await pwHash(p1,salt),ts:Date.now()};if(!save()){delete D.acc[sid];return E("खाते जतन झाले नाही — पुन्हा प्रयत्न करा.")}
-    sess.mt=mob;sess.mtSid=sid;au={tab:"in",sid:"",fp:null};mtRender();scrollTo(0,0)}
+    sess.mt=mob;sess.mtSid=sid;au={tab:auTab(),sid:"",fp:null};mtRender();scrollTo(0,0)}
    else if(!au.fp){const sid=sidN(V("auS"));au.sid=sid;if(!okSid(sid))return E("योग्य सेवार्थ ID टाका.");const a=D.acc[sid];if(!a)return E("या सेवार्थ ID चे खाते सापडले नाही.");
     const otp=String(Math.floor(100000+Math.random()*900000));au.fp={sid,mob:a.mob,otp,exp:Date.now()+10*60e3,tries:0,sent:await sendWaOtp(a.mob,otp)};go()}
    else{const f=au.fp,o=en(V("auO")).replace(/\D/g,""),p1=V("auP"),p2=V("auP2");
     if(Date.now()>f.exp)return E("OTP ची मुदत (१० मिनिटे) संपली — “OTP पुन्हा पाठवा” दाबा.");if(++f.tries>5)return E("खूप वेळा चुकीचा OTP — “OTP पुन्हा पाठवा” दाबा.");
     if(o!==f.otp)return E("OTP चुकीचा आहे.");if(p1.length<6)return E("पासवर्ड किमान ६ अक्षरांचा ठेवा.");if(p1!==p2)return E("दोन्ही पासवर्ड जुळत नाहीत.");
-    const a=D.acc[f.sid];a.salt=newSalt();a.h=await pwHash(p1,a.salt);a.ts=Date.now();save();sess.mt=a.mob;sess.mtSid=f.sid;au={tab:"in",sid:"",fp:null};mtRender();scrollTo(0,0)}};
+    const a=D.acc[f.sid];a.salt=newSalt();a.h=await pwHash(p1,a.salt);a.ts=Date.now();save();sess.mt=a.mob;sess.mtSid=f.sid;au={tab:auTab(),sid:"",fp:null};mtRender();scrollTo(0,0)}};
   const re=document.getElementById("auRe");if(re)re.onclick=async e=>{e.preventDefault();const f=au.fp;f.otp=String(Math.floor(100000+Math.random()*900000));f.exp=Date.now()+10*60e3;f.tries=0;f.sent=await sendWaOtp(f.mob,f.otp);go()};
   const bk=document.getElementById("auBk");if(bk)bk.onclick=e=>{e.preventDefault();au.fp=null;go()};
   const f0=document.getElementById(t==="fp"&&au.fp?"auO":"auS");if(f0&&!f0.value)try{f0.focus({preventScroll:true})}catch(e){}}
