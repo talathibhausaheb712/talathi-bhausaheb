@@ -434,7 +434,7 @@ const SGKEY="tb-sign-v1";let SG={img:"",auto:0};try{Object.assign(SG,JSON.parse(
 const saveSG=()=>{try{localStorage.setItem(SGKEY,JSON.stringify(SG));return true}catch(e){return false}};
 const okImg=u=>typeof u==="string"&&/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(u);
 const KEY="tb-apps-v2",SKEY="tb-saja-v1";
-let apps=[];try{apps=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){apps=[]}
+let apps=[]; /* अर्ज आता Firebase सर्व्हरवरून येतात */
 let saja={saja:"हिरडगाव",ta:"श्रीगोंदा",ji:"अहिल्यानगर",mouje:"हिरडगाव/घोडेगाव"};
 try{Object.assign(saja,JSON.parse(localStorage.getItem(SKEY)||"{}"))}catch(e){}
 let master=[],builtin=[],custom=false;try{master=JSON.parse(localStorage.getItem("tb-master-v1")||"[]");custom=master.length>0}catch(e){master=[]}
@@ -453,9 +453,9 @@ function loadSheet(rows){ /* rows = array of arrays; पहिली ओळ श�
  const looksHead=h.some(c=>/नाव|name|गट|farmer|फार्मर/.test(c));
  master=rows.slice(looksHead?1:0).map(r=>({fid:norm(r[iF]),nm:norm(r[iN]),gat:norm(r[iG]),area:norm(r[iA])})).filter(r=>r.nm);custom=true;saveM();return master.length}
 function loadXLSX(){return window.XLSX?Promise.resolve():new Promise((ok,no)=>{const t=document.createElement("script");t.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";t.onload=ok;t.onerror=no;document.body.appendChild(t)})}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(apps));localStorage.setItem(SKEY,JSON.stringify(saja))}catch(e){}};
+const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify(saja))}catch(e){};if(fbOn())fbPush()};
 let role="farmer",sess=(()=>{let o={farmer:null,talathi:null};try{Object.assign(o,JSON.parse(localStorage.getItem("tb-sess-v1")||"{}"))}catch(e){}
- return new Proxy(o,{set(t,k,v){t[k]=v;try{localStorage.setItem("tb-sess-v1",JSON.stringify(t))}catch(e){}return true}})})(),otp=null,otpMob="",view=null,tmode="reg";
+ return new Proxy(o,{set(t,k,v){t[k]=v;try{localStorage.setItem("tb-sess-v1",JSON.stringify(t))}catch(e){}if(v==null&&window.fbLocalOut)fbLocalOut(k);return true}})})(),otp=null,otpMob="",view=null,tmode="reg";
 const isOther=()=>role==="talathi"&&tmode==="other";
 const box=document.getElementById("box");
 const en=s=>String(s??"").replace(/[०-९]/g,d=>"०१२३४५६७८९".indexOf(d)).replace(/[,\s]/g,"");
@@ -472,18 +472,7 @@ const OTP_ON=false;
 const TEST_MOB="8600202237"; // टेस्टिंग संपल्यावर "" करा
 function loginHTML(){
  const t=role==="farmer"?"शेतकरी":"तलाठी";
- return `<h3>${t} लॉग इन</h3>
- <form id="fLogin" novalidate>
-  <label for="mob">मोबाईल नंबर</label>
-  <input id="mob" type="tel" inputmode="numeric" enterkeyhint="go" maxlength="20" placeholder="१० अंकी मोबाईल नंबर" value="${esc(otpMob||TEST_MOB)}" autocomplete="tel">
-  <div id="otpWrap" ${otp?"":"hidden"}>
-   <label for="otp">OTP <small>(मोबाईलवर आलेला ६ अंकी कोड)</small></label>
-   <input id="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
-   <div class="note">नमुना आवृत्ती : SMS पाठवण्याची सोय अजून जोडलेली नाही, म्हणून OTP येथेच दाखवला आहे — <b>${otp||""}</b></div>
-  </div>
-  <div class="err" id="lErr"></div>
-  <button class="btn g" style="width:100%">${otp||!OTP_ON?"लॉग इन करा":"OTP पाठवा"}</button>
- </form>`;
+ return `<h3>${t} लॉग इन</h3>`+fbLoginHTML(role==="farmer"?"farmer":"staff","lg");
 }
 /* उत्पन्नाचा नियम: १ एकरपर्यंत किंवा जमीन नसल्यास ₹६०,०००; त्यापुढे प्रत्येक एकराला ₹१०,००० वाढ (प्रमाणात, हजारात पूर्णांक) */
 const HA2AC=2.47105,FKEY="tb-formula-v1";
@@ -703,7 +692,7 @@ function verifyHTML(a){
  return `<h3>अर्ज पडताळणी — ${esc(a.no)}</h3>
  <p style="margin:0">${esc(a.nm)}, मौजे ${esc(a.v)} — ${a.fid?"फार्मर आय.डी. "+esc(a.fid):"गट "+esc(a.gat)}, ${esc(a.rct)} रेशन कार्ड ${esc(a.rc)}</p>
  <p class="note">शेतकऱ्याने भरलेली स्वयंघोषणा खाली आहे. ७/१२ व स्थानिक चौकशीनुसार गरज असल्यास दुरुस्त करा.</p>
- ${window.docsView?docsView(a.no):""}
+ <div id="docsV">${window.docsView?docsView(a.no):""}</div>
  ${declSection(a)}
  <form id="fVer" novalidate>
   <div class="row"><div><label for="vfid">फार्मर आय.डी.</label><input id="vfid" value="${esc(a.fid)}"></div><div><label for="vgat">गट क्र.</label><input id="vgat" value="${esc(a.gat)}"></div></div>
@@ -896,8 +885,8 @@ async function talDocs(b){const me=sess.talathi;let A=[];let err="";try{A=(await
 /* ===== तलाठी लॉगिन — सर्व फोल्डर एका ठिकाणी ===== */
 window.talHub=()=>{const b=document.getElementById("talBox");if(!b)return;
  if(!sess.talathi){b.innerHTML=`<div class="card"><p style="margin:0 0 8px;color:var(--mute)">तलाठी भाऊसाहेबांसाठी — उत्पन्न अहवाल, पंचनामे व तलाठी फोल्डरमधील सर्व माहिती येथून पाहता येते.</p>
-   <form id="thL" novalidate><label for="thM" style="margin-top:0">मोबाईल नंबर</label><input id="thM" type="tel" inputmode="numeric" maxlength="20" value="${esc(TEST_MOB)}"><div class="err" id="thE"></div><button class="btn g" style="width:100%">लॉग इन करा</button></form></div>`;
-  document.getElementById("thL").onsubmit=e=>{e.preventDefault();const m=en(document.getElementById("thM").value);if(!okMob(m))return document.getElementById("thE").textContent="कृपया योग्य १० अंकी मोबाईल नंबर टाका.";sess.talathi=m;talHub()};return}
+   ${fbLoginHTML("staff","th")}</div>`;
+  fbBindLogin("th","staff",()=>talHub());return}
  if(window._hubView==="docs")return talDocs(b);
  smAuto(sess.talathi);const c=myTS(),me=sess.talathi;
  const A=apps,pend=A.filter(a=>a.st!=="d").length,done=A.filter(a=>a.st==="d").length;
@@ -911,7 +900,17 @@ window.talHub=()=>{const b=document.getElementById("talBox");if(!b)return;
    ${card("📁","पंचनामे",`नोंदवलेले पंचनामे — <b>${mr(P.length)}</b>. पंचनामे भरणे, अनुदान दर व एक्सेल शीट (सर्व नोंदी, शेतकरीनिहाय, पिकाच्या प्रकारानुसार).`,"पंचनामे उघडा","pn")}
    ${card("📁","तलाठी फोल्डर",`शेतकऱ्यांची पूर्वीची माहिती — <b>${mr(PV.rows.length)}</b> शेतकरी, <b>${mr(PV.files.length)}</b> फाईल्स; व इतर माहिती (GR, आदेश, फोटो, PDF).`,"फोल्डर उघडा","fold")}
    ${card("📁","माझी कागदपत्रे","कामाच्या प्रकारानुसार आपल्याकडील कागदपत्रे (GR, आदेश, नमुने, फोटो, PDF) जतन करा व भविष्यात लगेच शोधा.","कागदपत्रे उघडा","docs")}
-  </div>`;
+  </div>
+  <div class="card" style="margin:14px 0 0"><h3 style="margin:0 0 4px;font-size:19px"><span style="font-size:22px">🔑</span> शेतकऱ्याचा PIN रीसेट</h3>
+   <p style="margin:0 0 8px;font-size:15px;color:var(--mute)">शेतकरी PIN विसरला आणि त्याच्या अर्जात आधार कार्डचा फोटो नसेल, तर त्याचा मोबाईल नंबर टाकून PIN रीसेट करा. नंतर शेतकरी त्याच नंबरने लॉग इन करताना जो नवीन ४ अंकी PIN टाकेल तोच त्याचा PIN होईल. जुने अर्ज तसेच राहतात. <b>शेतकरी समोर असतानाच</b> हे करा.</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="prM" type="tel" inputmode="numeric" maxlength="20" placeholder="शेतकऱ्याचा मोबाईल नंबर" style="flex:1;min-width:190px"><button type="button" class="btn g" id="prB">PIN रीसेट करा</button></div>
+   <div id="prE" style="font-size:15px;margin-top:6px">${window._prMsg||""}</div></div>`;window._prMsg="";
+ {const pb=document.getElementById("prB");if(pb)pb.onclick=async()=>{const m=en(document.getElementById("prM").value),E=document.getElementById("prE");E.style.color="var(--r)";
+  if(!okMob(m))return E.textContent="योग्य १० अंकी मोबाईल नंबर टाका.";if(!fbOn())return E.textContent="सर्व्हरशी जोडणी नाही — पुन्हा लॉग इन करा.";
+  if(!confirm(`मोबाईल ${m} चा PIN रीसेट करायचा? शेतकऱ्याचा जुना PIN चालणार नाही.`))return;pb.disabled=true;window._hubBusy=1;let h;
+  try{const r=await FB.staffResetPin(m);h=r.err?`<span style="color:var(--r)">${esc(fbErr(r.err))}</span>`:`<span style="color:var(--g)">✓ मोबाईल ${esc(m)} चा PIN रीसेट झाला. आता शेतकऱ्याने त्याच नंबरने लॉग इन करून नवीन ४ अंकी PIN टाकावा.</span>`}
+  catch(x){h=`<span style="color:var(--r)">${esc(fbErr(x&&x.code||"net"))}</span>`}
+  window._hubBusy=0;const e2=document.getElementById("prE"),b2=document.getElementById("prB");if(e2)e2.innerHTML=h;else window._prMsg=h;if(b2)b2.disabled=false;const m2=document.getElementById("prM");if(m2)m2.value=""}}
  document.getElementById("thOut").onclick=()=>{sess.talathi=null;window._hubView="";talHub()};
  b.querySelectorAll("[data-hub]").forEach(x=>x.onclick=()=>{const k=x.dataset.hub;
   if(k==="docs"){window._hubView="docs";return talHub()}
@@ -954,7 +953,7 @@ function sajaHTML(){return `<details style="margin:6px 0 4px"><summary style="cu
  <div><label for="sm">मौजे (ठिकाण)</label><input id="sm" value="${esc(saja.mouje)}"></div>
  <div><label for="st">तालुका</label><input id="st" value="${esc(saja.ta)}"></div><div><label for="sd">जिल्हा</label><input id="sd" value="${esc(saja.ji)}"></div>
  <div><button class="btn o sm" style="margin-top:12px">जतन करा</button></div></form></details>`}
-function render(){refreshV();
+function render(){refreshV();window._dirty=0;
  document.querySelectorAll(".tab[data-r]").forEach(t=>t.classList.toggle("on",t.dataset.r===role));
  const me=sess[role];
  if(!me){box.innerHTML=loginHTML();return bindLogin()}
@@ -977,7 +976,7 @@ function render(){refreshV();
   box.querySelectorAll("[data-mp]").forEach(b=>b.onclick=async()=>{const r=oth[+b.dataset.mp],t=b.textContent;b.disabled=true;b.textContent="तयार होत आहे…";
    try{const blob=r.k==="tahsil"?await tPdfD(r.d):await gPdf(r.k,r.d);await saveFile(blob,`${r.title.replace(/\s+/g,"_")}_${r.d.nm.replace(/\s+/g,"_")}.pdf`)}catch(e){document.getElementById("mErr").textContent="PDF तयार झाली नाही. इंटरनेट चालू आहे का ते तपासा."}
    b.disabled=false;b.textContent=t});return}
- if(view&&view.k==="ver"){box.innerHTML=verifyHTML(view.a);bindWords();bindDecl(view.a);return bindVer(view.a)}
+ if(view&&view.k==="ver"){box.innerHTML=verifyHTML(view.a);bindWords();bindDecl(view.a);bindVer(view.a);return fbLoadDocs(view.a)}
  const mine=role==="farmer"?apps.filter(a=>a.by===me):apps;
  const pend=mine.filter(a=>a.st!=="d").length;
  const LIST=role==="farmer"?(mine.length?`<details class="card" style="margin:20px 0 6px;border:2px solid var(--p)"><summary style="cursor:pointer;font-weight:800;font-size:18px;list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-size:26px">📁</span>माझे अर्ज <span class="pill p" style="font-size:14px">एकूण ${mr(mine.length)}</span>${pend?`<span class="pill" style="font-size:14px;background:#fde68a;color:#7c2d12">प्रलंबित ${mr(pend)}</span>`:""}</summary><div style="margin-top:10px;overflow-x:auto">${rowsHTML(mine.slice().reverse(),false)}</div></details>`:""):
@@ -1006,15 +1005,7 @@ function render(){refreshV();
  box.querySelectorAll("[data-ok]").forEach(b=>b.onclick=()=>{view={k:"ver",a:apps.find(a=>a.no===b.dataset.ok)};render()});
 }
 const okMob=m=>/^[6-9]\d{9}$/.test(en(m));
-function bindLogin(){
- document.getElementById("fLogin").onsubmit=e=>{e.preventDefault();
-  const m=en(document.getElementById("mob").value),er=document.getElementById("lErr");
-  if(!okMob(m)){er.textContent="कृपया योग्य १० अंकी मोबाईल नंबर टाका.";return}
-  if(!OTP_ON){sess[role]=m;otp=null;otpMob="";render();return}
-  if(!otp||m!==otpMob){otpMob=m;otp=String(Math.floor(100000+Math.random()*900000));render();document.getElementById("otp").focus();return}
-  if(en(document.getElementById("otp").value)!==otp){er.textContent="OTP चुकीचा आहे. पुन्हा तपासा.";return}
-  sess[role]=m;otp=null;otpMob="";render()};
-}
+function bindLogin(){fbBindLogin("lg",role==="farmer"?"farmer":"staff")}
 function bindForm(){if(!document.getElementById("fApp"))return;
  const v=document.getElementById("v"),vo=document.getElementById("vOther");
  v.onchange=()=>{vo.hidden=v.value!==VILLAGES[VILLAGES.length-1]};
@@ -1072,21 +1063,24 @@ function bindForm(){if(!document.getElementById("fApp"))return;
   if(!inc[2].amt)return er.textContent=`सन ${inc[2].y} चे उत्पन्न टाका.`;
   if(!isOther()&&+inc[2].amt<F.min)return er.textContent=`चालू वर्षाचे (सन ${inc[2].y}) उत्पन्न किमान ${rs(F.min)} असावे.`;
   if(!document.getElementById("dec").checked)return er.textContent="स्वयंघोषणेवर खूण करा.";
-  const AN=nextAppNo(),no=`${AN.an}/${AN.ay}`;
-  apps.push({no,v:vil,nm:g("nm"),fid:g("fid"),gat:g("gat"),rc:g("rc"),rct:g("rct"),fm:en(g("fm")),fam:g("fam"),land:g("land"),inc,mode:readMode(),by:role==="farmer"?sess.farmer:en(g("fm")),st:"p",ad:stamp(),sg:FSG,an:AN.an,ay:AN.ay});
-  const dOk=window.saveDocs?saveDocs(no,FD):true;
-  if(isOther()){const a=apps[apps.length-1],d=new Date(),p2=x=>String(x).padStart(2,"0");
-   Object.assign(a,{st:"d",...nextJawak(),other:true,saja:{...saja},sign:SG.img||"",useSign:false,cert:0,dt:mr(`${p2(d.getDate())}/${p2(d.getMonth()+1)}/${d.getFullYear()}`)});save();view={k:"see",a};render();return}
-  if(role==="farmer"&&SG.img&&SG.auto===1){const a=apps[apps.length-1],d=new Date(),p2=x=>String(x).padStart(2,"0");
-   Object.assign(a,{st:"d",...nextJawak(),inst:1,sign:SG.img,cert:1,certAt:stamp(),saja:{...saja},dt:mr(`${p2(d.getDate())}/${p2(d.getMonth()+1)}/${d.getFullYear()}`)});save();view={k:"see",a};render();
-   box.insertAdjacentHTML("afterbegin",`<div class="ok noprint">तुमचा उत्पन्नाचा दाखला तयार आहे — अर्ज क्रमांक <b>${a.no}</b>. खालील बटणाने PDF डाऊनलोड करा.</div>`);return}
-  save();render();
-  document.getElementById("msg").innerHTML=`<div class="ok">अर्ज क्रमांक <b>${no}</b> नोंदवला. तलाठी भाऊसाहेबांच्या पडताळणीनंतर दाखला येथेच मिळेल.${dOk?"":"<br><b>कागदपत्रे जतन झाली नाहीत (मोबाइलमध्ये जागा कमी) — ती तलाठी कार्यालयात प्रत्यक्ष द्या.</b>"}</div>`};
+  if(!fbOn())return er.textContent="सर्व्हरशी जोडणी नाही — इंटरनेट तपासा व पुन्हा लॉग इन करा.";
+  const rec={v:vil,nm:g("nm"),fid:g("fid"),gat:g("gat"),rc:g("rc"),rct:g("rct"),fm:en(g("fm")),fam:g("fam"),land:g("land"),inc,mode:readMode(),by:role==="farmer"?sess.farmer:en(g("fm")),st:"p",ad:stamp(),sg:FSG,ay:jawakYear()};rec.mob=rec.by;
+  const B=document.querySelector("#fApp > button.btn.g"),bt=B.textContent,oth=isOther();B.disabled=true;er.textContent="";
+  (async()=>{try{let f4="";
+   if(role==="farmer"){const im=[0,1].flatMap(k=>FD[k]&&FD[k].items?FD[k].items.filter(x=>x.jpg).map(x=>x.jpg):[]);
+    if(im.length){B.textContent="आधार क्रमांक वाचत आहे… (३०–४० सेकंद)";const ad=await aadhaarRead(im);if(ad){rec.aadhaar4=ad.slice(-4);f4=ad.slice(0,4)}}}
+   if(oth){const d=new Date(),p2=x=>String(x).padStart(2,"0");Object.assign(rec,{st:"d",...nextJawak(),other:true,saja:{...saja},sign:SG.img||"",useSign:false,cert:0,dt:mr(`${p2(d.getDate())}/${p2(d.getMonth()+1)}/${d.getFullYear()}`)})}
+   B.textContent="अर्ज पाठवत आहे…";const r=await FB.createApp(rec);
+   const L=window.flatDocs?flatDocs(FD):[];let dOk=true;
+   if(L.length){B.textContent="कागदपत्रे पाठवत आहे…";dOk=await FB.addDocs(r.id,rec.mob,r.no,L.map(x=>({i:x.i,m:x.m||0,img:x.jpg||"",pdf:x.pdf?b64ab(x.pdf):""})))}
+   if(f4){try{await FB.setPinKey(rec.mob,f4)}catch(x){}}
+   if(oth){view={k:"see",a:apps.find(y=>y._id===r.id)||{...rec,_id:r.id,no:r.no,an:r.an}};render();return}
+   render();document.getElementById("msg").innerHTML=`<div class="ok">अर्ज क्रमांक <b>${esc(r.no)}</b> नोंदवला. तलाठी भाऊसाहेबांच्या पडताळणीनंतर दाखला येथेच मिळेल.${rec.aadhaar4?`<br>आधार क्रमांक : XXXX-XXXX-${esc(rec.aadhaar4)}`:""}${dOk?"":"<br><b>काही कागदपत्रे सर्व्हरवर पोहोचली नाहीत — ती तलाठी कार्यालयात प्रत्यक्ष द्या.</b>"}</div>`}
+  catch(x){console.error(x);B.disabled=false;B.textContent=bt;er.textContent="अर्ज सर्व्हरवर पोहोचला नाही — "+fbErr(x&&x.code||"net")}})()};
 }
 function bindVer(a){
  document.getElementById("back").onclick=()=>{view=null;render()};
- box.querySelectorAll("[data-dpdf]").forEach(b=>b.onclick=async()=>{const x=loadDocs(a.no)[+b.dataset.dpdf];if(!x||!x.pdf)return;
-  try{const bin=atob(x.pdf),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);await saveFile(new Blob([u],{type:"application/pdf"}),`कागदपत्र_${fnNo(a.no)}_${+x.i+1}.pdf`)}catch(e){}});
+ bindDpdf(a);
  document.getElementById("fVer").onsubmit=e=>{e.preventDefault();
   const inc=readInc(),fam=document.getElementById("fam").value.trim(),land=document.getElementById("land").value.trim();
   if(!inc[2].amt||!fam){document.getElementById("vErr").textContent="कुटुंब व चालू वर्षाचे उत्पन्न आवश्यक आहे.";return}
@@ -1280,7 +1274,7 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
  window.docsHTML=(list,note)=>{let gn=0,lastG="";const NO=list.map(x=>{const o=typeof x==="string"?{t:x}:x;if(o.g){if(o.g!==lastG){gn++;lastG=o.g}}else{gn++;lastG=""}return gn});return `<div>${list.map((x,i)=>{const o=typeof x==="string"?{t:x}:x;const gh=o.g&&(i===0||(typeof list[i-1]==="string"||list[i-1].g!==o.g))?`<div class="dgh" style="font-weight:700;padding:10px 0 0">${mr(NO[i])}. ${o.g} <small style="font-weight:400;color:var(--mute)">(दोन्ही बाजू)</small></div>`:"";
   const up=`<span class="ups" data-ups="${i}" ${o.opt?"hidden":""}><label class="btn o sm"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="margin-right:4px"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg>कॅमेरा<input type="file" accept="image/*" capture="environment" data-di="${i}" data-add="1" hidden></label><span class="or2">किंवा</span><label class="btn o sm">अपलोड करा<input type="file" accept="image/*,application/pdf" multiple data-di="${i}" hidden></label><button type="button" class="btn o sm" data-clr="${i}" hidden>काढा</button></span>`;
   return gh+`<div class="drow"${o.g?' style="padding-left:18px"':""}><span class="dn">${o.g?"↳ "+o.s:mr(NO[i])+". "+o.t}</span><span class="ds" data-ds="${i}" data-g="${o.g?esc(o.g):""}"></span>${o.imp?`<button type="button" class="btn g sm" data-imp="${i}">तलाठी उत्पन्न अहवाल कन्फर्म करा</button>`:o.opt?`<span class="avl"><button type="button" class="btn o sm" data-av="1" data-i="${i}">उपलब्ध आहे</button><button type="button" class="btn o sm" data-av="0" data-i="${i}">उपलब्ध नाही</button></span>${up}`:up}</div>`}).join("")}</div><p style="font-size:14px;color:var(--mute);margin:8px 0 0">${note||"“कॅमेरा” दाबून थेट फोटो काढा किंवा फोटो (JPG/PNG) / PDF अपलोड करा. एका कागदपत्राचे अनेक पान / फाईल्स देता येतात. कागदपत्रे मूळ रंगातच राहतात व अर्जाच्या PDF मध्ये पुढील पानांवर जोडली जातात."}</p>`};
- const b64=ab=>{let s="";const u=new Uint8Array(ab);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+ const b64=ab=>{let s="";const u=new Uint8Array(ab);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};window.b64ab=b64;
  window.saveDocs=(no,st)=>{const ks=Object.keys(st);if(!ks.length)return true;try{localStorage.setItem("tb-docs-"+no,JSON.stringify(flatDocs(st).map(x=>({i:x.i,jpg:x.jpg||"",pdf:x.pdf?b64(x.pdf):"",...(x.m?{m:x.m}:{})}))));return true}catch(e){return false}};
  window.loadDocs=no=>{try{return JSON.parse(localStorage.getItem("tb-docs-"+no)||"[]")}catch(e){return[]}};
  window.FDOCS=[{t:"आधार कार्ड — पुढील बाजू",g:"आधार कार्ड",s:"पुढील बाजू"},{t:"आधार कार्ड — मागील बाजू",g:"आधार कार्ड",s:"मागील बाजू"},{t:"रेशन कार्ड — पुढील बाजू",g:"रेशन कार्ड",s:"पुढील बाजू"},{t:"रेशन कार्ड — मागील बाजू",g:"रेशन कार्ड",s:"मागील बाजू"}];
@@ -1342,9 +1336,10 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
   const x=document.getElementById("smX");if(x)x.onclick=()=>{if(!confirm("सर्व सजा व गावांची अपलोड केलेली माहिती काढायची?"))return;SM=[];saveSM();admRender()}};
  /* ===== ॲडमिन लॉगिन (तहसीलदार) ===== */
  window.admRender=()=>{const b=document.getElementById("admBox");if(!b)return;{const mb=document.getElementById("mstBox");if(mb)mb.innerHTML=""}
+  if(!sess.admin&&FBU&&FBU.kind==="staff"&&["admin","master"].includes(FBU.role)){window._fbSync=1;sess.admin=FBU.mob;window._fbSync=0}
   if(!sess.admin){b.innerHTML=`<div class="card"><p style="margin:0 0 8px;color:var(--mute)">तहसीलदार साहेबांसाठी — गावनिहाय पंचनाम्याची माहिती, तलाठी सजा व गावांची माहिती व इतर फोल्डर येथे पाहता येतात.</p>
-    <form id="admL" novalidate><label for="admM" style="margin-top:0">मोबाईल नंबर</label><input id="admM" type="tel" inputmode="numeric" maxlength="20" value="${esc(TEST_MOB)}"><div class="err" id="admE"></div><button class="btn g" style="width:100%">लॉग इन करा</button></form></div>`;
-   document.getElementById("admL").onsubmit=e=>{e.preventDefault();const m=en(document.getElementById("admM").value);if(!okMob(m))return document.getElementById("admE").textContent="कृपया योग्य १० अंकी मोबाईल नंबर टाका.";sess.admin=m;admRender()};return}
+    ${fbGateHTML("adm","तहसीलदार (ॲडमिन)")}</div>`;
+   fbGateBind("adm",r=>{if(["admin","master"].includes(r.role)){sess.admin=r.mob;admRender()}else{admRender()}});return}
   const who=`<div class="who"><span>लॉग इन : ॲडमिन — ${esc(sess.admin)}</span><button class="btn o sm" id="admOut">लॉग आउट</button></div>`;
   const av=window._admView||"";
   let P=[];try{P=JSON.parse(localStorage.getItem("tb-panchname-v1")||"[]")}catch(e){}
@@ -1796,9 +1791,8 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
  const none=t=>`<p style="color:var(--mute);margin:0">${t}</p>`;
  window.mcRender=()=>{const b=document.getElementById("mcBox");if(!b)return;
   if(!sess.farmer){b.innerHTML=`<div class="card"><p style="margin:0 0 8px;color:var(--mute)">आपले दाखले पाहण्यासाठी अर्ज करताना दिलेल्या मोबाईल नंबरने लॉग इन करा.</p>
-    <form id="mcL" novalidate><label for="mcM" style="margin-top:0">मोबाईल नंबर</label><input id="mcM" type="tel" inputmode="numeric" maxlength="20" value="${esc(TEST_MOB)}"><div class="err" id="mcE"></div><button class="btn g" style="width:100%">लॉग इन करा</button></form></div>`;
-   document.getElementById("mcL").onsubmit=e=>{e.preventDefault();const m=en(document.getElementById("mcM").value);if(!okMob(m))return document.getElementById("mcE").textContent="कृपया योग्य १० अंकी मोबाईल नंबर टाका.";
-    if(OTP_ON){role="farmer";location.hash="income";return}sess.farmer=m;mcRender()};return}
+    ${fbLoginHTML("farmer","mc")}</div>`;
+   fbBindLogin("mc","farmer",()=>mcRender());return}
   const me=sess.farmer,A=apps.filter(a=>a.by===me),D=A.filter(a=>a.st==="d"),P=A.filter(a=>a.st!=="d"),O=myOth(me);
   const tah=O.filter(r=>r.k==="tahsil"),ncl=O.filter(r=>r.k==="ncl"),rah=O.filter(r=>r.k==="rahiwasi");
   const incHTML=(D.length?`<div class="scroll"><table class="stack"><thead><tr><th>अर्ज क्र.</th><th>नाव</th><th>गाव</th><th>कालावधी</th><th>स्थिती</th><th></th></tr></thead><tbody>${D.slice().reverse().map(a=>`<tr><td>${esc(mr(a.no))}</td><td>${esc(a.nm)}</td><td>${esc(a.v)}</td><td>${a.mode===3?"३ वर्षे":"१ वर्ष"}</td><td>${isCert(a)?`<span style="color:var(--g);font-weight:700">✅ डिजिटल सहीने प्रमाणित</span>`:"✅ मंजूर"}</td><td><button type="button" class="btn g sm" data-mcs="${esc(a.no)}">दाखला पहा / PDF</button></td></tr>`).join("")}</tbody></table></div>`:none("अजून एकही उत्पन्नाचा दाखला मिळालेला नाही."))
@@ -2134,13 +2128,10 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
  const tile=(ic,t,n)=>`<div class="card" style="margin:0;text-align:center"><div style="font-size:26px">${ic}</div><div style="font-size:28px;font-weight:800;color:var(--p)">${mr(n)}</div><div style="font-size:14px;color:var(--mute)">${t}</div></div>`;
  const st=(on,who)=>on?`<span style="color:var(--g);font-weight:700">✅ चालू (${esc(on)})</span>`:`<span style="color:var(--mute)">— बंद</span>`;
  window.mstRender=()=>{const b=document.getElementById("mstBox");if(!b)return;const reg=getM();
+  if(!sess.mst&&FBU&&FBU.kind==="staff"&&FBU.role==="master"){window._fbSync=1;sess.mst=FBU.mob;window._fbSync=0}
   if(!sess.mst){b.innerHTML=`<div class="card"><p style="margin:0 0 8px;color:var(--mute)">मास्टर लॉगिनमधून ॲडमिन, तलाठी व शेतकरी — सर्व लॉगिन, सर्व फोल्डर व सर्व माहिती एकाच ठिकाणी पाहता येते.</p>
-    ${reg?`<p class="note" style="font-size:14px;margin:0 0 6px">या उपकरणावर मास्टर नंबर नोंदलेला आहे (शेवटचे ४ अंक: <b>${esc(reg.slice(-4))}</b>). फक्त त्याच नंबरने लॉग इन होईल.</p>`:`<p class="note" style="font-size:14px;margin:0 0 6px">पहिल्यांदा लॉग इन करणारा मोबाईल नंबर <b>मास्टर नंबर</b> म्हणून नोंदला जाईल. नंतर फक्त त्याच नंबरने मास्टर लॉगिन उघडेल.</p>`}
-    <form id="mstL" novalidate><label for="mstM" style="margin-top:0">मोबाईल नंबर</label><input id="mstM" type="tel" inputmode="numeric" maxlength="20" value="${esc(TEST_MOB)}"><div class="err" id="mstE"></div><button class="btn g" style="width:100%">लॉग इन करा</button></form></div>`;
-   document.getElementById("mstL").onsubmit=e=>{e.preventDefault();const m=en(document.getElementById("mstM").value),E=document.getElementById("mstE");
-    if(!okMob(m))return E.textContent="कृपया योग्य १० अंकी मोबाईल नंबर टाका.";
-    if(reg&&reg!==m)return E.textContent="हा नंबर मास्टर म्हणून नोंदलेला नाही.";
-    if(!reg)setM(m);sess.mst=m;mstRender()};return}
+    ${fbGateHTML("mst","मास्टर")}</div>`;
+   fbGateBind("mst",r=>{if(r.role==="master")sess.mst=r.mob;mstRender()});return}
   const me=sess.mst;{const ab=document.getElementById("admBox");if(ab)ab.innerHTML=""}
   b.innerHTML=`<div class="who"><span>लॉग इन : मास्टर — ${esc(me)}</span><button class="btn o sm" id="mstOut">लॉग आउट</button></div>
    ${window.subFoldHTML?subFoldHTML():""}
@@ -2519,16 +2510,8 @@ function route(){const h=location.hash.slice(1),p=PAGES.includes(h)?h:"home";if(
    document.querySelectorAll("#pnTal [data-xk]").forEach(x=>x.onclick=async()=>{x.disabled=true;const ok=await pnExcel(x.dataset.xk);x.disabled=false;document.getElementById("pnXlE2").textContent=ok?"":"एक्सेल डाउनलोड झाली नाही. इंटरनेट चालू आहे का ते तपासा."});bindFolders();prevHint();return}
   prevHint();
   b.innerHTML=`<p style="font-size:15px;color:var(--mute);margin:0 0 6px">एक्सेल शीट फक्त तलाठी भाऊसाहेबांनाच डाउनलोड करता येते.</p>
-   <form id="pnL" novalidate><label for="pnLm" style="margin-top:0">मोबाईल नंबर</label><input id="pnLm" type="tel" inputmode="numeric" maxlength="20" placeholder="१० अंकी मोबाईल नंबर" value="${esc(pMob||TEST_MOB)}">
-   <div ${pOtp?"":"hidden"}><label for="pnLo">OTP <small>(मोबाईलवर आलेला ६ अंकी कोड)</small></label><input id="pnLo" inputmode="numeric" maxlength="6" autocomplete="one-time-code">
-   <div class="note">नमुना आवृत्ती : SMS पाठवण्याची सोय अजून जोडलेली नाही, म्हणून OTP येथेच दाखवला आहे — <b>${pOtp||""}</b></div></div>
-   <div class="err" id="pnLe"></div><button class="btn g" style="width:100%">${pOtp||!OTP_ON?"लॉग इन करा":"OTP पाठवा"}</button></form>`;
-  document.getElementById("pnL").onsubmit=e=>{e.preventDefault();const m=en(document.getElementById("pnLm").value),er=document.getElementById("pnLe");
-   if(!okMob(m)){er.textContent="कृपया योग्य १० अंकी मोबाईल नंबर टाका.";return}
-   if(!OTP_ON){sess.talathi=m;pOtp=null;pMob="";list();return}
-   if(!pOtp||m!==pMob){pMob=m;pOtp=String(Math.floor(100000+Math.random()*900000));talBox();return}
-   if(en(document.getElementById("pnLo").value)!==pOtp){er.textContent="OTP चुकीचा आहे. पुन्हा तपासा.";return}
-   sess.talathi=m;pOtp=null;pMob="";list()}}
+   ${fbLoginHTML("staff","pnT")}`;
+  fbBindLogin("pnT","staff",()=>list())}
  window.pnTalBox=talBox;
  const tb=document.getElementById("pnTalBtn"),tc=document.getElementById("pnTalCard");
  const tbTxt=()=>{tb.textContent=(tc.hidden?"":"✕ ")+(sess.talathi?"तलाठी लॉग इन ✓":"तलाठी लॉग इन")};
@@ -2537,6 +2520,111 @@ function route(){const h=location.hash.slice(1),p=PAGES.includes(h)?h:"home";if(
  const _list=list;list=function(){_list();talBox()};
  clr();list();
 }
+/* ===== Firebase : लॉगिन व अर्ज सर्व्हरवर ===== */
+var FBU=null,fbUnsub=null,SYNC={},RDOCS={};
+function fbOn(){return !!(window.FB&&FBU)}
+const canon=v=>Array.isArray(v)?"["+v.map(canon).join(",")+"]":v&&typeof v==="object"?"{"+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+":"+canon(v[k])).join(",")+"}":JSON.stringify(v===undefined?null:v);
+function fbToast(t){let el=document.getElementById("fbToast");if(!el){el=document.createElement("div");el.id="fbToast";el.setAttribute("role","alert");el.style.cssText="position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:999;max-width:92vw;background:#7f1d1d;color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;box-shadow:0 4px 18px rgba(0,0,0,.25)";document.body.appendChild(el)}
+ el.textContent=t;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,7000)}
+function fbErr(c){return({pin:"PIN चुकीचा आहे. पुन्हा तपासा.",pw:"मोबाईल नंबर किंवा पासवर्ड चुकीचा आहे.",exists:"या मोबाईल नंबरची तलाठी नोंदणी आधीच झाली आहे — लॉग इन करा.",nouser:"या मोबाईल नंबरची नोंदणी झालेली नाही.",
+ a4:"आधारचे अंक जुळले नाहीत, किंवा या नंबरच्या अर्जात आधार कार्डचा फोटो नाही. तलाठी कार्यालयातून PIN रीसेट करून घ्या.",
+ "auth/too-many-requests":"अनेक वेळा चुकीचा प्रयत्न झाला. १५–२० मिनिटांनी पुन्हा प्रयत्न करा.","auth/network-request-failed":"इंटरनेट जोडणी नाही. इंटरनेट तपासा.",
+ "auth/operation-not-allowed":"Firebase मध्ये Email/Password लॉगिन चालू केलेले नाही (Authentication → Sign-in method).","auth/unauthorized-domain":"ही वेबसाईट Firebase च्या Authorized domains मध्ये जोडलेली नाही.",
+ "permission-denied":"सर्व्हरने परवानगी नाकारली (Firestore Rules तपासा).",unavailable:"सर्व्हरशी जोडणी झाली नाही. इंटरनेट तपासा.",net:"सर्व्हरशी जोडणी झाली नाही. पुन्हा प्रयत्न करा."})[c]||"काहीतरी चुकले ("+c+"). पुन्हा प्रयत्न करा."}
+/* लॉगिन फॉर्म — शेतकरी (मोबाईल + ४ अंकी PIN) / कर्मचारी (मोबाईल + पासवर्ड) */
+function fbLoginHTML(kind,p){const F=kind==="farmer",pinA=F?'inputmode="numeric" maxlength="4" pattern="[0-9]*"':'minlength="6"';
+ return `<form id="${p}F" novalidate>
+  <label for="${p}M" style="margin-top:0">मोबाईल नंबर</label><input id="${p}M" type="tel" inputmode="numeric" maxlength="20" placeholder="१० अंकी मोबाईल नंबर" value="${esc(TEST_MOB)}" autocomplete="username">
+  ${F?"":`<div id="${p}Nm" hidden><label for="${p}N">पूर्ण नाव</label><input id="${p}N" autocomplete="name" placeholder="उदा. रामेश्वर भागवत गोरे"></div>`}
+  <label for="${p}P">${F?"४ अंकी PIN":"पासवर्ड <small>(किमान ६ अक्षरे)</small>"}</label><input id="${p}P" type="password" ${pinA} autocomplete="current-password">
+  <div id="${p}C" hidden><label for="${p}P2">${F?"तोच PIN पुन्हा टाका":"पासवर्ड पुन्हा टाका"}</label><input id="${p}P2" type="password" ${pinA} autocomplete="new-password"></div>
+  <div class="note" id="${p}I" hidden style="font-size:15px;margin:10px 0 0"></div>
+  <div class="err" id="${p}E"></div>
+  <button class="btn g" style="width:100%" id="${p}B">लॉग इन करा</button>
+  <p style="margin:12px 0 0;font-size:15px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">${F?`<a href="#" id="${p}Fg">PIN विसरलात?</a><span style="color:var(--mute)">पहिल्यांदा? मोबाईल नंबर व स्वतःचा नवीन ४ अंकी PIN टाका.</span>`:`<a href="#" id="${p}Rg">नवीन तलाठी नोंदणी</a>`}</p>
+ </form>${F?`<form id="${p}R" novalidate hidden>
+  <h4 style="margin:0 0 4px">PIN विसरलात?</h4>
+  <p style="font-size:15px;color:var(--mute);margin:0 0 6px">अर्जासोबत आधार कार्डचा फोटो दिला असेल तर आधारचे <b>पहिले ४ अंक</b> टाकून स्वतः नवीन PIN ठेवा. आधारचा फोटो दिलेला नसेल तर तलाठी कार्यालयातून PIN रीसेट करून घ्या.</p>
+  <label for="${p}RM">मोबाईल नंबर</label><input id="${p}RM" type="tel" inputmode="numeric" maxlength="20">
+  <label for="${p}RA">आधार क्रमांकाचे पहिले ४ अंक</label><input id="${p}RA" inputmode="numeric" maxlength="4" pattern="[0-9]*" autocomplete="off">
+  <div class="row"><div><label for="${p}RP">नवीन ४ अंकी PIN</label><input id="${p}RP" type="password" ${pinA} autocomplete="new-password"></div>
+  <div><label for="${p}RP2">नवीन PIN पुन्हा</label><input id="${p}RP2" type="password" ${pinA} autocomplete="new-password"></div></div>
+  <div class="err" id="${p}RE"></div><button class="btn g" style="width:100%" id="${p}RB">नवीन PIN ठेवा</button>
+  <p style="margin:12px 0 0;font-size:15px"><a href="#" id="${p}Bk">← लॉग इनकडे परत</a></p></form>`:""}`}
+function fbBindLogin(p,kind,done){const $=id=>document.getElementById(p+id),F=kind==="farmer",f=$("F");if(!f)return;let mode="in";
+ const setMode=m=>{mode=m;$("C").hidden=m!=="new";if(!F)$("Nm").hidden=m!=="new";$("B").textContent=m==="new"?(F?"नोंदणी करा":"तलाठी नोंदणी करा"):"लॉग इन करा";
+  const rg=$("Rg");if(rg)rg.textContent=m==="new"?"आधीच नोंदणी केली आहे? लॉग इन करा":"नवीन तलाठी नोंदणी";$("E").textContent="";if(m!=="new")$("I").hidden=true};
+ const ready=E=>{if(window.FB)return true;E.textContent=window.FB_FAIL?"सर्व्हरशी जोडणी झाली नाही. इंटरनेट चालू करून पान पुन्हा उघडा.":"थोडे थांबा — सर्व्हरशी जोडणी होत आहे… पुन्हा दाबा.";return false};
+ f.onsubmit=async e=>{e.preventDefault();const E=$("E"),I=$("I"),B=$("B"),m=en($("M").value),pw=F?en($("P").value):$("P").value;E.textContent="";
+  if(!okMob(m))return E.textContent="कृपया योग्य १० अंकी मोबाईल नंबर टाका.";
+  if(F&&!/^\d{4}$/.test(pw))return E.textContent="PIN ४ अंकी असावा.";
+  if(!F&&pw.length<6)return E.textContent="पासवर्ड किमान ६ अक्षरी असावा.";
+  if(mode==="new"){const p2=F?en($("P2").value):$("P2").value;if(p2!==pw)return E.textContent=F?"दोन्ही PIN सारखे नाहीत.":"दोन्ही पासवर्ड सारखे नाहीत.";if(!F&&!norm($("N").value))return E.textContent="पूर्ण नाव लिहा."}
+  if(!ready(E))return;const t=B.textContent;B.disabled=true;B.textContent="थांबा…";
+  try{const r=F?await FB.farmerLogin(m,pw,mode==="new"):mode==="new"?await FB.staffRegister(m,pw,norm($("N").value)):await FB.staffLogin(m,pw);
+   B.disabled=false;B.textContent=t;
+   if(r.need==="new"){setMode("new");I.hidden=false;I.innerHTML="हा मोबाईल नंबर नवीन आहे. <b>नोंदणीसाठी</b> तोच PIN खालील बॉक्समध्ये पुन्हा टाका आणि “नोंदणी करा” दाबा. हा PIN लक्षात ठेवा.";$("P2").focus();return}
+   if(r.err)return E.textContent=fbErr(r.err);
+   done&&done(r)}catch(x){B.disabled=false;B.textContent=t;E.textContent=fbErr(x&&x.code||"net")}};
+ const rg=$("Rg");if(rg)rg.onclick=e=>{e.preventDefault();setMode(mode==="new"?"in":"new")};
+ if(!F)return;
+ const R=$("R");$("Fg").onclick=e=>{e.preventDefault();f.hidden=true;R.hidden=false;$("RM").value=$("M").value;$("RA").focus()};
+ $("Bk").onclick=e=>{e.preventDefault();R.hidden=true;f.hidden=false};
+ R.onsubmit=async e=>{e.preventDefault();const E=$("RE"),B=$("RB"),m=en($("RM").value),a4=en($("RA").value),pw=en($("RP").value);E.textContent="";
+  if(!okMob(m))return E.textContent="कृपया योग्य १० अंकी मोबाईल नंबर टाका.";
+  if(!/^[2-9]\d{3}$/.test(a4))return E.textContent="आधार क्रमांकाचे पहिले ४ अंक टाका (आधार क्रमांक २ ते ९ ने सुरू होतो).";
+  if(!/^\d{4}$/.test(pw))return E.textContent="नवीन PIN ४ अंकी असावा.";
+  if(en($("RP2").value)!==pw)return E.textContent="दोन्ही PIN सारखे नाहीत.";
+  if(!ready(E))return;const t=B.textContent;B.disabled=true;B.textContent="थांबा…";
+  try{const r=await FB.farmerReset(m,a4,pw);B.disabled=false;B.textContent=t;if(r.err)return E.textContent=fbErr(r.err);done&&done(r)}
+  catch(x){B.disabled=false;B.textContent=t;E.textContent=fbErr(x&&x.code||"net")}}}
+/* ॲडमिन / मास्टर पान : योग्य भूमिका असलेल्या कर्मचाऱ्यालाच प्रवेश */
+function fbGateHTML(p,label){if(FBU&&FBU.kind==="farmer")return `<p class="note" style="font-size:15px">आपण शेतकरी म्हणून लॉग इन आहात. ${label} लॉगिनसाठी आधी लॉग आउट करा.</p><button type="button" class="btn o" id="${p}GOut">लॉग आउट</button>`;
+ if(FBU&&FBU.kind==="staff")return `<p class="note" style="font-size:15px">आपण तलाठी म्हणून लॉग इन आहात (मोबाईल ${esc(FBU.mob)}). या खात्याला <b>${label}</b> परवानगी नाही. परवानगी Firebase मधून master देऊ शकतात.</p><button type="button" class="btn o" id="${p}GOut">लॉग आउट करून दुसऱ्या नंबरने लॉग इन करा</button>`;
+ return fbLoginHTML("staff",p)}
+function fbGateBind(p,done){const o=document.getElementById(p+"GOut");if(o)o.onclick=()=>{window.FB&&FB.out()};fbBindLogin(p,"staff",done)}
+/* लॉग आउट दाबल्यावर Firebase मधूनही बाहेर */
+window.fbLocalOut=k=>{if(window._fbSync||!FBU||!window.FB)return;if(!["farmer","talathi","admin","mst"].includes(k))return;if((FBU.kind==="farmer")===(k==="farmer"))FB.out()};
+/* लॉगिन बदलल्यावर */
+window.fbAuth=fb=>{const u=fb&&fb.user;FBU=u?{kind:fb.kind,mob:fb.mob,role:fb.role}:null;
+ window._fbSync=1;try{
+  if(!FBU){["farmer","talathi","admin","mst"].forEach(k=>{if(sess[k])sess[k]=null})}
+  else if(FBU.kind==="farmer"){["talathi","admin","mst"].forEach(k=>{if(sess[k])sess[k]=null});if(sess.farmer!==FBU.mob)sess.farmer=FBU.mob;role="farmer"}
+  else{if(sess.farmer)sess.farmer=null;if(sess.talathi!==FBU.mob)sess.talathi=FBU.mob;const ad=["admin","master"].includes(FBU.role);
+   if(sess.admin)sess.admin=ad?FBU.mob:null;if(sess.mst)sess.mst=FBU.role==="master"?FBU.mob:null;role="talathi"}}finally{window._fbSync=0}
+ if(fbUnsub){try{fbUnsub()}catch(e){}fbUnsub=null}
+ apps.splice(0);Object.keys(SYNC).forEach(k=>delete SYNC[k]);Object.keys(RDOCS).forEach(k=>delete RDOCS[k]);view=null;
+ if(FBU)fbUnsub=FB.watchApps(list=>{
+   apps.splice(0,apps.length,...list.map(x=>{SYNC[x.id]=canon(x.data);return{...x.data,_id:x.id}}).sort((a,b)=>String(a.ay||"").localeCompare(String(b.ay||""))||(+a.an||0)-(+b.an||0)));
+   if(view&&view.a&&view.a._id){const n=apps.find(y=>y._id===view.a._id);if(n)view.a=n}
+   fbRefresh(false)},e=>{console.error(e);fbToast("अर्जांची यादी सर्व्हरवरून आली नाही: "+fbErr(e&&e.code||"net"))});
+ fbRefresh(true)};
+window._dirty=0;box.addEventListener("input",()=>window._dirty=1);
+function fbRefresh(force){const pg=(location.hash||"#home").slice(1),call=f=>{try{typeof window[f]==="function"&&window[f]()}catch(e){console.error(e)}};
+ if(force||!window._dirty)render();else if(pg==="income"&&!document.getElementById("fbNew")){box.insertAdjacentHTML("afterbegin",`<div class="note noprint" id="fbNew" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">सर्व्हरवर नवीन माहिती आली आहे. <button type="button" class="btn o sm" id="fbNewB">यादी ताजी करा</button></div>`);document.getElementById("fbNewB").onclick=()=>render()}
+ {const pm=document.getElementById("prM");if(force||!(window._hubBusy||(pm&&pm.value)))call("talHub")}call("mcRender");if(force){call("admRender");call("mstRender");call("pnTalBox")}}
+/* तलाठी / ॲडमिनने केलेले बदल सर्व्हरवर */
+function fbPush(){if(!FBU||FBU.kind!=="staff")return;apps.forEach(a=>{if(!a._id)return;const{_id,...dd}=a,c=canon(dd);if(SYNC[_id]===c)return;SYNC[_id]=c;
+ FB.saveApp(_id,dd).catch(e=>{delete SYNC[_id];fbToast("बदल सर्व्हरवर जतन झाला नाही: "+fbErr(e&&e.code||"net"))})})}
+/* पडताळणीच्या वेळी कागदपत्रे सर्व्हरवरून आणणे */
+function bindDpdf(a){box.querySelectorAll("[data-dpdf]").forEach(b=>b.onclick=async()=>{const x=loadDocs(a.no)[+b.dataset.dpdf];if(!x||!x.pdf)return;
+ try{const bin=atob(x.pdf),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);await saveFile(new Blob([u],{type:"application/pdf"}),`कागदपत्र_${fnNo(a.no)}_${+x.i+1}.pdf`)}catch(e){}})}
+function fbLoadDocs(a){if(!fbOn()||!a||!a._id)return;const k=a.no,show=()=>{const el=document.getElementById("docsV");if(el&&view&&view.a&&view.a.no===k){el.innerHTML=docsView(k);bindDpdf(a)}};
+ if(RDOCS[k]!==undefined){if(RDOCS[k])show();return}
+ RDOCS[k]=null;const el=document.getElementById("docsV");if(el)el.innerHTML=`<p style="font-size:15px;color:var(--mute)">कागदपत्रे सर्व्हरवरून येत आहेत…</p>`;
+ FB.getDocs(a._id).then(L=>{RDOCS[k]=L.map(x=>({i:x.i,jpg:x.img||"",pdf:x.pdf||"",...(x.m?{m:x.m}:{})}));show()})
+  .catch(e=>{delete RDOCS[k];const el=document.getElementById("docsV");if(el)el.innerHTML=`<p class="err">कागदपत्रे सर्व्हरवरून आली नाहीत — ${esc(fbErr(e&&e.code||"net"))}</p>`})}
+{const _ld=window.loadDocs;window.loadDocs=no=>RDOCS[no]||_ld(no)}
+/* आधार कार्डच्या फोटोतून १२ अंकी आधार क्रमांक वाचणे (फोनमध्येच, Tesseract OCR) — पूर्ण क्रमांक कुठेही साठवला जात नाही */
+window.aadhaarFind=t=>{const D=[[0,1,2,3,4,5,6,7,8,9],[1,2,3,4,0,6,7,8,9,5],[2,3,4,0,1,7,8,9,5,6],[3,4,0,1,2,8,9,5,6,7],[4,0,1,2,3,9,5,6,7,8],[5,9,8,7,6,0,4,3,2,1],[6,5,9,8,7,1,0,4,3,2],[7,6,5,9,8,2,1,0,4,3],[8,7,6,5,9,3,2,1,0,4],[9,8,7,6,5,4,3,2,1,0]],
+  P=[[0,1,2,3,4,5,6,7,8,9],[1,5,7,6,2,8,3,0,9,4],[5,8,0,3,7,9,6,1,4,2],[8,9,1,6,0,4,3,5,2,7],[9,4,5,3,1,2,6,8,7,0],[4,2,8,6,5,7,3,9,0,1],[2,7,9,3,8,0,6,4,1,5],[7,0,4,6,9,1,3,2,5,8]],
+  ok=s=>{let c=0;[...s].reverse().forEach((x,i)=>c=D[c][P[i%8][+x]]);return c===0};
+ const re=/(?<!\d)([2-9]\d{3})[ \t]?(\d{4})[ \t]?(\d{4})(?![ \t]?\d)/g;let m;t=String(t||"");while(m=re.exec(t)){const s=m[1]+m[2]+m[3];if(ok(s))return s}return null};
+window.aadhaarRead=async imgs=>{try{if(!imgs.length)return null;
+  if(!window.Tesseract)await new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+  let w=null;const run=(async()=>{w=await Tesseract.createWorker("eng");await w.setParameters({tessedit_char_whitelist:"0123456789 "});
+   for(const im of imgs){const r=await w.recognize(im),f=aadhaarFind(r.data&&r.data.text);if(f)return f}return null})();
+  const res=await Promise.race([run,new Promise(ok=>setTimeout(()=>ok(null),45000))]);try{w&&w.terminate()}catch(e){}return res}catch(e){console.error(e);return null}};
 try{window.buildApps&&buildApps()}catch(e){console.error(e)}
 addEventListener("hashchange",route);route();render();
 }
@@ -2547,6 +2635,66 @@ document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInp
  const v=t.value;let d=v.replace(/[०-९]/g,c=>"०१२३४५६७८९".indexOf(c)).replace(/\D/g,"");
  if(d.length===12&&d.startsWith("91"))d=d.slice(2);else if(d.length===11&&d[0]==="0")d=d.slice(1);else if(d.length>12)d=d.slice(0,12);
  if(d!==v)t.value=d},true);
+</script>
+<script type="module">
+/* ===== Firebase जोडणी (ऑनलाइन डेटाबेस व लॉगिन) ===== */
+const FV="13.5.0",FBASE=`https://www.gstatic.com/firebasejs/${FV}/`;
+const firebaseConfig={apiKey:"AIzaSyC4iblEg-sHv7ePtIlJ0pkOKDHHfa4-ejs",authDomain:"talathi-bhausaheb.firebaseapp.com",projectId:"talathi-bhausaheb",storageBucket:"talathi-bhausaheb.firebasestorage.app",messagingSenderId:"446442365716",appId:"1:446442365716:web:c59f0a30ea2829e3005801"};
+try{
+ const [A,Au,Fs]=await Promise.all([import(FBASE+"firebase-app.js"),import(FBASE+"firebase-auth.js"),import(FBASE+"firebase-firestore.js")]);
+ const app=A.initializeApp(firebaseConfig),auth=Au.getAuth(app),db=Fs.getFirestore(app);
+ if(window.TB_EMU){Au.connectAuthEmulator(auth,"http://127.0.0.1:9099",{disableWarnings:true});Fs.connectFirestoreEmulator(db,"127.0.0.1",8080)}
+ const DOM="talathibhausaheb.com",fEmail=(m,v)=>`${m}v${v}@farmer.${DOM}`,sEmail=m=>`${m}@staff.${DOM}`,fPw=(m,p)=>`tbp-${p}-${m}`;
+ const d=(c,id)=>Fs.doc(db,c,id),BADPW=["auth/invalid-credential","auth/user-not-found","auth/wrong-password","auth/invalid-login-credentials"];
+ const clean=o=>JSON.parse(JSON.stringify(o));
+ const sha=async s=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,"0")).join("");
+ const FB={user:null,kind:null,mob:null,role:null,_pending:null,
+  async pinVer(m){const s=await Fs.getDoc(d("pinver",m));return s.exists()?+s.data().v:null},
+  /* शेतकरी : मोबाईल + ४ अंकी PIN. पहिल्यांदा येणाऱ्याची नोंदणी होते. */
+  async farmerLogin(m,pin,isNew){const pw=fPw(m,pin),v=await FB.pinVer(m);
+   if(v===null){if(!isNew)return{need:"new"};
+    const job=(async()=>{try{await Au.createUserWithEmailAndPassword(auth,fEmail(m,0),pw)}catch(e){if(e.code!=="auth/email-already-in-use")throw e;
+      try{await Au.signInWithEmailAndPassword(auth,fEmail(m,0),pw)}catch(e2){throw{code:BADPW.includes(e2.code)?"pin":e2.code}}}
+     try{await Fs.setDoc(d("pinver",m),{v:0})}catch(e){}})();
+    FB._pending=job;try{await job;return{ok:1,fresh:1}}catch(e){return{err:e.code||"net"}}finally{FB._pending=null}}
+   try{await Au.signInWithEmailAndPassword(auth,fEmail(m,v),pw);return{ok:1}}catch(e){
+    if(!BADPW.includes(e.code))return{err:e.code||"net"};
+    /* तलाठींनी PIN रीसेट केला असल्यास : या नंबरचे नवीन खाते नसते — टाकलेला PIN हाच नवीन PIN होतो */
+    try{await Au.createUserWithEmailAndPassword(auth,fEmail(m,v),pw);return{ok:1,newpin:1}}catch(e2){return{err:e2.code==="auth/email-already-in-use"?"pin":(e2.code||"net")}}}},
+  /* PIN विसरल्यास : आधारचे पहिले ४ अंक सर्व्हरवर तपासले जातात */
+  async farmerReset(m,a4,pin){const v=await FB.pinVer(m);if(v===null)return{err:"nouser"};const n=v+1,b=Fs.writeBatch(db);
+   b.set(d("pinreset",m),{v:n,a4});b.set(d("pinver",m),{v:n});
+   try{await b.commit()}catch(e){return{err:e.code==="permission-denied"?"a4":(e.code||"net")}}
+   try{await Au.createUserWithEmailAndPassword(auth,fEmail(m,n),fPw(m,pin))}catch(e){return{err:e.code||"net"}}return{ok:1}},
+  async staffLogin(m,pw){const job=(async()=>{try{await Au.signInWithEmailAndPassword(auth,sEmail(m),pw)}catch(e){throw{code:BADPW.includes(e.code)?"pw":e.code}}
+    const r=d("staff",auth.currentUser.uid),s=await Fs.getDoc(r);if(!s.exists()){await Fs.setDoc(r,{role:"talathi",mob:m});return"talathi"}return s.data().role})();
+   FB._pending=job;try{const role=await job;return{ok:1,role,mob:m}}catch(e){return{err:e.code||"net"}}finally{FB._pending=null}},
+  async staffRegister(m,pw,nm){const job=(async()=>{try{await Au.createUserWithEmailAndPassword(auth,sEmail(m),pw)}catch(e){throw{code:e.code==="auth/email-already-in-use"?"exists":e.code}}
+    await Fs.setDoc(d("staff",auth.currentUser.uid),{role:"talathi",mob:m,nm});return"talathi"})();
+   FB._pending=job;try{const role=await job;return{ok:1,role,mob:m}}catch(e){return{err:e.code||"net"}}finally{FB._pending=null}},
+  async staffResetPin(m){const v=await FB.pinVer(m);if(v===null)return{err:"nouser"};await Fs.setDoc(d("pinver",m),{v:v+1});return{ok:1}},
+  out(){return Au.signOut(auth)},
+  watchApps(cb,er){const c=Fs.collection(db,"apps"),q=FB.kind==="farmer"?Fs.query(c,Fs.where("mob","==",FB.mob)):c;
+   return Fs.onSnapshot(q,s=>cb(s.docs.map(x=>({id:x.id,data:x.data()}))),er)},
+  /* नवीन अर्ज : वर्षनिहाय क्रमांक (1, 2, 3 ...) सर्व्हरवरच ठरतो */
+  createApp(rec){rec=clean(rec);const ay=rec.ay,cr=d("ctr","app-"+ay);
+   return Fs.runTransaction(db,async t=>{const s=await t.get(cr),n=s.exists()?(+s.data().n)+1:1;t.set(cr,{n});
+    const id=n+"-"+ay,data={...rec,an:n,no:n+"/"+ay};t.set(d("apps",id),data);return{id,no:data.no,an:n}})},
+  saveApp(id,data){return Fs.setDoc(d("apps",id),clean(data))},
+  async addDocs(id,mob,no,L){let ok=true;for(let j=0;j<L.length;j++){const x=L[j];if(x.img.length>=950000||x.pdf.length>=950000){ok=false;continue}
+    try{await Fs.setDoc(d("appDocs",id+"_"+j),{mob,app:id,no,i:+x.i||0,m:+x.m||0,img:x.img,pdf:x.pdf})}catch(e){ok=false}}return ok},
+  async getDocs(id){const s=await Fs.getDocs(Fs.query(Fs.collection(db,"appDocs"),Fs.where("app","==",id)));
+   return s.docs.map(x=>({k:+x.id.split("_").pop(),...x.data()})).sort((a,b)=>a.k-b.k)},
+  async setPinKey(m,f4){return Fs.setDoc(d("pinkey",m),{h:await sha(m+":"+f4+":tb")})}
+ };
+ window.FB=FB;
+ Au.onAuthStateChanged(auth,async u=>{if(FB._pending){try{await FB._pending}catch(e){}}
+  FB.user=u;FB.kind=null;FB.mob=null;FB.role=null;
+  if(u&&u.email){let m=u.email.match(/^(\d{10})v\d+@farmer\./);if(m){FB.kind="farmer";FB.mob=m[1]}
+   else if(m=u.email.match(/^(\d{10})@staff\./)){FB.kind="staff";FB.mob=m[1];try{const s=await Fs.getDoc(d("staff",u.uid));FB.role=s.exists()?s.data().role:null}catch(e){}}}
+  if(u&&!FB.kind){try{await Au.signOut(auth)}catch(e){}return}
+  window.fbAuth&&window.fbAuth(FB)});
+}catch(e){console.error(e);window.FB_FAIL=1;window.fbAuth&&window.fbAuth(null)}
 </script>
 </body>
 </html>
