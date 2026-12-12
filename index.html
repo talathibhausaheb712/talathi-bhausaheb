@@ -561,7 +561,7 @@ window.tbCombo=(sel,ph)=>{if(!sel||sel.dataset.combo||sel.disabled&&!sel.options
  inp.placeholder="🔍 "+(ph||first.replace(/^—\s*|\s*—$/g,"")||"गाव निवडा")+" — नाव टाइप करा";const L=document.createElement("div");L.className="tbcL";L.hidden=true;
  w.appendChild(inp);w.appendChild(L);sel.hidden=true;sel.insertAdjacentElement("afterend",w);if(sel.disabled){inp.disabled=true;inp.placeholder=first||"आधी जिल्हा व तालुका निवडा"}
  const curT=()=>{const o=all.find(x=>x.v===sel.value);return o?o.t:""};inp.value=curT();let hits=[],ix=0;
- const en=t=>{const m=t.match(/\(([^)]*)\)/);return(m?m[1]:"").toLowerCase()};
+ const en=t=>{const m=t.match(/\(([^()]*)\)\s*$/);return(m?m[1]:"").toLowerCase()};
  const show=()=>{const q=inp.value.trim().toLowerCase(),qm=q&&/[a-z]/.test(q)&&window.toMr?String(toMr(q)):"";
   if(!q||q===curT().toLowerCase()){hits=all.slice()}else{const st=[],ct=[];all.forEach(o=>{const t=o.t.toLowerCase(),e=en(o.t);
     if(t.startsWith(q)||e.startsWith(q)||(qm&&t.startsWith(qm)))st.push(o);else if(t.includes(q)||e.includes(q)||(qm&&qm.length>1&&t.includes(qm)))ct.push(o)});
@@ -2889,12 +2889,13 @@ function fbLoginHTML(kind,p){const F=kind==="farmer",pinA=F?'inputmode="numeric"
   <label for="${p}M" style="margin-top:0">मोबाईल नंबर</label><input id="${p}M" type="tel" inputmode="numeric" maxlength="20" placeholder="१० अंकी मोबाईल नंबर" value="${esc(TEST_MOB)}" autocomplete="username">
   ${F?"":`<div id="${p}Nm" hidden><label for="${p}N">पूर्ण नाव</label><input id="${p}N" autocomplete="name" placeholder="उदा. रामेश्वर भागवत गोरे"></div>`}
   ${F?(()=>{const L=window.tbFloc?tbFloc():{ji:"",ta:""};return `<div class="row"><div><label for="${p}D">जिल्हा</label><select id="${p}D">${window.tbDistOpts?tbDistOpts(L.ji):""}</select></div><div><label for="${p}T">तालुका</label><select id="${p}T" ${L.ji?"":"disabled"}>${window.tbTalOpts?tbTalOpts(L.ji,L.ta):""}</select></div></div>`})():""}
-  <label for="${p}P">${F?"४ अंकी PIN":"पासवर्ड <small>(किमान ६ अक्षरे)</small>"}</label><input id="${p}P" type="password" ${pinA} autocomplete="current-password">
+  <label for="${p}P">${F?"४ अंकी PIN लिहा":"पासवर्ड <small>(किमान ६ अक्षरे)</small>"}</label>${F?`<div style="display:flex;gap:8px;align-items:stretch"><input id="${p}P" type="password" ${pinA} autocomplete="current-password" placeholder="४ अंकी PIN" style="flex:1"><button type="button" class="btn o sm" id="${p}Sh" style="white-space:nowrap">👁 पिन पहा</button></div>
+  <label style="font-weight:400;display:flex;gap:8px;align-items:center;font-size:14px;margin-top:6px"><input type="checkbox" id="${p}Rm" checked style="width:20px;min-height:20px;margin:0"> या मोबाईल / कॉम्प्युटरमध्ये PIN लक्षात ठेवा <small style="color:var(--mute)">(सेतू केंद्र / इतरांचा कॉम्प्युटर असल्यास ✓ काढा)</small></label>`:`<input id="${p}P" type="password" ${pinA} autocomplete="current-password">`}
   <div id="${p}C" hidden><label for="${p}P2">${F?"तोच PIN पुन्हा टाका":"पासवर्ड पुन्हा टाका"}</label><input id="${p}P2" type="password" ${pinA} autocomplete="new-password"></div>
   <div class="note" id="${p}I" hidden style="font-size:15px;margin:10px 0 0"></div>
   <div class="err" id="${p}E"></div>
   <button class="btn g" style="width:100%" id="${p}B">लॉग इन करा</button>
-  <p style="margin:12px 0 0;font-size:15px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">${F?`<a href="#" id="${p}Fg">PIN विसरलात?</a><span style="color:var(--mute)">पहिल्यांदा? मोबाईल नंबर व स्वतःचा नवीन ४ अंकी PIN टाका.</span>`:`<a href="#" id="${p}Rg">नवीन तलाठी नोंदणी</a>`}</p>
+  <p style="margin:12px 0 0;font-size:15px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">${F?`<a href="#" id="${p}Fg">PIN विसरलात?</a><span style="color:var(--mute)">पहिल्यांदा? मोबाईल नंबर, जिल्हा, तालुका व स्वतःचा नवीन ४ अंकी PIN एकदाच लिहा — नोंदणी लगेच होईल.</span>`:`<a href="#" id="${p}Rg">नवीन तलाठी नोंदणी</a>`}</p>
  </form>${F?`<form id="${p}R" novalidate hidden>
   <h4 style="margin:0 0 4px">PIN विसरलात?</h4>
   <p style="font-size:15px;color:var(--mute);margin:0 0 6px">अर्जासोबत आधार कार्डचा फोटो दिला असेल तर आधारचे <b>पहिले ४ अंक</b> टाकून स्वतः नवीन PIN ठेवा. आधारचा फोटो दिलेला नसेल तर तलाठी कार्यालयातून PIN रीसेट करून घ्या.</p>
@@ -2905,6 +2906,13 @@ function fbLoginHTML(kind,p){const F=kind==="farmer",pinA=F?'inputmode="numeric"
   <div class="err" id="${p}RE"></div><button class="btn g" style="width:100%" id="${p}RB">नवीन PIN ठेवा</button>
   <p style="margin:12px 0 0;font-size:15px"><a href="#" id="${p}Bk">← लॉग इनकडे परत</a></p></form>`:""}`}
 function fbBindLogin(p,kind,done){const $=id=>document.getElementById(p+id),F=kind==="farmer",f=$("F");if(!f)return;let mode="in";
+ /* PIN लक्षात ठेवणे (फक्त या मोबाईल / कॉम्प्युटरमध्ये, मोबाईल नंबरनुसार) व "पिन पहा" */
+ const PK="tb-pins-v1",pins=()=>{try{return JSON.parse(localStorage.getItem(PK)||"{}")}catch(e){return{}}};
+ var pinSave=(m,pw)=>{try{const o=pins();if($("Rm")&&$("Rm").checked)o[m]=pw;else delete o[m];localStorage.setItem(PK,JSON.stringify(o))}catch(e){}};
+ if(F&&$("Sh")){const P=$("P"),sh=$("Sh"),fillSaved=()=>{const m=en($("M").value),sv=okMob(m)&&pins()[m];if(sv&&!P.value)P.value=sv;return sv};
+  sh.onclick=()=>{if(P.type==="password"){const sv=fillSaved();if(!P.value){$("E").textContent=okMob(en($("M").value))?"या मोबाईल / कॉम्प्युटरमध्ये या नंबरचा PIN जतन केलेला नाही. PIN विसरला असल्यास खालील “PIN विसरलात?” वापरा.":"आधी आपला १० अंकी मोबाईल नंबर लिहा.";return}
+    P.type="text";sh.textContent="🙈 पिन लपवा";$("E").textContent=sv&&P.value===sv?"":""}else{P.type="password";sh.textContent="👁 पिन पहा"}};
+  $("M").addEventListener("change",()=>{if(P.type==="text"&&!P.value)fillSaved()})}
  if(F&&$("D"))$("D").onchange=()=>{$("T").innerHTML=window.tbTalOpts?tbTalOpts($("D").value,""):"";$("T").disabled=!$("D").value};
  const setMode=m=>{mode=m;$("C").hidden=m!=="new";if(!F)$("Nm").hidden=m!=="new";$("B").textContent=m==="new"?(F?"नोंदणी करा":"तलाठी नोंदणी करा"):"लॉग इन करा";
   const rg=$("Rg");if(rg)rg.textContent=m==="new"?"आधीच नोंदणी केली आहे? लॉग इन करा":"नवीन तलाठी नोंदणी";$("E").textContent="";if(m!=="new")$("I").hidden=true};
@@ -2920,9 +2928,12 @@ function fbBindLogin(p,kind,done){const $=id=>document.getElementById(p+id),F=ki
   if(F&&$("D")&&window.tbSetFloc){const L=tbFloc();if(L.ji!==$("D").value||L.ta!==$("T").value)tbSetFloc({ji:$("D").value,ta:$("T").value})}
   try{const r=F?await FB.farmerLogin(m,pw,mode==="new"):mode==="new"?await FB.staffRegister(m,pw,norm($("N").value)):await FB.staffLogin(m,pw);
    B.disabled=false;B.textContent=t;
-   if(r.need==="new"){setMode("new");I.hidden=false;I.innerHTML="हा मोबाईल नंबर नवीन आहे. <b>नोंदणीसाठी</b> तोच PIN खालील बॉक्समध्ये पुन्हा टाका आणि “नोंदणी करा” दाबा. हा PIN लक्षात ठेवा.";$("P2").focus();return}
+   if(r.need==="new"){if(F){/* नवीन शेतकरी : PIN एकदाच — लगेच नोंदणी */B.disabled=true;B.textContent="नोंदणी होत आहे…";pinSave(m,pw);
+     try{const r2=await FB.farmerLogin(m,pw,true);B.disabled=false;B.textContent=t;if(r2.err)return E.textContent=fbErr(r2.err);
+      if(window.tbFloc){try{FB.fprofSave(m,tbFloc()).catch(()=>{})}catch(x){}}done&&done(r2)}catch(x){B.disabled=false;B.textContent=t;E.textContent=fbErr(x&&x.code||"net")}return}
+    setMode("new");I.hidden=false;I.innerHTML="हा मोबाईल नंबर नवीन आहे. <b>नोंदणीसाठी</b> तोच पासवर्ड खालील बॉक्समध्ये पुन्हा टाका.";$("P2").focus();return}
    if(r.err)return E.textContent=fbErr(r.err);
-   if(F&&window.tbFloc){try{FB.fprofSave(m,tbFloc()).catch(()=>{})}catch(x){}}
+   if(F){pinSave(m,pw);if(window.tbFloc){try{FB.fprofSave(m,tbFloc()).catch(()=>{})}catch(x){}}}
    done&&done(r)}catch(x){B.disabled=false;B.textContent=t;E.textContent=fbErr(x&&x.code||"net")}};
  const rg=$("Rg");if(rg)rg.onclick=e=>{e.preventDefault();setMode(mode==="new"?"in":"new")};
  if(!F)return;
@@ -2954,7 +2965,9 @@ window.fbAuth=fb=>{const u=fb&&fb.user;const was=FBU?FBU.kind+"|"+FBU.mob:"";FBU
  apps.splice(0);Object.keys(SYNC).forEach(k=>delete SYNC[k]);Object.keys(RDOCS).forEach(k=>delete RDOCS[k]);view=null;
  /* नवीन लॉग इन (किंवा पान उघडताच आधीचे लॉग इन) : नेहमी मुख्य पानावर, सर्वात वर — मागील टॅब / उघडलेली यादी / स्क्रोल नाही */
  const now=FBU?FBU.kind+"|"+FBU.mob:"";if(now!==was){tmode="reg";fmode="new";window._appFoldOpen=false;window._dirty=0;window._hubView="";UP={vil:"",land:null,ids:null,lbook:null,ibook:null,lsh:"",ish:"",res:null};
-  setTimeout(()=>{if(now)scrollTo(0,0)},0);CTX="";CTXW="";master=[];vdSync(true)}
+  setTimeout(()=>{if(now)scrollTo(0,0)},0);CTX="";CTXW="";master=[];
+  /* प्रत्येक लॉग इनला गावाचा बॉक्स रिकामा ("गाव निवडा") — आधीच्या शेतकऱ्याचे / आधीच्या भेटीचे गाव आपोआप दिसू नये */
+  if(FLOC.v){FLOC.v="";saveFLOC()}vdSync(true)}
  try{window.mtAuthChanged&&mtAuthChanged()}catch(e){}
  fbWatch();
  fbRefresh(true)};
