@@ -2291,6 +2291,10 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
   ok(d.sid===sid&&[0,1,2,3].includes(d.org)&&["तलाठी","मंडळ अधिकारी"].includes(d.type),"sid / org / type योग्य");
   ok(typeof d.nm==="string"&&d.nm.length>0&&typeof d.dist==="string"&&typeof d.tal==="string"&&typeof d.mob==="string"&&typeof d.addr==="string","नाव, जिल्हा, तालुका, मोबाईल, पत्ता मजकूर स्वरूपात");
   ok(!d.role||(Object.keys(d.role).every(k=>["lvl","post","self"].includes(k))&&["state","dist","tal"].includes(d.role.lvl)),"पदाचे स्वरूप योग्य");
+  if(!MT.master()&&mySid()){L.push("— सर्व्हरची तपासणी —");
+   const P=[["a","सर्व्हरवर नवीन नियम (आवृत्ती १०) लागू आहेत"],["b","सर्व्हरला आपली नोंद सापडते"],["c","सर्व्हर आपल्याला मान्यताप्राप्त अध्यक्ष मानतो"],["d","नवीन नोंदीचे स्वरूप सर्व्हरला मान्य"],["e","सदस्याची नोंद सर्व्हरवर आहे"],
+    ["f","सदस्याच्या सध्याच्या पदावर आपला अधिकार"],["g","नवीन पदावर आपला अधिकार"],["h","सध्याचे पद बदलण्याचा अधिकार"],["i","नवीन पद देण्याचा अधिकार"]];
+   for(const[k,t]of P){let c=true,er="";try{await MT.set("mtprobe",mySid()+"_"+k,{t:sid,d})}catch(e){c=false;er=e&&e.code||String(e)}L.push((c?"✓ ":"✗ ")+"("+k+") "+t+(c?"":" ["+er+"]"))}}
   return L.join("\n")}
  const bindCommon=b=>{const go=()=>mtRender();
   const o=document.getElementById("mtOut");if(o)o.onclick=()=>{MT.out();scrollTo(0,0)};
