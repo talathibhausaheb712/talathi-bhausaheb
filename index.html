@@ -510,17 +510,22 @@ const lgdLoad=()=>LGDp||(LGDp=fetch("villages-mh.json?v=20261213").then(r=>r.ok?
    तलाठींनी आपल्या सजातील गावाचे नाव बरोबर लिहिले आणि ते LGD यादीतील गावाशी (उच्चारानुसार) जुळले, तर तेच बरोबर नाव
    सर्व्हरवर (vname/{LGD कोड}) जतन होते — मग त्या तालुक्यातील सर्वांना यादीत दुरुस्त नाव दिसते. */
 const VNC={},VNP={},vnKey=(ji,ta)=>norm(ji)+"|"+norm(ta);
-const vnFetch=(ji,ta)=>{const k=vnKey(ji,ta);if(VNC[k])return Promise.resolve(VNC[k]);if(VNP[k])return VNP[k];if(!window.FB||!FBU)return Promise.resolve({});
+const vnFetch=(ji,ta)=>{const k=vnKey(ji,ta);if(VNC[k])return Promise.resolve(VNC[k]);if(VNP[k])return VNP[k];if(!window.FB||!FB.vnList)return Promise.resolve({});
  return VNP[k]=FB.vnList(norm(ji),norm(ta)).then(L=>{const o={};L.forEach(x=>{if(x.mr)o[x.id]=x.mr});VNC[k]=o;delete VNP[k];return o}).catch(()=>{delete VNP[k];return{}})};
 const vnGet=(ji,ta,cb)=>{const k=vnKey(ji,ta);if(VNC[k])return VNC[k];vnFetch(ji,ta).then(o=>{if(cb&&Object.keys(o).length)cb()});return{}};
 window.tbVnReset=()=>{Object.keys(VNC).forEach(k=>delete VNC[k])};
 /* नावे LGD गावांशी जुळवून दुरुस्ती जतन करणे (फक्त तलाठी / तहसीलदार / master) */
+/* LGD यादीतील सर्वात जवळचे गाव : उच्चार-सांगाडा (अनुस्वार दुर्लक्षित) + बरोबरी झाल्यास मूळ अक्षरांची तुलना ; संशय असल्यास null */
+const vnStrip=x=>norm(x).replace(/[ंँ]/g,"");
+function vnBest(L,name){const t=vnStrip(name),k=MATCH.devSkel(t),C=[];
+ L.forEach(x=>{const sk=Math.max(x.mr?MATCH.sim(k,MATCH.devSkel(vnStrip(x.mr))):0,x.mr0?MATCH.sim(k,MATCH.devSkel(vnStrip(x.mr0))):0,x.en?MATCH.sim(k,MATCH.engSkel(x.en)):0);
+  if(sk>=0.85)C.push({x,sk,rw:Math.max(x.mr?MATCH.sim(t,vnStrip(x.mr)):0,x.mr0?MATCH.sim(t,vnStrip(x.mr0)):0)})});
+ if(!C.length)return null;C.sort((a,b)=>b.sk-a.sk||b.rw-a.rw);const a=C[0],b=C[1];
+ if(b&&a.sk-b.sk<0.05&&a.rw-b.rw<0.15)return null;return a.x}
 async function vnAuto(ji,ta,names){if(!window.FB||!FBU||FBU.kind!=="staff")return[];await lgdLoad();if(!LGDD)LGDD=await lgdLoad();
  const L=lgdSync(ji,ta)||[],C=await vnFetch(ji,ta),out=[];
  for(const raw of names){const t=norm(raw);if(!t||!/[ऀ-ॿ]/.test(t))continue;if(L.some(x=>norm(x.mr)===t))continue;
-  const k=MATCH.devSkel(t);let best=null,bs=0,second=0;
-  L.forEach(x=>{const sc=Math.max(x.mr0?MATCH.sim(k,MATCH.devSkel(x.mr0)):0,x.mr?MATCH.sim(k,MATCH.devSkel(x.mr)):0,x.en?MATCH.sim(k,MATCH.engSkel(x.en)):0);if(sc>bs){second=bs;bs=sc;best=x}else if(sc>second)second=sc});
-  if(!best||bs<0.85||bs-second<0.05)continue;if(C[best.code]===t)continue;
+  const best=vnBest(L,t);if(!best)continue;if(C[best.code]===t)continue;
   try{await FB.vnSet(best.code,{mr:t,en:best.en,dist:norm(ji),tal:norm(ta)});C[best.code]=t;out.push({from:best.mr0||best.mr,to:t})}catch(e){console.error(e)}}
  return out}
 window.tbVnAuto=vnAuto;
@@ -533,6 +538,10 @@ const LGD_O="__o";
 window.tbVilSelect=(id,ji,ta,cur,ph,skip,cb)=>{const L=lgdSync(ji,ta,cb);if(L===null)return `<select id="${id}" disabled><option>⏳ गावांची यादी येत आहे…</option></select>`;
  const sk=(skip||[]).map(norm),inL=cur&&L.some(x=>norm(x.v)===norm(cur));
  return `<select id="${id}" ${ji&&ta?"":"disabled"}><option value="">${ji&&ta?(ph||"— गाव निवडा —"):"आधी जिल्हा व तालुका निवडा"}</option>${cur&&!inL?`<option value="${esc(cur)}" selected>${esc(cur)}</option>`:""}${L.filter(x=>!sk.includes(norm(x.v))).map(x=>`<option value="${esc(x.v)}" ${inL&&norm(x.v)===norm(cur)?"selected":""}>${esc(x.l)}</option>`).join("")}<option value="${LGD_O}">इतर (यादीत नाही — स्वतः लिहा)</option></select>`};
+/* आधी जतन केलेले जुने/चुकीचे गावाचे नाव (उदा. कोलगाव) → यादीतील दुरुस्त नाव (कोळगांव). दुरुस्त्या (vname) आल्यानंतरच — नाहीतर तलाठींनी बरोबर लिहिलेले नाव LGD च्या चुकीच्या नावात बदलू नये */
+window.tbVilFix=(ji,ta,name)=>{if(!name||!ji||!ta||!VNC[vnKey(ji,ta)])return name;const L=lgdSync(ji,ta);if(!L||!L.length)return name;const t=norm(name);
+ if(L.some(x=>norm(x.v)===t)||!/[ऀ-ॿ]/.test(t))return name;const best=vnBest(L,t);return best?best.v:name};
+window.tbVilFixReady=(ji,ta,cb)=>{if(!ji||!ta)return true;const ok=!!VNC[vnKey(ji,ta)]&&LGDD;if(!ok){lgdLoad().then(d=>{if(!LGDD)LGDD=d||{};return vnFetch(ji,ta)}).then(()=>{if(VNC[vnKey(ji,ta)]&&cb)cb()})}return ok};
 async function lgdVils(ji,ta){const[D,C]=await Promise.all([lgdLoad(),vnFetch(ji,ta)]),t=D&&D[norm(ji)]&&D[norm(ji)][norm(ta)];if(!t)return[];
  return t.split(";").map(x=>{const[c,mr,en]=x.split("|");return{code:+c,mr:C[c]||mr||"",en:en||""}})}
 /* तलाठींनी अपलोड केलेली गावे (U) + LGD ची सर्व गावे (G) एकत्र : एकाच गावाची दोन नावे असल्यास एकच नोंद (तलाठींचे नाव) */
@@ -1239,6 +1248,8 @@ function render(){vdSync();refreshV();window._dirty=0;
  const me=sess[role];
  if(!me){box.innerHTML=loginHTML();return bindLogin()}
  if(role==="talathi"){smAuto(me);if(!myTS()){if(!tsDraft)tsDraft={saja:"",ta:"",ji:"",vils:[]};box.innerHTML=`<div class="who"><span>लॉग इन : तलाठी — ${esc(me)}</span><button class="btn o sm" id="out">लॉग आउट</button></div>`+tsHTML(true);document.getElementById("out").onclick=()=>{sess[role]=null;tsDraft=null;render()};return bindTS(true)}
+  {const c=myTS();if(c&&tbVilFixReady(c.ji,c.ta,()=>render())){const F=x=>tbVilFix(c.ji,c.ta,x),s2=F(c.saja),v2=[...new Set(c.vils.map(F))];
+   if(s2!==c.saja||v2.join("|")!==c.vils.join("|")){TS[sess.talathi]={...c,saja:s2,vils:v2};saveTS();if(tsDraft&&view&&view.k==="tsEdit")tsDraft=null;if(window.fbRewatch)fbRewatch()}}}
   applyTS();if(view&&view.k==="tsEdit"){if(!tsDraft){const c=myTS();tsDraft={saja:c.saja,ta:c.ta,ji:c.ji,vils:c.vils.slice()}}box.innerHTML=tsHTML(false);return bindTS(false)}}
  if(view&&view.k==="see"){const m=view.mode||view.a.mode||1;box.innerHTML=certHTML(view.a,m);scaleA4();fitA4(box.querySelector(".a4")).then(scaleA4);document.getElementById("back").onclick=()=>{view=null;render()};
   box.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{view.mode=+b.dataset.m;render()});
@@ -2243,7 +2254,7 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
  const mrBar=()=>`<label style="display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:14px;font-weight:600;background:var(--g2);padding:8px 10px;border-radius:10px;cursor:pointer"><input type="checkbox" id="mtMr" ${mrOn()?"checked":""} style="width:20px;height:20px;margin:0;flex:0 0 auto"> <span>✍️ इंग्रजीत टाइप करा — खाली मराठी पर्याय दिसतील <small style="font-weight:400;color:var(--mute)">(उदा. ramesh टाइप करा → “रमेश” निवडा. Space दाबल्यास निळा पर्याय येतो)</small></span></label>`;
  const roleOpts=f=>{const cur=f.rsel!==undefined?f.rsel:(f.role&&f.role.lvl?f.role.lvl+"|"+f.role.post:"");const o=(lvl,list,lab)=>`<optgroup label="${lab}">${list.map(p=>{const v=lvl+"|"+p;return `<option value="${esc(v)}" ${v===cur?"selected":""}>${esc(LVLN[lvl]+" "+p)}</option>`}).join("")}</optgroup>`;
   return `<option value="">सभासद (कोणतेही पद नाही)</option>`+o("tal",TP,"तालुका कार्यकारिणी (आपला तालुका)")+o("dist",DP,"जिल्हा कार्यकारिणी (आपला जिल्हा)")+o("state",SP,"राज्य कार्यकारिणी")};
- const formHTML=()=>{const f=st.form,mo=f.type==="मंडळ अधिकारी";
+ const formHTML=()=>{const f=st.form,mo=f.type==="मंडळ अधिकारी";if(!mo&&f.saja&&tbVilFixReady(f.dist,f.tal,()=>window.mtRender&&mtRender()))f.saja=tbVilFix(f.dist,f.tal,f.saja);
   return `<div class="card" style="border:2px solid var(--p)"><h3 style="margin:0 0 4px">${f.edit?"माहिती बदला":`📝 ${esc(f.type)} नोंदणी`}</h3><p style="font-size:14px;color:var(--mute);margin:0 0 8px">सेवार्थ ID : <b>${esc(f.sid)}</b>${f.edit?"":" — आपली माहिती भरा. ती आपल्या संघटनेच्या जिल्हा व तालुक्याच्या फोल्डरमध्ये सदस्यांना दिसेल."}</p>${mrBar()}
    <label style="margin-top:0">फोटो <small>(हाच फोटो कार्यकारिणीत आपल्या पदाच्या जागी दिसेल)</small></label><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${avF(f,64)}<label class="btn g sm" style="margin:0;cursor:pointer">📷 कॅमेरा (सेल्फी)<input id="mtPc" type="file" accept="image/*" capture="user" hidden></label><span class="or2">किंवा</span><input id="mtP" type="file" accept="image/*" style="flex:1 1 200px;min-height:40px;padding:6px">${f.pic?`<button type="button" class="btn o sm" id="mtPx">फोटो काढा</button>`:""}</div>
    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 10px">
