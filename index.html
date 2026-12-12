@@ -492,7 +492,7 @@ window.tbDistOpts=distOpts;window.tbTalOpts=talOpts;
 let FV={key:"",list:[],loading:0,err:""};
 function fvEnsure(){const k=norm(FLOC.ji)+"|"+norm(FLOC.ta);if(!FLOC.ji||!FLOC.ta){FV={key:"",list:[],loading:0,err:""};return}
  if(FV.key===k&&(FV.loading||FV.list.length||FV.done))return;FV={key:k,list:[],loading:1,err:""};
- vdVillages(FLOC.ji,FLOC.ta).then(L=>{if(FV.key!==k)return;FV.list=L;FV.loading=0;FV.done=1;FV.err=VD.err;refreshV();vdPick()}).catch(()=>{if(FV.key!==k)return;FV.loading=0;FV.done=1;vdPick()})}
+ vdVillages(FLOC.ji,FLOC.ta).then(L=>{if(FV.key!==k)return;FV.list=L.filter(x=>!(x.src==="s"&&!x.n));FV.loading=0;FV.done=1;FV.err=VD.err;refreshV();vdPick()}).catch(()=>{if(FV.key!==k)return;FV.loading=0;FV.done=1;vdPick()})}
 const FV_O="इतर (यादीत नाही — स्वतः लिहा)";
 function fvHTML(){fvEnsure();const has=FLOC.ji&&FLOC.ta,L=FV.list,cur=FLOC.v==="__o"?FV_O:FLOC.v;
  const inList=cur&&L.some(x=>norm(x.vil)===norm(cur));
@@ -823,6 +823,12 @@ function dataHTML(){return `<h3 style="margin-top:10px">📁 तलाठी फ
  <div data-vdfold></div><div data-pnfold></div>`}
 const vdOwnerTxt=e=>e.src==="b"?"मूळ यादी (वेबसाईटसोबत)":e.by&&FBU&&e.by===FBU.uid?"आपण अपलोड केलेली":`तलाठी (मोबाईल ${esc(e.mob||"-")})`;
 const vdDt=t=>{if(!t)return"";const d=new Date(+t),z=n=>String(n).padStart(2,"0");return mr(`${z(d.getDate())}/${z(d.getMonth()+1)}/${d.getFullYear()}`)};
+/* यादी हटवण्याचे बटण : सर्व्हरवरील यादी (अपलोड करणारे / तहसीलदार / master) किंवा वेबसाईटसोबतची मूळ यादी */
+function vdAct(e){if(!e)return"";const boss=["admin","master"].includes(FBU&&FBU.role),mine=e.by&&FBU&&e.by===FBU.uid,da=`data-vdt="${esc(e.tal||"")}" data-vdd="${esc(e.dist||"")}"`;
+ if(e.src==="b")return `<button type="button" class="btn o sm" style="color:var(--r);border-color:var(--r)" data-vdb="${esc(e.vil)}">🗑️ यादी हटवा</button>`;
+ if(!(mine||boss))return `<small style="color:var(--mute)">हटवण्यासाठी मोबाईल ${esc(e.mob||"-")} चे तलाठी किंवा तहसीलदार</small>`;
+ if(!e.n)return `<button type="button" class="btn o sm" data-vdx="${esc(e.vil)}" data-vdr="1" ${da}>मूळ यादी परत आणा</button>`;
+ return `<button type="button" class="btn o sm" style="color:var(--r);border-color:var(--r)" data-vdx="${esc(e.vil)}" ${da}>🗑️ यादी हटवा</button>`}
 function vdFolderHTML(){const ts=sess.talathi?myTS():null,E=VDT.vils||[];
  const head=`<div class="card" style="margin:16px 0 0;border:2px dashed var(--p)"><h4 style="margin:0 0 4px">📁 १. गावाची माहिती — शेतकऱ्यांचे नाव, फार्मर आयडी, गट व क्षेत्र</h4>
   <p style="font-size:14px;color:var(--mute);margin:0 0 8px">येथे अपलोड केलेली यादी सर्व्हरवर गावनिहाय जतन होते. ती <b>फक्त त्याच गावाच्या शेतकऱ्यांना</b> (त्यांनी आपले गाव निवडल्यावर) आणि आपल्या लॉग इनमध्ये दिसते — इतर गावांच्या शेतकऱ्यांना किंवा इतर तलाठींना दिसत नाही.</p>`;
@@ -832,11 +838,12 @@ function vdFolderHTML(){const ts=sess.talathi?myTS():null,E=VDT.vils||[];
  const L=UP.land,I=UP.ids,lv=L?Object.keys(L):[];
  return head+`<p style="font-size:15px;margin:0 0 6px">सजा : <b>${esc(ts.saja)}</b> · ता. ${esc(ts.ta)}, जि. ${esc(ts.ji)}</p>
   ${vdLoading()?`<p style="color:var(--mute)">⏳ सर्व्हरवरील यादी येत आहे…</p>`:`<div class="scroll"><table><thead><tr><th>गाव</th><th>नोंदी</th><th>कोणी अपलोड केली</th><th>दिनांक</th><th></th></tr></thead><tbody>${ts.vils.map(v=>{const e=E.find(x=>norm(x.vil)===norm(v));
-   return `<tr><td>${esc(v)}</td><td>${e?mr(e.n||0):"—"}</td><td>${e?vdOwnerTxt(e):`<span style="color:var(--r)">अजून अपलोड नाही</span>`}</td><td>${e?vdDt(e.at):""}</td><td>${e&&e.src==="s"&&(e.by===(FBU&&FBU.uid)||["admin","master"].includes(FBU&&FBU.role))?`<button type="button" class="btn o sm" data-vdx="${esc(e.vil)}">काढा</button>`:""}</td></tr>`}).join("")}
-   ${E.filter(e=>!ts.vils.some(v=>norm(v)===norm(e.vil))).map(e=>`<tr><td>${esc(e.vil)} <small style="color:var(--mute)">(ता. ${esc(e.tal||"")})</small></td><td>${mr(e.n||0)}</td><td>${vdOwnerTxt(e)}</td><td>${vdDt(e.at)}</td><td>${e.src==="s"?`<button type="button" class="btn o sm" data-vdx="${esc(e.vil)}" data-vdt="${esc(e.tal||"")}" data-vdd="${esc(e.dist||"")}">काढा</button>`:""}</td></tr>`).join("")}</tbody></table></div>`}
+   return `<tr><td>${esc(v)}</td><td>${e?mr(e.n||0):"—"}</td><td>${e?(e.src==="s"&&!e.n?`<span style="color:var(--r)">यादी हटवलेली</span>`:vdOwnerTxt(e)):`<span style="color:var(--r)">अजून अपलोड नाही</span>`}</td><td>${e?vdDt(e.at):""}</td><td>${vdAct(e)}</td></tr>`}).join("")}
+   ${E.filter(e=>!ts.vils.some(v=>norm(v)===norm(e.vil))).map(e=>`<tr><td>${esc(e.vil)} <small style="color:var(--mute)">(ता. ${esc(e.tal||"")})</small></td><td>${mr(e.n||0)}</td><td>${vdOwnerTxt(e)}</td><td>${vdDt(e.at)}</td><td>${vdAct(e)}</td></tr>`).join("")}</tbody></table></div>`}
   ${VD.err==="permission-denied"?`<p class="err">सर्व्हरने परवानगी नाकारली — Firebase मध्ये नवीन Rules (आवृत्ती ७) लावलेले नाहीत.</p>`:""}
   ${legacy.length?`<div class="note" style="margin:10px 0 0;font-size:15px">या मोबाईल / कॉम्प्युटरमध्ये आधी (सर्व्हरपूर्वी) अपलोड केलेली <b>${mr(legacy.length)}</b> नोंदींची जुनी यादी आहे (${esc([...new Set(legacy.map(r=>r.v||"-"))].join(", "))}). ती आता कोणालाही दिसत नाही — आपल्या गावाची असल्यास सर्व्हरवर पाठवा.
    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn g sm" id="vdLg">जुनी यादी सर्व्हरवर पाठवा</button><button type="button" class="btn o sm" id="vdLx">जुनी यादी काढून टाका</button></div></div>`:""}
+  <p style="font-size:13px;color:var(--mute);margin:6px 0 0">जुनी यादी बदलायची असल्यास “🗑️ यादी हटवा” दाबा आणि मग नवीन यादी अपलोड करा. (त्याच गावाची नवीन यादी थेट अपलोड केली तरी जुनी यादी आपोआप बदलते.)</p>
   <div id="vdMsg" style="font-size:15px;margin-top:8px"></div>
   <details style="margin-top:10px" ${L||I||UP.res?"open":""}><summary style="cursor:pointer;font-weight:700;color:var(--p)">➕ नवीन यादी अपलोड करा — ७/१२ खाते यादी + फार्मर आयडी यादी</summary>
   <div style="margin-top:8px"><b><span class="step">१</span>७/१२ खाते माहिती — गट नंबर, एकूण क्षेत्र</b>
@@ -876,8 +883,15 @@ function parseSheet4(rows,v){if(!rows.length)return[];const h=rows[0].map(c=>nor
  const looksHead=h.some(c=>/नाव|name|गट|farmer|फार्मर/.test(c));
  return rows.slice(looksHead?1:0).map(r=>({v,fid:norm(r[iF]),nm:norm(r[iN]),gat:norm(r[iG]),area:norm(r[iA]),q:2})).filter(r=>r.nm)}
 function vdBind(root,rr){const $=id=>root.querySelector("#"+id);const msg=$("vdMsg");if(!msg)return;const ts=myTS();
- root.querySelectorAll("[data-vdx]").forEach(b=>b.onclick=async()=>{const v=b.dataset.vdx,ji=b.dataset.vdd||ts.ji,ta=b.dataset.vdt||ts.ta;if(!confirm(`“${v}” गावाची शेतकरी यादी सर्व्हरवरून काढायची? मग त्या गावाच्या शेतकऱ्यांना यादी दिसणार नाही.`))return;
-  b.disabled=true;try{await FB.vdDel(ji,ta,v);msg.innerHTML=`<div class="ok">“${esc(v)}” ची यादी काढली.</div>`;vdSync(true)}catch(e){b.disabled=false;msg.innerHTML=`<div class="err">${esc(fbErr(e&&e.code||"net"))}</div>`}});
+ root.querySelectorAll("[data-vdx]").forEach(b=>b.onclick=async()=>{const v=b.dataset.vdx,ji=b.dataset.vdd||ts.ji,ta=b.dataset.vdt||ts.ta,re=b.dataset.vdr==="1";
+  if(!confirm(re?`“${v}” गावाची वेबसाईटसोबतची मूळ यादी परत वापरायची?`:`“${v}” गावाची शेतकरी यादी सर्व्हरवरून हटवायची?\n\nहटवल्यानंतर त्या गावाच्या शेतकऱ्यांना यादी दिसणार नाही. नंतर “➕ नवीन यादी अपलोड करा” मधून नवीन यादी टाकता येईल.`))return;
+  const isB=isBuiltLoc(ji,ta)&&builtin.some(r=>r.v===v);
+  b.disabled=true;try{if(!re&&isB)await FB.vdSave(ji,ta,v,[]);else await FB.vdDel(ji,ta,v);msg.innerHTML=`<div class="ok">${re?`✓ “${esc(v)}” ची मूळ यादी परत आली.`:`✓ “${esc(v)}” ची यादी हटवली. आता नवीन यादी अपलोड करू शकता.`}</div>`;vdSync(true)}catch(e){b.disabled=false;msg.innerHTML=`<div class="err">${esc(fbErr(e&&e.code||"net"))}</div>`}});
+ /* वेबसाईटसोबतची मूळ यादी : सर्व्हरवर "रिकामी यादी" ठेवून ती लपवली जाते */
+ root.querySelectorAll("[data-vdb]").forEach(b=>b.onclick=async()=>{const v=b.dataset.vdb;
+  if(!confirm(`“${v}” गावाची वेबसाईटसोबत आलेली मूळ यादी हटवायची?\n\nहटवल्यानंतर ती शेतकऱ्यांना व शोधात दिसणार नाही. नंतर नवीन यादी अपलोड करता येईल.`))return;
+  b.disabled=true;try{await FB.vdSave(ts.ji,ts.ta,v,[]);msg.innerHTML=`<div class="ok">✓ “${esc(v)}” ची मूळ यादी हटवली. आता नवीन यादी अपलोड करू शकता.</div>`;vdSync(true)}
+  catch(e){b.disabled=false;msg.innerHTML=`<div class="err">${e&&e.code==="owner"?"हे गाव दुसऱ्या तलाठींच्या नावावर आहे.":esc(fbErr(e&&e.code||"net"))}</div>`}});
  const lg=$("vdLg");if(lg)lg.onclick=async()=>{lg.disabled=true;const vs=ts.vils;
   const rows=legacy.map(r=>({...r,v:(r.v&&(MATCH.guessVillage(r.v,vs)||r.v))||(vs.length===1?vs[0]:"")}));
   if(rows.some(r=>!r.v)){lg.disabled=false;msg.innerHTML=`<div class="err">जुन्या यादीत गावाचे नाव नाही — कृपया एक्सेल पुन्हा “नवीन यादी अपलोड करा” मधून अपलोड करा.</div>`;return}
