@@ -506,16 +506,35 @@ let FV={key:"",list:[],loading:0,err:""};
 /* महाराष्ट्रातील सर्व महसुली गावे — LGD (lgdirectory.gov.in) यादी, villages-mh.json (तालुका निवडल्यावरच एकदा येते) */
 let LGDp=null;
 const lgdLoad=()=>LGDp||(LGDp=fetch("villages-mh.json").then(r=>r.ok?r.json():null).then(j=>j&&j.d||{}).catch(()=>{LGDp=null;return{}}));
+/* ===== गावांच्या नावांची आपोआप दुरुस्ती =====
+   तलाठींनी आपल्या सजातील गावाचे नाव बरोबर लिहिले आणि ते LGD यादीतील गावाशी (उच्चारानुसार) जुळले, तर तेच बरोबर नाव
+   सर्व्हरवर (vname/{LGD कोड}) जतन होते — मग त्या तालुक्यातील सर्वांना यादीत दुरुस्त नाव दिसते. */
+const VNC={},VNP={},vnKey=(ji,ta)=>norm(ji)+"|"+norm(ta);
+const vnFetch=(ji,ta)=>{const k=vnKey(ji,ta);if(VNC[k])return Promise.resolve(VNC[k]);if(VNP[k])return VNP[k];if(!window.FB||!FBU)return Promise.resolve({});
+ return VNP[k]=FB.vnList(norm(ji),norm(ta)).then(L=>{const o={};L.forEach(x=>{if(x.mr)o[x.id]=x.mr});VNC[k]=o;delete VNP[k];return o}).catch(()=>{delete VNP[k];return{}})};
+const vnGet=(ji,ta,cb)=>{const k=vnKey(ji,ta);if(VNC[k])return VNC[k];vnFetch(ji,ta).then(o=>{if(cb&&Object.keys(o).length)cb()});return{}};
+window.tbVnReset=()=>{Object.keys(VNC).forEach(k=>delete VNC[k])};
+/* नावे LGD गावांशी जुळवून दुरुस्ती जतन करणे (फक्त तलाठी / तहसीलदार / master) */
+async function vnAuto(ji,ta,names){if(!window.FB||!FBU||FBU.kind!=="staff")return[];await lgdLoad();if(!LGDD)LGDD=await lgdLoad();
+ const L=lgdSync(ji,ta)||[],C=await vnFetch(ji,ta),out=[];
+ for(const raw of names){const t=norm(raw);if(!t||!/[ऀ-ॿ]/.test(t))continue;if(L.some(x=>norm(x.mr)===t))continue;
+  const k=MATCH.devSkel(t);let best=null,bs=0,second=0;
+  L.forEach(x=>{const sc=Math.max(x.mr0?MATCH.sim(k,MATCH.devSkel(x.mr0)):0,x.mr?MATCH.sim(k,MATCH.devSkel(x.mr)):0,x.en?MATCH.sim(k,MATCH.engSkel(x.en)):0);if(sc>bs){second=bs;bs=sc;best=x}else if(sc>second)second=sc});
+  if(!best||bs<0.85||bs-second<0.05)continue;if(C[best.code]===t)continue;
+  try{await FB.vnSet(best.code,{mr:t,en:best.en,dist:norm(ji),tal:norm(ta)});C[best.code]=t;out.push({from:best.mr0||best.mr,to:t})}catch(e){console.error(e)}}
+ return out}
+window.tbVnAuto=vnAuto;
 let LGDD=null;const lgdSync=(ji,ta,cb)=>{if(!LGDD){lgdLoad().then(d=>{LGDD=d||{};cb&&cb()});return null}
- const t=LGDD[norm(ji)]&&LGDD[norm(ji)][norm(ta)];return t?t.split(";").map(x=>{const[c,mr,en]=x.split("|");return{code:+c,mr:mr||"",en:en||"",v:mr||en,l:mr&&en?`${mr} (${en})`:(mr||en)}}).sort((a,b)=>a.l.localeCompare(b.l,"mr")):[]};
+ const C=vnGet(ji,ta,cb);
+ const t=LGDD[norm(ji)]&&LGDD[norm(ji)][norm(ta)];return t?t.split(";").map(x=>{let[c,mr,en]=x.split("|");const mr0=mr||"";if(C[c])mr=C[c];return{code:+c,mr:mr||"",mr0,en:en||"",v:mr||en,l:mr&&en?`${mr} (${en})`:(mr||en)}}).sort((a,b)=>a.l.localeCompare(b.l,"mr")):[]};
 window.tbLgdSync=lgdSync;
 /* गावांची निवड-यादी (select) : LGD गावे + "इतर" ; निवडलेले नाव यादीत नसल्यास ते वर दाखवले जाते */
 const LGD_O="__o";
 window.tbVilSelect=(id,ji,ta,cur,ph,skip,cb)=>{const L=lgdSync(ji,ta,cb);if(L===null)return `<select id="${id}" disabled><option>⏳ गावांची यादी येत आहे…</option></select>`;
  const sk=(skip||[]).map(norm),inL=cur&&L.some(x=>norm(x.v)===norm(cur));
  return `<select id="${id}" ${ji&&ta?"":"disabled"}><option value="">${ji&&ta?(ph||"— गाव निवडा —"):"आधी जिल्हा व तालुका निवडा"}</option>${cur&&!inL?`<option value="${esc(cur)}" selected>${esc(cur)}</option>`:""}${L.filter(x=>!sk.includes(norm(x.v))).map(x=>`<option value="${esc(x.v)}" ${inL&&norm(x.v)===norm(cur)?"selected":""}>${esc(x.l)}</option>`).join("")}<option value="${LGD_O}">इतर (यादीत नाही — स्वतः लिहा)</option></select>`};
-async function lgdVils(ji,ta){const D=await lgdLoad(),t=D&&D[norm(ji)]&&D[norm(ji)][norm(ta)];if(!t)return[];
- return t.split(";").map(x=>{const[c,mr,en]=x.split("|");return{code:+c,mr:mr||"",en:en||""}})}
+async function lgdVils(ji,ta){const[D,C]=await Promise.all([lgdLoad(),vnFetch(ji,ta)]),t=D&&D[norm(ji)]&&D[norm(ji)][norm(ta)];if(!t)return[];
+ return t.split(";").map(x=>{const[c,mr,en]=x.split("|");return{code:+c,mr:C[c]||mr||"",en:en||""}})}
 /* तलाठींनी अपलोड केलेली गावे (U) + LGD ची सर्व गावे (G) एकत्र : एकाच गावाची दोन नावे असल्यास एकच नोंद (तलाठींचे नाव) */
 function fvMerge(U,G){const out=[],used=new Set(),us=U.map(u=>MATCH.devSkel(norm(u.vil)));
  G.forEach(g=>{const ks=[g.mr?MATCH.devSkel(g.mr):"",g.en?MATCH.engSkel(g.en):""].filter(Boolean);let bi=-1,bs=0;
@@ -598,6 +617,10 @@ function fvBind(){const $=id=>document.getElementById(id);if(!$("fvCard"))return
  $("fvD").onchange=()=>{$("fvT").innerHTML=talOpts($("fvD").value,"");$("fvT").disabled=!$("fvD").value};
  $("fvS").onclick=()=>{const ji=$("fvD").value,ta=$("fvT").value;if(!ji)return $("fvE").textContent="जिल्हा निवडा.";if(!ta)return $("fvE").textContent="तालुका निवडा.";
   window.tbSetFloc({ji,ta});if(window.FB&&FBU&&FBU.kind==="farmer")FB.fprofSave(FBU.mob,FLOC).catch(()=>{});vdPick()};
+ /* "इतर" मध्ये लिहिलेले नाव यादीतील गावाशी (उच्चारानुसार) जुळले तर तेच गाव आपोआप निवडणे */
+ {const vo=$("vOther");if(vo)vo.addEventListener("change",()=>{const t=norm(vo.value);if(!t||!FV.list.length)return;const k=/[ऀ-ॿ]/.test(t)?MATCH.devSkel(t):MATCH.engSkel(t);let best=null,bs=0,sec=0;
+  FV.list.forEach(x=>{const lab=String(x.label||x.vil),m=lab.match(/\(([^()]*)\)\s*$/),sc=Math.max(MATCH.sim(k,MATCH.devSkel(norm(x.vil))),m?MATCH.sim(k,MATCH.engSkel(m[1])):0);if(sc>bs){sec=bs;bs=sc;best=x}else if(sc>sec)sec=sc});
+  if(best&&bs>=0.85&&bs-sec>=0.05){FLOC.v=best.vil;saveFLOC();vdSync();vdPick();const i=document.getElementById("fvInfo");if(i)i.insertAdjacentHTML("afterbegin",`<p class="ok" style="font-size:14px;margin:8px 0 0">आपण लिहिलेले “${esc(t)}” हे यादीतील <b>${esc(best.label||best.vil)}</b> हे गाव आहे — ते निवडले.</p>`)}})}
  const v=$("v");if(v&&(!v.hidden||v.dataset.combo))v.addEventListener("change",()=>{const o=v.value===FV_O;$("vOther").hidden=!o;FLOC.v=o?"__o":v.value;saveFLOC();
   if(window.FB&&FBU&&FBU.kind==="farmer")FB.fprofSave(FBU.mob,{...FLOC,v:o?"":FLOC.v}).catch(()=>{});
   const q=$("q");if(q){q.value="";const r=$("qres");if(r)r.innerHTML=""}vdSync();vdPick()})}
@@ -1201,7 +1224,8 @@ function bindTS(first){if(window.mrIME)mrIME(...["tsS","tsV"].map(id=>document.g
  document.querySelectorAll("[data-tsx]").forEach(b=>b.onclick=()=>{keep();tsDraft.vils.splice(+b.dataset.tsx,1);render()});
  $("fTS").onsubmit=e=>{e.preventDefault();keep();const v=norm(toMr($("tsV").value));if(v&&!tsDraft.vils.includes(v))tsDraft.vils.push(v);const er=$("tsErr");
   if(!tsDraft.saja)return er.textContent="सजाचे नाव लिहा.";if(!tsDraft.ta)return er.textContent="तालुका लिहा.";if(!tsDraft.ji)return er.textContent="जिल्हा लिहा.";if(!tsDraft.vils.length)return er.textContent="किमान एक गाव जोडा.";
-  TS[sess.talathi]={saja:tsDraft.saja,ta:tsDraft.ta,ji:tsDraft.ji,vils:tsDraft.vils.slice()};saveTS();tsDraft=null;view=null;applyTS();if(window.fbRewatch)fbRewatch();render()};
+  const nv=TS[sess.talathi]={saja:tsDraft.saja,ta:tsDraft.ta,ji:tsDraft.ji,vils:tsDraft.vils.slice()};saveTS();tsDraft=null;view=null;applyTS();if(window.fbRewatch)fbRewatch();render();
+  vnAuto(nv.ji,nv.ta,[nv.saja,...nv.vils]).then(ch=>{if(ch.length){const m=document.getElementById("msg");if(m)m.innerHTML=`<div class="ok">✓ गावांची नावे यादीत आपोआप दुरुस्त झाली : ${ch.map(c=>esc(c.from)+" → <b>"+esc(c.to)+"</b>").join(", ")}. आता या तालुक्यातील सर्वांना हीच नावे दिसतील.</div>`}}).catch(()=>{})};
  const cc=$("tsCancel");if(cc)cc.onclick=()=>{tsDraft=null;view=null;render()};
  const dd=$("tsDel");if(dd)dd.onclick=()=>{if(!confirm("आपला सजा व सर्व गावे हटवायची? पुन्हा लॉग इनमध्ये नव्याने निवडावे लागतील."))return;delete TS[sess.talathi];saveTS();tsDraft=null;view=null;if(window.fbRewatch)fbRewatch();render()}}
 function tsCardHTML(){const c=myTS();return `<div class="card" style="margin:6px 0 4px;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between"><div><b>माझा सजा : ${esc(c.saja)}</b> <span style="color:var(--mute)">(ता. ${esc(c.ta)}, जि. ${esc(c.ji)})</span><br><span style="font-size:15px">गावे : ${c.vils.map(esc).join(", ")}</span></div><button type="button" class="btn o sm" id="tsEdit">सजा / गावे बदला</button></div>`}
@@ -3142,6 +3166,9 @@ try{
    return{id,parts:parts.length}},
   async vdDel(ji,ta,v){const id=await FB.vdKey(ji,ta,v),ref=d("vlist",id),o=await Fs.getDoc(ref);if(!o.exists())return;const n=+o.data().parts||1;
    for(let i=0;i<n;i++){try{await Fs.deleteDoc(d("vdata",id+"_"+i))}catch(e){}}await Fs.deleteDoc(ref)},
+  /* गावांच्या नावांची दुरुस्ती (LGD कोडनुसार) */
+  async vnList(ji,ta){const s=await Fs.getDocs(Fs.query(Fs.collection(db,"vname"),Fs.where("dist","==",ji),Fs.where("tal","==",ta)));return s.docs.map(x=>({id:x.id,...x.data()}))},
+  vnSet(code,o){return Fs.setDoc(d("vname",String(code)),{mr:o.mr,en:o.en||"",dist:o.dist,tal:o.tal,by:auth.currentUser.uid,at:Date.now()})},
   /* शेतकऱ्याचा जिल्हा / तालुका / गाव */
   fprofSave(m,o){return Fs.setDoc(d("fprof",m),{dist:o.ji||"",tal:o.ta||"",vil:o.v||"",at:Date.now()})}
  };
