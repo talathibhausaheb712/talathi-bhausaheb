@@ -2303,7 +2303,15 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
    try{await MT.set("mto",String(i),{nm:n});D.orgs[i]=n;go()}catch(e){alert(mtErr(e))}};
   b.querySelectorAll("[data-mtok]").forEach(x=>x.onclick=async()=>{const r=D.mem[x.dataset.mtok];if(!r||!canApprove(r))return;x.disabled=true;const nd=memData({...r,role:{...r.role,self:0}});const h=holder(r.role.lvl,r.role.post,r.dist,r.tal,r.org),hs=h&&h.sid!==r.sid?h:null,mine=hs&&hs.sid===mySid();
    if(hs&&!confirm(mine?`आपण स्वतः “${r.role.post}” आहात. ${r.nm} यांना हे पद दिल्यावर आपण या पदावरून दूर व्हाल. पुढे जायचे?`:`“${roleName(r.role)}” हे पद सध्या ${hs.nm} यांच्याकडे आहे. ${r.nm} यांना मान्यता दिल्यास ${hs.nm} त्या पदावरून दूर होतील. पुढे जायचे?`)){x.disabled=false;return}
-   try{if(hs&&!mine)await MT.set("mtm",hs.sid,memData({...hs,role:null}));await MT.set("mtm",r.sid,nd);if(mine){await MT.set("mtm",hs.sid,memData({...hs,role:null}));D.me=null}reload()}catch(e){x.disabled=false;let dg="";try{dg=await mtDiag(r.sid,nd)}catch(z){dg="तपासणी झाली नाही"}alert(mtErr(e)+"\n\nतपशील (याचा स्क्रीनशॉट पाठवा):\n"+dg)}});
+   try{if(hs&&!mine)await MT.set("mtm",hs.sid,memData({...hs,role:null}));await MT.set("mtm",r.sid,nd);if(mine){await MT.set("mtm",hs.sid,memData({...hs,role:null}));D.me=null}reload()}catch(e){x.disabled=false;let dg="";try{dg=await mtDiag(r.sid,nd)}catch(z){dg="तपासणी झाली नाही"}
+   /* तपशील पानावरच मोठ्या खिडकीत (alert मध्ये लांब मजकूर कापला जातो) */
+   const L0=dg.split("\n"),srv=L0.filter(l=>/^[✓✗] \(/.test(l)),bad=srv.filter(l=>l.startsWith("✗"));
+   const ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:12px";
+   ov.innerHTML=`<div style="background:var(--bg,#fff);color:var(--ink,#111);max-width:640px;width:100%;max-height:90vh;overflow:auto;border-radius:14px;padding:16px;font-size:15px"><h3 style="margin:0 0 6px;color:#b91c1c">परवानगी नाही — मान्यता देता आली नाही</h3>
+    <p style="margin:0 0 8px">${bad.length?`<b>सर्व्हरने नाकारलेल्या अटी : ${bad.length}</b>`:"<b>सर्व्हरच्या सर्व चाचणी-अटी ✓ आहेत</b>"} — या खिडकीचा स्क्रीनशॉट पाठवा.</p>
+    <pre style="white-space:pre-wrap;font:14px/1.5 Mukta,system-ui,sans-serif;background:var(--g2,#f3f4f6);padding:10px;border-radius:8px;margin:0">${esc(dg)}</pre>
+    <button type="button" class="btn g" style="margin-top:10px;width:100%">बंद करा</button></div>`;
+   ov.querySelector("button").onclick=()=>ov.remove();document.body.appendChild(ov)}});
   b.querySelectorAll("[data-mtno]").forEach(x=>x.onclick=async()=>{const r=D.mem[x.dataset.mtno];if(!r||!canApprove(r))return;if(!confirm(`${r.nm} यांचे “${roleName(r.role)}” पद नाकारायचे? ते साधे सभासद राहतील.`))return;x.disabled=true;try{await MT.set("mtm",r.sid,memData({...r,role:null}));reload()}catch(e){x.disabled=false;alert(mtErr(e))}});
   b.querySelectorAll("[data-mta]").forEach(x=>x.onclick=()=>{const[lvl,post,dist,tal]=x.dataset.mta.split("|");st.assign={lvl,post,dist,tal};st.q="";go();scrollTo(0,0)});
   b.querySelectorAll("[data-mte]").forEach(x=>x.onclick=async()=>{const r=D.mem[x.dataset.mte]||(D.me&&D.me.sid===x.dataset.mte?D.me:null);if(!r||!canEdit(r))return;
