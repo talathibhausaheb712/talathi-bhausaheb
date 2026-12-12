@@ -1963,16 +1963,16 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
  /* परवानग्या — सर्व्हरच्या नियमांप्रमाणेच (firestore.rules) */
  const isPres=(a,l)=>!!(a&&a.role&&!a.role.self&&a.role.lvl===l&&a.role.post===PRES[l]);
  const canRole=(a,t,r)=>!!a&&!!t&&a.org===t.org&&(isPres(a,"state")
-   ||(isPres(a,"dist")&&t.dist===a.dist&&(!r||!r.lvl||r.lvl==="tal"||(r.lvl==="dist"&&r.post!==PRES.dist)))
-   ||(isPres(a,"tal")&&t.dist===a.dist&&t.tal===a.tal&&(!r||!r.lvl||(r.lvl==="tal"&&r.post!==PRES.tal))));
+   ||(isPres(a,"dist")&&t.dist===a.dist&&(!r||!r.lvl||r.lvl==="tal"||r.lvl==="dist"))
+   ||(isPres(a,"tal")&&t.dist===a.dist&&t.tal===a.tal&&(!r||!r.lvl||r.lvl==="tal")));
  /* पदाला मान्यता / नेमणूक : राज्याध्यक्ष → राज्य कार्यकारिणी व जिल्हाध्यक्ष; जिल्हाध्यक्ष → जिल्हा कार्यकारिणी व तालुकाध्यक्ष;
     तालुकाध्यक्ष → तालुका कार्यकारिणी; राज्याध्यक्ष → master. साधे सदस्य (पद नसलेले) आपोआप मान्य. */
  const canSetRole=(a,t,r)=>!!a&&!!t&&!!r&&a.org===t.org&&(
-   (r.lvl==="state"&&r.post!==PRES.state&&isPres(a,"state"))
+   (r.lvl==="state"&&isPres(a,"state"))
    ||(r.lvl==="dist"&&r.post===PRES.dist&&isPres(a,"state"))
-   ||(r.lvl==="dist"&&r.post!==PRES.dist&&isPres(a,"dist")&&t.dist===a.dist)
+   ||(r.lvl==="dist"&&isPres(a,"dist")&&t.dist===a.dist)
    ||(r.lvl==="tal"&&r.post===PRES.tal&&isPres(a,"dist")&&t.dist===a.dist)
-   ||(r.lvl==="tal"&&r.post!==PRES.tal&&isPres(a,"tal")&&t.dist===a.dist&&t.tal===a.tal));
+   ||(r.lvl==="tal"&&isPres(a,"tal")&&t.dist===a.dist&&t.tal===a.tal));
  const canEdit=t=>isMaster()||(!!mySid()&&t.sid===mySid())||canRole(me(),t,t.role);
  const canAssign=(lvl,post,dist,tal)=>isMaster()||canSetRole(me(),{org:st.org,dist,tal},{lvl,post});
  const canApprove=x=>!!(x&&x.role&&x.role.self&&x.sid!==mySid()&&(isMaster()||canSetRole(me(),x,x.role)));
@@ -2229,8 +2229,12 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
    const rm=document.getElementById("mtRm");if(rm)rm.onclick=async()=>{if(!confirm(`${cur.nm} यांना “${a.post}” पदावरून काढायचे?`))return;try{await MT.set("mtm",cur.sid,memData({...cur,role:null}));st.assign=null;reload()}catch(e){AE(mtErr(e))}};
    b.querySelectorAll("[data-mtp]").forEach(x=>x.onclick=async()=>{const p=D.mem[x.dataset.mtp];if(!p)return;
     if(p.role&&p.role.lvl){if(!isMaster()&&!canSetRole(me(),p,p.role))return AE(`${p.nm} यांचे सध्याचे पद (${roleName(p.role)}) बदलण्याचा अधिकार आपल्याला नाही.`);if(!confirm(`${p.nm} सध्या “${roleName(p.role)}” पदावर आहेत. नवीन पदावर नेमायचे?`))return}
-    try{if(cur&&cur.sid!==p.sid)await MT.set("mtm",cur.sid,memData({...cur,role:null}));
-     await MT.set("mtm",p.sid,memData({...p,role:{lvl:a.lvl,post:a.post,self:0}}));st.assign=null;st.q="";reload();scrollTo(0,0)}catch(e){AE(mtErr(e))}});
+    const mine=cur&&cur.sid===mySid()&&cur.sid!==p.sid;
+    if(mine&&!confirm(`आपण स्वतः “${a.post}” आहात. हे पद ${p.nm} यांना दिल्यावर आपण या पदावरून दूर व्हाल (साधे सभासद राहाल). पुढे जायचे?`))return;
+    try{if(cur&&cur.sid!==p.sid&&!mine)await MT.set("mtm",cur.sid,memData({...cur,role:null}));
+     await MT.set("mtm",p.sid,memData({...p,role:{lvl:a.lvl,post:a.post,self:0}}));
+     if(mine){await MT.set("mtm",cur.sid,memData({...cur,role:null}));D.me=null;st.flash=`✓ “${a.post}” पद ${p.nm} यांना दिले. आपण आता साधे सभासद आहात.`}
+     st.assign=null;st.q="";reload();scrollTo(0,0)}catch(e){AE(mtErr(e))}});
    fillPics(b);return}
   /* तालुका */
   if(st.dist&&st.tal){const inT=x=>x.org===st.org&&x.dist===st.dist&&x.tal===st.tal,L=memList().filter(x=>inT(x)&&x.type===st.tab).sort((a,b)=>(lvlOf(b)?1:0)-(lvlOf(a)?1:0)||a.nm.localeCompare(b.nm,"mr"));
@@ -2266,16 +2270,36 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 18px">${SP.map((p,i)=>postCard("state",p,"","",i===0)).join("")}</div>
    <h3 style="margin:0 0 8px">📁 जिल्हे <small style="font:400 14px Mukta;color:var(--mute)">(सर्व संघटना मिळून एकूण ${mr(tot)} सदस्य)</small></h3>
    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px">${Ds.map(d=>`<button type="button" class="card" data-mtdi="${esc(d)}" style="margin:0;cursor:pointer;font:inherit;color:inherit;text-align:center;padding:12px 6px"><div style="font-size:26px">📁</div><b>${esc(d)}</b><div style="font-size:12px;color:var(--mute)">${mr(cntD(d))} सदस्य</div></button>`).join("")}</div>
-   <p style="font-size:12px;color:var(--mute);margin:14px 0 0">प्रत्येक संघटनेची राज्य, जिल्हा व तालुका कार्यकारिणी स्वतंत्र आहे. पदांना मान्यता व नेमणूक : राज्याध्यक्ष → राज्य कार्यकारिणी व जिल्हाध्यक्ष; जिल्हाध्यक्ष → आपल्या जिल्ह्याची कार्यकारिणी व तालुकाध्यक्ष; तालुकाध्यक्ष → आपल्या तालुक्याची कार्यकारिणी; राज्याध्यक्षांना मान्यता मास्टर लॉगिनमधून. पद नसलेले सदस्य (तलाठी, मंडळ अधिकारी) नोंदणी करताच आपोआप सदस्य होतात. सदस्यांची माहिती व संदेश फक्त लॉग इन केलेल्या सदस्यांनाच दिसतात.</p>`+bot;
+   <p style="font-size:12px;color:var(--mute);margin:14px 0 0">प्रत्येक संघटनेची राज्य, जिल्हा व तालुका कार्यकारिणी स्वतंत्र आहे. पदांना मान्यता व नेमणूक : राज्याध्यक्ष → राज्य कार्यकारिणी व जिल्हाध्यक्ष; सध्याचे अध्यक्ष (तालुका / जिल्हा / राज्य) नवीन अध्यक्षाची निवड झाल्यावर आपले अध्यक्षपद त्यांना देऊ शकतात — मास्टर लॉगिनमधूनही सर्व पदे बदलता येतात; जिल्हाध्यक्ष → आपल्या जिल्ह्याची कार्यकारिणी व तालुकाध्यक्ष; तालुकाध्यक्ष → आपल्या तालुक्याची कार्यकारिणी; राज्याध्यक्षांना मान्यता मास्टर लॉगिनमधून. पद नसलेले सदस्य (तलाठी, मंडळ अधिकारी) नोंदणी करताच आपोआप सदस्य होतात. सदस्यांची माहिती व संदेश फक्त लॉग इन केलेल्या सदस्यांनाच दिसतात.</p>`+bot;
   b.querySelectorAll("[data-mtdi]").forEach(x=>x.onclick=()=>{st.dist=x.dataset.mtdi;go();scrollTo(0,0)});
   b.querySelectorAll("[data-mtr]").forEach(x=>x.onclick=()=>{const ty=x.dataset.mtr;st.form={sid:mySid(),type:ty,post:ty==="मंडळ अधिकारी"?"मंडळ अधिकारी":"तलाठी (ग्राम महसूल अधिकारी)",dist:"",tal:"",org:"",mob:""};go();scrollTo(0,0)});
   bindBoard(b,"state","","");bindCommon(b)};
+ /* मान्यता नाकारली गेल्यास : सर्व्हरच्या नियमांप्रमाणे नेमकी कोणती अट अडते ते शोधणे */
+ async function mtDiag(sid,nd){const L=[],ok=(c,t)=>L.push((c?"✓ ":"✗ ")+t);
+  const sP=(a,l)=>{const r=a&&a.role;return !!r&&(r.self===undefined?0:+r.self)===0&&r.lvl===l&&r.post===PRES[l]};
+  L.push("लॉगिन : "+(MT.master()?"मास्टर (कर्मचारी लॉगिन)":"सेवार्थ ID "+(MT.sid||"-")));
+  let a=null,t=null;try{a=await MT.get("mtm",mySid()||"-")}catch(e){L.push("✗ स्वतःची नोंद वाचता आली नाही ("+(e.code||e)+")")}
+  try{t=await MT.get("mtm",sid)}catch(e){L.push("✗ सदस्याची नोंद वाचता आली नाही ("+(e.code||e)+")")}
+  if(!MT.master()){ok(!!a,"मान्यता देणाऱ्याची नोंद सर्व्हरवर आहे");if(!a||!t)return L.join("\n");
+   const ar=a.role||{},tr=t.role||{};
+   L.push("देणारे : "+a.sid+" · org "+JSON.stringify(a.org)+" · "+a.dist+" / "+a.tal+" · पद "+JSON.stringify(ar));
+   L.push("सदस्य : "+t.sid+" · org "+JSON.stringify(t.org)+" · "+t.dist+" / "+t.tal+" · पद "+JSON.stringify(tr));
+   ok(a.org===t.org,"संघटना सारखी (org)");ok(a.dist===t.dist,"जिल्हा अक्षरशः सारखा");ok(a.tal===t.tal,"तालुका अक्षरशः सारखा");
+   ok(sP(a,"tal")||sP(a,"dist")||sP(a,"state"),"देणारे मान्यताप्राप्त अध्यक्ष आहेत");}
+  const K=["sid","type","nm","mob","post","place","dist","tal","saja","org","addr","role","ts"],d=JSON.parse(JSON.stringify(nd));
+  ok(Object.keys(d).every(k=>K.includes(k)),"नवीन नोंदीत फक्त परवानगी असलेली क्षेत्रे ("+Object.keys(d).join(",")+")");
+  ok(d.sid===sid&&[0,1,2,3].includes(d.org)&&["तलाठी","मंडळ अधिकारी"].includes(d.type),"sid / org / type योग्य");
+  ok(typeof d.nm==="string"&&d.nm.length>0&&typeof d.dist==="string"&&typeof d.tal==="string"&&typeof d.mob==="string"&&typeof d.addr==="string","नाव, जिल्हा, तालुका, मोबाईल, पत्ता मजकूर स्वरूपात");
+  ok(!d.role||(Object.keys(d.role).every(k=>["lvl","post","self"].includes(k))&&["state","dist","tal"].includes(d.role.lvl)),"पदाचे स्वरूप योग्य");
+  return L.join("\n")}
  const bindCommon=b=>{const go=()=>mtRender();
   const o=document.getElementById("mtOut");if(o)o.onclick=()=>{MT.out();scrollTo(0,0)};
   b.querySelectorAll("[data-mto]").forEach(x=>x.onclick=()=>{st.org=+x.dataset.mto;go()});
   const rn=document.getElementById("mtRen");if(rn)rn.onclick=async()=>{const i=st.org,v=prompt(`संघटनेचे नवीन नाव लिहा (सध्या : ${orgN(i)})`,orgN(i));if(v==null)return;const n=v.trim();if(n.length<2||n.length>80){alert("नाव २ ते ८० अक्षरांचे असावे.");return}
    try{await MT.set("mto",String(i),{nm:n});D.orgs[i]=n;go()}catch(e){alert(mtErr(e))}};
-  b.querySelectorAll("[data-mtok]").forEach(x=>x.onclick=async()=>{const r=D.mem[x.dataset.mtok];if(!r||!canApprove(r))return;x.disabled=true;try{await MT.set("mtm",r.sid,memData({...r,role:{...r.role,self:0}}));reload()}catch(e){x.disabled=false;alert(mtErr(e))}});
+  b.querySelectorAll("[data-mtok]").forEach(x=>x.onclick=async()=>{const r=D.mem[x.dataset.mtok];if(!r||!canApprove(r))return;x.disabled=true;const nd=memData({...r,role:{...r.role,self:0}});const h=holder(r.role.lvl,r.role.post,r.dist,r.tal,r.org),hs=h&&h.sid!==r.sid?h:null,mine=hs&&hs.sid===mySid();
+   if(hs&&!confirm(mine?`आपण स्वतः “${r.role.post}” आहात. ${r.nm} यांना हे पद दिल्यावर आपण या पदावरून दूर व्हाल. पुढे जायचे?`:`“${roleName(r.role)}” हे पद सध्या ${hs.nm} यांच्याकडे आहे. ${r.nm} यांना मान्यता दिल्यास ${hs.nm} त्या पदावरून दूर होतील. पुढे जायचे?`)){x.disabled=false;return}
+   try{if(hs&&!mine)await MT.set("mtm",hs.sid,memData({...hs,role:null}));await MT.set("mtm",r.sid,nd);if(mine){await MT.set("mtm",hs.sid,memData({...hs,role:null}));D.me=null}reload()}catch(e){x.disabled=false;let dg="";try{dg=await mtDiag(r.sid,nd)}catch(z){dg="तपासणी झाली नाही"}alert(mtErr(e)+"\n\nतपशील (याचा स्क्रीनशॉट पाठवा):\n"+dg)}});
   b.querySelectorAll("[data-mtno]").forEach(x=>x.onclick=async()=>{const r=D.mem[x.dataset.mtno];if(!r||!canApprove(r))return;if(!confirm(`${r.nm} यांचे “${roleName(r.role)}” पद नाकारायचे? ते साधे सभासद राहतील.`))return;x.disabled=true;try{await MT.set("mtm",r.sid,memData({...r,role:null}));reload()}catch(e){x.disabled=false;alert(mtErr(e))}});
   b.querySelectorAll("[data-mta]").forEach(x=>x.onclick=()=>{const[lvl,post,dist,tal]=x.dataset.mta.split("|");st.assign={lvl,post,dist,tal};st.q="";go();scrollTo(0,0)});
   b.querySelectorAll("[data-mte]").forEach(x=>x.onclick=async()=>{const r=D.mem[x.dataset.mte]||(D.me&&D.me.sid===x.dataset.mte?D.me:null);if(!r||!canEdit(r))return;
