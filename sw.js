@@ -2,7 +2,7 @@
    - मुख्य पान (index.html) : नेहमी आधी इंटरनेटवरून (नवीन बदल लगेच दिसतात); इंटरनेट नसल्यास जतन केलेली प्रत
    - गावांची यादी, फॉन्ट, Firebase व इतर लायब्ररी : मोबाईलमध्ये जतन — पुढच्या भेटीत लगेच उघडतात
    - सर्व्हरवरील माहिती (अर्ज, लॉगिन, शेतकरी यादी) कधीही जतन केली जात नाही */
-const V = "tb-v1";
+const V = "tb-v2";
 const LIB = /^https:\/\/(www\.gstatic\.com\/firebasejs\/|cdnjs\.cloudflare\.com\/|cdn\.jsdelivr\.net\/|fonts\.gstatic\.com\/)/;
 const FONTCSS = /^https:\/\/fonts\.googleapis\.com\/css2/;
 
@@ -25,7 +25,7 @@ self.addEventListener("fetch", e => {
     return;
   }
   /* गावांची यादी व इतर स्वतःच्या फाईल्स : जतन केलेली लगेच, मागून नवीन आणून ठेवा */
-  if (same && /\.(json|pdf)$/.test(u)) {
+  if (same && /\.(json|pdf)$/.test(new URL(u).pathname)) {
     e.respondWith(caches.match(r).then(m => { const f = fetch(r).then(res => put(r, res)).catch(() => m); return m || f; }));
     return;
   }

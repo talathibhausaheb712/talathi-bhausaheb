@@ -505,7 +505,7 @@ window.tbDistOpts=distOpts;window.tbTalOpts=talOpts;
 let FV={key:"",list:[],loading:0,err:""};
 /* महाराष्ट्रातील सर्व महसुली गावे — LGD (lgdirectory.gov.in) यादी, villages-mh.json (तालुका निवडल्यावरच एकदा येते) */
 let LGDp=null;
-const lgdLoad=()=>LGDp||(LGDp=fetch("villages-mh.json").then(r=>r.ok?r.json():null).then(j=>j&&j.d||{}).catch(()=>{LGDp=null;return{}}));
+const lgdLoad=()=>LGDp||(LGDp=fetch("villages-mh.json?v=20261213").then(r=>r.ok?r.json():null).then(j=>j&&j.d||{}).catch(()=>{LGDp=null;return{}}));
 /* ===== गावांच्या नावांची आपोआप दुरुस्ती =====
    तलाठींनी आपल्या सजातील गावाचे नाव बरोबर लिहिले आणि ते LGD यादीतील गावाशी (उच्चारानुसार) जुळले, तर तेच बरोबर नाव
    सर्व्हरवर (vname/{LGD कोड}) जतन होते — मग त्या तालुक्यातील सर्वांना यादीत दुरुस्त नाव दिसते. */
