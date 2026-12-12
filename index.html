@@ -492,24 +492,39 @@ const talOpts=(d,cur)=>{const T=talsOfD(d);return `<option value="">${d?"— त
 window.tbDistOpts=distOpts;window.tbTalOpts=talOpts;
 /* ===== शेतकरी : आपले गाव निवडा (जिल्हा → तालुका → गाव → यादीतून नाव) ===== */
 let FV={key:"",list:[],loading:0,err:""};
+/* महाराष्ट्रातील सर्व महसुली गावे — LGD (lgdirectory.gov.in) यादी, villages-mh.json (तालुका निवडल्यावरच एकदा येते) */
+let LGDp=null;
+const lgdLoad=()=>LGDp||(LGDp=fetch("villages-mh.json").then(r=>r.ok?r.json():null).then(j=>j&&j.d||{}).catch(()=>{LGDp=null;return{}}));
+async function lgdVils(ji,ta){const D=await lgdLoad(),t=D&&D[norm(ji)]&&D[norm(ji)][norm(ta)];if(!t)return[];
+ return t.split(";").map(x=>{const[c,mr,en]=x.split("|");return{code:+c,mr:mr||"",en:en||""}})}
+/* तलाठींनी अपलोड केलेली गावे (U) + LGD ची सर्व गावे (G) एकत्र : एकाच गावाची दोन नावे असल्यास एकच नोंद (तलाठींचे नाव) */
+function fvMerge(U,G){const out=[],used=new Set(),us=U.map(u=>MATCH.devSkel(norm(u.vil)));
+ G.forEach(g=>{const ks=[g.mr?MATCH.devSkel(g.mr):"",g.en?MATCH.engSkel(g.en):""].filter(Boolean);let bi=-1,bs=0;
+  us.forEach((x,i)=>{if(used.has(i))return;ks.forEach(k=>{const sc=MATCH.sim(k,x);if(sc>bs){bs=sc;bi=i}})});
+  if(bi>=0&&bs>=0.85){used.add(bi);out.push({...U[bi],label:`${U[bi].vil}${g.en?` (${g.en})`:""}`,code:g.code})}
+  else out.push({vil:g.mr||g.en,label:g.mr&&g.en?`${g.mr} (${g.en})`:(g.mr||g.en),src:"l",n:0,code:g.code})});
+ U.forEach((u,i)=>{if(!used.has(i))out.push({...u,label:u.vil})});
+ return out.sort((a,b)=>String(a.label).localeCompare(String(b.label),"mr"))}
 function fvEnsure(){const k=norm(FLOC.ji)+"|"+norm(FLOC.ta);if(!FLOC.ji||!FLOC.ta){FV={key:"",list:[],loading:0,err:""};return}
  if(FV.key===k&&(FV.loading||FV.list.length||FV.done))return;FV={key:k,list:[],loading:1,err:""};
- vdVillages(FLOC.ji,FLOC.ta).then(L=>{if(FV.key!==k)return;FV.list=L.filter(x=>!(x.src==="s"&&!x.n));FV.loading=0;FV.done=1;FV.err=VD.err;refreshV();vdPick()}).catch(()=>{if(FV.key!==k)return;FV.loading=0;FV.done=1;vdPick()})}
+ Promise.all([vdVillages(FLOC.ji,FLOC.ta),lgdVils(FLOC.ji,FLOC.ta).catch(()=>[])]).then(([L,G])=>{if(FV.key!==k)return;
+  FV.list=fvMerge(L.filter(x=>!(x.src==="s"&&!x.n)),G);FV.loading=0;FV.done=1;FV.err=VD.err;refreshV();vdPick()}).catch(()=>{if(FV.key!==k)return;FV.loading=0;FV.done=1;vdPick()})}
 const FV_O="इतर (यादीत नाही — स्वतः लिहा)";
 function fvHTML(){fvEnsure();const has=FLOC.ji&&FLOC.ta,L=FV.list,cur=FLOC.v==="__o"?FV_O:FLOC.v;
  const inList=cur&&L.some(x=>norm(x.vil)===norm(cur));
  const info=!has?"":FV.loading?`<p style="font-size:14px;color:var(--mute);margin:6px 0 0">⏳ ता. ${esc(FLOC.ta)} मधील गावांची यादी येत आहे…</p>`
-  :!L.length?`<p class="note" style="font-size:14px;margin:8px 0 0">ता. ${esc(FLOC.ta)} मधील कोणत्याही गावाची शेतकरी यादी तलाठी भाऊसाहेबांनी अजून अपलोड केलेली नाही. “${FV_O}” निवडून गावाचे नाव लिहा व माहिती स्वतः भरा.</p>`
-  :!cur?`<p style="font-size:14px;color:var(--p);margin:6px 0 0;font-weight:700">आपले गाव निवडा — मग खाली त्या गावातील शेतकऱ्यांमधून आपले नाव शोधा.</p>`
+  :!L.length?`<p class="note" style="font-size:14px;margin:8px 0 0">ता. ${esc(FLOC.ta)} मधील गावांची यादी उपलब्ध नाही. “${FV_O}” निवडून गावाचे नाव लिहा व माहिती स्वतः भरा.</p>`
+  :!cur?`<p style="font-size:14px;color:var(--p);margin:6px 0 0;font-weight:700">ता. ${esc(FLOC.ta)} मधील सर्व ${mr(L.length)} महसुली गावांमधून आपले गाव निवडा. “✓ यादी उपलब्ध” असलेल्या गावांत खाली शेतकरी शोधता येतो.</p>`
   :cur===FV_O?`<p style="font-size:14px;color:var(--mute);margin:6px 0 0">आपल्या गावाची यादी उपलब्ध नाही — खालील अर्जात नाव, गट क्रमांक व क्षेत्र स्वतः भरा.</p>`
   :vdLoading()?`<p style="font-size:14px;color:var(--mute);margin:6px 0 0">⏳ ${esc(cur)} गावातील शेतकरी यादी येत आहे…</p>`
+  :!master.length?`<p class="note" style="font-size:14px;margin:8px 0 0">“${esc(cur)}” गावाची शेतकरी यादी तलाठी भाऊसाहेबांनी अजून अपलोड केलेली नाही — खालील अर्जात आपले नाव, गट क्रमांक व क्षेत्र स्वतः भरा.</p>`
   :`<p class="ok" style="font-size:14px;margin:8px 0 0">✓ ${esc(cur)} — ${mr(master.length)} नोंदी उपलब्ध. आता खाली “शेतकरी शोधा” मध्ये आपले नाव, फार्मर आयडी किंवा गट क्रमांक टाका.</p>`;
  return `<div class="card" id="fvCard" style="border:2px solid var(--p);margin:12px 0 6px">
   <h4 style="margin:0 0 6px"><span class="step">१</span>आपले गाव निवडा</h4>
   ${has?`<p style="font-size:15px;margin:0 0 6px">जिल्हा : <b>${esc(FLOC.ji)}</b> · तालुका : <b>${esc(FLOC.ta)}</b> <button type="button" class="btn o sm" id="fvCh" style="margin-left:6px">बदला</button></p>`:""}
   <div id="fvLoc" ${has?"hidden":""}><div class="row"><div><label for="fvD" style="margin-top:0">जिल्हा</label><select id="fvD">${distOpts(FLOC.ji)}</select></div><div><label for="fvT" style="margin-top:0">तालुका</label><select id="fvT" ${FLOC.ji?"":"disabled"}>${talOpts(FLOC.ji,FLOC.ta)}</select></div></div>
    <div class="err" id="fvE"></div><button type="button" class="btn g sm" id="fvS" style="margin-top:8px">जतन करा</button></div>
-  ${has?`<label for="v" style="margin-top:4px">गाव (मौजे)</label><select id="v" ${FV.loading?"disabled":""}><option value="">— गाव निवडा —</option>${L.map(x=>`<option ${inList&&norm(x.vil)===norm(cur)?"selected":""}>${esc(x.vil)}</option>`).join("")}<option ${cur===FV_O?"selected":""}>${FV_O}</option></select>
+  ${has?`<label for="v" style="margin-top:4px">गाव (मौजे)</label><select id="v" ${FV.loading?"disabled":""}><option value="">— गाव निवडा —</option>${L.map(x=>`<option value="${esc(x.vil)}" ${inList&&norm(x.vil)===norm(cur)?"selected":""}>${esc(x.label||x.vil)}${x.src!=="l"&&x.n?" ✓ यादी उपलब्ध":""}</option>`).join("")}<option ${cur===FV_O?"selected":""}>${FV_O}</option></select>
   <input id="vOther" placeholder="गावाचे नाव लिहा" ${cur===FV_O?"":"hidden"} style="margin-top:8px">`:`<select id="v" hidden><option value=""></option></select><input id="vOther" hidden>`}
   <div id="fvInfo">${info}</div></div>`}
 function vdPick(){const c=document.getElementById("fvCard");if(!c)return;const vo=document.getElementById("vOther"),keep=vo?vo.value:"";
