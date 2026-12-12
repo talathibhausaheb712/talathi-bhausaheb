@@ -2145,7 +2145,6 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
     <div><label>पूर्ण नाव</label><input id="mtN" value="${esc(f.nm||"")}" placeholder="उदा. रामेश्वर भागवत गोरे"></div>
     <div><label>मोबाईल नंबर</label><input id="mtM" type="tel" inputmode="numeric" maxlength="20" value="${esc(f.mob||"")}"></div>
     <div><label>सध्या कार्यरत पद</label><select id="mtPo">${(mo?["मंडळ अधिकारी","अतिरिक्त कार्यभार — मंडळ अधिकारी","निवृत्त"]:["तलाठी (ग्राम महसूल अधिकारी)","अतिरिक्त कार्यभार — तलाठी","निवृत्त"]).map(x=>`<option ${x===f.post?"selected":""}>${x}</option>`).join("")}</select></div>
-    <div><label>पदाचे ठिकाण <small>(गाव / कार्यालय)</small></label><input id="mtPl" value="${esc(f.place||"")}"></div>
     <div><label>जिल्हा</label><select id="mtD">${f.dist?"":`<option value="" selected>— जिल्हा निवडा —</option>`}${DIST.map(d=>`<option ${d===f.dist?"selected":""}>${d}</option>`).join("")}</select></div>
     <div><label>तालुका ${f.dist?`<small>(${mr(talsOf(f.dist).length)} तालुके)</small>`:""}</label>${(()=>{const T=talsOf(f.dist),oth=f.talO||(f.tal&&!T.includes(f.tal));
      return `<select id="mtT" ${f.dist?"":"disabled"}><option value="">${f.dist?"— तालुका निवडा —":"आधी जिल्हा निवडा"}</option>${T.map(t=>`<option ${t===f.tal&&!oth?"selected":""}>${esc(t)}</option>`).join("")}${f.dist?`<option value="__o" ${oth?"selected":""}>इतर (यादीत नाही — स्वतः लिहा)</option>`:""}</select>${oth?`<input id="mtTo" value="${esc(T.includes(f.tal)?"":f.tal||"")}" placeholder="तालुक्याचे नाव लिहा" style="margin-top:6px">`:""}`})()}</div>
@@ -2157,7 +2156,7 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
    <label>पत्ता</label><textarea id="mtA" rows="2" style="width:100%;box-sizing:border-box">${esc(f.addr||"")}</textarea>
    <div class="err" id="mtE"></div>
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn g" id="mtSave">${f.edit?"बदल जतन करा":"नोंदणी करा"}</button><button type="button" class="btn o" id="mtCancel">रद्द करा</button></div></div>`};
- const readF=()=>{const f=st.form,g=id=>(document.getElementById(id)||{}).value||"";Object.assign(f,{nm:g("mtN").trim(),mob:en(g("mtM")).trim(),post:g("mtPo"),place:g("mtPl").trim(),dist:g("mtD"),talO:g("mtT")==="__o",tal:(g("mtT")==="__o"?g("mtTo"):g("mtT")).trim(),saja:g("mtS").trim(),org:g("mtO")===""?"":+g("mtO"),addr:g("mtA").trim(),rsel:g("mtR")})};
+ const readF=()=>{const f=st.form,g=id=>(document.getElementById(id)||{}).value||"";Object.assign(f,{nm:g("mtN").trim(),mob:en(g("mtM")).trim(),post:g("mtPo"),place:g("mtS").trim(),dist:g("mtD"),talO:g("mtT")==="__o",tal:(g("mtT")==="__o"?g("mtTo"):g("mtT")).trim(),saja:g("mtS").trim(),org:g("mtO")===""?"":+g("mtO"),addr:g("mtA").trim(),rsel:g("mtR")})};
  /* सर्व्हरच्या नियमांप्रमाणे (okMem) : प्रत्येक क्षेत्र योग्य प्रकारात; पदात फक्त lvl, post, self */
  const memRole=r=>{if(!r||!r.lvl)return null;const o={lvl:r.lvl,post:String(r.post||"")};if(r.self!==undefined)o.self=r.self?1:0;return o};
  const memData=f=>({sid:f.sid,type:["तलाठी","मंडळ अधिकारी"].includes(f.type)?f.type:"तलाठी",nm:String(f.nm||""),mob:String(f.mob||""),post:f.post,place:f.place,dist:String(f.dist||""),tal:String(f.tal||""),saja:f.saja,org:+f.org,addr:String(f.addr||""),role:memRole(f.role),ts:f.ts||Date.now()});
