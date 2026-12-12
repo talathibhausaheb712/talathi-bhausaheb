@@ -16,7 +16,17 @@
 <meta property="og:locale" content="mr_IN">
 <meta name="claude:search" content="मराठी शेतकरी व तलाठी सेवा पोर्टल: उत्पन्नाचा दाखला, ७/१२, फेरफार नोटीस, पंचनामे व शेतकरी बाजार. मी तलाठी विभागात राज्य, जिल्हा व तालुका संघटनेची कार्यकारिणी, सभासद आणि मजकूर, PDF व फोटोसह संदेश फलक आहेत. जांभळ्या-निळ्या पट्टीचे मोबाईल-अनुकूल सरकारी सेवा केंद्रासारखे पान.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700;800&family=Tiro+Devanagari+Marathi&family=Noto+Serif+Devanagari:wght@400;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script>
+/* दाखले / अहवाल छापण्याचे फॉन्ट (Tiro, Noto Serif) फक्त दाखला किंवा अर्ज पानावर दिसतो तेव्हाच आणणे — पहिले पान जलद उघडण्यासाठी */
+window.tbPrintFonts=()=>{if(window._pfP)return window._pfP;return window._pfP=new Promise(ok=>{const l=document.createElement("link");l.rel="stylesheet";
+ l.href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Marathi&family=Noto+Serif+Devanagari:wght@400;700&display=swap";l.onload=l.onerror=()=>ok();document.head.appendChild(l);setTimeout(ok,5000)})};
+document.addEventListener("DOMContentLoaded",()=>{const chk=()=>{if(document.querySelector(".doc,.a4")){tbPrintFonts();mo.disconnect()}};const mo=new MutationObserver(chk);mo.observe(document.body,{childList:true,subtree:true});chk()});
+</script>
 <style>
 /* VOICE: सरळ, विश्वासार्ह, गावच्या चावडीसारखी आपुलकी
    IDEA: तलाठी कार्यालयातील शिक्का मारलेले दाखले व शेताचा नकाशा
@@ -442,7 +452,8 @@ try{Object.assign(saja,JSON.parse(localStorage.getItem(SKEY)||"{}"))}catch(e){}
 /* शेतकरी यादी (master) आता संदर्भानुसार : तलाठी → फक्त आपल्या सजातील गावे; शेतकरी → फक्त निवडलेले गाव; लॉग इन नसल्यास रिकामी.
    legacy = या मोबाईलमध्ये आधी (सर्व्हरपूर्वी) अपलोड केलेली जुनी यादी — "सर्व्हरवर पाठवा" साठीच ठेवली आहे. */
 let master=[],builtin=[],custom=false,legacy=[];try{legacy=JSON.parse(localStorage.getItem("tb-master-v1")||"[]");if(!Array.isArray(legacy))legacy=[]}catch(e){legacy=[]}
-const builtReady=fetch("farmers.json").then(r=>r.ok?r.json():[]).then(d=>{builtin=Array.isArray(d)?d:[]}).catch(()=>{});
+/* हिरडगाव/घोडेगावची मूळ यादी (farmers.json) आता सार्वजनिक नाही — ती तलाठींनी सर्व्हरवर अपलोड करायची (फक्त त्या गावांसाठी) */
+const builtReady=Promise.resolve();
 const saveM=()=>{try{legacy.length?localStorage.setItem("tb-master-v1",JSON.stringify(legacy)):localStorage.removeItem("tb-master-v1")}catch(e){}};
 /* ===== गावनिहाय शेतकरी यादी (Firebase : vlist + vdata) ===== */
 const BUILT_LOC={ji:"अहिल्यानगर",ta:"श्रीगोंदा"};
@@ -690,7 +701,7 @@ function certBody(a,mode,noSign){const rows=mode===1?a.inc.slice(2):a.inc,n=rows
 }
 function pageHTML(a,mode){return `<div class="a4"><div class="a4in">${certBody(a,mode)}</div></div>`}
 /* अक्षरांचा आकार: पान भरेल इतका मोठा, पण एका A4 मध्ये मावेल इतकाच */
-async function fitA4(a4){const inn=a4.querySelector(".a4in");
+async function fitA4(a4){const inn=a4.querySelector(".a4in");if(window.tbPrintFonts)await tbPrintFonts();
  try{if(document.fonts){await Promise.all(['400 20px "Noto Serif Devanagari"','700 20px "Noto Serif Devanagari"'].map(f=>document.fonts.load(f).catch(()=>0)));await document.fonts.ready}}catch(e){}
  await Promise.all([...a4.querySelectorAll("img")].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));
  const over=()=>inn.scrollHeight>inn.clientHeight+1;let f=12;inn.style.fontSize=f+"px";
@@ -1145,9 +1156,9 @@ function bindTS(first){if(window.mrIME)mrIME(...["tsS","tsV"].map(id=>document.g
  document.querySelectorAll("[data-tsx]").forEach(b=>b.onclick=()=>{keep();tsDraft.vils.splice(+b.dataset.tsx,1);render()});
  $("fTS").onsubmit=e=>{e.preventDefault();keep();const v=norm(toMr($("tsV").value));if(v&&!tsDraft.vils.includes(v))tsDraft.vils.push(v);const er=$("tsErr");
   if(!tsDraft.saja)return er.textContent="सजाचे नाव लिहा.";if(!tsDraft.ta)return er.textContent="तालुका लिहा.";if(!tsDraft.ji)return er.textContent="जिल्हा लिहा.";if(!tsDraft.vils.length)return er.textContent="किमान एक गाव जोडा.";
-  TS[sess.talathi]={saja:tsDraft.saja,ta:tsDraft.ta,ji:tsDraft.ji,vils:tsDraft.vils.slice()};saveTS();tsDraft=null;view=null;applyTS();render()};
+  TS[sess.talathi]={saja:tsDraft.saja,ta:tsDraft.ta,ji:tsDraft.ji,vils:tsDraft.vils.slice()};saveTS();tsDraft=null;view=null;applyTS();if(window.fbRewatch)fbRewatch();render()};
  const cc=$("tsCancel");if(cc)cc.onclick=()=>{tsDraft=null;view=null;render()};
- const dd=$("tsDel");if(dd)dd.onclick=()=>{if(!confirm("आपला सजा व सर्व गावे हटवायची? पुन्हा लॉग इनमध्ये नव्याने निवडावे लागतील."))return;delete TS[sess.talathi];saveTS();tsDraft=null;view=null;render()}}
+ const dd=$("tsDel");if(dd)dd.onclick=()=>{if(!confirm("आपला सजा व सर्व गावे हटवायची? पुन्हा लॉग इनमध्ये नव्याने निवडावे लागतील."))return;delete TS[sess.talathi];saveTS();tsDraft=null;view=null;if(window.fbRewatch)fbRewatch();render()}}
 function tsCardHTML(){const c=myTS();return `<div class="card" style="margin:6px 0 4px;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between"><div><b>माझा सजा : ${esc(c.saja)}</b> <span style="color:var(--mute)">(ता. ${esc(c.ta)}, जि. ${esc(c.ji)})</span><br><span style="font-size:15px">गावे : ${c.vils.map(esc).join(", ")}</span></div><button type="button" class="btn o sm" id="tsEdit">सजा / गावे बदला</button></div>`}
 function sajaHTML(){return `<details style="margin:6px 0 4px"><summary style="cursor:pointer;font-weight:700">तलाठी सजा माहिती (दाखल्यावर छापली जाते) — सजा ${esc(saja.saja)}, ता. ${esc(saja.ta)}</summary>
  <form id="fSaja" class="row" style="margin-top:6px"><div><label for="sj">सजा</label><input id="sj" value="${esc(saja.saja)}"></div>
@@ -1266,7 +1277,7 @@ function bindForm(){if(!document.getElementById("fApp"))return;
   if(!isOther()&&+inc[2].amt<F.min)return er.textContent=`चालू वर्षाचे (सन ${inc[2].y}) उत्पन्न किमान ${rs(F.min)} असावे.`;
   if(!document.getElementById("dec").checked)return er.textContent="स्वयंघोषणेवर खूण करा.";
   if(!fbOn())return er.textContent="सर्व्हरशी जोडणी नाही — इंटरनेट तपासा व पुन्हा लॉग इन करा.";
-  const rec={v:vil,nm:g("nm"),fid:g("fid"),gat:g("gat"),rc:g("rc"),rct:g("rct"),fm:en(g("fm")),fam:g("fam"),land:g("land"),inc,mode:readMode(),by:role==="farmer"?sess.farmer:en(g("fm")),st:"p",ad:stamp(),sg:FSG,ay:jawakYear()};rec.mob=rec.by;
+  const rec={v:vil,...(()=>{const t=role==="farmer"?FLOC:(myTS()||{});return t.ji&&t.ta?{ji:norm(t.ji),ta:norm(t.ta)}:{}})(),nm:g("nm"),fid:g("fid"),gat:g("gat"),rc:g("rc"),rct:g("rct"),fm:en(g("fm")),fam:g("fam"),land:g("land"),inc,mode:readMode(),by:role==="farmer"?sess.farmer:en(g("fm")),st:"p",ad:stamp(),sg:FSG,ay:jawakYear()};rec.mob=rec.by;
   const B=document.querySelector("#fApp > button.btn.g"),bt=B.textContent,oth=isOther();B.disabled=true;er.textContent="";
   (async()=>{try{let f4="";
    if(role==="farmer"){const im=[0,1].flatMap(k=>FD[k]&&FD[k].items?FD[k].items.filter(x=>x.jpg).map(x=>x.jpg):[]);
@@ -2220,14 +2231,17 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
   const f0=document.getElementById("auS");if(f0&&!f0.value)try{f0.focus({preventScroll:true})}catch(e){}}
  /* ===== सर्व्हरवरून माहिती आणणे ===== */
  const viewKey=()=>`${mySid()||"M"}|${st.org}|${st.dist}|${st.tal}`;
- const reload=()=>{st.loaded="";D.cnt=null;mtRender()};
+ const reload=()=>{st.loaded="";D.cnt=null;try{localStorage.removeItem("tb-mtcnt-v1")}catch(e){}mtRender()};
  async function load(key){st.loading=key;st.err="";
   try{if(!D.orgsOk){const R=await Promise.all([0,1,2,3].map(i=>MT.get("mto",String(i)).catch(()=>null)));R.forEach((r,i)=>{if(r&&r.nm)D.orgs[i]=r.nm});D.orgsOk=1}
    if(mySid()&&(D.me===undefined||!st.loaded)){D.me=await MT.get("mtm",mySid());if(D.me){D.mem[D.me.sid]=D.me}}
    if(st.org==null)st.org=D.me?D.me.org:0;
    if(!st.dist){const [L,N]=await Promise.all([MT.q("mtm",[["role.lvl","state"]]),MT.q("mtn",[["lvl","state"]])]);
     Object.values(D.mem).forEach(m=>{if(m.role&&m.role.lvl==="state")delete D.mem[m.sid]});L.forEach(m=>D.mem[m.sid]=m);if(D.me)D.mem[D.me.sid]=D.me;D.news=N;
-    if(!D.cnt){const C=await Promise.all(DIST.map(d=>MT.count("mtm","dist",d).catch(()=>0)));D.cnt={};DIST.forEach((d,i)=>D.cnt[d]=C[i])}
+    if(!D.cnt){/* जिल्हानिहाय सदस्यसंख्या : पान आधी दाखवा, संख्या मागून (व १० मिनिटे या मोबाईलमध्ये लक्षात ठेवा) */
+     let cc=null;try{const j=JSON.parse(localStorage.getItem("tb-mtcnt-v1")||"null");if(j&&Date.now()-j.t<600000)cc=j.c}catch(e){}
+     if(cc)D.cnt=cc;else{D.cnt={};if(!D.cntBusy){D.cntBusy=1;Promise.all(DIST.map(d=>MT.count("mtm","dist",d).catch(()=>0))).then(C=>{const o={};DIST.forEach((d,i)=>o[d]=C[i]);D.cnt=o;D.cntBusy=0;
+      try{localStorage.setItem("tb-mtcnt-v1",JSON.stringify({t:Date.now(),c:o}))}catch(e){}if(location.hash==="#mitalathi"&&!st.dist&&!st.form&&!st.assign)window.mtRender&&mtRender()}).catch(()=>{D.cntBusy=0})}}}
     /* मान्यता प्रलंबित पदे — फक्त मान्यता देऊ शकणाऱ्यांसाठी */
     D.pend=[];const a=me(),c=[["role.self",1]];
     if(isMaster()||isPres(a,"state")||isPres(a,"dist")||isPres(a,"tal")){if(!isMaster()){c.push(["org",a.org]);if(!isPres(a,"state")){c.push(["dist",a.dist]);if(!isPres(a,"dist"))c.push(["tal",a.tal])}}
@@ -2897,11 +2911,19 @@ window.fbAuth=fb=>{const u=fb&&fb.user;const was=FBU?FBU.kind+"|"+FBU.mob:"";FBU
  const now=FBU?FBU.kind+"|"+FBU.mob:"";if(now!==was){tmode="reg";fmode="new";window._appFoldOpen=false;window._dirty=0;window._hubView="";UP={vil:"",land:null,ids:null,lbook:null,ibook:null,lsh:"",ish:"",res:null};
   setTimeout(()=>{if(now)scrollTo(0,0)},0);CTX="";CTXW="";master=[];vdSync(true)}
  try{window.mtAuthChanged&&mtAuthChanged()}catch(e){}
- if(FBU)fbUnsub=FB.watchApps(list=>{
-   apps.splice(0,apps.length,...list.map(x=>{SYNC[x.id]=canon(x.data);return{...x.data,_id:x.id}}).sort((a,b)=>String(a.ay||"").localeCompare(String(b.ay||""))||(+a.an||0)-(+b.an||0)));
-   if(view&&view.a&&view.a._id){const n=apps.find(y=>y._id===view.a._id);if(n)view.a=n}
-   fbRefresh(false)},e=>{console.error(e);fbToast("अर्जांची यादी सर्व्हरवरून आली नाही: "+fbErr(e&&e.code||"net"))});
+ fbWatch();
  fbRefresh(true)};
+/* अर्जांची यादी : शेतकरी → स्वतःचे; तहसीलदार / master → सर्व; तलाठी → फक्त आपल्या सजातील गावांचे (तालुक्यानुसार सर्व्हरवरून, गावानुसार येथे) */
+function fbWOpts(){if(!FBU||FBU.kind!=="staff"||["admin","master"].includes(FBU.role))return null;const t=sess.talathi?myTS():null;
+ return t?{ji:t.ji,ta:t.ta,vils:t.vils.slice()}:{ji:"",ta:"",vils:[]}}
+function fbInVils(o,v){if(!o)return true;v=norm(v);if(!v)return false;if(o.vils.some(x=>norm(x)===v))return true;
+ const k=MATCH.devSkel(v);return o.vils.some(x=>MATCH.sim(MATCH.devSkel(norm(x)),k)>=0.85)}
+function fbWatch(){if(fbUnsub){try{fbUnsub()}catch(e){}fbUnsub=null}apps.splice(0);if(!FBU)return;const o=fbWOpts();
+ fbUnsub=FB.watchApps(list=>{
+   apps.splice(0,apps.length,...list.filter(x=>fbInVils(o,x.data.v)).map(x=>{SYNC[x.id]=canon(x.data);return{...x.data,_id:x.id}}).sort((a,b)=>String(a.ay||"").localeCompare(String(b.ay||""))||(+a.an||0)-(+b.an||0)));
+   if(view&&view.a&&view.a._id){const n=apps.find(y=>y._id===view.a._id);if(n)view.a=n}
+   fbRefresh(false)},e=>{console.error(e);fbToast("अर्जांची यादी सर्व्हरवरून आली नाही: "+fbErr(e&&e.code||"net"))},o)}
+window.fbRewatch=()=>{if(FBU&&FBU.kind==="staff")fbWatch()};
 window._dirty=0;box.addEventListener("input",()=>window._dirty=1);
 function fbRefresh(force){const pg=(location.hash||"#home").slice(1),call=f=>{try{typeof window[f]==="function"&&window[f]()}catch(e){console.error(e)}};
  if(force||!window._dirty)render();else if(pg==="income"&&!document.getElementById("fbNew")){box.insertAdjacentHTML("afterbegin",`<div class="note noprint" id="fbNew" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">सर्व्हरवर नवीन माहिती आली आहे. <button type="button" class="btn o sm" id="fbNewB">यादी ताजी करा</button></div>`);document.getElementById("fbNewB").onclick=()=>render()}
@@ -2930,6 +2952,8 @@ window.aadhaarRead=async imgs=>{try{if(!imgs.length)return null;
   const res=await Promise.race([run,new Promise(ok=>setTimeout(()=>ok(null),45000))]);try{w&&w.terminate()}catch(e){}return res}catch(e){console.error(e);return null}};
 try{window.buildApps&&buildApps()}catch(e){console.error(e)}
 try{history.scrollRestoration="manual"}catch(e){}
+/* पुढच्या भेटीत वेबसाईट जलद उघडण्यासाठी (फॉन्ट, Firebase, गावांची यादी मोबाईलमध्ये जतन) */
+if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 addEventListener("hashchange",route);route();render();
 }
 </script>
@@ -3026,8 +3050,14 @@ try{
    FB._pending=job;try{const role=await job;return{ok:1,role,mob:m}}catch(e){return{err:e.code||"net"}}finally{FB._pending=null}},
   async staffResetPin(m){const v=await FB.pinVer(m);if(v===null)return{err:"nouser"};await Fs.setDoc(d("pinver",m),{v:v+1});return{ok:1}},
   out(){return Au.signOut(auth)},
-  watchApps(cb,er){const c=Fs.collection(db,"apps"),q=FB.kind==="farmer"?Fs.query(c,Fs.where("mob","==",FB.mob)):c;
-   return Fs.onSnapshot(q,s=>cb(s.docs.map(x=>({id:x.id,data:x.data()}))),er)},
+  watchApps(cb,er,o){const c=Fs.collection(db,"apps"),M=s=>s.docs.map(x=>({id:x.id,data:x.data()}));
+   if(FB.kind==="farmer")return Fs.onSnapshot(Fs.query(c,Fs.where("mob","==",FB.mob)),s=>cb(M(s)),er);
+   if(!o)return Fs.onSnapshot(c,s=>cb(M(s)),er);
+   /* तलाठी : आपल्या तालुक्याचे नवीन अर्ज (ji/ta) + जुने अर्ज (गावाच्या नावानुसार) */
+   const P={a:[],b:[]},emit=()=>{const m=new Map();P.a.concat(P.b).forEach(x=>m.set(x.id,x));cb([...m.values()])},U=[];
+   if(o.ji&&o.ta)U.push(Fs.onSnapshot(Fs.query(c,Fs.where("ji","==",o.ji),Fs.where("ta","==",o.ta)),s=>{P.a=M(s);emit()},er));
+   const vs=[...new Set(o.vils||[])].slice(0,30);if(vs.length)U.push(Fs.onSnapshot(Fs.query(c,Fs.where("v","in",vs)),s=>{P.b=M(s);emit()},er));
+   if(!U.length)setTimeout(()=>cb([]),0);return()=>U.forEach(f=>{try{f()}catch(e){}})},
   /* नवीन अर्ज : वर्षनिहाय क्रमांक (1, 2, 3 ...) सर्व्हरवरच ठरतो */
   createApp(rec){rec=clean(rec);const ay=rec.ay,cr=d("ctr","app-"+ay);
    return Fs.runTransaction(db,async t=>{const s=await t.get(cr),n=s.exists()?(+s.data().n)+1:1;t.set(cr,{n});

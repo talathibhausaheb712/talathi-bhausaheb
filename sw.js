@@ -1,0 +1,42 @@
+/* तलाठी भाऊसाहेब — वेगासाठी कॅशे (Service Worker)
+   - मुख्य पान (index.html) : नेहमी आधी इंटरनेटवरून (नवीन बदल लगेच दिसतात); इंटरनेट नसल्यास जतन केलेली प्रत
+   - गावांची यादी, फॉन्ट, Firebase व इतर लायब्ररी : मोबाईलमध्ये जतन — पुढच्या भेटीत लगेच उघडतात
+   - सर्व्हरवरील माहिती (अर्ज, लॉगिन, शेतकरी यादी) कधीही जतन केली जात नाही */
+const V = "tb-v1";
+const LIB = /^https:\/\/(www\.gstatic\.com\/firebasejs\/|cdnjs\.cloudflare\.com\/|cdn\.jsdelivr\.net\/|fonts\.gstatic\.com\/)/;
+const FONTCSS = /^https:\/\/fonts\.googleapis\.com\/css2/;
+
+self.addEventListener("install", e => { self.skipWaiting(); });
+self.addEventListener("activate", e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+
+const put = (req, res) => { if (res && (res.ok || res.type === "opaque")) { const c = res.clone(); caches.open(V).then(ca => ca.put(req, c)).catch(() => {}); } return res; };
+
+self.addEventListener("fetch", e => {
+  const r = e.request;
+  if (r.method !== "GET") return;
+  const u = r.url;
+  const same = new URL(u).origin === self.location.origin;
+
+  /* मुख्य पान : आधी इंटरनेट, नसल्यास जतन केलेले */
+  if (r.mode === "navigate" || (same && /\/(index\.html)?$/.test(new URL(u).pathname))) {
+    e.respondWith(fetch(r).then(res => put(r, res)).catch(() => caches.match(r).then(m => m || caches.match("./"))));
+    return;
+  }
+  /* गावांची यादी व इतर स्वतःच्या फाईल्स : जतन केलेली लगेच, मागून नवीन आणून ठेवा */
+  if (same && /\.(json|pdf)$/.test(u)) {
+    e.respondWith(caches.match(r).then(m => { const f = fetch(r).then(res => put(r, res)).catch(() => m); return m || f; }));
+    return;
+  }
+  /* आवृत्ती क्रमांक असलेल्या लायब्ररी व फॉन्ट : कायम सारख्याच — जतन केलेल्या वापरा */
+  if (LIB.test(u)) {
+    e.respondWith(caches.match(r).then(m => m || fetch(r).then(res => put(r, res))));
+    return;
+  }
+  if (FONTCSS.test(u)) {
+    e.respondWith(caches.match(r).then(m => { const f = fetch(r).then(res => put(r, res)).catch(() => m); return m || f; }));
+    return;
+  }
+  /* बाकी सर्व (Firebase सर्व्हर, लॉगिन, Google मराठी टायपिंग) : थेट इंटरनेट */
+});
