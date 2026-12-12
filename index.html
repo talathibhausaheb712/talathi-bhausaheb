@@ -548,12 +548,57 @@ function fvHTML(){fvEnsure();const has=FLOC.ji&&FLOC.ta,L=FV.list,cur=FLOC.v==="
   <div id="fvInfo">${info}</div></div>`}
 function vdPick(){const c=document.getElementById("fvCard");if(!c)return;const vo=document.getElementById("vOther"),keep=vo?vo.value:"";
  const t=document.createElement("div");t.innerHTML=fvHTML();c.replaceWith(t.firstElementChild);const n=document.getElementById("vOther");if(n&&keep)n.value=keep;fvBind()}
+/* ===== गाव शोधण्याचा बॉक्स : कोणत्याही गावांच्या select ला टाइप करून शोधता येणारा बॉक्स बनवतो =====
+   मूळ select लपवलेला राहतो (बाकी कोड तोच वापरतो); निवडल्यावर त्याचे value बदलून change घडवले जाते.
+   "H" किंवा "ह" टाइप केल्यास त्या अक्षराने सुरू होणारी गावे वर दिसतात. */
+(()=>{const css=document.createElement("style");css.textContent=`.tbc{position:relative}.tbc input{width:100%;box-sizing:border-box}
+ .tbcL{position:absolute;left:0;right:0;top:100%;z-index:60;background:var(--bg,#fff);color:var(--ink,#111);border:1.5px solid var(--p,#8B2990);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);max-height:320px;overflow:auto;margin-top:4px}
+ .tbcL button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line,#eee);padding:9px 12px;font:inherit;font-size:16px;color:inherit;cursor:pointer;min-height:40px}
+ .tbcL button.on,.tbcL button:hover{background:var(--p,#8B2990);color:#fff}.tbcL .x{padding:10px 12px;color:var(--mute,#777);font-size:14px}`;document.head.appendChild(css)})();
+window.tbCombo=(sel,ph)=>{if(!sel||sel.dataset.combo||sel.disabled&&!sel.options.length)return;sel.dataset.combo="1";
+ const all=[...sel.options].map(o=>({v:o.value,t:o.textContent.trim()})).filter(o=>o.v!=="");const first=sel.options[0]&&sel.options[0].value===""?sel.options[0].textContent.trim():"";
+ const w=document.createElement("div");w.className="tbc";const inp=document.createElement("input");inp.type="search";inp.autocomplete="off";inp.setAttribute("autocorrect","off");inp.spellcheck=false;
+ inp.placeholder="🔍 "+(ph||first.replace(/^—\s*|\s*—$/g,"")||"गाव निवडा")+" — नाव टाइप करा";const L=document.createElement("div");L.className="tbcL";L.hidden=true;
+ w.appendChild(inp);w.appendChild(L);sel.hidden=true;sel.insertAdjacentElement("afterend",w);if(sel.disabled){inp.disabled=true;inp.placeholder=first||"आधी जिल्हा व तालुका निवडा"}
+ const curT=()=>{const o=all.find(x=>x.v===sel.value);return o?o.t:""};inp.value=curT();let hits=[],ix=0;
+ const en=t=>{const m=t.match(/\(([^)]*)\)/);return(m?m[1]:"").toLowerCase()};
+ const show=()=>{const q=inp.value.trim().toLowerCase(),qm=q&&/[a-z]/.test(q)&&window.toMr?String(toMr(q)):"";
+  if(!q||q===curT().toLowerCase()){hits=all.slice()}else{const st=[],ct=[];all.forEach(o=>{const t=o.t.toLowerCase(),e=en(o.t);
+    if(t.startsWith(q)||e.startsWith(q)||(qm&&t.startsWith(qm)))st.push(o);else if(t.includes(q)||e.includes(q)||(qm&&qm.length>1&&t.includes(qm)))ct.push(o)});
+   hits=st.concat(ct);const oth=all.find(o=>/इतर/.test(o.t));if(oth&&!hits.includes(oth))hits.push(oth)}
+  ix=0;L.innerHTML=hits.length?hits.slice(0,150).map((o,i)=>`<button type="button" data-i="${i}" class="${i===ix?"on":""}">${o.t.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}</button>`).join("")+(hits.length>150?`<div class="x">आणखी ${hits.length-150} गावे — नाव आणखी टाइप करा</div>`:""):`<div class="x">गाव सापडले नाही</div>`;L.hidden=false};
+ const pick=o=>{if(!o)return;inp.value=o.t;L.hidden=true;if(sel.value!==o.v){sel.value=o.v;sel.dispatchEvent(new Event("change",{bubbles:true}))}};
+ inp.addEventListener("focus",()=>{inp.select();show()});inp.addEventListener("input",show);
+ L.addEventListener("mousedown",e=>e.preventDefault());L.addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(b)pick(hits[+b.dataset.i])});
+ inp.addEventListener("keydown",e=>{if(L.hidden)return;const n=Math.min(hits.length,150);if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();ix=(ix+(e.key==="ArrowDown"?1:-1)+n)%n;
+   L.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("on",i===ix));const b=L.querySelectorAll("button")[ix];if(b)b.scrollIntoView({block:"nearest"})}
+  else if(e.key==="Enter"){e.preventDefault();pick(hits[ix])}else if(e.key==="Escape"){L.hidden=true;inp.value=curT()}});
+ inp.addEventListener("blur",()=>setTimeout(()=>{L.hidden=true;if(inp.value.trim()!==curT()){const q=inp.value.trim();const ex=all.find(o=>o.t===q||o.v===q);if(ex)pick(ex);else inp.value=curT()}},150))};
+/* लिहिता येणारे बॉक्स (input + datalist) : मोबाईलवर खाली आडव्या पट्टीत सूचना येण्याऐवजी बॉक्सखालीच शोध-यादी. स्वतःचे नावही लिहिता येते. */
+window.tbComboInput=inp=>{if(!inp||inp.dataset.combo)return;const dl=document.getElementById(inp.getAttribute("list"));if(!dl)return;inp.dataset.combo="1";inp.removeAttribute("list");inp.setAttribute("autocomplete","off");
+ const w=document.createElement("div");w.className="tbc";inp.parentNode.insertBefore(w,inp);w.appendChild(inp);const L=document.createElement("div");L.className="tbcL";L.hidden=true;w.appendChild(L);
+ if(!inp.placeholder)inp.placeholder="🔍 नाव टाइप करा किंवा यादीतून निवडा";let hits=[],ix=0;
+ const show=()=>{const all=[...new Set([...dl.options].map(o=>o.value).filter(Boolean))],q=inp.value.trim().toLowerCase(),qm=q&&/[a-z]/.test(q)&&window.toMr?String(toMr(q)):"";
+  hits=!q?all:(()=>{const st=[],ct=[];all.forEach(t=>{const l=t.toLowerCase();if(l===q)return;if(l.startsWith(q)||(qm&&l.startsWith(qm)))st.push(t);else if(l.includes(q)||(qm&&qm.length>1&&l.includes(qm)))ct.push(t)});return st.concat(ct)})();
+  ix=-1;if(!hits.length){L.hidden=true;return}L.innerHTML=hits.slice(0,100).map((t,i)=>`<button type="button" data-i="${i}">${t.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}</button>`).join("");L.hidden=false};
+ const pick=t=>{inp.value=t;L.hidden=true;inp.dispatchEvent(new Event("input",{bubbles:true}));inp.dispatchEvent(new Event("change",{bubbles:true}))};
+ inp.addEventListener("focus",show);inp.addEventListener("input",e=>{if(e.isTrusted)show()});
+ L.addEventListener("mousedown",e=>e.preventDefault());L.addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(b)pick(hits[+b.dataset.i])});
+ inp.addEventListener("keydown",e=>{if(L.hidden)return;const n=Math.min(hits.length,100);if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();ix=(ix+(e.key==="ArrowDown"?1:-1)+n)%n;L.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("on",i===ix))}
+  else if(e.key==="Enter"&&ix>=0){e.preventDefault();pick(hits[ix])}else if(e.key==="Escape")L.hidden=true});
+ inp.addEventListener("blur",()=>setTimeout(()=>{L.hidden=true},150))};
+/* संपूर्ण वेबसाईटवर गावांच्या निवडी आपोआप शोध-बॉक्समध्ये बदलणे (नवीन पान / फॉर्म आला तरी) */
+(()=>{const SEL={"v":"आपले गाव निवडा","tsSs":"सजाचे मुख्य गाव निवडा","tsVs":"सजातील गाव निवडा","mtSs":"सजा / गाव निवडा","pnFV":"गाव निवडा","upV":"गाव निवडा"};
+ const run=()=>{Object.entries(SEL).forEach(([id,ph])=>{const el=document.getElementById(id);if(el&&el.tagName==="SELECT"&&!el.dataset.combo&&!el.hidden&&el.options.length>2)tbCombo(el,ph)});
+  document.querySelectorAll("input[list]").forEach(i=>tbComboInput(i))};
+ let q=0;const mo=new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;run()})});
+ const start=()=>{mo.observe(document.body,{childList:true,subtree:true});run()};document.readyState==="loading"?document.addEventListener("DOMContentLoaded",start):start()})();
 function fvBind(){const $=id=>document.getElementById(id);if(!$("fvCard"))return;
  const ch=$("fvCh");if(ch)ch.onclick=()=>{$("fvLoc").hidden=!$("fvLoc").hidden};
  $("fvD").onchange=()=>{$("fvT").innerHTML=talOpts($("fvD").value,"");$("fvT").disabled=!$("fvD").value};
  $("fvS").onclick=()=>{const ji=$("fvD").value,ta=$("fvT").value;if(!ji)return $("fvE").textContent="जिल्हा निवडा.";if(!ta)return $("fvE").textContent="तालुका निवडा.";
   window.tbSetFloc({ji,ta});if(window.FB&&FBU&&FBU.kind==="farmer")FB.fprofSave(FBU.mob,FLOC).catch(()=>{});vdPick()};
- const v=$("v");if(v&&!v.hidden)v.addEventListener("change",()=>{const o=v.value===FV_O;$("vOther").hidden=!o;FLOC.v=o?"__o":v.value;saveFLOC();
+ const v=$("v");if(v&&(!v.hidden||v.dataset.combo))v.addEventListener("change",()=>{const o=v.value===FV_O;$("vOther").hidden=!o;FLOC.v=o?"__o":v.value;saveFLOC();
   if(window.FB&&FBU&&FBU.kind==="farmer")FB.fprofSave(FBU.mob,{...FLOC,v:o?"":FLOC.v}).catch(()=>{});
   const q=$("q");if(q){q.value="";const r=$("qres");if(r)r.innerHTML=""}vdSync();vdPick()})}
 const norm=x=>String(x??"").replace(/\s+/g," ").trim();
