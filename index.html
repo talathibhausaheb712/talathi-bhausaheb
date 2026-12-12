@@ -468,7 +468,7 @@ function ctxNow(){const ts=typeof myTS==="function"?myTS():null;
 let CTX="",CTXW="",VDT={vils:[],mine:[]};
 async function vdLoad(c){if(c.k==="f"){if(!FLOC.v||FLOC.v==="__o")return[];const L=await vdVillages(FLOC.ji,FLOC.ta),e=L.find(x=>norm(x.vil)===norm(FLOC.v));return e?await vdEntryRows(e):[]}
  if(c.k==="t"){const ts=myTS();let mine=[];if(window.FB&&FBU&&FBU.kind==="staff"){try{mine=(await FB.vdMine()).map(x=>({...x,src:"s"}))}catch(e){VD.err=e&&e.code||"net"}}
-  let E=mine.slice();if(ts){const L=await vdVillages(ts.ji,ts.ta,true),vs=ts.vils.map(norm);L.forEach(x=>{if(vs.includes(norm(x.vil))&&!E.some(y=>(y.id&&y.id===x.id)||(norm(y.vil)===norm(x.vil)&&norm(y.dist||ts.ji)===norm(x.dist||ts.ji))))E.push(x)})}
+  let E=mine.slice();if(ts){const L=await vdVillages(ts.ji,ts.ta,true),vs=ts.vils.map(norm),sk=vs.map(v=>MATCH.devSkel(v)),same=v=>vs.includes(norm(v))||sk.some(k=>MATCH.sim(k,MATCH.devSkel(norm(v)))>=0.9);L.forEach(x=>{if(same(x.vil)&&!E.some(y=>(y.id&&y.id===x.id)||(norm(y.vil)===norm(x.vil)&&norm(y.dist||ts.ji)===norm(x.dist||ts.ji))))E.push(x)})}
   VDT.mine=mine;VDT.vils=E;const R=await Promise.all(E.map(e=>vdEntryRows(e).catch(()=>[])));return R.flat()}
  return[]}
 /* संदर्भ बदलला असेल तर यादी पुन्हा आणणे; आल्यावर पान ताजे करणे */
@@ -495,6 +495,14 @@ let FV={key:"",list:[],loading:0,err:""};
 /* महाराष्ट्रातील सर्व महसुली गावे — LGD (lgdirectory.gov.in) यादी, villages-mh.json (तालुका निवडल्यावरच एकदा येते) */
 let LGDp=null;
 const lgdLoad=()=>LGDp||(LGDp=fetch("villages-mh.json").then(r=>r.ok?r.json():null).then(j=>j&&j.d||{}).catch(()=>{LGDp=null;return{}}));
+let LGDD=null;const lgdSync=(ji,ta,cb)=>{if(!LGDD){lgdLoad().then(d=>{LGDD=d||{};cb&&cb()});return null}
+ const t=LGDD[norm(ji)]&&LGDD[norm(ji)][norm(ta)];return t?t.split(";").map(x=>{const[c,mr,en]=x.split("|");return{code:+c,mr:mr||"",en:en||"",v:mr||en,l:mr&&en?`${mr} (${en})`:(mr||en)}}).sort((a,b)=>a.l.localeCompare(b.l,"mr")):[]};
+window.tbLgdSync=lgdSync;
+/* गावांची निवड-यादी (select) : LGD गावे + "इतर" ; निवडलेले नाव यादीत नसल्यास ते वर दाखवले जाते */
+const LGD_O="__o";
+window.tbVilSelect=(id,ji,ta,cur,ph,skip,cb)=>{const L=lgdSync(ji,ta,cb);if(L===null)return `<select id="${id}" disabled><option>⏳ गावांची यादी येत आहे…</option></select>`;
+ const sk=(skip||[]).map(norm),inL=cur&&L.some(x=>norm(x.v)===norm(cur));
+ return `<select id="${id}" ${ji&&ta?"":"disabled"}><option value="">${ji&&ta?(ph||"— गाव निवडा —"):"आधी जिल्हा व तालुका निवडा"}</option>${cur&&!inL?`<option value="${esc(cur)}" selected>${esc(cur)}</option>`:""}${L.filter(x=>!sk.includes(norm(x.v))).map(x=>`<option value="${esc(x.v)}" ${inL&&norm(x.v)===norm(cur)?"selected":""}>${esc(x.l)}</option>`).join("")}<option value="${LGD_O}">इतर (यादीत नाही — स्वतः लिहा)</option></select>`};
 async function lgdVils(ji,ta){const D=await lgdLoad(),t=D&&D[norm(ji)]&&D[norm(ji)][norm(ta)];if(!t)return[];
  return t.split(";").map(x=>{const[c,mr,en]=x.split("|");return{code:+c,mr:mr||"",en:en||""}})}
 /* तलाठींनी अपलोड केलेली गावे (U) + LGD ची सर्व गावे (G) एकत्र : एकाच गावाची दोन नावे असल्यास एकच नोंद (तलाठींचे नाव) */
@@ -1118,17 +1126,19 @@ function tsHTML(first){const c=tsDraft;const sugg=[...new Set(smSajas(c.ji,c.ta)
  <p style="font-size:15px;color:var(--mute);margin:0 0 10px">${first?"हे एकदाच करायचे आहे. निवडलेला सजा व गावे या लॉग इनमध्ये (मोबाईल "+esc(sess.talathi)+") कायम जतन राहतील — तुम्ही स्वतः बदलेपर्यंत किंवा काढेपर्यंत. ":""}अंतिम उत्पन्न अहवालावर हाच सजा, गाव, तालुका व जिल्हा छापला जातो.</p>
  <form id="fTS" novalidate>
   <div class="row"><div><label for="tsD" style="display:flex;align-items:center;gap:6px"><span class="step" style="width:26px;height:26px;font-size:13px">१</span>जिल्हा</label><select id="tsD">${distOpts(c.ji)}</select></div><div><label for="tsT" style="display:flex;align-items:center;gap:6px"><span class="step" style="width:26px;height:26px;font-size:13px">२</span>तालुका</label><select id="tsT" ${c.ji?"":"disabled"}>${(()=>{const T=[...new Set(talsOfD(c.ji).concat(smTals(c.ji)))];return `<option value="">${c.ji?"— तालुका निवडा —":"आधी जिल्हा निवडा"}</option>`+T.concat(c.ta&&!T.includes(c.ta)?[c.ta]:[]).map(t=>`<option ${t===c.ta?"selected":""}>${esc(t)}</option>`).join("")})()}</select></div></div>
-  <div class="row"><div><label for="tsS" style="display:flex;align-items:center;gap:6px"><span class="step" style="width:26px;height:26px;font-size:13px">३</span>सजा</label><input id="tsS" lang="mr" value="${esc(c.saja)}" placeholder="उदा. हिरडगाव" list="tsSl"><datalist id="tsSl">${opt(smSajas(c.ji,c.ta).map(r=>r.saja))}</datalist></div><div></div></div>
-  <p style="font-size:13px;color:var(--p);margin:4px 0 0;font-weight:700">जिल्हा व तालुका यादीतून निवडा. सजा व गावे मराठीत लिहा — इंग्रजीत लिहिल्यास (उदा. Shrigonda) ते आपोआप मराठीत (श्रीगोंदा) बदलते; एकदा स्पेलिंग तपासा.</p>
+  <div class="row"><div><label for="tsS" style="display:flex;align-items:center;gap:6px"><span class="step" style="width:26px;height:26px;font-size:13px">३</span>सजा</label>${tbVilSelect("tsSs",c.ji,c.ta,c.saja,"— सजाचे मुख्य गाव निवडा —",null,()=>render())}<input id="tsS" lang="mr" value="${esc(c.saja)}" placeholder="सजाचे नाव लिहा" style="margin-top:6px" ${c.saja&&!(lgdSync(c.ji,c.ta)||[]).some(x=>norm(x.v)===norm(c.saja))?"":"hidden"}></div><div></div></div>
+  <p style="font-size:13px;color:var(--p);margin:4px 0 0;font-weight:700">जिल्हा, तालुका, सजा व गावे यादीतून निवडा (LGD — महाराष्ट्रातील सर्व महसुली गावे). यादीत नसल्यास “इतर” निवडून मराठीत लिहा — इंग्रजीत लिहिल्यास (उदा. Shrigonda) ते आपोआप मराठीत (श्रीगोंदा) बदलते; एकदा स्पेलिंग तपासा.</p>
   <div class="ok" id="tsSMn" hidden style="margin:8px 0 0;font-size:14px">✓ ॲडमिनने अपलोड केलेल्या यादीतून या सजाची गावे आपोआप भरली आहेत. गरज असल्यास ✕ ने काढा किंवा नवीन जोडा.</div>
   <label for="tsV" style="display:flex;align-items:center;gap:6px"><span class="step" style="width:26px;height:26px;font-size:13px">४</span>सजा अंतर्गत गावे</label>
-  <div style="display:flex;gap:8px"><input id="tsV" lang="mr" list="tsVl" placeholder="गावाचे नाव लिहा / निवडा" style="flex:1"><datalist id="tsVl">${sugg.map(v=>`<option value="${esc(v)}">`).join("")}</datalist><button type="button" class="btn g" id="tsAdd">+ गाव जोडा</button></div>
+  <div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1">${tbVilSelect("tsVs",c.ji,c.ta,"","— सजातील गाव निवडा —",c.vils,()=>render())}<input id="tsV" lang="mr" placeholder="गावाचे नाव लिहा" style="margin-top:6px" hidden></div><button type="button" class="btn g" id="tsAdd">+ गाव जोडा</button></div>
   <div id="tsList" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">${c.vils.length?c.vils.map((v,i)=>`<span class="pill p" style="font-size:16px;display:inline-flex;align-items:center;gap:6px">${esc(v)} <button type="button" data-tsx="${i}" title="गाव काढा" style="border:0;background:none;color:var(--r);font-size:18px;cursor:pointer;padding:0 2px">✕</button></span>`).join(""):`<span style="color:var(--mute)">अजून एकही गाव जोडलेले नाही.</span>`}</div>
   <div class="err" id="tsErr"></div>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button class="btn g">जतन करा</button>${first?"":`<button type="button" class="btn o" id="tsCancel">रद्द</button><button type="button" class="btn o" id="tsDel" style="color:var(--r);border-color:var(--r)">सजा व सर्व गावे हटवा</button>`}</div>
  </form></div>`}
 function bindTS(first){if(window.mrIME)mrIME(...["tsS","tsV"].map(id=>document.getElementById(id)));const $=id=>document.getElementById(id),keep=()=>{tsDraft.saja=toMr($("tsS").value.trim());tsDraft.ta=toMr($("tsT").value.trim());tsDraft.ji=toMr($("tsD").value.trim())};
- ["tsS","tsT","tsD","tsV"].forEach(id=>$(id).addEventListener("change",()=>{const x=$(id),m=toMr(x.value);if(m!==x.value)x.value=m;if(id==="tsD"||id==="tsT"){keep();if(id==="tsD"){tsDraft.ta="";$("tsT").value=""}setTimeout(()=>{if(!document.getElementById("tsD"))return;keep();const ae=document.activeElement,aid=ae&&ae.id,sel=ae&&typeof ae.selectionStart==="number"?ae.selectionStart:null;render();const n=aid&&document.getElementById(aid);if(n&&n!==document.body){n.focus();try{if(sel!=null)n.setSelectionRange(sel,sel)}catch(e){}}},0)}if(id==="tsS"){const r=smFind(m,toMr($("tsT").value.trim()),toMr($("tsD").value.trim()));if(r){keep();tsDraft.saja=r.saja;tsDraft.ta=r.ta;tsDraft.ji=r.ji;tsDraft.vils=r.vils.slice();tsDraft.fromSM=1;render()}}}));
+ {const ss=$("tsSs");if(ss)ss.onchange=()=>{const o=ss.value===LGD_O;$("tsS").hidden=!o;if(o){$("tsS").value="";$("tsS").focus();return}$("tsS").value=ss.value;$("tsS").dispatchEvent(new Event("change"))};
+  const vs=$("tsVs");if(vs)vs.onchange=()=>{const o=vs.value===LGD_O;$("tsV").hidden=!o;if(o){$("tsV").value="";$("tsV").focus()}else $("tsV").value=vs.value}}
+ ["tsS","tsT","tsD","tsV"].forEach(id=>$(id).addEventListener("change",()=>{const x=$(id),m=toMr(x.value);if(m!==x.value)x.value=m;if(id==="tsD"||id==="tsT"){keep();if(id==="tsD"){tsDraft.ta="";$("tsT").value=""}tsDraft.saja="";$("tsS").value="";setTimeout(()=>{if(!document.getElementById("tsD"))return;keep();const ae=document.activeElement,aid=ae&&ae.id,sel=ae&&typeof ae.selectionStart==="number"?ae.selectionStart:null;render();const n=aid&&document.getElementById(aid);if(n&&n!==document.body){n.focus();try{if(sel!=null)n.setSelectionRange(sel,sel)}catch(e){}}},0)}if(id==="tsS"){const r=smFind(m,toMr($("tsT").value.trim()),toMr($("tsD").value.trim()));if(r){keep();tsDraft.saja=r.saja;tsDraft.ta=r.ta;tsDraft.ji=r.ji;tsDraft.vils=r.vils.slice();tsDraft.fromSM=1;render()}}}));
  if(tsDraft.fromSM){const n=document.getElementById("tsSMn");if(n)n.hidden=false}
  const add=()=>{keep();const v=norm(toMr($("tsV").value));if(!v)return;if(!tsDraft.vils.includes(v))tsDraft.vils.push(v);render();setTimeout(()=>{const x=$("tsV");if(x)x.focus()},0)};
  $("tsAdd").onclick=add;$("tsV").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();add()}};
@@ -2163,7 +2173,7 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
     <div><label>जिल्हा</label><select id="mtD">${f.dist?"":`<option value="" selected>— जिल्हा निवडा —</option>`}${DIST.map(d=>`<option ${d===f.dist?"selected":""}>${d}</option>`).join("")}</select></div>
     <div><label>तालुका ${f.dist?`<small>(${mr(talsOf(f.dist).length)} तालुके)</small>`:""}</label>${(()=>{const T=talsOf(f.dist),oth=f.talO||(f.tal&&!T.includes(f.tal));
      return `<select id="mtT" ${f.dist?"":"disabled"}><option value="">${f.dist?"— तालुका निवडा —":"आधी जिल्हा निवडा"}</option>${T.map(t=>`<option ${t===f.tal&&!oth?"selected":""}>${esc(t)}</option>`).join("")}${f.dist?`<option value="__o" ${oth?"selected":""}>इतर (यादीत नाही — स्वतः लिहा)</option>`:""}</select>${oth?`<input id="mtTo" value="${esc(T.includes(f.tal)?"":f.tal||"")}" placeholder="तालुक्याचे नाव लिहा" style="margin-top:6px">`:""}`})()}</div>
-    <div><label>${mo?"मंडळ":"सजा"}</label><input id="mtS" value="${esc(f.saja||"")}" placeholder="${mo?"उदा. बेलवंडी मंडळ":"उदा. हिरडगाव"}"></div>
+    <div><label>${mo?"मंडळ":"सजा / गाव"}</label>${mo?"":tbVilSelect("mtSs",f.dist,f.tal,f.saja||"","— सजा / गाव निवडा —",null,()=>window.mtRender&&mtRender())}<input id="mtS" value="${esc(f.saja||"")}" placeholder="${mo?"उदा. बेलवंडी मंडळ":"गावाचे नाव लिहा"}" ${mo?"":"hidden"} style="${mo?"":"margin-top:6px"}"></div>
     <div><label>संघटना</label><select id="mtO">${f.org==null||f.org===""?`<option value="" selected>— निवडा —</option>`:""}${D.orgs.map((o,i)=>`<option value="${i}" ${+f.org===i&&f.org!==""&&f.org!=null?"selected":""}>${esc(o)}</option>`).join("")}</select></div>
     <div><label>📁 संघटनेतील आपले पद</label><select id="mtR">${roleOpts(f)}</select></div>
    </div>
@@ -2248,12 +2258,13 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
    window.mrIME&&mrIME(...["mtN","mtPl","mtS","mtA","mtTo"].map(id=>document.getElementById(id)));
    {const k=document.getElementById("mtMr");if(k)k.onchange=()=>{try{localStorage.setItem(MRK,k.checked?"1":"0")}catch(e){}}}
    document.getElementById("mtD").onchange=()=>{mrAll();readF();f.tal="";go()};
-   document.getElementById("mtT").onchange=()=>{const o=document.getElementById("mtT").value==="__o";if(o!==!!document.getElementById("mtTo")){mrAll();readF();go();if(o)setTimeout(()=>{const i=document.getElementById("mtTo");if(i)i.focus()},0)}};
+   document.getElementById("mtT").onchange=()=>{const o=document.getElementById("mtT").value==="__o";mrAll();readF();f.saja="";go();if(o)setTimeout(()=>{const i=document.getElementById("mtTo");if(i)i.focus()},0)};
+   {const ss=document.getElementById("mtSs");if(ss)ss.onchange=()=>{const o=ss.value==="__o",i=document.getElementById("mtS");i.hidden=!o;i.value=o?"":ss.value;if(o)i.focus()}}
    const onPic=async e=>{readF();const fl=e.target.files[0];if(!fl)return;try{f.pic=await fileFit(fl,240,50*1024);f.picCh=1}catch(x){}go()};document.getElementById("mtP").onchange=onPic;document.getElementById("mtPc").onchange=onPic;
    const px=document.getElementById("mtPx");if(px)px.onclick=()=>{readF();f.pic="";f.picCh=1;go()};
    document.getElementById("mtCancel").onclick=()=>{st.form=null;go();scrollTo(0,0)};
    document.getElementById("mtSave").onclick=async()=>{mrAll();readF();const E=document.getElementById("mtE"),B=document.getElementById("mtSave");
-    if(!f.nm)return E.textContent="पूर्ण नाव लिहा.";if(!okMob(f.mob))return E.textContent="योग्य १० अंकी मोबाईल नंबर लिहा.";if(!f.dist)return E.textContent="जिल्हा निवडा.";if(!f.tal)return E.textContent=f.talO?"तालुक्याचे नाव लिहा.":"तालुका निवडा.";if(!f.saja)return E.textContent=(f.type==="मंडळ अधिकारी"?"मंडळ":"सजा")+" लिहा.";
+    if(!f.nm)return E.textContent="पूर्ण नाव लिहा.";if(!okMob(f.mob))return E.textContent="योग्य १० अंकी मोबाईल नंबर लिहा.";if(!f.dist)return E.textContent="जिल्हा निवडा.";if(!f.tal)return E.textContent=f.talO?"तालुक्याचे नाव लिहा.":"तालुका निवडा.";if(!f.saja)return E.textContent=f.type==="मंडळ अधिकारी"?"मंडळ लिहा.":"सजा / गाव निवडा.";
     if(f.org===""||f.org==null)return E.textContent="संघटना निवडा.";
     const self=f.sid===mySid(),old=f.edit?(D.mem[f.sid]||(D.me&&D.me.sid===f.sid?D.me:null)):null,prevR=old&&old.role&&old.role.lvl?old.role.lvl+"|"+old.role.post:"";
     const sameScope=old&&old.org===f.org&&old.dist===f.dist&&old.tal===f.tal;
