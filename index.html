@@ -936,7 +936,7 @@ function tsHTML(first){const c=tsDraft;const sugg=[...new Set(smSajas(c.ji,c.ta)
   <div class="err" id="tsErr"></div>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button class="btn g">जतन करा</button>${first?"":`<button type="button" class="btn o" id="tsCancel">रद्द</button><button type="button" class="btn o" id="tsDel" style="color:var(--r);border-color:var(--r)">सजा व सर्व गावे हटवा</button>`}</div>
  </form></div>`}
-function bindTS(first){const $=id=>document.getElementById(id),keep=()=>{tsDraft.saja=toMr($("tsS").value.trim());tsDraft.ta=toMr($("tsT").value.trim());tsDraft.ji=toMr($("tsD").value.trim())};
+function bindTS(first){if(window.mrIME)mrIME(...["tsS","tsT","tsD","tsV"].map(id=>document.getElementById(id)));const $=id=>document.getElementById(id),keep=()=>{tsDraft.saja=toMr($("tsS").value.trim());tsDraft.ta=toMr($("tsT").value.trim());tsDraft.ji=toMr($("tsD").value.trim())};
  ["tsS","tsT","tsD","tsV"].forEach(id=>$(id).addEventListener("change",()=>{const x=$(id),m=toMr(x.value);if(m!==x.value)x.value=m;if(id==="tsD"||id==="tsT"){keep();setTimeout(()=>{if(!document.getElementById("tsD"))return;keep();const ae=document.activeElement,aid=ae&&ae.id,sel=ae&&typeof ae.selectionStart==="number"?ae.selectionStart:null;render();const n=aid&&document.getElementById(aid);if(n&&n!==document.body){n.focus();try{if(sel!=null)n.setSelectionRange(sel,sel)}catch(e){}}},0)}if(id==="tsS"){const r=smFind(m,toMr($("tsT").value.trim()),toMr($("tsD").value.trim()));if(r){keep();tsDraft.saja=r.saja;tsDraft.ta=r.ta;tsDraft.ji=r.ji;tsDraft.vils=r.vils.slice();tsDraft.fromSM=1;render()}}}));
  if(tsDraft.fromSM){const n=document.getElementById("tsSMn");if(n)n.hidden=false}
  const add=()=>{keep();const v=norm(toMr($("tsV").value));if(!v)return;if(!tsDraft.vils.includes(v))tsDraft.vils.push(v);render();setTimeout(()=>{const x=$("tsV");if(x)x.focus()},0)};
@@ -1832,9 +1832,17 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
  const canRole=(a,t,r)=>!!a&&!!t&&a.org===t.org&&(isPres(a,"state")
    ||(isPres(a,"dist")&&t.dist===a.dist&&(!r||!r.lvl||r.lvl==="tal"||(r.lvl==="dist"&&r.post!==PRES.dist)))
    ||(isPres(a,"tal")&&t.dist===a.dist&&t.tal===a.tal&&(!r||!r.lvl||(r.lvl==="tal"&&r.post!==PRES.tal))));
+ /* पदाला मान्यता / नेमणूक : राज्याध्यक्ष → राज्य कार्यकारिणी व जिल्हाध्यक्ष; जिल्हाध्यक्ष → जिल्हा कार्यकारिणी व तालुकाध्यक्ष;
+    तालुकाध्यक्ष → तालुका कार्यकारिणी; राज्याध्यक्ष → master. साधे सदस्य (पद नसलेले) आपोआप मान्य. */
+ const canSetRole=(a,t,r)=>!!a&&!!t&&!!r&&a.org===t.org&&(
+   (r.lvl==="state"&&r.post!==PRES.state&&isPres(a,"state"))
+   ||(r.lvl==="dist"&&r.post===PRES.dist&&isPres(a,"state"))
+   ||(r.lvl==="dist"&&r.post!==PRES.dist&&isPres(a,"dist")&&t.dist===a.dist)
+   ||(r.lvl==="tal"&&r.post===PRES.tal&&isPres(a,"dist")&&t.dist===a.dist)
+   ||(r.lvl==="tal"&&r.post!==PRES.tal&&isPres(a,"tal")&&t.dist===a.dist&&t.tal===a.tal));
  const canEdit=t=>isMaster()||(!!mySid()&&t.sid===mySid())||canRole(me(),t,t.role);
- const canAssign=(lvl,post,dist,tal)=>isMaster()||canRole(me(),{org:st.org,dist,tal},{lvl,post});
- const canApprove=x=>!!(x&&x.role&&x.role.self&&x.sid!==mySid()&&(isMaster()||canRole(me(),x,x.role)));
+ const canAssign=(lvl,post,dist,tal)=>isMaster()||canSetRole(me(),{org:st.org,dist,tal},{lvl,post});
+ const canApprove=x=>!!(x&&x.role&&x.role.self&&x.sid!==mySid()&&(isMaster()||canSetRole(me(),x,x.role)));
  const approverOf=r=>r.lvl==="state"?(r.post===PRES.state?"मास्टर":"राज्याध्यक्ष"):r.lvl==="dist"?(r.post===PRES.dist?"राज्याध्यक्ष":"जिल्हाध्यक्ष"):(r.post===PRES.tal?"जिल्हाध्यक्ष":"तालुकाध्यक्ष");
  const canResetPw=t=>t.sid!==mySid()&&(isMaster()||(!!me()&&me().org===t.org&&((isPres(me(),"tal")&&me().dist===t.dist&&me().tal===t.tal)||(isPres(me(),"dist")&&me().dist===t.dist))));
  const canRename=i=>isMaster()||(isPres(me(),"state")&&me().org===+i);
@@ -1939,7 +1947,7 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
    o+=ch;i++}
   return o};
  const mrLocal=t=>String(t).replace(/[A-Za-z0-9]+/g,w=>/[A-Za-z]/.test(w)?mrWord(w):w.replace(/[0-9]/g,d=>"०१२३४५६७८९"[+d]));
- const mrAll=()=>{if(mrOn())["mtN","mtPl","mtS","mtA","mtTo"].forEach(id=>{const e=document.getElementById(id);if(e&&/[A-Za-z0-9]/.test(e.value))e.value=mrLocal(e.value)})};
+ const mrAll=()=>{}; /* आता शब्द टाइप करतानाच पर्याय यादीतून निवडला जातो */
  const mrCache={};
  async function mrGoogle(w){if(mrCache[w])return mrCache[w];try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),1500);
    const r=await fetch("https://inputtools.google.com/request?text="+encodeURIComponent(w)+"&itc=mr-t-i0-und&num=1&cp=0&cs=1&ie=utf-8&oe=utf-8",{signal:ac.signal});clearTimeout(tm);
@@ -1950,7 +1958,7 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
    el.value=v.slice(0,s0)+loc+v.slice(p-1);const np=s0+loc.length+1;try{el.setSelectionRange(np,np)}catch(x){}
    mrGoogle(w.toLowerCase()).then(g=>{if(!g||g===loc)return;const cur=el.value,ix=cur.lastIndexOf(loc);if(ix<0)return;const cp=el.selectionStart,d=g.length-loc.length;el.value=cur.slice(0,ix)+g+cur.slice(ix+loc.length);if(document.activeElement===el&&cp!=null){const q=cp>ix?cp+d:cp;try{el.setSelectionRange(q,q)}catch(x){}}})});
   el.addEventListener("blur",()=>{if(mrOn()&&/[A-Za-z0-9]/.test(el.value))el.value=mrLocal(el.value)})};
- const mrBar=()=>`<label style="display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:14px;font-weight:600;background:var(--g2);padding:8px 10px;border-radius:10px;cursor:pointer"><input type="checkbox" id="mtMr" ${mrOn()?"checked":""} style="width:20px;height:20px;margin:0;flex:0 0 auto"> <span>✍️ इंग्रजीत टाइप करा — आपोआप मराठीत येईल <small style="font-weight:400;color:var(--mute)">(उदा. ramesh gore → रमेश गोरे)</small></span></label>`;
+ const mrBar=()=>`<label style="display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:14px;font-weight:600;background:var(--g2);padding:8px 10px;border-radius:10px;cursor:pointer"><input type="checkbox" id="mtMr" ${mrOn()?"checked":""} style="width:20px;height:20px;margin:0;flex:0 0 auto"> <span>✍️ इंग्रजीत टाइप करा — खाली मराठी पर्याय दिसतील <small style="font-weight:400;color:var(--mute)">(उदा. ramesh टाइप करा → “रमेश” निवडा. Space दाबल्यास निळा पर्याय येतो)</small></span></label>`;
  const roleOpts=f=>{const cur=f.rsel!==undefined?f.rsel:(f.role&&f.role.lvl?f.role.lvl+"|"+f.role.post:"");const o=(lvl,list,lab)=>`<optgroup label="${lab}">${list.map(p=>{const v=lvl+"|"+p;return `<option value="${esc(v)}" ${v===cur?"selected":""}>${esc(LVLN[lvl]+" "+p)}</option>`}).join("")}</optgroup>`;
   return `<option value="">सभासद (कोणतेही पद नाही)</option>`+o("tal",TP,"तालुका कार्यकारिणी (आपला तालुका)")+o("dist",DP,"जिल्हा कार्यकारिणी (आपला जिल्हा)")+o("state",SP,"राज्य कार्यकारिणी")};
  const formHTML=()=>{const f=st.form,mo=f.type==="मंडळ अधिकारी";
@@ -1968,7 +1976,7 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
     <div><label>संघटना</label><select id="mtO">${f.org==null||f.org===""?`<option value="" selected>— निवडा —</option>`:""}${D.orgs.map((o,i)=>`<option value="${i}" ${+f.org===i&&f.org!==""&&f.org!=null?"selected":""}>${esc(o)}</option>`).join("")}</select></div>
     <div><label>📁 संघटनेतील आपले पद</label><select id="mtR">${roleOpts(f)}</select></div>
    </div>
-   <p style="font-size:13px;color:var(--mute);margin:6px 0 0">संघटनेतील पद स्वतः निवडल्यास ते “मान्यता प्रलंबित” राहते. त्या पातळीचे अध्यक्ष मान्यता देतात.</p>
+   <p style="font-size:13px;color:var(--mute);margin:6px 0 0">पद नसल्यास (साधे सदस्य) नोंदणी लगेच पूर्ण होते. पद निवडल्यास ते “मान्यता प्रलंबित” राहते — तालुका कार्यकारिणीला तालुकाध्यक्ष, तालुकाध्यक्ष व जिल्हा कार्यकारिणीला जिल्हाध्यक्ष, जिल्हाध्यक्ष व राज्य कार्यकारिणीला राज्याध्यक्ष मान्यता देतात.</p>
    <label>पत्ता</label><textarea id="mtA" rows="2" style="width:100%;box-sizing:border-box">${esc(f.addr||"")}</textarea>
    <div class="err" id="mtE"></div>
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn g" id="mtSave">${f.edit?"बदल जतन करा":"नोंदणी करा"}</button><button type="button" class="btn o" id="mtCancel">रद्द करा</button></div></div>`};
@@ -2016,7 +2024,11 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
    if(st.org==null)st.org=D.me?D.me.org:0;
    if(!st.dist){const [L,N]=await Promise.all([MT.q("mtm",[["role.lvl","state"]]),MT.q("mtn",[["lvl","state"]])]);
     Object.values(D.mem).forEach(m=>{if(m.role&&m.role.lvl==="state")delete D.mem[m.sid]});L.forEach(m=>D.mem[m.sid]=m);if(D.me)D.mem[D.me.sid]=D.me;D.news=N;
-    if(!D.cnt){const C=await Promise.all(DIST.map(d=>MT.count("mtm","dist",d).catch(()=>0)));D.cnt={};DIST.forEach((d,i)=>D.cnt[d]=C[i])}}
+    if(!D.cnt){const C=await Promise.all(DIST.map(d=>MT.count("mtm","dist",d).catch(()=>0)));D.cnt={};DIST.forEach((d,i)=>D.cnt[d]=C[i])}
+    /* मान्यता प्रलंबित पदे — फक्त मान्यता देऊ शकणाऱ्यांसाठी */
+    D.pend=[];const a=me(),c=[["role.self",1]];
+    if(isMaster()||isPres(a,"state")||isPres(a,"dist")||isPres(a,"tal")){if(!isMaster()){c.push(["org",a.org]);if(!isPres(a,"state")){c.push(["dist",a.dist]);if(!isPres(a,"dist"))c.push(["tal",a.tal])}}
+     const P=await MT.q("mtm",c);P.forEach(x=>{if(!D.mem[x.sid]||D.mem[x.sid].dist!==x.dist||!st.dist)D.mem[x.sid]=x});D.pend=P.filter(x=>canApprove(x))}}
    else{const L=await MT.q("mtm",[["dist",st.dist]]);Object.values(D.mem).forEach(m=>{if(m.dist===st.dist)delete D.mem[m.sid]});L.forEach(m=>D.mem[m.sid]=m);if(D.me&&D.mem[D.me.sid])D.me=D.mem[D.me.sid];
     D.news=st.tal?await MT.q("mtn",[["lvl","tal"],["dist",st.dist],["tal",st.tal],["org",st.org]]):await MT.q("mtn",[["lvl","dist"],["dist",st.dist],["org",st.org]])}
    if(st.loading===key)st.loaded=key}
@@ -2037,7 +2049,7 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
   const orgTabs=`<div style="margin:0 0 12px"><div style="font-size:13px;color:var(--mute);margin:0 0 4px">संघटना निवडा — प्रत्येक संघटनेची स्वतंत्र कार्यकारिणी व संदेश फलक</div><div class="tabs many" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:0">${D.orgs.map((o,i)=>`<button type="button" class="tab ${st.org===i?"on":""}" data-mto="${i}" style="font-size:14px;line-height:1.2;padding:4px 6px">🤝 ${esc(o)}</button>`).join("")}</div>${canRename(st.org)?`<button type="button" class="btn o sm" id="mtRen" style="margin-top:6px">✏️ “${esc(orgN(st.org))}” चे नाव बदला</button>`:""}</div>`;
   /* नोंदणी / बदल फॉर्म */
   if(st.form){b.innerHTML=formHTML();const f=st.form;
-   ["mtN","mtPl","mtS","mtA","mtTo"].forEach(id=>mrBind(document.getElementById(id)));
+   window.mrIME&&mrIME(...["mtN","mtPl","mtS","mtA","mtTo"].map(id=>document.getElementById(id)));
    {const k=document.getElementById("mtMr");if(k)k.onchange=()=>{try{localStorage.setItem(MRK,k.checked?"1":"0")}catch(e){}}}
    document.getElementById("mtD").onchange=()=>{mrAll();readF();f.tal="";go()};
    document.getElementById("mtT").onchange=()=>{const o=document.getElementById("mtT").value==="__o";if(o!==!!document.getElementById("mtTo")){mrAll();readF();go();if(o)setTimeout(()=>{const i=document.getElementById("mtTo");if(i)i.focus()},0)}};
@@ -2054,7 +2066,9 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
      if(keep)role=old.role;
      else{const saveOrg=st.org;st.org=f.org;const may=!self&&canAssign(lvl,post,f.dist,f.tal),h=holder(lvl,post,f.dist,f.tal,f.org);st.org=saveOrg;
       if(h&&h.sid!==f.sid){if(!may)return E.textContent=`“${roleName({lvl,post})}” हे पद “${orgN(f.org)}” मध्ये आधीच ${h.nm} यांच्याकडे आहे. दुसरे पद निवडा (चूक असल्यास अध्यक्ष दुरुस्त करतील).`;oldH=h}
+      if(!self&&!may&&!isMaster())return E.textContent=`“${roleName({lvl,post})}” हे पद देण्याचा अधिकार आपल्याला नाही. ते त्या पातळीचे अध्यक्ष देतात.`;
       role={lvl,post,self:may||(isMaster()&&!self)?0:1}}}
+    if(!self&&!isMaster()&&old&&old.role&&old.role.lvl&&JSON.stringify(role)!==JSON.stringify(old.role)&&!canSetRole(me(),old,old.role))return E.textContent=`${old.nm} यांचे सध्याचे पद (${roleName(old.role)}) बदलण्याचा अधिकार आपल्याला नाही.`;
     const r=memData({...f,role});B.disabled=true;B.textContent="जतन होत आहे…";
     try{if(oldH){const {...oh}=oldH;await MT.set("mtm",oh.sid,memData({...oh,role:null}))}
      await MT.set("mtm",r.sid,r);
@@ -2076,7 +2090,7 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
    const q=document.getElementById("mtQ");let tq;q.oninput=()=>{clearTimeout(tq);tq=setTimeout(()=>{st.q=q.value.trim();go();const n=document.getElementById("mtQ");n.focus();n.setSelectionRange(n.value.length,n.value.length)},350)};
    const rm=document.getElementById("mtRm");if(rm)rm.onclick=async()=>{if(!confirm(`${cur.nm} यांना “${a.post}” पदावरून काढायचे?`))return;try{await MT.set("mtm",cur.sid,memData({...cur,role:null}));st.assign=null;reload()}catch(e){AE(mtErr(e))}};
    b.querySelectorAll("[data-mtp]").forEach(x=>x.onclick=async()=>{const p=D.mem[x.dataset.mtp];if(!p)return;
-    if(p.role&&p.role.lvl){if(!isMaster()&&!canRole(me(),p,p.role))return AE(`${p.nm} यांचे सध्याचे पद (${roleName(p.role)}) बदलण्याचा अधिकार आपल्याला नाही.`);if(!confirm(`${p.nm} सध्या “${roleName(p.role)}” पदावर आहेत. नवीन पदावर नेमायचे?`))return}
+    if(p.role&&p.role.lvl){if(!isMaster()&&!canSetRole(me(),p,p.role))return AE(`${p.nm} यांचे सध्याचे पद (${roleName(p.role)}) बदलण्याचा अधिकार आपल्याला नाही.`);if(!confirm(`${p.nm} सध्या “${roleName(p.role)}” पदावर आहेत. नवीन पदावर नेमायचे?`))return}
     try{if(cur&&cur.sid!==p.sid)await MT.set("mtm",cur.sid,memData({...cur,role:null}));
      await MT.set("mtm",p.sid,memData({...p,role:{lvl:a.lvl,post:a.post,self:0}}));st.assign=null;st.q="";reload();scrollTo(0,0)}catch(e){AE(mtErr(e))}});
    fillPics(b);return}
@@ -2099,7 +2113,10 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
    b.querySelectorAll("[data-mtl]").forEach(x=>x.onclick=()=>{st.tal=x.dataset.mtl;go();scrollTo(0,0)});bindBoard(b,"dist",st.dist,"");bindCommon(b);return}
   /* राज्य — मुख्य पान */
   const cntD=d=>D.cnt&&D.cnt[d]||0,tot=DIST.reduce((s,d)=>s+cntD(d),0);const Ds=DIST.slice().sort((a,b)=>cntD(b)-cntD(a)||a.localeCompare(b,"mr"));
-  b.innerHTML=top+newsHTML("state","","")+`
+  const PD=D.pend||[];
+  const pendHTML=PD.length?`<div class="card" style="border:2px solid #d97706;margin:0 0 14px"><h3 style="margin:0 0 4px">⏳ मान्यता प्रलंबित पदे <span class="pill" style="font-size:13px;background:#fde68a;color:#7c2d12">${mr(PD.length)}</span></h3><p style="font-size:14px;color:var(--mute);margin:0 0 6px">या सदस्यांनी नोंदणी करताना स्वतः पद निवडले आहे. योग्य असल्यास “✓ मान्य करा”, चुकीचे असल्यास “✗ नाकारा” दाबा (नाकारल्यास ते साधे सभासद राहतील).</p>
+   ${PD.map(x=>`<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap">${av(x,44)}<div style="flex:1;min-width:180px"><b>${esc(x.nm)}</b> <span class="pill p" style="font-size:12px">${esc(roleName(x.role))}</span><div style="font-size:13px;color:var(--mute)">${esc(orgN(x.org))} · ${esc(x.type)} · ${esc(x.saja)} · ता. ${esc(x.tal)}, जि. ${esc(x.dist)} · सेवार्थ ID ${esc(x.sid)}</div></div><div style="display:flex;gap:6px"><button type="button" class="btn g sm" data-mtok="${esc(x.sid)}">✓ मान्य करा</button><button type="button" class="btn o sm" data-mtno="${esc(x.sid)}">✗ नाकारा</button></div></div>`).join("")}</div>`:"";
+  b.innerHTML=top+pendHTML+newsHTML("state","","")+`
    ${mySid()&&!m?`<div class="card" style="border:2px solid var(--g);margin:0 0 14px"><b>नोंदणी पूर्ण करा</b><p style="font-size:14px;color:var(--mute);margin:4px 0 8px">आपले खाते तयार झाले आहे. आता आपली माहिती भरा — मगच आपण संघटनेचे सदस्य म्हणून यादीत दिसाल.</p>
     <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
     <button type="button" class="btn g" data-mtr="तलाठी" style="min-height:60px;flex-direction:column;gap:2px;line-height:1.2"><span style="font-size:22px">📝</span>तलाठी नोंदणी</button>
@@ -2110,7 +2127,7 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 18px">${SP.map((p,i)=>postCard("state",p,"","",i===0)).join("")}</div>
    <h3 style="margin:0 0 8px">📁 जिल्हे <small style="font:400 14px Mukta;color:var(--mute)">(सर्व संघटना मिळून एकूण ${mr(tot)} सदस्य)</small></h3>
    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px">${Ds.map(d=>`<button type="button" class="card" data-mtdi="${esc(d)}" style="margin:0;cursor:pointer;font:inherit;color:inherit;text-align:center;padding:12px 6px"><div style="font-size:26px">📁</div><b>${esc(d)}</b><div style="font-size:12px;color:var(--mute)">${mr(cntD(d))} सदस्य</div></button>`).join("")}</div>
-   <p style="font-size:12px;color:var(--mute);margin:14px 0 0">प्रत्येक संघटनेची राज्य, जिल्हा व तालुका कार्यकारिणी स्वतंत्र आहे. पदांना मान्यता व नेमणूक : राज्याध्यक्ष (संपूर्ण संघटना), जिल्हाध्यक्ष (आपल्या जिल्ह्यातील जिल्हा व तालुका पदे), तालुकाध्यक्ष (आपल्या तालुक्यातील तालुका पदे). राज्याध्यक्षांना मान्यता मास्टर लॉगिनमधून. सदस्यांची माहिती व संदेश फक्त लॉग इन केलेल्या सदस्यांनाच दिसतात.</p>`;
+   <p style="font-size:12px;color:var(--mute);margin:14px 0 0">प्रत्येक संघटनेची राज्य, जिल्हा व तालुका कार्यकारिणी स्वतंत्र आहे. पदांना मान्यता व नेमणूक : राज्याध्यक्ष → राज्य कार्यकारिणी व जिल्हाध्यक्ष; जिल्हाध्यक्ष → आपल्या जिल्ह्याची कार्यकारिणी व तालुकाध्यक्ष; तालुकाध्यक्ष → आपल्या तालुक्याची कार्यकारिणी; राज्याध्यक्षांना मान्यता मास्टर लॉगिनमधून. पद नसलेले सदस्य (तलाठी, मंडळ अधिकारी) नोंदणी करताच आपोआप सदस्य होतात. सदस्यांची माहिती व संदेश फक्त लॉग इन केलेल्या सदस्यांनाच दिसतात.</p>`;
   b.querySelectorAll("[data-mtdi]").forEach(x=>x.onclick=()=>{st.dist=x.dataset.mtdi;go();scrollTo(0,0)});
   b.querySelectorAll("[data-mtr]").forEach(x=>x.onclick=()=>{const ty=x.dataset.mtr;st.form={sid:mySid(),type:ty,post:ty==="मंडळ अधिकारी"?"मंडळ अधिकारी":"तलाठी (ग्राम महसूल अधिकारी)",dist:"",tal:"",org:"",mob:""};go();scrollTo(0,0)});
   bindBoard(b,"state","","");bindCommon(b)};
@@ -2120,6 +2137,7 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
   const rn=document.getElementById("mtRen");if(rn)rn.onclick=async()=>{const i=st.org,v=prompt(`संघटनेचे नवीन नाव लिहा (सध्या : ${orgN(i)})`,orgN(i));if(v==null)return;const n=v.trim();if(n.length<2||n.length>80){alert("नाव २ ते ८० अक्षरांचे असावे.");return}
    try{await MT.set("mto",String(i),{nm:n});D.orgs[i]=n;go()}catch(e){alert(mtErr(e))}};
   b.querySelectorAll("[data-mtok]").forEach(x=>x.onclick=async()=>{const r=D.mem[x.dataset.mtok];if(!r||!canApprove(r))return;x.disabled=true;try{await MT.set("mtm",r.sid,memData({...r,role:{...r.role,self:0}}));reload()}catch(e){x.disabled=false;alert(mtErr(e))}});
+  b.querySelectorAll("[data-mtno]").forEach(x=>x.onclick=async()=>{const r=D.mem[x.dataset.mtno];if(!r||!canApprove(r))return;if(!confirm(`${r.nm} यांचे “${roleName(r.role)}” पद नाकारायचे? ते साधे सभासद राहतील.`))return;x.disabled=true;try{await MT.set("mtm",r.sid,memData({...r,role:null}));reload()}catch(e){x.disabled=false;alert(mtErr(e))}});
   b.querySelectorAll("[data-mta]").forEach(x=>x.onclick=()=>{const[lvl,post,dist,tal]=x.dataset.mta.split("|");st.assign={lvl,post,dist,tal};st.q="";go();scrollTo(0,0)});
   b.querySelectorAll("[data-mte]").forEach(x=>x.onclick=async()=>{const r=D.mem[x.dataset.mte]||(D.me&&D.me.sid===x.dataset.mte?D.me:null);if(!r||!canEdit(r))return;
    if(D.pics[r.sid]===undefined){try{const p=await MT.get("mtpic",r.sid);D.pics[r.sid]=p&&p.p||""}catch(e){}}
@@ -2654,6 +2672,54 @@ document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInp
  const v=t.value;let d=v.replace(/[०-९]/g,c=>"०१२३४५६७८९".indexOf(c)).replace(/\D/g,"");
  if(d.length===12&&d.startsWith("91"))d=d.slice(2);else if(d.length===11&&d[0]==="0")d=d.slice(1);else if(d.length>12)d=d.slice(0,12);
  if(d!==v)t.value=d},true);
+</script>
+<script>
+/* ===== इंग्रजीत टाइप — मराठी पर्याय यादी (Google Input सारखे) =====
+   शब्द टाइप करताना खाली पर्याय दिसतात. Space / Enter / स्वल्पविराम दाबल्यास निळा (पहिला) पर्याय येतो,
+   ↑ ↓ ने दुसरा पर्याय निवडा किंवा थेट पर्यायावर टच करा. Esc दाबल्यास इंग्रजीच राहते. */
+(function(){
+ const ON=()=>{try{return localStorage.getItem("tb-mr-type-v1")!=="0"}catch(e){return true}};
+ const cache={};let box=null,cur=null,tm=0,seq=0;
+ const css=document.createElement("style");css.textContent=`#imeBox{position:fixed;z-index:9999;background:var(--bg,#fff);color:var(--ink,#111);border:1.5px solid #8B2990;border-radius:10px;box-shadow:0 6px 22px rgba(0,0,0,.22);padding:4px;min-width:170px;max-width:92vw;font:17px Mukta,system-ui,sans-serif}
+ #imeBox .h{font-size:12px;color:#777;padding:2px 8px 4px;border-bottom:1px solid #eee;margin-bottom:2px}
+ #imeBox button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:7px 10px;border-radius:7px;font:inherit;color:inherit;cursor:pointer;min-height:38px}
+ #imeBox button.on{background:#8B2990;color:#fff}#imeBox button small{opacity:.65;font-size:12px;min-width:12px}#imeBox button.en{font-size:14px;opacity:.85}`;document.head.appendChild(css);
+ const isIme=el=>el&&el.dataset&&el.dataset.ime==="1"&&ON();
+ const wordAt=el=>{const p=el.selectionStart;if(p==null)return null;const m=el.value.slice(0,p).match(/([A-Za-z]+)$/);return m?{w:m[1],s:p-m[1].length,e:p}:null};
+ const local=w=>{const o=[];try{if(window.toMr){const a=toMr(w);if(a&&a!==w)o.push(a)}}catch(e){}return o};
+ async function google(w){const k=w.toLowerCase();if(cache[k])return cache[k];
+  try{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),2500);
+   const r=await fetch("https://inputtools.google.com/request?text="+encodeURIComponent(k)+"&itc=mr-t-i0-und&num=6&cp=0&cs=1&ie=utf-8&oe=utf-8",{signal:ac.signal});clearTimeout(t);
+   const j=await r.json(),L=j&&j[0]==="SUCCESS"&&j[1]&&j[1][0]&&j[1][0][1];if(Array.isArray(L)&&L.length)return cache[k]=L.filter(x=>/^[ऀ-ॿ‌‍]+$/.test(x))}catch(e){}return null}
+ const close=()=>{if(box)box.remove();box=null;cur=null};
+ function show(el,wd,list){if(!box){box=document.createElement("div");box.id="imeBox";box.setAttribute("role","listbox");document.body.appendChild(box);
+   box.addEventListener("mousedown",e=>e.preventDefault());box.addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(b&&cur){cur.i=+b.dataset.i;pick()}})}
+  cur={el,wd,list,i:0};paint();const r=el.getBoundingClientRect(),h=box.offsetHeight;let top=r.bottom+4;if(top+h>innerHeight-8&&r.top-h-4>0)top=r.top-h-4;
+  box.style.top=top+"px";box.style.left=Math.max(6,Math.min(r.left,innerWidth-box.offsetWidth-6))+"px"}
+ function paint(){if(!box||!cur)return;const all=cur.list.concat([cur.wd.w]);
+  box.innerHTML=`<div class="h">“${cur.wd.w}” — योग्य शब्द निवडा</div>`+all.map((x,i)=>`<button type="button" data-i="${i}" class="${i===cur.i?"on":""}${i===all.length-1?" en":""}"><small>${i+1}</small>${i===all.length-1?"(इंग्रजीच ठेवा) "+x:x}</button>`).join("")}
+ function pick(sep){if(!cur)return false;const {el,wd,list,i}=cur,all=list.concat([wd.w]),t=all[i]??wd.w;
+  if(el.value.slice(wd.s,wd.e)!==wd.w){close();return false}
+  el.value=el.value.slice(0,wd.s)+t+(sep||"")+el.value.slice(wd.e);const np=wd.s+t.length+(sep||"").length;try{el.setSelectionRange(np,np)}catch(e){}
+  close();el.dispatchEvent(new Event("input",{bubbles:true}));return true}
+ function update(el){clearTimeout(tm);const wd=wordAt(el);if(!wd){close();return}
+  const my=++seq,loc=local(wd.w);show(el,wd,loc.length?loc:[]);
+  tm=setTimeout(async()=>{const g=await google(wd.w);if(my!==seq||!cur||cur.el!==el)return;const w2=wordAt(el);if(!w2||w2.w!==wd.w)return;
+   const L=[...new Set((g||[]).concat(loc))].slice(0,6);if(L.length)show(el,w2,L)},180)}
+ document.addEventListener("input",e=>{const el=e.target;if(!isIme(el)||e.isTrusted===false)return;update(el)},true);
+ document.addEventListener("keydown",e=>{if(!cur||e.target!==cur.el)return;const n=cur.list.length+1;
+  if(e.key==="ArrowDown"){e.preventDefault();cur.i=(cur.i+1)%n;paint()}
+  else if(e.key==="ArrowUp"){e.preventDefault();cur.i=(cur.i-1+n)%n;paint()}
+  else if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();close()}
+  else if(e.key===" "||e.key===","||e.key==="."){if(pick(e.key)){e.preventDefault();e.stopImmediatePropagation()}}
+  else if(e.key==="Enter"||e.key==="Tab"){if(pick()){if(e.key==="Enter"){e.preventDefault();e.stopImmediatePropagation()}}}
+  else if(/^[1-7]$/.test(e.key)&&+e.key<=n){e.preventDefault();e.stopImmediatePropagation();cur.i=+e.key-1;pick()}},true);
+ /* बॉक्समधून बाहेर गेल्यास निवडलेला (निळा) पर्याय लागू करा — इतर कोडच्या change आधी */
+ document.addEventListener("change",e=>{if(cur&&e.target===cur.el)pick()},true);
+ document.addEventListener("focusout",e=>{if(cur&&e.target===cur.el)pick()},true);
+ addEventListener("scroll",()=>{if(cur)show(cur.el,cur.wd,cur.list)},true);addEventListener("resize",close);
+ window.mrIME=(...els)=>els.forEach(el=>{if(el){el.dataset.ime="1";el.setAttribute("autocomplete","off");el.setAttribute("autocorrect","off");el.setAttribute("spellcheck","false")}});
+})();
 </script>
 <script type="module">
 /* ===== Firebase जोडणी (ऑनलाइन डेटाबेस व लॉगिन) ===== */
