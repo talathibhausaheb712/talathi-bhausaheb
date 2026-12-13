@@ -780,26 +780,43 @@ function certBody(a,mode,noSign){const rows=mode===1?a.inc.slice(2):a.inc,n=rows
  const S=a.saja,mz=esc(S.mouje),loc=`ता. ${esc(S.ta)} जि. ${esc(S.ji)}`,signed=!noSign&&a.useSign!==false&&a.sign&&okImg(a.sign);
  const B="border:1px solid #333;padding:.3em .45em;vertical-align:middle",TH=B+";background:#f3f3f3;font-weight:700;text-align:center",C=B+";text-align:center";
  return `<div class="cb" style="display:flex;flex-direction:column;flex:1;min-height:0">
+ ${certDecl(a,mode)}
  ${a.fid||a.jk?`<p style="text-align:right;margin:0 0 2px">${a.fid?`फार्मर आयडी : <b>${esc(a.fid)}</b>`:""}${a.fid&&a.jk?"<br>":""}${a.jk?`जावक क्रमांक : <b>${mr(a.jk)}</b> / ${mr(a.jy)}`:""}</p>`:""}
  <p style="text-align:center;margin:0"><b style="font-size:1.45em">-: उत्पन्नाचा अहवाल :-</b></p>
- <p style="text-align:center;margin:0 0 .7em"><b>(परीशिष्ट ब -फॉर्म क)</b></p>
+ <p style="text-align:center;margin:0 0 .3em"><b>(परीशिष्ट ब -फॉर्म क)</b></p>
  <p style="margin:0"><b>वाचले-</b> १. शासन निर्णय महसूल व वनविभाग संकीर्ण २०११/प्र.क्र/१-ई/८३/ दि २१/०२/२०११</p>
  <p style="margin:0 0 0 3.2em">२. शासन निर्णय महसूल व वनविभाग संकीर्ण २०१२/प्र.क्र.१८ई-१/ दि ३१/०३/२०१२</p>
  <p style="margin:0 0 0 3.2em">३. शासन परीपत्रक महसूल व वनविभाग संकीर्ण २०१७/प्र.क्र. ७४/ई-१अ दि १८/१०/२०१७</p>
- <p style="margin:0 0 .6em 3.2em">४. शासन शुध्दीपत्रक महसूल व वनविभाग संकीर्ण २०१७/प्र.क्र. ७४/ई-१अ दि ०३/११/२०१७</p>
- <p style="font-size:.9em;margin:0 0 .7em">(महाराष्ट्र शासन परीपत्रक दि १८/१०/२०१७ अन्वये ग्राम महसूल अधिकारी उत्पन्न अहवाला आधारे लाभार्थ्याला कोणताही लाभ देणे अपेक्षीत नाही, तथापी मा. तहसिलदार सो. यांचेकडून देणेत येणारे उत्पन्न प्रमाणपत्र हे अंतिम/वैध राहिल.)</p>
- <p style="text-align:justify;margin:0 0 .7em">ग्राम महसूल अधिकारी सजा -- ${esc(S.saja)} ${loc} यांजकडून अहवाल देण्यात येतो की, <b>${esc(a.nm)}</b> हे/ह्या राहणार मौजे - ${esc(a.v)} ${loc} यांनी त्यांचे अर्ज व स्वयंघोषणापत्रा मध्ये दिलेल्या माहितीनुसार त्यांच्या कुटुंबात <b>${esc(mr(a.fam))}</b> व्यक्ती असून एकूण कुटुंबात <b>${esc(mr(a.land))}</b> हे. आर. ${a.gat?`(गट क्र. <b>${esc(mr(a.gat))}</b>) `:""}जमीन आहे असे नमूद केलेले आहे. अर्ज व स्वयंघोषणापत्रा नुसार सर्व मार्गांनी मिळून एकत्रित कुटुंबातील उत्पन्न खालील प्रमाणे आहे.</p>
- <table style="width:100%;border-collapse:collapse;margin:.2em auto .8em;font-size:.95em;line-height:1.4" border="1" cellpadding="4">
+ <p style="margin:0 0 .3em 3.2em">४. शासन शुध्दीपत्रक महसूल व वनविभाग संकीर्ण २०१७/प्र.क्र. ७४/ई-१अ दि ०३/११/२०१७</p>
+ <p style="font-size:.88em;margin:0 0 .35em">(महाराष्ट्र शासन परीपत्रक दि १८/१०/२०१७ अन्वये ग्राम महसूल अधिकारी उत्पन्न अहवाला आधारे लाभार्थ्याला कोणताही लाभ देणे अपेक्षीत नाही, तथापी मा. तहसिलदार सो. यांचेकडून देणेत येणारे उत्पन्न प्रमाणपत्र हे अंतिम/वैध राहिल.)</p>
+ <p style="text-align:justify;margin:0 0 .35em">ग्राम महसूल अधिकारी सजा -- ${esc(S.saja)} ${loc} यांजकडून अहवाल देण्यात येतो की, <b>${esc(a.nm)}</b> हे/ह्या राहणार मौजे - ${esc(a.v)} ${loc} यांनी त्यांचे अर्ज व स्वयंघोषणापत्रा मध्ये दिलेल्या माहितीनुसार त्यांच्या कुटुंबात <b>${esc(mr(a.fam))}</b> व्यक्ती असून एकूण कुटुंबात <b>${esc(mr(a.land))}</b> हे. आर. ${a.gat?`(गट क्र. <b>${esc(mr(a.gat))}</b>) `:""}जमीन आहे असे नमूद केलेले आहे. अर्ज व स्वयंघोषणापत्रा नुसार सर्व मार्गांनी मिळून एकत्रित कुटुंबातील उत्पन्न खालील प्रमाणे आहे.</p>
+ <table style="width:100%;border-collapse:collapse;margin:0 auto .35em;font-size:.9em;line-height:1.3" border="1" cellpadding="2">
   <tr><th style="${TH}">सन</th><th style="${TH}">उत्पन्न रक्कम रुपये</th><th style="${TH}">उत्पन्न रक्कम रुपये (अक्षरी)</th><th style="${TH}">उत्पन्न स्रोत</th></tr>
   ${rows.map(r=>`<tr><td style="${C};white-space:nowrap">${esc(r.y)}</td><td style="${C}">${r.amt?esc(mr(r.amt)):""}</td><td style="${C}">${esc(r.w)}</td><td style="${C}">${r.amt?esc(r.src):""}</td></tr>`).join("")}
  </table>
- <p style="text-align:justify;margin:0 0 .7em">मी अर्जदार <b>${esc(a.nm)}</b>, स्वयंघोषणापत्र व अर्जामध्ये खरी माहिती देत आहे. जर मी दिलेली माहिती खोटी आढळून आल्यास मी भादवि कलम १९९/२०० नुसार फौजदारी शिक्षेस पात्र राहील. स्वयंघोषणापत्रा मधील माहितीबाबत अर्जदाराची सर्वस्वी जबाबदारी राहील. हा उत्पन्न अहवाल अर्जदार यांचे अर्ज व स्वयंघोषणापत्र यावरून दिला आहे.</p>
- <p style="text-align:center;margin:.6em 0 .3em"><b style="font-size:1.15em">रहिवाशी चौकशी अहवाल</b></p>
- <p style="text-align:justify;margin:0 0 .7em">ग्राम महसूल अधिकारी सजा - ${esc(S.saja)} ${loc} यांचे कडून स्थानिक चौकशी अहवाल देण्यात येतो कि, <b>${esc(a.nm)}</b> हे मौजे ${esc(a.v)} ${loc} येथिल रहिवासी आहेत. हा रहिवासी अहवाल स्थानिक चौकशी व <b>${esc(a.rct)}</b> शिधा पत्रिका क्र. <b>${esc(a.rc)}</b> वरुन दिला असे.</p>
- <table style="width:100%;margin-top:auto;padding-top:1.2em;border:0;border-collapse:collapse"><tr><td style="border:0;vertical-align:bottom;padding:0">ठिकाण :- ${mz}<br>दिनांक :- ${esc(a.dt)}<br>अर्ज क्र. :- ${esc(mr(a.no))}${a.fm?`<br>मोबाईल :- ${esc(mr(a.fm))}`:""}</td>
- <td style="border:0;text-align:center;vertical-align:bottom;padding:0;width:45%">${signed?`<img src="${a.sign}" alt="सही-शिक्का" style="height:7.5em;max-width:16em;object-fit:contain;display:block;margin:0 auto">`:`(सही व शिक्का)<br>ग्रा.म.अधिकारी ${mz}<br>${loc.replace(" जि.","<br>जि.")}`}</td></tr></table></div>`;
+ <p style="text-align:justify;margin:0 0 .35em">मी अर्जदार <b>${esc(a.nm)}</b>, स्वयंघोषणापत्र व अर्जामध्ये खरी माहिती देत आहे. जर मी दिलेली माहिती खोटी आढळून आल्यास भारतीय न्याय संहिता, २०२३ चे कलम २३६ व २३७ अन्वये संबंधित कायद्यानुसार माझ्यावर खटला भरला जाईल व कलम २२९(२) नुसार मी शिक्षेस पात्र राहीन. स्वयंघोषणापत्रा मधील माहितीबाबत अर्जदाराची सर्वस्वी जबाबदारी राहील. हा उत्पन्न अहवाल अर्जदार यांचे अर्ज व स्वयंघोषणापत्र यावरून दिला आहे.</p>
+ <p style="text-align:center;margin:.2em 0 .1em"><b style="font-size:1.15em">रहिवाशी चौकशी अहवाल</b></p>
+ <p style="text-align:justify;margin:0">ग्राम महसूल अधिकारी सजा - ${esc(S.saja)} ${loc} यांचे कडून स्थानिक चौकशी अहवाल देण्यात येतो कि, <b>${esc(a.nm)}</b> हे मौजे ${esc(a.v)} ${loc} येथिल रहिवासी आहेत. हा रहिवासी अहवाल स्थानिक चौकशी व <b>${esc(a.rct)}</b> शिधा पत्रिका क्र. <b>${esc(a.rc)}</b> वरुन दिला असे.</p>
+ <table style="width:100%;margin-top:auto;padding-top:.4em;border:0;border-collapse:collapse"><tr><td style="border:0;vertical-align:bottom;padding:0">ठिकाण :- ${mz}<br>दिनांक :- ${esc(a.dt)}<br>अर्ज क्र. :- ${esc(mr(a.no))}${a.fm?`<br>मोबाईल :- ${esc(mr(a.fm))}`:""}</td>
+ <td style="border:0;text-align:center;vertical-align:bottom;padding:0;width:45%">${signed?`<img src="${a.sign}" alt="सही-शिक्का" style="height:6em;max-width:16em;object-fit:contain;display:block;margin:0 auto">`:`(सही व शिक्का)<br>ग्रा.म.अधिकारी ${mz}<br>${loc.replace(" जि.","<br>जि.")}`}</td></tr></table></div>`;
 }
-function pageHTML(a,mode){return `<div class="a4"><div class="a4in">${certBody(a,mode)}</div></div>`}
+/* अंतिम दाखल्याच्या वर — अर्जदाराचे स्वयं घोषणापत्र (तलाठी कार्यालयाच्या छापील नमुन्याप्रमाणे) + अर्जदाराची सही / अंगठा */
+function certDecl(a,mode){const d=declRec(a),S=a.saja||saja,rows=(d.inc||a.inc||[]).slice(mode===1?2:0);
+ const B="border:1px solid #333;padding:.12em .4em;vertical-align:middle",TH=B+";background:#f3f3f3;font-weight:700;text-align:center",C=B+";text-align:center";
+ const srcs=[...new Set(rows.filter(r=>r.amt&&r.src).flatMap(r=>String(r.src).split(/\s*(?:[\/,]|\sव\s|\sआणि\s)\s*/)).map(x=>x.trim()).filter(Boolean))].join("/")||"शेती";
+ const dt=a.ad?String(a.ad).split(" ")[0]:(a.dt||"");
+ const sg=a.sg&&okImg(a.sg)?`<img src="${a.sg}" alt="अर्जदाराची सही / अंगठा" style="height:3.2em;max-width:11em;object-fit:contain;display:block;margin:0 auto">`:`<div style="height:2.4em"></div>`;
+ return `<div class="dcl" style="border-bottom:1.5px solid #222;padding-bottom:.35em;margin-bottom:.45em">
+ <p style="text-align:center;margin:0"><b style="font-size:1.15em">स्वयं घोषणापत्र</b></p>
+ <p style="text-align:justify;margin:0 0 .25em">मी श्रीमती/श्री. <b>${esc(a.nm)}</b> रा. ${esc(a.v)} ता. ${esc(S.ta)} जि. ${esc(S.ji)}${a.age?` वय- <b>${esc(mr(a.age))}</b>`:""} धंदा- <b>${esc(srcs)}</b> सत्य प्रतिज्ञेवर घोषित करितो/करिते कि मी वरील गावाचा/ची रहिवासी असून माझे कुटुंबात <b>${esc(mr(d.land||"—"))}</b> हे. आर. जमीन आहे. माझे <b>${esc(srcs)}</b> पासून मिळणारे उत्पन्न खालील प्रमाणे आहे.</p>
+ <table style="width:100%;border-collapse:collapse;margin:0 auto .25em;font-size:.9em;line-height:1.3" border="1" cellpadding="2">
+  <tr><th style="${TH}">सन</th><th style="${TH}">उत्पन्न रक्कम रुपये</th><th style="${TH}">उत्पन्न रक्कम रुपये (अक्षरी)</th><th style="${TH}">उत्पन्न स्रोत</th></tr>
+  ${rows.map(r=>`<tr><td style="${C};white-space:nowrap">${esc(r.y)}</td><td style="${C}">${r.amt?esc(mr(r.amt)):""}</td><td style="${C}">${esc(r.w||"")}</td><td style="${C}">${r.amt?esc(r.src||""):""}</td></tr>`).join("")}
+ </table>
+ <p style="text-align:justify;margin:0">वरील प्रमाणे उत्पन्न असून वरील माहिती खोटी आढळून आलेस भारतीय न्याय संहिता, २०२३ चे कलम २३६ व २३७ अन्वये संबंधित कायद्यानुसार माझ्यावर खटला भरला जाईल व कलम २२९(२) नुसार मी शिक्षेस पात्र राहीन.</p>
+ <table style="width:100%;border:0;border-collapse:collapse;margin:0"><tr><td style="border:0;vertical-align:bottom;padding:0">दिनांक :- ${esc(dt)}</td>
+ <td style="border:0;text-align:center;vertical-align:bottom;padding:0;width:42%">${sg}स्वयंघोषणापत्र करणाऱ्याची सही / अंगठा</td></tr></table></div>`}
+function pageHTML(a,mode){return `<div class="a4" style="padding:22px"><div class="a4in" style="padding:20px 30px 22px">${certBody(a,mode)}</div></div>`}
 /* अक्षरांचा आकार: पान भरेल इतका मोठा, पण एका A4 मध्ये मावेल इतकाच */
 async function fitA4(a4){const inn=a4.querySelector(".a4in");if(window.tbPrintFonts)await tbPrintFonts();
  try{if(document.fonts){await Promise.all(['400 20px "Noto Serif Devanagari"','700 20px "Noto Serif Devanagari"'].map(f=>document.fonts.load(f).catch(()=>0)));await document.fonts.ready}}catch(e){}
@@ -885,7 +902,7 @@ function declBody(a){const S=a.saja||saja,loc=`ता. ${esc(S.ta)} जि. ${es
   <tr><th style="${TH}">सन</th><th style="${TH}">उत्पन्न रक्कम रुपये</th><th style="${TH}">उत्पन्न रक्कम रुपये (अक्षरी)</th><th style="${TH}">उत्पन्न स्रोत</th></tr>
   ${rows.map(r=>`<tr><td style="${C};white-space:nowrap">${esc(r.y)}</td><td style="${C}">${r.amt?esc(mr(r.amt)):""}</td><td style="${C}">${esc(r.w||"")}</td><td style="${C}">${r.amt?esc(r.src||""):""}</td></tr>`).join("")}
  </table>
- <p style="text-align:justify;margin:0 0 .6em">वरील सर्व माहिती माझ्या माहितीप्रमाणे खरी व बरोबर आहे. ही माहिती खोटी आढळून आल्यास मी कायदेशीर कारवाईस पात्र राहीन, याची मला पूर्ण जाणीव आहे. या स्वयंघोषणापत्रातील माहितीबाबत सर्वस्वी जबाबदारी माझी राहील.</p>
+ <p style="text-align:justify;margin:0 0 .6em">वरील सर्व माहिती माझ्या माहितीप्रमाणे खरी व बरोबर आहे. ही माहिती खोटी आढळून आल्यास भारतीय न्याय संहिता, २०२३ चे कलम २३६ व २३७ अन्वये संबंधित कायद्यानुसार माझ्यावर खटला भरला जाईल व कलम २२९(२) नुसार मी शिक्षेस पात्र राहीन, याची मला पूर्ण जाणीव आहे. या स्वयंघोषणापत्रातील माहितीबाबत सर्वस्वी जबाबदारी माझी राहील.</p>
  <table style="width:100%;margin-top:auto;padding-top:1.2em;border:0;border-collapse:collapse"><tr><td style="border:0;vertical-align:bottom;padding:0">ठिकाण :- ${esc(a.v)}<br>दिनांक :- ${esc(dt)}${a.fm?`<br>मोबाईल :- ${esc(mr(a.fm))}`:""}</td>
  <td style="border:0;text-align:center;vertical-align:bottom;padding:0;width:45%">${a.sg&&okImg(a.sg)?`<img src="${a.sg}" alt="सही" style="height:3.6em;max-width:13em;object-fit:contain;display:block;margin:0 auto">`:"<br><br>"}(अर्जदाराची सही / अंगठा)<br><b>${esc(a.nm)}</b></td></tr></table>
  <p style="font-size:.8em;color:#555;margin:.8em 0 0;text-align:center">हे स्वयंघोषणापत्र अर्जदाराने ऑनलाईन अर्जात भरलेल्या माहितीवरून आपोआप तयार केले आहे${a.by?` — अर्ज मोबाईल ${esc(mr(a.by))} वरून सादर`:""}.</p></div>`}
