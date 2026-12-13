@@ -740,11 +740,34 @@ function formHTML(){
   <button class="btn g" style="width:100%">${role==="farmer"?"अर्ज सादर करा":isOther()?"दाखला तयार करा":"अर्ज नोंदवा"}</button>
  </form>`;
 }
+/* ===== दाखले / अर्ज वेबसाईटवर ११ महिने ठेवणे — नंतर आपोआप हटवणे; शेवटच्या महिन्यात सूचना ===== */
+const KEEPM=11;
+function recBase(a){const t=String((a.st==="d"&&a.dt)||a.ad||a.dt||"").replace(/[०-९]/g,d=>"०१२३४५६७८९".indexOf(d)),m=t.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?new Date(+m[3],+m[2]-1,+m[1]):null}
+function recExp(a){if(a.exp)return new Date(+a.exp);const b=recBase(a);if(!b)return null;const e=new Date(b);e.setMonth(e.getMonth()+KEEPM);return e}
+function recLeft(a){const e=recExp(a);return e?Math.ceil((e-Date.now())/864e5):null}
+const isGone=a=>{const l=recLeft(a);return l!==null&&l<=0},isSoon=a=>{const l=recLeft(a);return l!==null&&l>0&&l<=31};
+const dmyM=d=>{const p=x=>String(x).padStart(2,"0");return mr(`${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}`)};
+const expExp=()=>{const e=new Date();e.setHours(0,0,0,0);e.setMonth(e.getMonth()+KEEPM);return e.getTime()};
+function soonNote(a){if(!isSoon(a))return"";return `<br><small style="color:#b91c1c;font-weight:700">⚠ दि. ${dmyM(recExp(a))} रोजी वेबसाईटवरून हटवला जाईल (${mr(recLeft(a))} दिवस बाकी)</small>`}
+function soonBanner(L,what){const n=L.filter(isSoon).length;return n?`<div class="err" style="display:block;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:10px 12px;margin:0 0 10px;color:#991b1b;font-size:15px">⚠ खालील <b>${mr(n)}</b> ${what} वेबसाईटवर ${mr(KEEPM)} महिने पूर्ण होत असल्याने <b>एका महिन्याच्या आत आपोआप हटवले जातील</b>. हवे असल्यास आधीच PDF डाउनलोड करून ठेवा.</div>`:""}
+/* मुदत संपलेले अर्ज सर्व्हरवरून हटवणे (तलाठी / तहसीलदार / master लॉग इन असताना आपोआप) */
+const PURGED=new Set();
+function purgeOld(){if(!window.FB||!FBU||FBU.kind!=="staff"||!FB.delApp)return;
+ apps.filter(a=>a._id&&isGone(a)&&!PURGED.has(a._id)).forEach(a=>{PURGED.add(a._id);const e=recExp(a);FB.delApp(a._id,e?e.getTime():0).catch(x=>console.warn("purge",a._id,x&&x.code))})}
+/* अर्जदाराचे मूळ स्वयंघोषणापत्र — पडताळणीत तलाठींनी केलेल्या दुरुस्तीपूर्वीची माहिती */
+const declRec=a=>({...a,...(a.d0||{})});
+function declFoldHTML(L){L=L.filter(a=>!a.other);const soon=L.filter(isSoon).length;
+ return `<details id="declFold" class="card" style="margin:10px 0 6px;border:2px solid var(--p)" ${window._declFoldOpen?"open":""}><summary style="cursor:pointer;font-weight:800;font-size:18px;list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-size:26px">📄</span>शेतकऱ्यांची स्वयंघोषणापत्रे <span class="pill p" style="font-size:14px">एकूण ${mr(L.length)}</span>${soon?`<span class="pill" style="font-size:14px;background:#fecaca;color:#991b1b">लवकरच हटणार ${mr(soon)}</span>`:""}<small style="font-weight:400;color:var(--mute);margin-left:auto">${window._declFoldOpen?"▲ बंद करा":"▼ उघडा"}</small></summary>
+ <div style="margin-top:10px"><p class="note" style="font-size:14px;margin:0 0 8px">अर्जदाराने ऑनलाईन भरलेल्या माहितीवरून आपोआप तयार झालेली स्वयंघोषणापत्रे. कोणत्या स्वयंघोषणापत्रावरून कोणता दाखला (जावक क्रमांक) दिला ते येथे दिसते. ही सुद्धा ${mr(KEEPM)} महिने ठेवली जातात.</p>${soonBanner(L,"स्वयंघोषणापत्रे")}
+ ${L.length?`<div class="scroll"><table class="stack"><thead><tr><th>अर्ज क्र.</th><th>नाव</th><th>गाव</th><th>अर्जाचा दिनांक</th><th>दाखला</th><th></th></tr></thead><tbody>${L.slice().reverse().map(a=>`<tr><td>${esc(a.no)}</td><td>${esc(a.nm)}</td><td>${esc(a.v)}</td><td>${esc(String(a.ad||"").split(" ")[0])}</td>
+ <td>${a.st==="d"?`<span class="pill d">दाखला दिला</span>${a.jk?`<br><small>जावक क्र. ${mr(a.jk)} / ${mr(a.jy)}<br>दि. ${esc(a.dt||"")}</small>`:""}`:'<span class="pill p">पडताळणी प्रलंबित</span>'}${soonNote(a)}</td>
+ <td><button type="button" class="btn o sm" data-dcl="${esc(a.no)}">स्वयंघोषणापत्र PDF</button></td></tr>`).join("")}</tbody></table></div>`:`<p style="color:var(--mute)">अजून एकही स्वयंघोषणापत्र नाही.</p>`}<div class="err" id="dclE"></div></div></details>`}
 function rowsHTML(list,talathi){
+ list=list.filter(a=>!isGone(a));
  if(!list.length)return `<p style="color:var(--mute)">अजून एकही अर्ज नाही.</p>`;
- return `<div class="scroll"><table class="stack"><thead><tr><th>अर्ज क्र.</th><th>नाव</th><th>गाव</th><th>फार्मर आय.डी. / गट</th><th>स्थिती</th><th></th></tr></thead><tbody>${
+ return `${soonBanner(list,"दाखले / अर्ज")}<div class="scroll"><table class="stack"><thead><tr><th>अर्ज क्र.</th><th>नाव</th><th>गाव</th><th>फार्मर आय.डी. / गट</th><th>स्थिती</th><th></th></tr></thead><tbody>${
  list.map(a=>`<tr><td>${esc(a.no)}${a.other?'<br><span class="tag y" style="margin:0">इतर काम</span>':""}</td><td>${esc(a.nm)}</td><td>${esc(a.v)}</td><td>${esc(a.fid||("गट "+a.gat))}</td>
- <td>${isCert(a)?'<span class="pill d">✓ प्रमाणित (डिजिटल सही)</span>':a.st==="d"?'<span class="pill p">दाखला तयार — सहीशिवाय</span>':'<span class="pill p">पडताळणी प्रलंबित</span>'}</td>
+ <td>${isCert(a)?'<span class="pill d">✓ प्रमाणित (डिजिटल सही)</span>':a.st==="d"?'<span class="pill p">दाखला तयार — सहीशिवाय</span>':'<span class="pill p">पडताळणी प्रलंबित</span>'}${soonNote(a)}</td>
  <td>${a.st==="d"?`<button class="btn o sm" data-see="${esc(a.no)}">दाखला पहा</button>`:(talathi?`<button class="btn g sm" data-ok="${esc(a.no)}">पडताळणी करा</button>`:"")}</td></tr>`).join("")}</tbody></table></div>`;
 }
 /* दाखला — वर्ड फॉरमॅटनुसार (परिशिष्ट ब - फॉर्म क) */
@@ -1269,10 +1292,10 @@ function render(){vdSync();refreshV();window._dirty=0;
    try{const blob=r.k==="tahsil"?await tPdfD(r.d):await gPdf(r.k,r.d);await saveFile(blob,`${r.title.replace(/\s+/g,"_")}_${r.d.nm.replace(/\s+/g,"_")}.pdf`)}catch(e){document.getElementById("mErr").textContent="PDF तयार झाली नाही. इंटरनेट चालू आहे का ते तपासा."}
    b.disabled=false;b.textContent=t});return}
  if(view&&view.k==="ver"){box.innerHTML=verifyHTML(view.a);bindWords();bindDecl(view.a);bindVer(view.a);return fbLoadDocs(view.a)}
- const mine=role==="farmer"?apps.filter(a=>a.by===me):apps;
+ const mine=(role==="farmer"?apps.filter(a=>a.by===me):apps).filter(a=>!isGone(a));
  const pend=mine.filter(a=>a.st!=="d").length;
  const LIST=role==="farmer"?(mine.length?`<details class="card" style="margin:20px 0 6px;border:2px solid var(--p)"><summary style="cursor:pointer;font-weight:800;font-size:18px;list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-size:26px">📁</span>माझे अर्ज <span class="pill p" style="font-size:14px">एकूण ${mr(mine.length)}</span>${pend?`<span class="pill" style="font-size:14px;background:#fde68a;color:#7c2d12">प्रलंबित ${mr(pend)}</span>`:""}</summary><div style="margin-top:10px;overflow-x:auto">${rowsHTML(mine.slice().reverse(),false)}</div></details>`:""):
-  `<details id="appFold" class="card" style="margin:16px 0 6px;border:2px solid var(--p)" ${window._appFoldOpen?"open":""}><summary style="cursor:pointer;font-weight:800;font-size:18px;list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-size:26px">📁</span>शेतकऱ्यांकडून आलेले अर्ज <span class="pill p" style="font-size:14px">एकूण ${mr(mine.length)}</span>${pend?`<span class="pill" style="font-size:14px;background:#fde68a;color:#7c2d12">पडताळणी प्रलंबित ${mr(pend)}</span>`:""}<small style="font-weight:400;color:var(--mute);margin-left:auto">${window._appFoldOpen?"▲ बंद करा":"▼ उघडा"}</small></summary><div style="margin-top:10px">${rowsHTML(mine.slice().reverse(),true)}</div></details>`;
+  `<details id="appFold" class="card" style="margin:16px 0 6px;border:2px solid var(--p)" ${window._appFoldOpen?"open":""}><summary style="cursor:pointer;font-weight:800;font-size:18px;list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-size:26px">📁</span>शेतकऱ्यांकडून आलेले अर्ज <span class="pill p" style="font-size:14px">एकूण ${mr(mine.length)}</span>${pend?`<span class="pill" style="font-size:14px;background:#fde68a;color:#7c2d12">पडताळणी प्रलंबित ${mr(pend)}</span>`:""}<small style="font-weight:400;color:var(--mute);margin-left:auto">${window._appFoldOpen?"▲ बंद करा":"▼ उघडा"}</small></summary><div style="margin-top:10px">${rowsHTML(mine.slice().reverse(),true)}</div></details>${declFoldHTML(mine)}`;
  box.innerHTML=`<div class="who"><span>लॉग इन : ${role==="farmer"?"शेतकरी":"तलाठी"} — ${esc(me)}</span><span style="display:flex;gap:8px;flex-wrap:wrap">${role==="farmer"?`<button class="btn g sm" id="mine">माझे दाखले</button>`:""}<button class="btn o sm" id="out">लॉग आउट</button></span></div>
   ${role==="farmer"&&fmode!=="job"?fvHTML():""}
   <div class="srch" ${(role==="talathi"&&["formula","data","sign","pn"].includes(tmode))||(role==="farmer"&&fmode==="job")?"hidden":""}><label for="q" style="margin-top:0">${role==="farmer"?`<span class="step" style="width:26px;height:26px;font-size:13px;display:inline-grid;margin-right:6px">२</span>`:""}शेतकरी शोधा${role==="talathi"&&sess.talathi&&myTS()?` <small style="font-weight:400;color:var(--mute)">(फक्त आपल्या सजातील गावे — ${esc(myTS().vils.join(", "))})</small>`:""}</label>
@@ -1286,6 +1309,10 @@ function render(){vdSync();refreshV();window._dirty=0;
   ${role==="talathi"&&!["formula","data","sign","pn"].includes(tmode)?"":LIST}`;
  document.getElementById("out").onclick=()=>{sess[role]=null;otp=null;otpMob="";render()};
  {const af=document.getElementById("appFold");if(af)af.addEventListener("toggle",()=>{window._appFoldOpen=af.open;const sm=af.querySelector("summary small");if(sm)sm.textContent=af.open?"▲ बंद करा":"▼ उघडा"})}
+ {const df=document.getElementById("declFold");if(df)df.addEventListener("toggle",()=>{window._declFoldOpen=df.open;const sm=df.querySelector("summary small");if(sm)sm.textContent=df.open?"▲ बंद करा":"▼ उघडा"})}
+ box.querySelectorAll("[data-dcl]").forEach(b=>b.onclick=async()=>{const a=apps.find(x=>x.no===b.dataset.dcl);if(!a)return;const t=b.textContent;b.disabled=true;b.textContent="तयार होत आहे…";
+  try{await saveFile(await declPdf(declRec(a)),`स्वयंघोषणापत्र_${String(a.nm).replace(/\s+/g,"_")}_${fnNo(a.no)}.pdf`)}catch(x){const e=document.getElementById("dclE");if(e)e.textContent="PDF तयार झाली नाही. इंटरनेट चालू आहे का ते तपासा."}
+  b.disabled=false;b.textContent=t});
  box.querySelectorAll("[data-fm]").forEach(b=>b.onclick=()=>{fmode=b.dataset.fm;render()});bindJob();fvBind();
  const mb=document.getElementById("mine");if(mb)mb.onclick=()=>{view={k:"mine"};render()};
  const tse=document.getElementById("tsEdit");if(tse)tse.onclick=()=>{view={k:"tsEdit"};tsDraft=null;render()};
@@ -1362,7 +1389,7 @@ function bindForm(){if(!document.getElementById("fApp"))return;
   (async()=>{try{let f4="";
    if(role==="farmer"){const im=[0,1].flatMap(k=>FD[k]&&FD[k].items?FD[k].items.filter(x=>x.jpg).map(x=>x.jpg):[]);
     if(im.length){B.textContent="आधार क्रमांक वाचत आहे… (३०–४० सेकंद)";const ad=await aadhaarRead(im);if(ad){rec.aadhaar4=ad.slice(-4);f4=ad.slice(0,4)}}}
-   if(oth){const d=new Date(),p2=x=>String(x).padStart(2,"0");Object.assign(rec,{st:"d",...nextJawak(),other:true,saja:{...saja},sign:SG.img||"",useSign:false,cert:0,dt:mr(`${p2(d.getDate())}/${p2(d.getMonth()+1)}/${d.getFullYear()}`)})}
+   if(oth){const d=new Date(),p2=x=>String(x).padStart(2,"0");Object.assign(rec,{st:"d",...nextJawak(),exp:expExp(),other:true,saja:{...saja},sign:SG.img||"",useSign:false,cert:0,dt:mr(`${p2(d.getDate())}/${p2(d.getMonth()+1)}/${d.getFullYear()}`)})}
    B.textContent="अर्ज पाठवत आहे…";const r=await FB.createApp(rec);
    const L=window.flatDocs?flatDocs(FD):[];let dOk=true;
    if(L.length){B.textContent="कागदपत्रे पाठवत आहे…";dOk=await FB.addDocs(r.id,rec.mob,r.no,L.map(x=>({i:x.i,m:x.m||0,img:x.jpg||"",pdf:x.pdf?b64ab(x.pdf):""})))}
@@ -1379,7 +1406,8 @@ function bindVer(a){
   if(!inc[2].amt||!fam){document.getElementById("vErr").textContent="कुटुंब व चालू वर्षाचे उत्पन्न आवश्यक आहे.";return}
   if(+inc[2].amt<F.min){document.getElementById("vErr").textContent=`चालू वर्षाचे उत्पन्न किमान ${rs(F.min)} असावे.`;return}
   const d=new Date(),p=x=>String(x).padStart(2,"0");
-  Object.assign(a,{st:"d",...nextJawak(),sign:SG.img||"",useSign:false,cert:0,inc,fam,land,mode:readMode(),fid:document.getElementById("vfid").value.trim(),gat:document.getElementById("vgat").value.trim(),saja:{...saja},dt:mr(`${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}`)});save();view={k:"see",a};render()};
+  if(!a.d0)a.d0=JSON.parse(JSON.stringify({inc:a.inc||[],fam:a.fam||"",land:a.land||"",mode:a.mode||1,fid:a.fid||"",gat:a.gat||""}));
+  Object.assign(a,{st:"d",...nextJawak(),exp:expExp(),sign:SG.img||"",useSign:false,cert:0,inc,fam,land,mode:readMode(),fid:document.getElementById("vfid").value.trim(),gat:document.getElementById("vgat").value.trim(),saja:{...saja},dt:mr(`${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}`)});save();view={k:"see",a};render()};
 }
 document.querySelectorAll(".tab[data-r]").forEach(t=>t.onclick=()=>{role=t.dataset.r;view=null;otp=null;otpMob="";render()});
 
@@ -3015,7 +3043,7 @@ function fbWatch(){if(fbUnsub){try{fbUnsub()}catch(e){}fbUnsub=null}apps.splice(
  fbUnsub=FB.watchApps(list=>{
    apps.splice(0,apps.length,...list.filter(x=>fbInVils(o,x.data.v)).map(x=>{SYNC[x.id]=canon(x.data);return{...x.data,_id:x.id}}).sort((a,b)=>String(a.ay||"").localeCompare(String(b.ay||""))||(+a.an||0)-(+b.an||0)));
    if(view&&view.a&&view.a._id){const n=apps.find(y=>y._id===view.a._id);if(n)view.a=n}
-   fbRefresh(false)},e=>{console.error(e);fbToast("अर्जांची यादी सर्व्हरवरून आली नाही: "+fbErr(e&&e.code||"net"))},o)}
+   fbRefresh(false);try{purgeOld()}catch(x){}},e=>{console.error(e);fbToast("अर्जांची यादी सर्व्हरवरून आली नाही: "+fbErr(e&&e.code||"net"))},o)}
 window.fbRewatch=()=>{if(FBU&&FBU.kind==="staff")fbWatch()};
 window._dirty=0;box.addEventListener("input",()=>window._dirty=1);
 function fbRefresh(force){const pg=(location.hash||"#home").slice(1),call=f=>{try{typeof window[f]==="function"&&window[f]()}catch(e){console.error(e)}};
@@ -3158,6 +3186,10 @@ try{
   saveApp(id,data){return Fs.setDoc(d("apps",id),clean(data))},
   async addDocs(id,mob,no,L){let ok=true;for(let j=0;j<L.length;j++){const x=L[j];if(x.img.length>=950000||x.pdf.length>=950000){ok=false;continue}
     try{await Fs.setDoc(d("appDocs",id+"_"+j),{mob,app:id,no,i:+x.i||0,m:+x.m||0,img:x.img,pdf:x.pdf})}catch(e){ok=false}}return ok},
+  /* मुदत संपलेला अर्ज : आधी त्याची कागदपत्रे, मग अर्ज हटवणे */
+  async delApp(id,exp){try{await Fs.updateDoc(d("apps",id),{exp:+exp||0})}catch(e){}
+   const s=await Fs.getDocs(Fs.query(Fs.collection(db,"appDocs"),Fs.where("app","==",id)));for(const x of s.docs){try{await Fs.deleteDoc(x.ref)}catch(e){}}
+   await Fs.deleteDoc(d("apps",id))},
   async getDocs(id){const s=await Fs.getDocs(Fs.query(Fs.collection(db,"appDocs"),Fs.where("app","==",id)));
    return s.docs.map(x=>({k:+x.id.split("_").pop(),...x.data()})).sort((a,b)=>a.k-b.k)},
   async setPinKey(m,f4){return Fs.setDoc(d("pinkey",m),{h:await sha(m+":"+f4+":tb")})},
