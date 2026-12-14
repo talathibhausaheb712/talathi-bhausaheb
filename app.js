@@ -1804,8 +1804,11 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><a class="btn g sm" href="tel:+91${esc(x.mob)}" style="text-decoration:none">📞 ${esc(mr(x.mob))}</a>${ce?`<button type="button" class="btn o sm" data-mte="${esc(x.sid)}">बदला</button><button type="button" class="btn o sm" data-mtd="${esc(x.sid)}">काढा</button>`:""}${rp?`<button type="button" class="btn o sm" data-mtpw="${esc(x.sid)}">🔑 पासवर्ड रीसेट</button>`:""}</div></div></div>`};
  const okAttImg=u=>typeof u==="string"&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(u);
  const okAttPdf=u=>typeof u==="string"&&/^data:application\/pdf;base64,[A-Za-z0-9+/=]+$/.test(u);
- const ATT_MAX=880000;const attLen=L=>(L||[]).reduce((s,a)=>s+(a.u||"").length,0);
- const attHTML=(n,list)=>(list||[]).map((a,i)=>a.t==="img"&&okAttImg(a.u)?`<button type="button" data-mna="${esc(n)}|${i}" title="मोठा फोटो पहा" style="border:0;padding:0;background:none;cursor:zoom-in;display:block;margin:6px 0"><img src="${a.u}" alt="${esc(a.n)}" style="max-width:100%;max-height:280px;border-radius:8px;border:1px solid var(--line);display:block"></button>`
+ const ATT_MAX=880000,IMG_MAX=5;const attLen=L=>(L||[]).reduce((s,a)=>s+(a.u||"").length,0);
+ const attHTML=(n,list)=>{const L=list||[],ni=L.filter(a=>a.t==="img"&&okAttImg(a.u)).length;if(ni<2)return attHTML1(n,L);
+   /* अनेक फोटो : दोन-तीन रांगांत छोटे फोटो, दाबल्यावर मोठा */
+   return `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;margin:6px 0">${L.map((a,i)=>a.t==="img"&&okAttImg(a.u)?`<button type="button" data-mna="${esc(n)}|${i}" title="मोठा फोटो पहा" style="border:0;padding:0;background:none;cursor:zoom-in;display:block"><img src="${a.u}" alt="${esc(a.n)}" style="width:100%;height:130px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block"></button>`:"").join("")}</div>`+attHTML1(n,L.map(a=>a.t==="img"?{t:"x"}:a))};
+  const attHTML1=(n,list)=>(list||[]).map((a,i)=>a.t==="img"&&okAttImg(a.u)?`<button type="button" data-mna="${esc(n)}|${i}" title="मोठा फोटो पहा" style="border:0;padding:0;background:none;cursor:zoom-in;display:block;margin:6px 0"><img src="${a.u}" alt="${esc(a.n)}" style="max-width:100%;max-height:280px;border-radius:8px;border:1px solid var(--line);display:block"></button>`
   :a.t==="pdf"&&okAttPdf(a.u)?`<button type="button" class="btn o sm" data-mna="${esc(n)}|${i}" style="margin:6px 6px 0 0">📄 ${esc(a.n)} <small style="margin-left:6px;color:var(--mute)">उघडा / डाउनलोड</small></button>`:"").join("");
  const boardTitle=(lvl,dist,tal)=>lvl==="state"?"राज्याध्यक्षांचे संदेश (सर्व संघटना)":lvl==="dist"?`${esc(dist)} जिल्हा — ${esc(orgN(st.org))}`:`ता. ${esc(tal)} — ${esc(orgN(st.org))}`;
  const boardWho=lvl=>lvl==="state"?"चारही संघटनांचे राज्याध्यक्ष":lvl==="dist"?"त्या संघटनेचे जिल्हाध्यक्ष व जिल्हा सरचिटणीस":"त्या संघटनेचे तालुकाध्यक्ष";
@@ -1816,10 +1819,10 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
    <div style="margin-top:8px">${N.length?N.map(n=>`<div style="padding:10px 0;border-bottom:1px dashed var(--line)">${n.pin?`<span class="pill p" style="font-size:11px">📌 महत्त्वाचे</span> `:""}${lvl==="state"&&n.org!=null&&n.org!==""?`<span class="pill d" style="font-size:11px">🤝 ${esc(orgN(n.org))}</span>`:""}${n.txt?`<div style="white-space:pre-wrap;font-size:15px">${esc(n.txt)}</div>`:""}${attHTML(n.id,n.att)}<div style="font-size:12px;color:var(--mute);margin-top:4px">— ${esc(n.nm)} (${esc(n.post)}) · ${esc(n.at)}</div>${canMod(n)?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn o sm" data-mnp="${esc(n.id)}">${n.pin?"सामान्य करा":"📌 वर ठेवा"}</button><button type="button" class="btn o sm" data-mne="${esc(n.id)}">बदला</button><button type="button" class="btn o sm" data-mnd="${esc(n.id)}">काढा</button></div>`:""}</div>`).join(""):`<p style="color:var(--mute);margin:0">अजून एकही संदेश नाही.</p>`}
    ${cp?`<div class="card" style="margin:12px 0 0;background:var(--g2)"><b>${st.newsEdit?"✏️ संदेश बदला":"✍️ नवीन संदेश"}</b>
     <textarea id="mtNT" rows="4" style="width:100%;box-sizing:border-box;margin-top:6px;font:16px Mukta;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)" placeholder="${lvl==="state"?"राज्यातील सर्व सदस्यांसाठी संदेश टाइप करा":lvl==="dist"?"जिल्ह्यातील सदस्यांसाठी संदेश टाइप करा":"तालुक्यातील सदस्यांसाठी संदेश टाइप करा"}">${esc(st.draft||"")}</textarea>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><label class="btn o sm" style="margin:0;cursor:pointer">📄 PDF फाईल जोडा<input type="file" id="mtNF" accept="application/pdf,.pdf" hidden></label><label class="btn o sm" style="margin:0;cursor:pointer">🖼️ फोटो जोडा<input type="file" id="mtNI" accept="image/*" multiple hidden></label></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><label class="btn o sm" style="margin:0;cursor:pointer">📄 PDF फाईल जोडा<input type="file" id="mtNF" accept="application/pdf,.pdf" hidden></label><label class="btn o sm" style="margin:0;cursor:pointer">🖼️ फोटो जोडा (५ पर्यंत)<input type="file" id="mtNI" accept="image/*" multiple hidden></label></div>
     <div>${pend}</div><div class="err" id="mtNE"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn g sm" id="mtNS">${st.newsEdit?"बदल जतन करा":"संदेश प्रसिद्ध करा"}</button>${st.newsEdit?`<button type="button" class="btn o sm" id="mtNC">रद्द</button>`:""}</div>
-    <p style="font-size:12px;color:var(--mute);margin:6px 0 0">संदेश टाइप करा, किंवा PDF फाईल / फोटो जोडा (एकत्रही चालेल). एका संदेशातील सर्व फाईल्स मिळून सुमारे ६०० KB पर्यंत; फोटो आपोआप लहान केले जातात.</p></div>`:whyNoPost(lvl,dist,tal)}
+    <p style="font-size:12px;color:var(--mute);margin:6px 0 0">संदेश टाइप करा, किंवा PDF फाईल / फोटो जोडा (एकत्रही चालेल). एका संदेशात ५ फोटोपर्यंत; सर्व फाईल्स मिळून सुमारे ६०० KB पर्यंत; फोटो आपोआप लहान केले जातात.</p></div>`:whyNoPost(lvl,dist,tal)}
    <p style="font-size:12px;color:var(--mute);margin:8px 0 0">येथे संदेश फक्त ${boardWho(lvl)} लिहू शकतात. संदेश फक्त लॉग इन केलेल्या सदस्यांनाच दिसतात.</p></div></details>`};
  const bindBoard=(b,lvl="state",dist="",tal="")=>{const go=()=>mtRender(),E=()=>document.getElementById("mtNE");
   const ta=document.getElementById("mtNT");if(ta)ta.oninput=()=>{st.draft=ta.value};
@@ -1829,8 +1832,8 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
    if(fl.size>600*1024){E().textContent="PDF फाईल ६०० KB पेक्षा मोठी आहे — लहान (compress केलेली) फाईल निवडा.";return}
    const r=new FileReader();r.onload=()=>{const u=String(r.result).replace(/^data:[^;]*;/,"data:application/pdf;");if(!okAttPdf(u)){E().textContent="ही PDF फाईल वाचता आली नाही.";return}
     if(attLen(st.att)+u.length>ATT_MAX){E().textContent="एका संदेशातील फाईल्स खूप मोठ्या होत आहेत — एखादी फाईल काढा.";return}st.att.push({t:"pdf",n:fl.name,u});go()};r.readAsDataURL(fl)};
-  const ni=document.getElementById("mtNI");if(ni)ni.onchange=async()=>{keep();for(const fl of ni.files){try{const u=await fileFit(fl,1200,150*1024);if(attLen(st.att)+u.length>ATT_MAX){st.err="att";break}st.att.push({t:"img",n:fl.name||"फोटो",u})}catch(x){}}
-   go();if(st.err==="att"){st.err="";const e=E();if(e)e.textContent="एका संदेशात इतकेच फोटो बसतात — बाकी फोटो दुसऱ्या संदेशात टाका."}};
+  const ni=document.getElementById("mtNI");if(ni)ni.onchange=async()=>{keep();/* एका संदेशात जास्तीत जास्त ५ फोटो — प्रत्येक सुमारे १२० KB पर्यंत लहान, म्हणजे पाचही बसतात */for(const fl of ni.files){if((st.att||[]).filter(x=>x.t==="img").length>=IMG_MAX){st.err="att5";break}try{const u=await fileFit(fl,1200,120*1024);if(attLen(st.att)+u.length>ATT_MAX){st.err="att";break}st.att.push({t:"img",n:fl.name||"फोटो",u})}catch(x){}}ni.value="";
+   go();if(st.err==="att"||st.err==="att5"){const m=st.err==="att5"?"एका संदेशात जास्तीत जास्त ५ फोटो जोडता येतात — बाकी फोटो दुसऱ्या संदेशात टाका.":"एका संदेशात इतकेच फोटो बसतात — बाकी फोटो दुसऱ्या संदेशात टाका.";st.err="";const e=E();if(e)e.textContent=m}};
   b.querySelectorAll("[data-mnx]").forEach(x=>x.onclick=()=>{keep();st.att.splice(+x.dataset.mnx,1);go()});
   const ns=document.getElementById("mtNS");if(ns)ns.onclick=async()=>{keep();const t=(st.draft||"").trim(),att=(st.att||[]).slice();
    if(!t&&!att.length){E().textContent="संदेश टाइप करा किंवा PDF / फोटो जोडा.";return}
@@ -2048,6 +2051,16 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
    document.getElementById("mtBk").onclick=()=>{st.dist="";go();scrollTo(0,0)};
    b.querySelectorAll("[data-mtl]").forEach(x=>x.onclick=()=>{st.tal=x.dataset.mtl;go();scrollTo(0,0)});bindBoard(b,"dist",st.dist,"");bindCommon(b);return}
   /* राज्य — मुख्य पान */
+  /* निवडलेल्या संघटनेचे एकूण नोंदणीकृत सदस्य (तलाठी + मंडळ अधिकारी) — सर्व्हरवरून मोजणी, १० मिनिटे या मोबाईलमध्ये लक्षात */
+  const orgTotHTML=()=>{const o=st.org,k=String(o);D.oc=D.oc||{};
+   if(D.oc[k]===undefined){try{const j=JSON.parse(localStorage.getItem("tb-mtocnt-v1")||"null");if(j&&j.c&&j.c[k]&&Date.now()-j.c[k].at<600000)D.oc[k]=j.c[k]}catch(e){}}
+   if(D.oc[k]===undefined&&!(D.ocBusy||{})[k]){D.ocBusy=D.ocBusy||{};D.ocBusy[k]=1;
+    Promise.all([MT.count("mtm","org",o),MT.cnt("mtm",[["org",o],["type","तलाठी"]]).catch(()=>null),MT.cnt("mtm",[["org",o],["type","मंडळ अधिकारी"]]).catch(()=>null)])
+     .then(([n,t,m])=>{const r={n,t,m,at:Date.now()};D.oc[k]=r;try{const j=JSON.parse(localStorage.getItem("tb-mtocnt-v1")||"null")||{c:{}};j.c=j.c||{};j.c[k]=r;localStorage.setItem("tb-mtocnt-v1",JSON.stringify(j))}catch(e){}})
+     .catch(()=>{D.oc[k]=null}).finally(()=>{D.ocBusy[k]=0;if(location.hash==="#mitalathi"&&!st.dist&&!st.form&&!st.assign&&st.org===o)window.mtRender&&mtRender()})}
+   const r=D.oc[k],big=r===undefined?"…":r===null?"—":mr(r.n),
+    sub=r&&r.t!=null&&r.m!=null?`तलाठी ${mr(r.t)} · मंडळ अधिकारी ${mr(r.m)}`:r===undefined?"मोजत आहे…":"तलाठी व मंडळ अधिकारी";
+   return `<div class="card" title="या संघटनेत नोंदणी झालेले एकूण तलाठी व मंडळ अधिकारी" style="margin:0;flex:0 0 auto;min-width:150px;text-align:center;padding:10px 14px;border:2px solid var(--p);background:linear-gradient(180deg,#fff7e0,#fff)"><div style="font-size:15px;font-weight:800;color:var(--p)">📁 एकूण</div><div style="font-size:30px;font-weight:800;line-height:1.1;color:#3b1450">${big}</div><div style="font-size:12px;color:var(--mute)">${sub}</div></div>`};
   const cntD=d=>D.cnt&&D.cnt[d]||0,tot=DIST.reduce((s,d)=>s+cntD(d),0);const Ds=DIST.slice().sort((a,b)=>cntD(b)-cntD(a)||a.localeCompare(b,"mr"));
   const PD=D.pend||[];
   const pendHTML=PD.length?`<div class="card" style="border:2px solid #d97706;margin:0 0 14px"><h3 style="margin:0 0 4px">⏳ मान्यता प्रलंबित पदे <span class="pill" style="font-size:13px;background:#fde68a;color:#7c2d12">${mr(PD.length)}</span></h3><p style="font-size:14px;color:var(--mute);margin:0 0 6px">या सदस्यांनी नोंदणी करताना स्वतः पद निवडले आहे. योग्य असल्यास “✓ मान्य करा”, चुकीचे असल्यास “✗ नाकारा” दाबा (नाकारल्यास ते साधे सभासद राहतील).</p>
@@ -2060,7 +2073,7 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
    ${m?`<div class="card" style="display:flex;gap:10px;align-items:center;margin:0 0 14px">${av(m,48)}<div style="flex:1"><b>माझी माहिती</b><div style="font-size:13px;color:var(--mute)">${esc(m.type)} · ${esc(m.saja)} · ता. ${esc(m.tal)}, जि. ${esc(m.dist)} · ${esc(orgN(m.org))}</div></div><button type="button" class="btn o sm" data-mte="${esc(m.sid)}">बदला</button></div>`:""}
    ${kamkaj}
    ${orgTabs}
-   <h3 style="margin:0 0 8px">🏛️ राज्य कार्यकारिणी — ${esc(orgN(st.org))}</h3>
+   <div style="display:flex;align-items:stretch;gap:10px;margin:0 0 8px;flex-wrap:wrap"><h3 style="margin:0;flex:1 1 200px;align-self:center">🏛️ राज्य कार्यकारिणी — ${esc(orgN(st.org))}</h3>${orgTotHTML()}</div>
    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 18px">${SP.map((p,i)=>postCard("state",p,"","",i===0)).join("")}</div>
    <h3 style="margin:0 0 8px">📁 जिल्हे <small style="font:400 14px Mukta;color:var(--mute)">(सर्व संघटना मिळून एकूण ${mr(tot)} सदस्य)</small></h3>
    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px">${Ds.map(d=>`<button type="button" class="card" data-mtdi="${esc(d)}" style="margin:0;cursor:pointer;font:inherit;color:inherit;text-align:center;padding:12px 6px"><div style="font-size:26px">📁</div><b>${esc(d)}</b><div style="font-size:12px;color:var(--mute)">${mr(cntD(d))} सदस्य</div></button>`).join("")}</div>
