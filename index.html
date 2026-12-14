@@ -611,14 +611,38 @@ try{
   FB._ready=1;window.fbAuth&&window.fbAuth(FB)});
 }catch(e){console.error(e);window.FB_FAIL=1;window.fbAuth&&window.fbAuth(null);window.mtRender&&mtRender()}
 </script>
+<!-- "ॲप इंस्टॉल करा" खिडकी : talathibhausaheb.com/app ही शेअर-लिंक उघडल्यावर आपोआप दिसते -->
+<div id="appPanel" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(20,10,40,.62);align-items:flex-end;justify-content:center">
+ <div style="background:#fff;width:100%;max-width:480px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 18px 24px;box-sizing:border-box">
+  <div style="display:flex;align-items:center;gap:14px"><img src="icon-192.png?v=2" alt="" width="64" height="64" style="border-radius:14px;flex:none"><div style="flex:1"><b style="font-size:21px;color:#3b1450">तलाठी भाऊसाहेब ॲप</b><br><small style="color:#666">मोफत · जागा फार कमी लागते · नेहमी नवीन आवृत्ती</small></div><button type="button" id="apClose" aria-label="बंद करा" style="border:0;background:#eee;border-radius:50%;width:36px;height:36px;font-size:20px;cursor:pointer">✕</button></div>
+  <button type="button" id="apInstall" style="display:none;width:100%;margin-top:16px;padding:14px;border:0;border-radius:14px;background:linear-gradient(90deg,#1565c0,#8B2990,#c2185b);color:#fff;font:inherit;font-size:20px;font-weight:800;cursor:pointer">📲 आत्ता इंस्टॉल करा</button>
+  <div id="apDone" style="display:none;margin-top:14px;padding:12px;border-radius:12px;background:#e8f7ee;color:#156c3b;font-weight:700">✅ ॲप इंस्टॉल झाले आहे — होम स्क्रीनवरील "तलाठी भाऊसाहेब" लोगो दाबा.</div>
+  <div id="apAnd" style="margin-top:14px;font-size:16px;line-height:1.6;color:#222"><b>Android फोन (Chrome) :</b><br>१) वरती उजवीकडे <b>⋮</b> (तीन ठिपके) दाबा<br>२) <b>"Install app"</b> किंवा <b>"Add to Home screen"</b> निवडा<br>३) <b>Install</b> दाबा — होम स्क्रीनवर लोगो येईल</div>
+  <div id="apIos" style="display:none;margin-top:14px;font-size:16px;line-height:1.6;color:#222"><b>iPhone (Safari) :</b><br>१) खालचे <b>Share ⬆️</b> बटण दाबा<br>२) <b>"Add to Home Screen"</b> निवडा<br>३) <b>Add</b> दाबा</div>
+  <div id="apInApp" style="display:none;margin-top:14px;padding:12px;border-radius:12px;background:#fff4d6;font-size:16px;line-height:1.5;color:#5a3b00">⚠️ ही लिंक WhatsApp / Facebook च्या आत उघडली आहे. ॲप इंस्टॉल करण्यासाठी वरती <b>⋮</b> दाबून <b>"Chrome मध्ये उघडा" (Open in Chrome / Open in browser)</b> निवडा.</div>
+  <button type="button" id="apShare" style="width:100%;margin-top:16px;padding:12px;border:2px solid #8B2990;border-radius:14px;background:#fff;color:#8B2990;font:inherit;font-size:18px;font-weight:800;cursor:pointer">📤 ही ॲप-लिंक इतरांना पाठवा</button>
+ </div>
+</div>
 <script>
-/* ॲप इंस्टॉल (PWA) : Chrome ने परवानगी दिल्यावर बटण दाखवा */
-(function(){var ev=null,b=document.getElementById("appInst");if(!b)return;
- var app=window.matchMedia&&matchMedia("(display-mode: standalone)").matches||navigator.standalone;
- if(app)return;
- window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();ev=e;b.style.display="flex"});
- b.addEventListener("click",function(){if(!ev)return;ev.prompt();ev.userChoice.then(function(r){if(r.outcome==="accepted"){b.style.display="none"}ev=null})});
- window.addEventListener("appinstalled",function(){b.style.display="none"});
+/* ॲप इंस्टॉल (PWA) : मुख्य पानावरील बटण + शेअर-लिंकची खिडकी */
+(function(){var ev=null,b=document.getElementById("appInst"),P=document.getElementById("appPanel"),$=function(i){return document.getElementById(i)};
+ var LINK="https://talathibhausaheb.com/app",MSG="📲 तलाठी भाऊसाहेब ॲप — मोफत इंस्टॉल करा\nउत्पन्नाचा दाखला, तलाठी संघटना, शेतकरी सेवा — एका स्पर्शात.\n👉 "+LINK;
+ var standalone=window.matchMedia&&matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+ var ua=navigator.userAgent||"",ios=/iPhone|iPad|iPod/.test(ua),inApp=/FBAN|FBAV|Instagram|WhatsApp|; wv\)/.test(ua);
+ function shown(x){return x.style.display!=="none"}
+ function upd(){if(!P)return;$("apInstall").style.display=ev?"block":"none";$("apIos").style.display=ios?"block":"none";$("apAnd").style.display=(!ios&&!ev)?"block":"none";$("apInApp").style.display=inApp?"block":"none"}
+ function open(){if(!P)return;upd();P.style.display="flex"}
+ function close(){if(P)P.style.display="none"}
+ function install(){if(!ev)return;ev.prompt();ev.userChoice.then(function(r){if(r.outcome==="accepted"){if(b)b.style.display="none";if(P){$("apInstall").style.display="none";$("apDone").style.display="block"}}ev=null})}
+ if(P){$("apClose").onclick=close;P.addEventListener("click",function(e){if(e.target===P)close()});$("apInstall").onclick=install;
+  $("apShare").onclick=function(){if(navigator.share){navigator.share({title:"तलाठी भाऊसाहेब ॲप",text:MSG.replace("\n👉 "+LINK,""),url:LINK}).catch(function(){})}else{location.href="https://wa.me/?text="+encodeURIComponent(MSG)}}}
+ /* शेअर-लिंक (?app=1) ने आल्यास खिडकी उघडा व पत्त्यातून ?app=1 काढा */
+ try{var q=new URLSearchParams(location.search);if(q.has("app")){history.replaceState(null,"",location.pathname+location.hash);if(!standalone)open()}}catch(e){}
+ if(standalone)return;
+ if(b)b.style.display="flex"; /* iPhone व इतरांनाही बटण दिसावे — दाबल्यावर सूचना येतात */
+ window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();ev=e;if(b)b.style.display="flex";if(P&&shown(P))upd()});
+ if(b)b.addEventListener("click",function(){if(ev)install();else open()});
+ window.addEventListener("appinstalled",function(){if(b)b.style.display="none";if(P){$("apInstall").style.display="none";$("apDone").style.display="block"}});
 })();
 </script>
 </body>
