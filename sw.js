@@ -1,8 +1,8 @@
 /* तलाठी भाऊसाहेब — वेगासाठी कॅशे (Service Worker)
    - मुख्य पान (index.html) : नेहमी आधी इंटरनेटवरून (नवीन बदल लगेच दिसतात); इंटरनेट नसल्यास जतन केलेली प्रत
-   - गावांची यादी, फॉन्ट, Firebase व इतर लायब्ररी : मोबाईलमध्ये जतन — पुढच्या भेटीत लगेच उघडतात
+   - मुख्य प्रोग्राम (app.js), गावांची यादी (जिल्हानिहाय), फॉन्ट, Firebase व इतर लायब्ररी : मोबाईलमध्ये जतन — पुढच्या भेटीत लगेच उघडतात
    - सर्व्हरवरील माहिती (अर्ज, लॉगिन, शेतकरी यादी) कधीही जतन केली जात नाही */
-const V = "tb-v2";
+const V = "tb-v3";
 const LIB = /^https:\/\/(www\.gstatic\.com\/firebasejs\/|cdnjs\.cloudflare\.com\/|cdn\.jsdelivr\.net\/|fonts\.gstatic\.com\/)/;
 const FONTCSS = /^https:\/\/fonts\.googleapis\.com\/css2/;
 
@@ -22,6 +22,11 @@ self.addEventListener("fetch", e => {
   /* मुख्य पान : आधी इंटरनेट, नसल्यास जतन केलेले */
   if (r.mode === "navigate" || (same && /\/(index\.html)?$/.test(new URL(u).pathname))) {
     e.respondWith(fetch(r).then(res => put(r, res)).catch(() => caches.match(r).then(m => m || caches.match("./"))));
+    return;
+  }
+  /* मुख्य प्रोग्राम (app.js?v=...) व आपले फॉन्ट : आवृत्ती बदलली की नवीन नाव — म्हणून जतन केलेलेच वापरा (खूप जलद) */
+  if (same && (/\/app\.js$/.test(new URL(u).pathname) && new URL(u).search || /\/mukta-[a-z]+-\d+-normal\.woff2$/.test(new URL(u).pathname))) {
+    e.respondWith(caches.match(r).then(m => m || fetch(r).then(res => put(r, res))));
     return;
   }
   /* गावांची यादी व इतर स्वतःच्या फाईल्स : जतन केलेली लगेच, मागून नवीन आणून ठेवा */
