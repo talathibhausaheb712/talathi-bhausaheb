@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#8B2990">
 <!-- ॲप (PWA) : मोबाईलवर "ॲप इंस्टॉल करा" — नाव, लोगो व रंग manifest.json मध्ये -->
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="तलाठी भाऊसाहेब">
@@ -160,7 +160,7 @@ main{min-height:100vh} /* वेगासाठी : पान तयार ह�
 </head>
 <body>
 <header><div class="top">
-  <a class="logo" href="#home"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#ffd166"/><path d="M8 22h18M10 22V14l7-5 7 5v8" stroke="#8B2990" stroke-width="2.6" fill="none" stroke-linejoin="round"/><rect x="15" y="16" width="4" height="6" fill="#8B2990"/></svg>तलाठी भाऊसाहेब</a>
+  <a class="logo" href="#home"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#ffd166"/><path d="M10 11.5h14M17 11.5v12" stroke="#8B2990" stroke-width="4.2" stroke-linecap="round" fill="none"/></svg>तलाठी भाऊसाहेब</a>
   <button type="button" id="backBtn" hidden onclick="window.goBack&&goBack()" style="margin-left:auto;background:rgba(255,255,255,.18);color:#fff;border:1.5px solid rgba(255,255,255,.7);border-radius:99px;padding:6px 14px;font:700 15px Mukta,sans-serif;cursor:pointer;line-height:1.2;white-space:nowrap">← मागे जा</button>
   <nav id="nav">
     <a href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>मुख्यपृष्ठ</span></a>
@@ -205,7 +205,7 @@ main{min-height:100vh} /* वेगासाठी : पान तयार ह�
     <h2>सर्व दाखले व सेवा — एकाच ठिकाणी</h2>
     <div class="grid" id="certs"></div>
     <!-- ॲप इंस्टॉल बटण : मोबाईल परवानगी देतो तेव्हाच दिसते; ॲप बसवल्यावर आपोआप लपते -->
-    <button type="button" id="appInst" class="card" style="display:none;align-items:center;gap:12px;margin:14px 0 0;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;border:2px solid var(--p);background:linear-gradient(90deg,#fff7e0,#fff)"><img src="icon-192.png" alt="" width="44" height="44" style="border-radius:10px;flex:none"><span style="flex:1"><b style="font-size:17px">📲 ॲप मोबाईलवर इंस्टॉल करा</b><br><small style="color:var(--mute)">होम स्क्रीनवर लोगो येईल · एका स्पर्शात उघडेल</small></span><span style="font-size:20px">›</span></button>
+    <button type="button" id="appInst" class="card" style="display:none;align-items:center;gap:12px;margin:14px 0 0;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;border:2px solid var(--p);background:linear-gradient(90deg,#fff7e0,#fff)"><img src="icon-192.png?v=2" alt="" width="44" height="44" style="border-radius:10px;flex:none"><span style="flex:1"><b style="font-size:17px">📲 ॲप मोबाईलवर इंस्टॉल करा</b><br><small style="color:var(--mute)">होम स्क्रीनवर लोगो येईल · एका स्पर्शात उघडेल</small></span><span style="font-size:20px">›</span></button>
     <a href="#about" class="card" style="display:flex;align-items:center;gap:12px;margin:14px 0 0;text-decoration:none;color:inherit"><span style="font-size:28px">ℹ️</span><span style="flex:1"><b style="font-size:17px">माहिती व आवश्यक कागदपत्रे</b><br><small style="color:var(--mute)">प्रत्येक दाखल्यासाठी लागणारी कागदपत्रे · संपर्क</small></span><span style="font-size:20px">›</span></a>
     <div style="display:flex;justify-content:flex-end;margin-top:14px">
      <details class="card lgFold" style="margin:0;max-width:340px;width:100%;border:2px solid var(--p)">
