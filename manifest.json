@@ -1,0 +1,25 @@
+{
+  "name": "तलाठी भाऊसाहेब",
+  "short_name": "तलाठी भाऊसाहेब",
+  "description": "गावातील दाखले, तलाठी संघटना व शेतकरी सेवा — मोबाईलवर",
+  "id": "/",
+  "start_url": "/?source=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "mr",
+  "dir": "ltr",
+  "background_color": "#f6f7fb",
+  "theme_color": "#8B2990",
+  "categories": ["government", "productivity", "utilities"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "उत्पन्नाचा दाखला", "url": "/#income", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]},
+    {"name": "तलाठी संघटना", "url": "/#mitalathi", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]},
+    {"name": "माझे दाखले", "url": "/#mycerts", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]}
+  ]
+}

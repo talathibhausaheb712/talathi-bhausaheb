@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#8B2990">
+<!-- ॲप (PWA) : मोबाईलवर "ॲप इंस्टॉल करा" — नाव, लोगो व रंग manifest.json मध्ये -->
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="तलाठी भाऊसाहेब">
 <meta name="google-site-verification" content="pCUzOzukOcn7mRR_YsB-DnSFWGt6nMKHrp1w_whXxtY" />
 <title>तलाठी भाऊसाहेब</title>
 <meta name="description" content="तलाठी भाऊसाहेब — शेतकरी व तलाठी सेवा पोर्टल. तलाठी उत्पन्नाचा दाखला मोबाईलवरून अर्ज करा, ७/१२ उतारा, नवीन फेरफार नोटीस, पंचनामे आणि तलाठी संघटना (राज्य, जिल्हा, तालुका) माहिती एकाच ठिकाणी.">
@@ -197,6 +204,8 @@ main{min-height:100vh} /* वेगासाठी : पान तयार ह�
   <div class="band"><div class="wrap">
     <h2>सर्व दाखले व सेवा — एकाच ठिकाणी</h2>
     <div class="grid" id="certs"></div>
+    <!-- ॲप इंस्टॉल बटण : मोबाईल परवानगी देतो तेव्हाच दिसते; ॲप बसवल्यावर आपोआप लपते -->
+    <button type="button" id="appInst" class="card" style="display:none;align-items:center;gap:12px;margin:14px 0 0;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;border:2px solid var(--p);background:linear-gradient(90deg,#fff7e0,#fff)"><img src="icon-192.png" alt="" width="44" height="44" style="border-radius:10px;flex:none"><span style="flex:1"><b style="font-size:17px">📲 ॲप मोबाईलवर इंस्टॉल करा</b><br><small style="color:var(--mute)">होम स्क्रीनवर लोगो येईल · एका स्पर्शात उघडेल</small></span><span style="font-size:20px">›</span></button>
     <a href="#about" class="card" style="display:flex;align-items:center;gap:12px;margin:14px 0 0;text-decoration:none;color:inherit"><span style="font-size:28px">ℹ️</span><span style="flex:1"><b style="font-size:17px">माहिती व आवश्यक कागदपत्रे</b><br><small style="color:var(--mute)">प्रत्येक दाखल्यासाठी लागणारी कागदपत्रे · संपर्क</small></span><span style="font-size:20px">›</span></a>
     <div style="display:flex;justify-content:flex-end;margin-top:14px">
      <details class="card lgFold" style="margin:0;max-width:340px;width:100%;border:2px solid var(--p)">
@@ -601,6 +610,16 @@ try{
   if(u&&!FB.kind){try{await Au.signOut(auth)}catch(e){}return}
   FB._ready=1;window.fbAuth&&window.fbAuth(FB)});
 }catch(e){console.error(e);window.FB_FAIL=1;window.fbAuth&&window.fbAuth(null);window.mtRender&&mtRender()}
+</script>
+<script>
+/* ॲप इंस्टॉल (PWA) : Chrome ने परवानगी दिल्यावर बटण दाखवा */
+(function(){var ev=null,b=document.getElementById("appInst");if(!b)return;
+ var app=window.matchMedia&&matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+ if(app)return;
+ window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();ev=e;b.style.display="flex"});
+ b.addEventListener("click",function(){if(!ev)return;ev.prompt();ev.userChoice.then(function(r){if(r.outcome==="accepted"){b.style.display="none"}ev=null})});
+ window.addEventListener("appinstalled",function(){b.style.display="none"});
+})();
 </script>
 </body>
 </html>
