@@ -1938,10 +1938,15 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
  const viewKey=()=>`${mySid()||"M"}|${st.org}|${st.dist}|${st.tal}`;
  const reload=()=>{st.loaded="";D.cnt=null;try{localStorage.removeItem("tb-mtcnt-v1")}catch(e){}mtRender()};
  async function load(key){st.loading=key;st.err="";
-  try{if(!D.orgsOk){const R=await Promise.all([0,1,2,3].map(i=>MT.get("mto",String(i)).catch(()=>null)));R.forEach((r,i)=>{if(r&&r.nm)D.orgs[i]=r.nm});D.orgsOk=1}
-   if(mySid()&&(D.me===undefined||!st.loaded)){D.me=await MT.get("mtm",mySid());if(D.me){D.mem[D.me.sid]=D.me}}
+  try{/* वेगासाठी : संघटनांची नावे, आपली माहिती व राज्य पातळीची माहिती — तिन्ही एकाच वेळी मागवा (आधी एकामागून एक येत होती) */
+   const pO=D.orgsOk?null:Promise.all([0,1,2,3].map(i=>MT.get("mto",String(i)).catch(()=>null))),
+    needMe=!!(mySid()&&(D.me===undefined||!st.loaded)),pM=needMe?MT.get("mtm",mySid()):null,
+    pS=st.dist?null:Promise.all([MT.q("mtm",[["role.lvl","state"]]),MT.q("mtn",[["lvl","state"]])]);
+   if(pM)pM.catch(()=>{});if(pS)pS.catch(()=>{});
+   if(pO){const R=await pO;R.forEach((r,i)=>{if(r&&r.nm)D.orgs[i]=r.nm});D.orgsOk=1}
+   if(needMe){D.me=await pM;if(D.me){D.mem[D.me.sid]=D.me}}
    if(st.org==null)st.org=D.me?D.me.org:0;
-   if(!st.dist){const [L,N]=await Promise.all([MT.q("mtm",[["role.lvl","state"]]),MT.q("mtn",[["lvl","state"]])]);
+   if(!st.dist){const [L,N]=await pS;
     Object.values(D.mem).forEach(m=>{if(m.role&&m.role.lvl==="state")delete D.mem[m.sid]});L.forEach(m=>D.mem[m.sid]=m);if(D.me)D.mem[D.me.sid]=D.me;D.news=N;
     if(!D.cnt){/* जिल्हानिहाय सदस्यसंख्या : पान आधी दाखवा, संख्या मागून (व १० मिनिटे या मोबाईलमध्ये लक्षात ठेवा) */
      let cc=null;try{const j=JSON.parse(localStorage.getItem("tb-mtcnt-v1")||"null");if(j&&Date.now()-j.t<600000)cc=j.c}catch(e){}
@@ -1959,7 +1964,8 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
  window.mtAuthChanged=()=>{D.me=undefined;D.mem={};D.news=[];D.cnt=null;D.pics={};st.loaded="";st.err="";st.org=null;st.form=null;st.assign=null;st.dist="";st.tal="";st.q="";if(location.hash==="#mitalathi")mtRender()};
  /* ===== मुख्य दृश्य ===== */
  window.mtRender=()=>{const b=document.getElementById("mtBox");if(!b)return;
-  if(!window.MT){b.innerHTML=`<div class="card"><p style="margin:0">${window.FB_FAIL?"सर्व्हरशी जोडणी झाली नाही. इंटरनेट चालू करून पान पुन्हा उघडा.":"सर्व्हरशी जोडणी होत आहे…"}</p></div>`;return}
+  /* दोन्ही लॉगिन (संघटना व तलाठी/मास्टर) तपासून होईपर्यंत एकच संदेश — मध्येच लॉग इन फॉर्म किंवा दुसरा संदेश दिसू नये */
+  if(!window.MT||!MT._ready||!(window.FB&&FB._ready)){b.innerHTML=window.FB_FAIL?`<div class="card"><p style="margin:0">सर्व्हरशी जोडणी झाली नाही. इंटरनेट चालू करून पान पुन्हा उघडा.</p></div>`:`<div class="card"><p style="margin:0;color:var(--mute)">⏳ माहिती सर्व्हरवरून येत आहे…</p></div>`;return}
   if(!mySid()&&!isMaster()){mtAuth(b);return}
   const go=()=>mtRender();
   const key=viewKey();
@@ -2628,7 +2634,8 @@ window.fbAuth=fb=>{const u=fb&&fb.user;const was=FBU?FBU.kind+"|"+FBU.mob:"";FBU
   setTimeout(()=>{if(now)scrollTo(0,0)},0);CTX="";CTXW="";master=[];
   /* प्रत्येक लॉग इनला गावाचा बॉक्स रिकामा ("गाव निवडा") — आधीच्या शेतकऱ्याचे / आधीच्या भेटीचे गाव आपोआप दिसू नये */
   if(FLOC.v){FLOC.v="";saveFLOC()}vdSync(true)}
- try{window.mtAuthChanged&&mtAuthChanged()}catch(e){}
+ /* संघटना पान : फक्त मास्टर लॉगिन बदलले तरच माहिती पुन्हा आणा (नाहीतर तीच माहिती दोनदा येत होती) */
+  try{const mNow=!!(window.MT&&MT.master());if(mNow!==!!window._mtM){window._mtM=mNow;window.mtAuthChanged&&mtAuthChanged()}else if(location.hash==="#mitalathi"&&window.mtRender)mtRender()}catch(e){}
  fbWatch();
  fbRefresh(true)};
 /* अर्जांची यादी : शेतकरी → स्वतःचे; तहसीलदार / master → सर्व; तलाठी → फक्त आपल्या सजातील गावांचे (तालुक्यानुसार सर्व्हरवरून, गावानुसार येथे) */

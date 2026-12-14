@@ -429,7 +429,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="app.js?v=7918e580" defer></script>
+<script src="app.js?v=f97887dd" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -593,14 +593,14 @@ try{
   async q(c,conds){const s=await Fs.getDocs(Fs.query(Fs.collection(MT._db(),c),...conds.map(([f,v])=>Fs.where(f,"==",v))));return s.docs.map(x=>({id:x.id,...x.data()}))},
   async count(c,f,v){const s=await Fs.getCountFromServer(Fs.query(Fs.collection(MT._db(),c),Fs.where(f,"==",v)));return s.data().count}};
  window.MT=MT;
- Au.onAuthStateChanged(mAuth,u=>{const m=u&&u.email&&u.email.match(/^([a-z0-9]{6,20})-\d+@mt\./);if(u&&!m){Au.signOut(mAuth);return}MT.sid=m?m[1].toUpperCase():null;window.mtAuthChanged&&mtAuthChanged()});
+ Au.onAuthStateChanged(mAuth,u=>{const m=u&&u.email&&u.email.match(/^([a-z0-9]{6,20})-\d+@mt\./);if(u&&!m){Au.signOut(mAuth);return}MT.sid=m?m[1].toUpperCase():null;MT._ready=1;window.mtAuthChanged&&mtAuthChanged()});
  Au.onAuthStateChanged(auth,async u=>{if(FB._pending){try{await FB._pending}catch(e){}}
   FB.user=u;FB.kind=null;FB.mob=null;FB.role=null;
   if(u&&u.email){let m=u.email.match(/^(\d{10})v\d+@farmer\./);if(m){FB.kind="farmer";FB.mob=m[1]}
    else if(m=u.email.match(/^(\d{10})@staff\./)){FB.kind="staff";FB.mob=m[1];try{const s=await Fs.getDoc(d("staff",u.uid));FB.role=s.exists()?s.data().role:null}catch(e){}}}
   if(u&&!FB.kind){try{await Au.signOut(auth)}catch(e){}return}
-  window.fbAuth&&window.fbAuth(FB)});
-}catch(e){console.error(e);window.FB_FAIL=1;window.fbAuth&&window.fbAuth(null)}
+  FB._ready=1;window.fbAuth&&window.fbAuth(FB)});
+}catch(e){console.error(e);window.FB_FAIL=1;window.fbAuth&&window.fbAuth(null);window.mtRender&&mtRender()}
 </script>
 </body>
 </html>
