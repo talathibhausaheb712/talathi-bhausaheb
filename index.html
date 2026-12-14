@@ -499,6 +499,8 @@ document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInp
 /* वेगासाठी : getAuth ऐवजी initializeAuth — Google popup लॉगिन वापरत नसल्याने firebaseapp.com चे दोन मोठे iframe (प्रत्येकी ~९४ KB) आता उतरत नाहीत. लॉगिन जतन करण्याची पद्धत पूर्वीसारखीच. */
 const FV="13.5.0",FBASE=`https://www.gstatic.com/firebasejs/${FV}/`;
 const firebaseConfig={apiKey:"AIzaSyC4iblEg-sHv7ePtIlJ0pkOKDHHfa4-ejs",authDomain:"talathi-bhausaheb.firebaseapp.com",projectId:"talathi-bhausaheb",storageBucket:"talathi-bhausaheb.firebasestorage.app",messagingSenderId:"446442365716",appId:"1:446442365716:web:c59f0a30ea2829e3005801"};
+/* वेगासाठी : मुख्य पानावर (लॉगिनची गरज नसताना) Firebase पान पूर्ण दिसल्यानंतरच आणा — इतर पानांवर लगेच */
+if(!location.hash||location.hash==="#home"){await new Promise(r=>{let d=0;const go=()=>{if(!d){d=1;r()}};if(document.readyState==="complete")setTimeout(go,50);else addEventListener("load",()=>setTimeout(go,50),{once:true});setTimeout(go,2500);addEventListener("hashchange",go,{once:true});addEventListener("pointerdown",go,{once:true,capture:true})})}
 try{
  const [A,Au,Fs]=await Promise.all([import(FBASE+"firebase-app.js"),import(FBASE+"firebase-auth.js"),import(FBASE+"firebase-firestore.js")]);
  const app=A.initializeApp(firebaseConfig),auth=Au.initializeAuth(app,{persistence:[Au.indexedDBLocalPersistence,Au.browserLocalPersistence,Au.browserSessionPersistence]}),db=Fs.getFirestore(app);
