@@ -2716,16 +2716,19 @@ function pushUI(){let b=document.getElementById("pushBtn");const o=pushCtx();
   pushReg(false).then(r=>{pushSt=r&&r.ok?{s:"ok",e:""}:{s:"err",e:r&&r.err||"?"}}).catch(e=>{console.error(e);pushSt={s:"err",e:e&&(e.code||e.message)||"net"}}).finally(()=>{pushBusy=0;pushUI()})}
  if(can&&perm==="granted"&&pushSt.s==="ok"&&pushDone&&!pushDone.endsWith("|"+JSON.stringify(o)))pushSt={s:"",e:""};
  if(!b){b=document.createElement("button");b.id="pushBtn";b.type="button";document.body.appendChild(b);b.onclick=pushClick}
- const st=(bg,t)=>{b.style.cssText="position:fixed;left:10px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:998;padding:9px 14px;border:0;border-radius:999px;color:#fff;font:inherit;font-size:15px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;max-width:92vw;background:"+bg;if(b.textContent!==t)b.textContent=t};
- if(perm==="granted"){if(pushSt.s==="ok")st("#15803d","🔔 नोटिफिकेशन चालू ✓");else if(pushSt.s==="err")st("#b91c1c","⚠️ नोटिफिकेशन नोंदणी झाली नाही — पुन्हा दाबा");else st("#6b7280","🔔 नोटिफिकेशन नोंदणी होत आहे…")}
- else if(perm==="denied")st("#b91c1c","🔕 नोटिफिकेशन बंद आहेत — चालू करा");
- else st("linear-gradient(90deg,#1565c0,#8B2990,#c2185b)","🔔 नवीन अर्जाचे नोटिफिकेशन चालू करा")}
+ /* फक्त 🔔 घंटी : वरच्या पट्टीतील "मागे जा" खाली, उजव्या कोपऱ्यात. रंगावरून स्थिती — हिरवा = चालू, रंगीत = चालू करा, लाल = बंद / अडचण, राखाडी = नोंदणी होत आहे */
+ const hd=document.querySelector("header"),top=Math.max(0,hd?Math.round(hd.getBoundingClientRect().bottom):0)+8;
+ const st=(bg,ico,lbl)=>{b.style.cssText="position:fixed;right:14px;top:"+top+"px;z-index:998;width:46px;height:46px;padding:0;border:2px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:23px;line-height:1;color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.28);cursor:pointer;background:"+bg;
+  if(b.textContent!==ico)b.textContent=ico;b.title=lbl;b.setAttribute("aria-label",lbl)};
+ if(perm==="granted"){if(pushSt.s==="ok")st("#15803d","🔔","नोटिफिकेशन चालू आहे");else if(pushSt.s==="err")st("#b91c1c","🔔","नोटिफिकेशन नोंदणी झाली नाही — दाबा");else st("#9ca3af","🔔","नोटिफिकेशन नोंदणी होत आहे")}
+ else if(perm==="denied")st("#b91c1c","🔕","नोटिफिकेशन बंद आहेत — दाबा");
+ else st("linear-gradient(135deg,#1565c0,#8B2990,#c2185b)","🔔","नवीन अर्जाचे नोटिफिकेशन चालू करा")}
 async function pushClick(){const b=document.getElementById("pushBtn");const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),inst=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
  if(!pushCan()){alert(ios&&!inst?"iPhone वर नोटिफिकेशनसाठी : आधी Safari मध्ये Share ⬆️ → \"Add to Home Screen\" करा, मग होम स्क्रीनवरील तलाठी भाऊसाहेब ॲप उघडून हे बटण दाबा. (iOS 16.4 किंवा नवीन लागते)":"या ब्राउझरमध्ये नोटिफिकेशन चालत नाहीत. Android वर Chrome मधून वेबसाईट उघडा.");return}
  if(Notification.permission==="denied"){alert("नोटिफिकेशन बंद (Block) केलेले आहेत.\nचालू करण्यासाठी : Chrome मध्ये पत्त्याजवळील 🔒/⚙️ चिन्ह → Permissions / Notifications → Allow.\nॲप म्हणून इंस्टॉल असल्यास : फोन Settings → Apps → तलाठी भाऊसाहेब → Notifications → चालू करा.");return}
  if(pushSt.s==="ok"){alert("✅ या फोनवर नोटिफिकेशन चालू आहे.\nगावे : "+(pushCtx()||{vils:[]}).vils.join(", ")+"\nया गावांचा नवीन अर्ज आला की ॲप बंद असतानाही सूचना येईल.");return}
  if(pushSt.s==="err"&&pushSt.e)alert("मागील प्रयत्नातील अडचण : "+pushSt.e+"\nआता पुन्हा प्रयत्न करत आहे.");
- b.disabled=true;b.textContent="चालू करत आहे…";
+ b.disabled=true;b.textContent="⏳";
  try{const r=await pushReg(true);pushSt=r.ok?{s:"ok",e:""}:{s:r.err==="ask"?"":"err",e:r.err};
   if(r.ok)fbToast&&fbToast("✅ नोटिफिकेशन चालू झाले — आपल्या सजेत नवीन अर्ज आला की या फोनवर सूचना येईल.");
   else if(r.err==="ctx")alert("आधी आपली सजा व गावे निवडा (तलाठी माहिती), मग पुन्हा हे बटण दाबा.")}
