@@ -987,7 +987,7 @@ function bindForm(){if(!document.getElementById("fApp"))return;
    if(role==="farmer"){const im=[0,1].flatMap(k=>FD[k]&&FD[k].items?FD[k].items.filter(x=>x.jpg).map(x=>x.jpg):[]);
     if(im.length){B.textContent="आधार क्रमांक वाचत आहे… (३०–४० सेकंद)";const ad=await aadhaarRead(im);if(ad){rec.aadhaar4=ad.slice(-4);f4=ad.slice(0,4)}}}
    if(oth){const d=new Date(),p2=x=>String(x).padStart(2,"0");Object.assign(rec,{st:"d",...nextJawak(),exp:expExp(),other:true,saja:{...saja},sign:SG.img||"",useSign:false,cert:0,dt:mr(`${p2(d.getDate())}/${p2(d.getMonth()+1)}/${d.getFullYear()}`)})}
-   B.textContent="अर्ज पाठवत आहे…";const r=await FB.createApp(rec);
+   B.textContent="अर्ज पाठवत आहे…";const r=await FB.createApp(rec);if(!oth&&rec.st==="p")pushPing(r.id);
    const L=window.flatDocs?flatDocs(FD):[];let dOk=true;
    if(L.length){B.textContent="कागदपत्रे पाठवत आहे…";dOk=await FB.addDocs(r.id,rec.mob,r.no,L.map(x=>({i:x.i,m:x.m||0,img:x.jpg||"",pdf:x.pdf?b64ab(x.pdf):""})))}
    if(f4){try{await FB.setPinKey(rec.mob,f4)}catch(x){}}
@@ -2692,5 +2692,36 @@ try{window.buildApps&&buildApps()}catch(e){console.error(e)}
 try{history.scrollRestoration="manual"}catch(e){}
 /* पुढच्या भेटीत वेबसाईट जलद उघडण्यासाठी (फॉन्ट, Firebase, गावांची यादी मोबाईलमध्ये जतन) */
 if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+/* ===== 🔔 नवीन अर्जाचे नोटिफिकेशन (ॲप बंद असतानाही) =====
+   शेतकरी : अर्ज सादर झाल्यावर Cloudflare Worker ला अर्ज क्रमांक कळवला जातो — Worker त्या गावाच्या तलाठ्याला नोटिफिकेशन पाठवतो
+   तलाठी : "🔔 नोटिफिकेशन चालू करा" बटण → परवानगी → फोनची नोंद आपल्या जिल्हा / तालुका / सजेतील गावांसह (push/{uid}) */
+const PUSHW="https://red-lab-82a8.talathibhausaheb712.workers.dev";
+function pushPing(id){try{fetch(PUSHW+"/new",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({id}),keepalive:true}).catch(()=>{})}catch(e){}}
+const pushCan=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window&&location.protocol==="https:";
+function pushCtx(){if(!FBU||FBU.kind!=="staff"||!sess.talathi||typeof myTS!=="function")return null;const t=myTS();
+ return t&&t.ji&&t.ta?{ji:norm(t.ji),ta:norm(t.ta),vils:t.vils.map(norm).filter(Boolean)}:null}
+let pushDone="",pushBusy=0;
+async function pushReg(ask){const o=pushCtx();if(!o||!window.FB||!FB.pushToken)return{err:"ctx"};
+ if(!pushCan())return{err:"nosup"};
+ if(Notification.permission==="denied")return{err:"denied"};
+ if(Notification.permission!=="granted"){if(!ask)return{err:"ask"};const p=await Notification.requestPermission();if(p!=="granted")return{err:p==="denied"?"denied":"ask"}}
+ const reg=await navigator.serviceWorker.register("sw.js");await navigator.serviceWorker.ready;
+ const tok=await FB.pushToken(reg);if(!tok)return{err:"nosup"};
+ const key=tok+"|"+JSON.stringify(o);if(key!==pushDone){await FB.pushSave(o,tok);pushDone=key}return{ok:1}}
+function pushUI(){let b=document.getElementById("pushBtn");const o=pushCtx();
+ const need=o&&(!pushCan()||Notification.permission!=="granted");
+ if(!need){if(b)b.remove();if(o&&pushCan()&&Notification.permission==="granted"&&!pushBusy){pushBusy=1;pushReg(false).catch(e=>console.error(e)).finally(()=>pushBusy=0)}return}
+ if(!b){b=document.createElement("button");b.id="pushBtn";b.type="button";
+  b.style.cssText="position:fixed;left:12px;bottom:14px;z-index:998;padding:11px 16px;border:0;border-radius:999px;background:linear-gradient(90deg,#1565c0,#8B2990,#c2185b);color:#fff;font:inherit;font-size:17px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer";
+  b.textContent="🔔 नवीन अर्जाचे नोटिफिकेशन चालू करा";
+  b.onclick=async()=>{const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),inst=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+   if(!pushCan()){alert(ios&&!inst?"iPhone वर नोटिफिकेशनसाठी : आधी Safari मध्ये Share ⬆️ → \"Add to Home Screen\" करा, मग होम स्क्रीनवरील तलाठी भाऊसाहेब ॲप उघडून हे बटण दाबा. (iOS 16.4 किंवा नवीन लागते)":"या ब्राउझरमध्ये नोटिफिकेशन चालत नाहीत. Android वर Chrome मधून वेबसाईट उघडा.");return}
+   if(Notification.permission==="denied"){alert("नोटिफिकेशन बंद (Block) केलेले आहेत.\nचालू करण्यासाठी : Chrome मध्ये पत्त्याजवळील 🔒/⚙️ चिन्ह → Permissions / Notifications → Allow.\nॲप म्हणून इंस्टॉल असल्यास : फोन Settings → Apps → तलाठी भाऊसाहेब → Notifications → चालू करा.");return}
+   b.disabled=true;b.textContent="चालू करत आहे…";
+   try{const r=await pushReg(true);if(r.ok){b.remove();fbToast&&fbToast("✅ नोटिफिकेशन चालू झाले — आपल्या सजेत नवीन अर्ज आला की या फोनवर सूचना येईल.")}
+    else{b.disabled=false;b.textContent="🔔 नवीन अर्जाचे नोटिफिकेशन चालू करा";if(r.err==="ctx")alert("आधी आपली सजा व गावे निवडा (तलाठी माहिती), मग पुन्हा हे बटण दाबा.")}}
+   catch(e){console.error(e);b.disabled=false;b.textContent="🔔 नवीन अर्जाचे नोटिफिकेशन चालू करा";alert("नोटिफिकेशन चालू झाले नाही : "+(e&&(e.code||e.message)||"इंटरनेट तपासा"))}};
+  document.body.appendChild(b)}}
+setInterval(pushUI,3000);addEventListener("hashchange",()=>setTimeout(pushUI,300));
 addEventListener("hashchange",route);route();render();
 }

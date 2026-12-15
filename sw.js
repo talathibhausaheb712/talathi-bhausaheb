@@ -2,7 +2,7 @@
    - मुख्य पान (index.html) : नेहमी आधी इंटरनेटवरून (नवीन बदल लगेच दिसतात); इंटरनेट नसल्यास जतन केलेली प्रत
    - मुख्य प्रोग्राम (app.js), गावांची यादी (जिल्हानिहाय), फॉन्ट, Firebase व इतर लायब्ररी : मोबाईलमध्ये जतन — पुढच्या भेटीत लगेच उघडतात
    - सर्व्हरवरील माहिती (अर्ज, लॉगिन, शेतकरी यादी) कधीही जतन केली जात नाही */
-const V = "tb-v3";
+const V = "tb-v4";
 const LIB = /^https:\/\/(www\.gstatic\.com\/firebasejs\/|cdnjs\.cloudflare\.com\/|cdn\.jsdelivr\.net\/|fonts\.gstatic\.com\/)/;
 const FONTCSS = /^https:\/\/fonts\.googleapis\.com\/css2/;
 
@@ -44,4 +44,25 @@ self.addEventListener("fetch", e => {
     return;
   }
   /* बाकी सर्व (Firebase सर्व्हर, लॉगिन, Google मराठी टायपिंग) : थेट इंटरनेट */
+});
+
+/* 🔔 नवीन अर्जाचे नोटिफिकेशन — ॲप बंद असतानाही (Firebase Cloud Messaging कडून) */
+self.addEventListener("push", e => {
+  let d = {};
+  try { const j = e.data ? e.data.json() : {}; d = j.data || j; } catch (x) {}
+  e.waitUntil(self.registration.showNotification(d.title || "तलाठी भाऊसाहेब", {
+    body: d.body || "नवीन अर्ज आला आहे",
+    icon: "icon-192.png", badge: "icon-192.png",
+    tag: d.tag || undefined, renotify: !!d.tag,
+    vibrate: [200, 100, 200],
+    data: { url: d.url || "/#income" }
+  }));
+});
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || "/#income", self.location.origin).href;
+  e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then(L => {
+    for (const c of L) if (c.url.startsWith(self.location.origin) && "focus" in c) { if (c.navigate) c.navigate(url).catch(() => {}); return c.focus(); }
+    return clients.openWindow(url);
+  }));
 });
