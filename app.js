@@ -932,7 +932,7 @@ function bindForm(){if(!document.getElementById("fApp"))return;
    catch(e){FSG="";S.style.color="var(--r)";S.textContent="फोटो उघडता आला नाही — JPG किंवा PNG फोटो द्या";X.hidden=true}};
   if(S){$("fsgC").onchange=e=>put(e.target);$("fsgU").onchange=e=>put(e.target);X.onclick=()=>{FSG="";S.textContent="";X.hidden=true}}}
  const FD={};if(window.docsHTML&&$("fdocs")){$("fdocs").innerHTML=docsHTML(FDOCS,"फोटो (JPG/PNG) किंवा PDF चालेल. कागदपत्रे मूळ रंगात तलाठी भाऊसाहेबांना पडताळणीसाठी दिसतात.");bindDocs($("fdocs"),FD)}
- const fill=(g,sure)=>{if(g.v&&VILLAGES.includes(g.v)){v.value=g.v;vo.hidden=true}
+ const fill=(g,sure)=>{if(g.v&&VILLAGES.includes(g.v)){const vE=document.getElementById("v"),voE=document.getElementById("vOther");if(vE)vE.value=g.v;if(voE)voE.hidden=true}
   if(g.q===1&&!sure){$("nm").value=g.en||g.nm;$("fid").value=g.fid;$("gat").value="";$("land").value="";
    pick.innerHTML=`<div class="note" style="margin:8px 0 0;font-size:15px">फार्मर आय.डी. ${esc(g.fid)} मिळाला. ७/१२ मध्ये जवळचे नाव: <b>${esc(g.nm)}</b> — गट ${esc(g.gat||"-")}, क्षेत्र ${esc(g.land||"-")} हे.आर. हीच व्यक्ती असल्याची खात्री असेल तरच भरा.<div style="margin-top:8px"><button type="button" class="btn o sm" id="sure">होय, हीच व्यक्ती — माहिती भरा</button></div></div>`;
    $("sure").onclick=()=>fill(g,true);return}
@@ -970,7 +970,12 @@ function bindForm(){if(!document.getElementById("fApp"))return;
  $("fid").addEventListener("change",()=>{if(!norm($("nm").value))look("fid",$("fid").value)});
  document.getElementById("fApp").onsubmit=e=>{e.preventDefault();
   const g=id=>document.getElementById(id).value.trim(),er=document.getElementById("aErr");
-  const vil=vo.hidden?v.value:g("vOther"),inc=readInc();
+  /* गाव : पान पुन्हा काढले गेले तरी नेहमी ताजा बॉक्स वाचणे; शेतकऱ्यासाठी वर निवडलेले गाव (FLOC.v) राखीव */
+  const vE=document.getElementById("v"),voE=document.getElementById("vOther");
+  let vil=norm(!voE||voE.hidden?(vE?vE.value:""):voE.value);
+  if(vil===FV_O)vil="";
+  if(!vil&&role==="farmer"&&FLOC.v&&FLOC.v!=="__o")vil=FLOC.v;
+  const inc=readInc();
   if(!vil)return er.textContent="सजेचे गाव लिहा.";
   if(!g("nm"))return er.textContent="शेतकऱ्याचे नाव टाका.";
   if(!g("fid")&&!g("gat"))return er.textContent="फार्मर आय.डी. किंवा गट क्रमांक यापैकी एक टाका.";
