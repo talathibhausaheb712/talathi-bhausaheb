@@ -2745,7 +2745,7 @@ async function pushClick(){const b=document.getElementById("pushBtn");const ios=
  if(BADGE>0)badgeClear();
  if(pushSt.s==="ok"){if(confirm("✅ या फोनवर नोटिफिकेशन चालू आहे.\nगावे : "+(pushCtx()||{vils:[]}).vils.join(", ")+"\nया गावांचा नवीन अर्ज आला की ॲप बंद असतानाही सूचना येईल."+"\n\nचाचणी नोटिफिकेशन पाठवून पाहायचे का? (OK दाबा)")){
    try{pushDone="";await pushReg(false)}catch(e){}
-   try{const reg=await navigator.serviceWorker.ready;await reg.showNotification("🔔 चाचणी नोटिफिकेशन",{body:"हे दिसले तर या फोनवर नोटिफिकेशन दिसतात ✅",icon:"icon-192.png",badge:"icon-192.png",tag:"tb-test",renotify:true,vibrate:[200,100,200]});
+   try{const reg=await navigator.serviceWorker.ready;await reg.showNotification("🔔 चाचणी नोटिफिकेशन",{body:"हे दिसले तर या फोनवर नोटिफिकेशन दिसतात ✅",icon:"icon-192.png",badge:"badge-96.png",tag:"tb-test",renotify:true,vibrate:[200,100,200]});
     let srv="";
     if(window.pushTok){try{const r=await fetch(PUSHW+"/ping",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({token:window.pushTok})});const j=await r.json();
       srv=j.ok?"२) Google मार्गे दुसरे नोटिफिकेशन \"🛰️ सर्व्हर चाचणी\" पाठवले (Google ने स्वीकारले). ते १० सेकंद ते २ मिनिटांत यायला हवे.":"२) सर्व्हर चाचणी अयशस्वी : "+(j.err||r.status)}catch(e){srv="२) सर्व्हरशी जोडणी झाली नाही : "+(e&&e.message||e)}}
