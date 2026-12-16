@@ -438,7 +438,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="app.js?v=03dd088e" defer></script>
+<script src="app.js?v=03dd088f" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -584,7 +584,8 @@ try{
   /* ===== 🔔 नोटिफिकेशन : तलाठीच्या फोनची नोंद (push/{uid}) ===== */
   async pushToken(reg){const M=await import(FBASE+"firebase-messaging.js");if(!(await M.isSupported()))return null;
    return M.getToken(M.getMessaging(app),{vapidKey:"BGnXXjJ0tq7-Lkv2EzFowSIBsQ04x4I4xl1s3rlFkg8saF0nq1i9lubV4z3Sh0hqachONljMElDHVgtdd5x5xL8",serviceWorkerRegistration:reg})},
-  async pushSave(o,tok){const u=auth.currentUser;if(!u)throw{code:"auth"};const r=d("push",u.uid);let old=[];
+  async pushGet(){const u=auth.currentUser;if(!u)return null;const s=await Fs.getDoc(d("push",u.uid));return s.exists()?s.data():null},
+   async pushSave(o,tok){const u=auth.currentUser;if(!u)throw{code:"auth"};const r=d("push",u.uid);let old=[];
    try{const s=await Fs.getDoc(r);if(s.exists()&&Array.isArray(s.data().tokens))old=s.data().tokens}catch(e){}
    return Fs.setDoc(r,{mob:FB.mob||"",ji:o.ji,ta:o.ta,vils:o.vils,tokens:[tok,...old.filter(t=>t!==tok)].slice(0,5),at:Date.now()})}
  };

@@ -2767,11 +2767,35 @@ async function pushClick(){const b=document.getElementById("pushBtn");const ios=
  if(BADGE>0)badgeClear();
  if(pushSt.s==="ok"){if(confirm("✅ या फोनवर नोटिफिकेशन चालू आहे.\nगावे : "+(pushCtx()||{vils:[]}).vils.join(", ")+"\nया गावांचा नवीन अर्ज आला की ॲप बंद असतानाही सूचना येईल."+"\n\nचाचणी नोटिफिकेशन पाठवून पाहायचे का? (OK दाबा)")){
    try{pushDone="";await pushReg(false)}catch(e){}
-   try{const reg=await navigator.serviceWorker.ready;await reg.showNotification("🔔 चाचणी नोटिफिकेशन",{body:"हे दिसले तर या फोनवर नोटिफिकेशन दिसतात ✅",icon:"icon-192.png",badge:"badge-96.png",tag:"tb-test",renotify:true,vibrate:[200,100,200]});
-    let srv="";
-    if(window.pushTok){try{const r=await fetch(PUSHW+"/ping",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({token:window.pushTok})});const j=await r.json();
-      srv=j.ok?"२) Google मार्गे दुसरे नोटिफिकेशन \"🛰️ सर्व्हर चाचणी\" पाठवले (Google ने स्वीकारले). ते १० सेकंद ते २ मिनिटांत यायला हवे.":"२) सर्व्हर चाचणी अयशस्वी : "+(j.err||r.status)}catch(e){srv="२) सर्व्हरशी जोडणी झाली नाही : "+(e&&e.message||e)}}
-    alert("१) फोनमधूनच \"🔔 चाचणी नोटिफिकेशन\" दाखवले — ते फोनच्या वरच्या पट्टीत दिसले का?\n"+srv+"\n\n• पहिले दिसले, दुसरे नाही → Google कडून फोनपर्यंत संदेश येत नाही (बॅटरी सेव्हर / डेटा सेव्हर / Google Play services).\n• पहिलेही दिसले नाही → फोन Settings → Apps → Chrome / तलाठी भाऊसाहेब → Notifications चालू करा, Do Not Disturb बंद करा.")}
+   try{const reg=await navigator.serviceWorker.ready,L=[],ok=x=>x?"✅":"❌",tail=t=>t?"…"+t.slice(-8):"नाही";
+    fbToast&&fbToast("⏳ तपासणी चालू आहे — ३० सेकंद ॲप उघडे ठेवा, बंद करू नका…");
+    /* १) फोन स्वतः नोटिफिकेशन दाखवू शकतो का */
+    let shown=true;try{await reg.showNotification("🔔 चाचणी नोटिफिकेशन",{body:"हे दिसले तर या फोनवर नोटिफिकेशन दिसतात ✅",icon:"icon-192.png",badge:"badge-96.png",tag:"tb-test",renotify:true,vibrate:[200,100,200]})}catch(x){shown=false}
+    L.push(ok(Notification.permission==="granted")+" परवानगी : "+Notification.permission);
+    L.push(ok(shown)+" फोनमधील चाचणी नोटिफिकेशन दाखवले (वरच्या पट्टीत \"🔔 चाचणी नोटिफिकेशन\" दिसले का ते पाहा)");
+    /* २) नोटिफिकेशन दाखवणारा भाग (sw.js) नवीन आहे का */
+    const swv=await new Promise(r=>{try{const ch=new MessageChannel();ch.port1.onmessage=e=>r(e.data&&e.data.v||"?");(navigator.serviceWorker.controller||reg.active).postMessage({tb:"ver"},[ch.port2])}catch(x){r("उत्तर नाही")}setTimeout(()=>r("जुनी आवृत्ती"),3000)});
+    L.push(ok(swv==="sw-6")+" नोटिफिकेशनचा भाग (sw.js) : "+swv+(swv==="sw-6"?"":" → ॲप पूर्ण बंद करून पुन्हा उघडा"));
+    /* ३) या फोनची नोंद सर्व्हरवर आहे का */
+    const sub=await reg.pushManager.getSubscription().catch(()=>null);
+    L.push(ok(!!sub)+" फोनची नोंदणी (subscription) : "+(sub?new URL(sub.endpoint).host:"नाही"));
+    let saved=null;try{const p=FB.pushGet?await FB.pushGet():null;saved=!!(p&&Array.isArray(p.tokens)&&window.pushTok&&p.tokens.includes(window.pushTok));
+     L.push(ok(saved)+" सर्व्हरवर या फोनची चावी ("+tail(window.pushTok)+") : "+(saved?"जतन आहे":"नाही")+(p&&p.tokens?" — एकूण नोंदी "+p.tokens.length:""))}catch(x){L.push("❌ सर्व्हरवरील नोंद वाचता आली नाही : "+(x&&(x.code||x.message)))}
+    /* ४) Google मार्गे याच फोनला संदेश — आणि तो खरोखर पोहोचतो का */
+    let got=false;const lis=e=>{if(e.data&&e.data.tb==="push"&&e.data.tag==="tb-ping")got=true};navigator.serviceWorker.addEventListener("message",lis);
+    let gok=false,gerr="";
+    if(window.pushTok){try{const r=await fetch(PUSHW+"/ping",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({token:window.pushTok})});const j=await r.json();gok=!!j.ok;gerr=j.err||""}catch(x){gerr=x&&x.message||"net"}}else gerr="फोनची चावी नाही";
+    L.push(ok(gok)+" Google ने संदेश स्वीकारला"+(gok?"":" : "+gerr));
+    if(gok){for(let k=0;k<25&&!got;k++)await new Promise(r=>setTimeout(r,1000))}
+    navigator.serviceWorker.removeEventListener("message",lis);
+    L.push(ok(got)+" Google चा संदेश या फोनपर्यंत पोहोचला"+(got?" (\"🛰️ सर्व्हर चाचणी\" दिसले पाहिजे)":" — २५ सेकंदांत आला नाही"));
+    const why=!shown||Notification.permission!=="granted"?"➡ फोन नोटिफिकेशन दाखवत नाही : Settings → Apps → Chrome / तलाठी भाऊसाहेब → Notifications चालू करा.":
+     swv!=="sw-6"?"➡ फोनवर जुनी आवृत्ती आहे : ॲप पूर्ण बंद करून दोनदा उघडा, मग पुन्हा चाचणी करा.":
+     saved===false?"➡ या फोनची चावी सर्व्हरवर नव्हती — आत्ता जतन केली. शेतकरी अर्ज करून पुन्हा पाहा.":
+     !gok?"➡ Google ने संदेश नाकारला — हा फोटो पाठवा.":
+     !got?"➡ Google ने पाठवले, पण फोनला मिळाले नाही : फोन Google चे संदेश घेऊ देत नाही (Chrome ची बॅटरी / डेटा मर्यादा, Google Play services).":
+     "➡ सर्व ठीक ✅ — ॲप उघडे असताना नोटिफिकेशन येतात. ॲप बंद असताना येत नसतील तर फक्त फोनची बॅटरी-सेटिंग (Chrome : Allow background activity / Auto launch) बाकी.";
+    alert("🔎 नोटिफिकेशन तपासणी\n\n"+L.join("\n")+"\n\n"+why+"\n\n(या संदेशाचा फोटो पाठवा)")}
    catch(e){alert("चाचणी नोटिफिकेशन दाखवता आले नाही : "+(e&&e.message||e))}}
   return}
  if(pushSt.s==="err"&&pushSt.e)alert("मागील प्रयत्नातील अडचण : "+pushSt.e+"\nआता पुन्हा प्रयत्न करत आहे.");

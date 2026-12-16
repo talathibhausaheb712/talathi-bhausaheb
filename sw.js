@@ -72,10 +72,14 @@ self.addEventListener("push", e => {
       requireInteraction: false,
       data: { url: d.url || "/#income" }
     }),
-    /^tb-/.test(d.tag || "") ? Promise.resolve() : badgeAdd()
+    /^tb-/.test(d.tag || "") ? Promise.resolve() : badgeAdd(),
+    /* तपासणीसाठी : उघड्या ॲपला कळवणे की Google चा संदेश या फोनपर्यंत पोहोचला */
+    clients.matchAll({ type: "window", includeUncontrolled: true }).then(L => L.forEach(c => c.postMessage({ tb: "push", tag: d.tag || "", t: Date.now() }))).catch(() => {})
   ]));
 });
+const SWV = "sw-6";
 self.addEventListener("message", e => {
+  if (e.data && e.data.tb === "ver" && e.ports && e.ports[0]) { e.ports[0].postMessage({ v: SWV }); return; }
   if (e.data && e.data.tb === "badge0") e.waitUntil(badgeSet(0).then(() => { try { return self.navigator.clearAppBadge && self.navigator.clearAppBadge(); } catch (x) {} }));
 });
 self.addEventListener("notificationclick", e => {
