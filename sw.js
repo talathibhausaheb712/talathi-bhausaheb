@@ -8,7 +8,7 @@ const FONTCSS = /^https:\/\/fonts\.googleapis\.com\/css2/;
 
 self.addEventListener("install", e => { self.skipWaiting(); });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== "tb-badge").map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 const put = (req, res) => { if (res && (res.ok || res.type === "opaque")) { const c = res.clone(); caches.open(V).then(ca => ca.put(req, c)).catch(() => {}); } return res; };
@@ -47,16 +47,36 @@ self.addEventListener("fetch", e => {
 });
 
 /* 🔔 नवीन अर्जाचे नोटिफिकेशन — ॲप बंद असतानाही (Firebase Cloud Messaging कडून) */
+/* घंटेवरील नंबर : आलेल्या नोटिफिकेशनची संख्या (तलाठ्याने अर्जांची यादी / घंटा उघडेपर्यंत) */
+const BKEY = "/__badge";
+const badgeGet = () => caches.open("tb-badge").then(c => c.match(BKEY)).then(r => r ? r.text() : "0").then(t => +t || 0).catch(() => 0);
+const badgeSet = n => caches.open("tb-badge").then(c => c.put(BKEY, new Response(String(n)))).catch(() => {});
+async function badgeAdd() {
+  const n = (await badgeGet()) + 1;
+  await badgeSet(n);
+  try { if (self.navigator.setAppBadge) await self.navigator.setAppBadge(n); } catch (x) {}
+  const L = await clients.matchAll({ type: "window", includeUncontrolled: true });
+  L.forEach(c => c.postMessage({ tb: "badge", n }));
+}
+
+/* 🔔 नवीन अर्जाचे नोटिफिकेशन — ॲप बंद असतानाही (Firebase Cloud Messaging कडून) */
 self.addEventListener("push", e => {
   let d = {};
   try { const j = e.data ? e.data.json() : {}; d = j.data || j; } catch (x) {}
-  e.waitUntil(self.registration.showNotification(d.title || "तलाठी भाऊसाहेब", {
-    body: d.body || "नवीन अर्ज आला आहे",
-    icon: "icon-192.png", badge: "icon-192.png",
-    tag: d.tag || undefined, renotify: !!d.tag,
-    vibrate: [200, 100, 200],
-    data: { url: d.url || "/#income" }
-  }));
+  e.waitUntil(Promise.all([
+    self.registration.showNotification(d.title || "तलाठी भाऊसाहेब", {
+      body: d.body || "नवीन अर्ज आला आहे",
+      icon: "icon-192.png", badge: "icon-192.png",
+      tag: d.tag || undefined, renotify: !!d.tag,
+      vibrate: [200, 100, 200],
+      requireInteraction: false,
+      data: { url: d.url || "/#income" }
+    }),
+    badgeAdd()
+  ]));
+});
+self.addEventListener("message", e => {
+  if (e.data && e.data.tb === "badge0") e.waitUntil(badgeSet(0).then(() => { try { return self.navigator.clearAppBadge && self.navigator.clearAppBadge(); } catch (x) {} }));
 });
 self.addEventListener("notificationclick", e => {
   e.notification.close();

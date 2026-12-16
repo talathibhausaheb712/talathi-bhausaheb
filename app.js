@@ -905,7 +905,7 @@ function render(){vdSync();refreshV();window._dirty=0;
   ${role==="talathi"&&tmode==="formula"?formulaHTML():role==="talathi"&&tmode==="data"?dataHTML():role==="talathi"&&tmode==="sign"?signHTML():(role==="farmer"?`${fmode==="job"?`<button type="button" class="btn o sm" data-fm="new" style="margin-top:12px">← मागे (शेतकरी उत्पन्नाचा अर्ज)</button>`:`<div style="display:flex;justify-content:flex-end;margin-top:12px"><button type="button" class="btn" data-fm="job" style="background:var(--grad);color:#fff;width:50%;min-height:44px;font-size:15px;line-height:1.25;padding:6px 10px">नोकरदारांसाठीचा उत्पन्नाचा दाखला →</button></div>`}`:"")+(role==="farmer"&&fmode==="job"?jobHTML():`${role==="talathi"?LIST:""}<h3 style="margin-top:${role==="talathi"?"30px":"10px"}">${role==="farmer"?"नवीन अर्ज":isOther()?"इतर कामासाठी उत्पन्नाचा दाखला":"शेतकऱ्यातर्फे अर्ज नोंदवा"}</h3>${formHTML()}`)}
   ${role==="talathi"&&!["formula","data","sign","pn"].includes(tmode)?"":LIST}`;
  document.getElementById("out").onclick=()=>{sess[role]=null;otp=null;otpMob="";render()};
- {const af=document.getElementById("appFold");if(af)af.addEventListener("toggle",()=>{window._appFoldOpen=af.open;const sm=af.querySelector("summary small");if(sm)sm.textContent=af.open?"▲ बंद करा":"▼ उघडा"})}
+ {const af=document.getElementById("appFold");if(af)af.addEventListener("toggle",()=>{window._appFoldOpen=af.open;if(af.open&&BADGE>0)badgeClear();const sm=af.querySelector("summary small");if(sm)sm.textContent=af.open?"▲ बंद करा":"▼ उघडा"})}
  {const df=document.getElementById("declFold");if(df)df.addEventListener("toggle",()=>{window._declFoldOpen=df.open;const sm=df.querySelector("summary small");if(sm)sm.textContent=df.open?"▲ बंद करा":"▼ उघडा"})}
  box.querySelectorAll("[data-dcl]").forEach(b=>b.onclick=async()=>{const a=apps.find(x=>x.no===b.dataset.dcl);if(!a)return;const t=b.textContent;b.disabled=true;b.textContent="तयार होत आहे…";
   try{await saveFile(await declPdf(declRec(a)),`स्वयंघोषणापत्र_${String(a.nm).replace(/\s+/g,"_")}_${fnNo(a.no)}.pdf`)}catch(x){const e=document.getElementById("dclE");if(e)e.textContent="PDF तयार झाली नाही. इंटरनेट चालू आहे का ते तपासा."}
@@ -2713,6 +2713,14 @@ async function pushReg(ask){const o=pushCtx();if(!o||!window.FB||!FB.pushToken)r
  const reg=await navigator.serviceWorker.register("sw.js");await navigator.serviceWorker.ready;
  const tok=await FB.pushToken(reg);if(!tok)return{err:"nosup"};
  const key=tok+"|"+JSON.stringify(o);if(key!==pushDone){await FB.pushSave(o,tok);pushDone=key}return{ok:1}}
+let BADGE=0;
+/* घंटेवरील नंबर : sw.js नोटिफिकेशन आले की मोजतो; इथे वाचून दाखवणे / शून्य करणे */
+function badgeRead(){try{caches.open("tb-badge").then(c=>c.match("/__badge")).then(r=>r?r.text():"0").then(t=>{const n=+t||0;if(n!==BADGE){BADGE=n;pushUI()}}).catch(()=>{})}catch(e){}}
+function badgeClear(){BADGE=0;try{caches.open("tb-badge").then(c=>c.put("/__badge",new Response("0"))).catch(()=>{})}catch(e){}
+ try{navigator.clearAppBadge&&navigator.clearAppBadge().catch(()=>{})}catch(e){}
+ try{navigator.serviceWorker&&navigator.serviceWorker.controller&&navigator.serviceWorker.controller.postMessage({tb:"badge0"})}catch(e){}pushUI()}
+try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tb==="badge"){BADGE=+e.data.n||0;pushUI()}})}catch(e){}
+addEventListener("focus",badgeRead);document.addEventListener("visibilitychange",()=>{if(!document.hidden)badgeRead()});
 let pushSt={s:"",e:""};
 function pushUI(){let b=document.getElementById("pushBtn");const o=pushCtx();
  if(!o){if(b)b.remove();return}
@@ -2724,14 +2732,20 @@ function pushUI(){let b=document.getElementById("pushBtn");const o=pushCtx();
  /* फक्त 🔔 घंटी : वरच्या पट्टीतील "मागे जा" खाली, उजव्या कोपऱ्यात. रंगावरून स्थिती — हिरवा = चालू, रंगीत = चालू करा, लाल = बंद / अडचण, राखाडी = नोंदणी होत आहे */
  const hd=document.querySelector("header"),top=Math.max(0,hd?Math.round(hd.getBoundingClientRect().bottom):0)+8;
  const st=(bg,ico,lbl)=>{b.style.cssText="position:fixed;right:14px;top:"+top+"px;z-index:998;width:46px;height:46px;padding:0;border:2px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:23px;line-height:1;color:#fff;box-shadow:0 3px 10px rgba(0,0,0,.28);cursor:pointer;background:"+bg;
-  if(b.textContent!==ico)b.textContent=ico;b.title=lbl;b.setAttribute("aria-label",lbl)};
+  if(BADGE>0)lbl+=" — नवीन "+BADGE;const want=ico+"|"+BADGE;if(b.dataset.k!==want){b.dataset.k=want;b.innerHTML=ico+(BADGE>0?`<span style="position:absolute;top:-7px;right:-7px;min-width:24px;height:24px;padding:0 5px;border-radius:12px;background:#dc2626;color:#fff;font:800 14px/20px sans-serif;border:2px solid #fff;box-sizing:border-box;text-align:center">${BADGE>99?"९९+":mr(BADGE)}</span>`:"")}b.title=lbl;b.setAttribute("aria-label",lbl)};
  if(perm==="granted"){if(pushSt.s==="ok")st("#15803d","🔔","नोटिफिकेशन चालू आहे");else if(pushSt.s==="err")st("#b91c1c","🔔","नोटिफिकेशन नोंदणी झाली नाही — दाबा");else st("#9ca3af","🔔","नोटिफिकेशन नोंदणी होत आहे")}
  else if(perm==="denied")st("#b91c1c","🔕","नोटिफिकेशन बंद आहेत — दाबा");
  else st("linear-gradient(135deg,#1565c0,#8B2990,#c2185b)","🔔","नवीन अर्जाचे नोटिफिकेशन चालू करा")}
 async function pushClick(){const b=document.getElementById("pushBtn");const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),inst=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
  if(!pushCan()){alert(ios&&!inst?"iPhone वर नोटिफिकेशनसाठी : आधी Safari मध्ये Share ⬆️ → \"Add to Home Screen\" करा, मग होम स्क्रीनवरील तलाठी भाऊसाहेब ॲप उघडून हे बटण दाबा. (iOS 16.4 किंवा नवीन लागते)":"या ब्राउझरमध्ये नोटिफिकेशन चालत नाहीत. Android वर Chrome मधून वेबसाईट उघडा.");return}
  if(Notification.permission==="denied"){alert("नोटिफिकेशन बंद (Block) केलेले आहेत.\nचालू करण्यासाठी : Chrome मध्ये पत्त्याजवळील 🔒/⚙️ चिन्ह → Permissions / Notifications → Allow.\nॲप म्हणून इंस्टॉल असल्यास : फोन Settings → Apps → तलाठी भाऊसाहेब → Notifications → चालू करा.");return}
- if(pushSt.s==="ok"){alert("✅ या फोनवर नोटिफिकेशन चालू आहे.\nगावे : "+(pushCtx()||{vils:[]}).vils.join(", ")+"\nया गावांचा नवीन अर्ज आला की ॲप बंद असतानाही सूचना येईल.");return}
+ if(BADGE>0)badgeClear();
+ if(pushSt.s==="ok"){if(confirm("✅ या फोनवर नोटिफिकेशन चालू आहे.\nगावे : "+(pushCtx()||{vils:[]}).vils.join(", ")+"\nया गावांचा नवीन अर्ज आला की ॲप बंद असतानाही सूचना येईल."+"\n\nचाचणी नोटिफिकेशन पाठवून पाहायचे का? (OK दाबा)")){
+   try{pushDone="";await pushReg(false)}catch(e){}
+   try{const reg=await navigator.serviceWorker.ready;await reg.showNotification("🔔 चाचणी नोटिफिकेशन",{body:"हे दिसले तर या फोनवर नोटिफिकेशन दिसतात ✅",icon:"icon-192.png",badge:"icon-192.png",tag:"tb-test",renotify:true,vibrate:[200,100,200]});
+    fbToast&&fbToast("चाचणी पाठवली — फोनच्या वरच्या पट्टीत नोटिफिकेशन दिसले का ते पाहा. दिसले नाही तर फोन Settings → Apps → Chrome / तलाठी भाऊसाहेब → Notifications चालू करा व Do Not Disturb बंद करा.")}
+   catch(e){alert("चाचणी नोटिफिकेशन दाखवता आले नाही : "+(e&&e.message||e))}}
+  return}
  if(pushSt.s==="err"&&pushSt.e)alert("मागील प्रयत्नातील अडचण : "+pushSt.e+"\nआता पुन्हा प्रयत्न करत आहे.");
  b.disabled=true;b.textContent="⏳";
  try{const r=await pushReg(true);pushSt=r.ok?{s:"ok",e:""}:{s:r.err==="ask"?"":"err",e:r.err};
@@ -2739,6 +2753,6 @@ async function pushClick(){const b=document.getElementById("pushBtn");const ios=
   else if(r.err==="ctx")alert("आधी आपली सजा व गावे निवडा (तलाठी माहिती), मग पुन्हा हे बटण दाबा.")}
  catch(e){console.error(e);pushSt={s:"err",e:e&&(e.code||e.message)||"net"};alert("नोटिफिकेशन चालू झाले नाही : "+pushSt.e)}
  b.disabled=false;pushUI()}
-setInterval(pushUI,3000);addEventListener("hashchange",()=>setTimeout(pushUI,300));
+setInterval(pushUI,3000);setInterval(badgeRead,5000);badgeRead();addEventListener("hashchange",()=>setTimeout(pushUI,300));
 addEventListener("hashchange",route);route();render();
 }
