@@ -438,7 +438,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="app.js?v=c5df1908" defer></script>
+<script src="app.js?v=03dd088c" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -577,6 +577,9 @@ try{
   async vnList(ji,ta){const s=await Fs.getDocs(Fs.query(Fs.collection(db,"vname"),Fs.where("dist","==",ji),Fs.where("tal","==",ta)));return s.docs.map(x=>({id:x.id,...x.data()}))},
   vnSet(code,o){return Fs.setDoc(d("vname",String(code)),{mr:o.mr,en:o.en||"",dist:o.dist,tal:o.tal,by:auth.currentUser.uid,at:Date.now()})},
   /* शेतकऱ्याचा जिल्हा / तालुका / गाव */
+  /* तलाठींचा सजा व गावे : staff/{uid} मध्ये "ts" — कोणत्याही मोबाईलवर लॉग इन केल्यावर तेच */
+  async tsGet(){const u=auth.currentUser;if(!u)return null;const s=await Fs.getDoc(d("staff",u.uid));return s.exists()?(s.data().ts||null):null},
+  tsSave(o){const u=auth.currentUser;if(!u)return Promise.reject({code:"auth"});return Fs.updateDoc(d("staff",u.uid),{ts:o?clean(o):null})},
   fprofSave(m,o){return Fs.setDoc(d("fprof",m),{dist:o.ji||"",tal:o.ta||"",vil:o.v||"",at:Date.now()})},
   /* ===== 🔔 नोटिफिकेशन : तलाठीच्या फोनची नोंद (push/{uid}) ===== */
   async pushToken(reg){const M=await import(FBASE+"firebase-messaging.js");if(!(await M.isSupported()))return null;

@@ -301,19 +301,19 @@ function formHTML(){
    <div><label for="gat">किंवा गट क्रमांक</label><input id="gat" placeholder="उदा. १२३/२"></div>
   </div>
   <div class="row">
-   <div><label for="rc">रेशन कार्ड क्रमांक</label><input id="rc"></div>
+   <div><label for="rc">रेशन कार्ड क्रमांक <small style="color:var(--mute)">(नसल्यास रिकामे ठेवा)</small></label><input id="rc" inputmode="numeric" maxlength="20"></div>
    <div><label for="rct">रेशन कार्ड प्रकार</label><select id="rct"><option>पिवळी</option><option selected>केशरी</option><option>शुभ्र</option></select></div>
   </div>
   <label for="fm">मोबाईल नंबर</label><input id="fm" type="tel" inputmode="numeric" maxlength="20" value="${role==="farmer"?esc(sess.farmer):""}">
   <h3 style="margin-top:26px">स्वयंघोषणा <small style="font:400 15px Mukta;color:var(--mute)">— दाखल्यात ही माहिती छापली जाते</small></h3>
   <div class="row">
-   <div><label for="fam">कुटुंबातील व्यक्तींची संख्या</label><input id="fam" inputmode="numeric" placeholder="उदा. ४"></div>
+   <div><label for="fam">कुटुंबातील व्यक्तींची संख्या <small style="color:var(--mute)">(माहित नसल्यास रिकामे ठेवा)</small></label><input id="fam" inputmode="numeric" maxlength="2" placeholder="उदा. ४"></div>
    <div><label for="land">एकूण क्षेत्र (हेक्टर आर)</label><input id="land" placeholder="उदा. ०.८०"></div>
   </div>
   ${incRows(null,isOther())}
-  <h3 style="margin-top:26px">सही किंवा अंगठा अपलोड करा</h3>
-  <div class="drow"><span class="dn">अर्जदाराची सही / अंगठा <small style="color:var(--mute)">(कोऱ्या पांढऱ्या कागदावर)</small></span><span class="ds" id="fsgS"></span><span class="ups"><label class="btn o sm"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="margin-right:4px"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg>कॅमेरा<input type="file" accept="image/*" capture="environment" id="fsgC" hidden></label><span class="or2">किंवा</span><label class="btn o sm">अपलोड करा<input type="file" accept="image/*" id="fsgU" hidden></label><button type="button" class="btn o sm" id="fsgX" hidden>काढा</button></span></div>
-  <p style="font-size:14px;color:var(--mute);margin:6px 0 0">सही / अंगठ्याच्या फोटोची पार्श्वभूमी आपोआप पांढरी होते. ही सही स्वयंघोषणापत्रावर छापली जाते.</p>
+  <h3 style="margin-top:26px">सही किंवा अंगठा अपलोड करा <small style="font:700 15px Mukta;color:var(--r)">* आवश्यक</small></h3>
+  <div class="drow"><span class="dn">खातेदाराची सही / अंगठा<br><small style="color:var(--r);font-weight:700">कोऱ्या कागदावर सही किंवा अंगठा करून फोटो काढा</small></span><span class="ds" id="fsgS"></span><span class="ups"><label class="btn o sm"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="margin-right:4px"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg>कॅमेरा<input type="file" accept="image/*" capture="environment" id="fsgC" hidden></label><span class="or2">किंवा</span><label class="btn o sm">अपलोड करा<input type="file" accept="image/*" id="fsgU" hidden></label><button type="button" class="btn o sm" id="fsgX" hidden>काढा</button></span></div>
+  <p style="font-size:14px;color:var(--r);margin:6px 0 0;font-weight:700">खातेदाराची सही किंवा अंगठ्याचा फोटो टाकल्याशिवाय अर्ज पुढे जाणार नाही.</p><p style="font-size:14px;color:var(--mute);margin:4px 0 0">सही / अंगठ्याच्या फोटोची पार्श्वभूमी आपोआप पांढरी होते. ही सही स्वयंघोषणापत्रावर छापली जाते.</p>
   ${role==="farmer"?`<h3 style="margin-top:26px">कागदपत्रे अपलोड करा</h3><div id="fdocs"></div>`:""}
   <label style="font-weight:400;display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="dec" style="width:22px;min-height:22px;margin-top:4px"> वरील माहिती खरी असून ती खोटी आढळल्यास कायदेशीर कारवाईस मी पात्र राहीन.</label>
   <div class="err" id="aErr"></div>
@@ -369,17 +369,19 @@ function certBody(a,mode,noSign){const rows=mode===1?a.inc.slice(2):a.inc,n=rows
  <p style="margin:0 0 0 3.2em">३. शासन परीपत्रक महसूल व वनविभाग संकीर्ण २०१७/प्र.क्र. ७४/ई-१अ दि १८/१०/२०१७</p>
  <p style="margin:0 0 .3em 3.2em">४. शासन शुध्दीपत्रक महसूल व वनविभाग संकीर्ण २०१७/प्र.क्र. ७४/ई-१अ दि ०३/११/२०१७</p>
  <p style="font-size:.88em;margin:0 0 .35em">(महाराष्ट्र शासन परीपत्रक दि १८/१०/२०१७ अन्वये ग्राम महसूल अधिकारी उत्पन्न अहवाला आधारे लाभार्थ्याला कोणताही लाभ देणे अपेक्षीत नाही, तथापी मा. तहसिलदार सो. यांचेकडून देणेत येणारे उत्पन्न प्रमाणपत्र हे अंतिम/वैध राहिल.)</p>
- <p style="text-align:justify;margin:0 0 .35em">ग्राम महसूल अधिकारी सजा -- ${esc(S.saja)} ${loc} यांजकडून अहवाल देण्यात येतो की, <b>${esc(a.nm)}</b> हे/ह्या राहणार मौजे - ${esc(a.v)} ${loc} यांनी त्यांचे अर्ज व स्वयंघोषणापत्रा मध्ये दिलेल्या माहितीनुसार त्यांच्या कुटुंबात <b>${esc(mr(a.fam))}</b> व्यक्ती असून एकूण कुटुंबात <b>${esc(mr(a.land))}</b> हे. आर. ${a.gat?`(गट क्र. <b>${esc(mr(a.gat))}</b>) `:""}जमीन आहे असे नमूद केलेले आहे. अर्ज व स्वयंघोषणापत्रा नुसार सर्व मार्गांनी मिळून एकत्रित कुटुंबातील उत्पन्न खालील प्रमाणे आहे.</p>
+ <p style="text-align:justify;margin:0 0 .35em">ग्राम महसूल अधिकारी सजा -- ${esc(S.saja)} ${loc} यांजकडून अहवाल देण्यात येतो की, <b>${esc(a.nm)}</b> हे/ह्या राहणार मौजे - ${esc(a.v)} ${loc} यांनी त्यांचे अर्ज व स्वयंघोषणापत्रा मध्ये दिलेल्या माहितीनुसार त्यांच्या कुटुंबात ${a.fam?`<b>${esc(mr(a.fam))}</b>`:blankBox(2.6)} व्यक्ती असून एकूण कुटुंबात <b>${esc(mr(a.land))}</b> हे. आर. ${a.gat?`(गट क्र. <b>${esc(mr(a.gat))}</b>) `:""}जमीन आहे असे नमूद केलेले आहे. अर्ज व स्वयंघोषणापत्रा नुसार सर्व मार्गांनी मिळून एकत्रित कुटुंबातील उत्पन्न खालील प्रमाणे आहे.</p>
  <table style="width:100%;border-collapse:collapse;margin:0 auto .35em;font-size:.9em;line-height:1.3" border="1" cellpadding="2">
   <tr><th style="${TH}">सन</th><th style="${TH}">उत्पन्न रक्कम रुपये</th><th style="${TH}">उत्पन्न रक्कम रुपये (अक्षरी)</th><th style="${TH}">उत्पन्न स्रोत</th></tr>
   ${rows.map(r=>`<tr><td style="${C};white-space:nowrap">${esc(r.y)}</td><td style="${C}">${r.amt?esc(mr(r.amt)):""}</td><td style="${C}">${esc(r.w)}</td><td style="${C}">${r.amt?esc(r.src):""}</td></tr>`).join("")}
  </table>
  <p style="text-align:justify;margin:0 0 .35em">मी अर्जदार <b>${esc(a.nm)}</b>, स्वयंघोषणापत्र व अर्जामध्ये खरी माहिती देत आहे. जर मी दिलेली माहिती खोटी आढळून आल्यास भारतीय न्याय संहिता, २०२३ चे कलम २३६ व २३७ अन्वये संबंधित कायद्यानुसार माझ्यावर खटला भरला जाईल व कलम २२९(२) नुसार मी शिक्षेस पात्र राहीन. स्वयंघोषणापत्रा मधील माहितीबाबत अर्जदाराची सर्वस्वी जबाबदारी राहील. हा उत्पन्न अहवाल अर्जदार यांचे अर्ज व स्वयंघोषणापत्र यावरून दिला आहे.</p>
  <p style="text-align:center;margin:.2em 0 .1em"><b style="font-size:1.15em">रहिवाशी चौकशी अहवाल</b></p>
- <p style="text-align:justify;margin:0">ग्राम महसूल अधिकारी सजा - ${esc(S.saja)} ${loc} यांचे कडून स्थानिक चौकशी अहवाल देण्यात येतो कि, <b>${esc(a.nm)}</b> हे मौजे ${esc(a.v)} ${loc} येथिल रहिवासी आहेत. हा रहिवासी अहवाल स्थानिक चौकशी व <b>${esc(a.rct)}</b> शिधा पत्रिका क्र. <b>${esc(a.rc)}</b> वरुन दिला असे.</p>
+ <p style="text-align:justify;margin:0">ग्राम महसूल अधिकारी सजा - ${esc(S.saja)} ${loc} यांचे कडून स्थानिक चौकशी अहवाल देण्यात येतो कि, <b>${esc(a.nm)}</b> हे मौजे ${esc(a.v)} ${loc} येथिल रहिवासी आहेत. हा रहिवासी अहवाल स्थानिक चौकशी व ${a.rc?`<b>${esc(a.rct)}</b> शिधा पत्रिका क्र. <b>${esc(a.rc)}</b>`:`<span style="white-space:nowrap">शिधा पत्रिका क्र. ${blankBox(10)}</span>`} वरुन दिला असे.</p>
  <table style="width:100%;margin-top:auto;padding-top:.4em;border:0;border-collapse:collapse"><tr><td style="border:0;vertical-align:bottom;padding:0">ठिकाण :- ${mz}<br>दिनांक :- ${esc(a.dt)}<br>अर्ज क्र. :- ${esc(mr(a.no))}${a.fm?`<br>मोबाईल :- ${esc(mr(a.fm))}`:""}</td>
  <td style="border:0;text-align:center;vertical-align:bottom;padding:0;width:45%">${signed?`<img src="${a.sign}" alt="सही-शिक्का" style="height:6em;max-width:16em;object-fit:contain;display:block;margin:0 auto">`:`(सही व शिक्का)<br>ग्रा.म.अधिकारी ${mz}<br>${loc.replace(" जि.","<br>जि.")}`}</td></tr></table></div>`;
 }
+/* रेशन कार्ड क्रमांक / कुटुंबातील व्यक्ती दिल्या नसल्यास दाखल्यात हाताने लिहिण्यासाठी कंसातील मोकळी जागा */
+const blankBox=w=>`<span style="white-space:nowrap">(<span style="display:inline-block;width:${w}em"></span>)</span>`;
 /* अंतिम दाखल्याच्या वर — अर्जदाराचे स्वयं घोषणापत्र (तलाठी कार्यालयाच्या छापील नमुन्याप्रमाणे) + अर्जदाराची सही / अंगठा */
 function certDecl(a,mode){const d=declRec(a),S=a.saja||saja,rows=(d.inc||a.inc||[]).slice(mode===1?2:0);
  const B="border:1px solid #333;padding:.12em .4em;vertical-align:middle",TH=B+";background:#f3f3f3;font-weight:700;text-align:center",C=B+";text-align:center";
@@ -473,9 +475,9 @@ function declBody(a){const S=a.saja||saja,loc=`ता. ${esc(S.ta)} जि. ${es
  <p style="margin:0 0 .6em">प्रति,<br>ग्राम महसूल अधिकारी (तलाठी),<br>सजा - ${esc(S.saja)}, ${loc}</p>
  <p style="text-align:justify;margin:0 0 .6em">मी, <b>${esc(a.nm)}</b>, राहणार मौजे <b>${esc(a.v)}</b>, ${loc}${a.fm?`, मोबाईल क्रमांक <b>${esc(mr(a.fm))}</b>`:""}, याद्वारे स्वयंघोषणा करतो / करते की —</p>
  <ol style="margin:0 0 .6em 1.2em;padding:0;text-align:justify">
-  <li>माझ्या कुटुंबात एकूण <b>${esc(mr(a.fam||"—"))}</b> व्यक्ती आहेत.</li>
+  <li>माझ्या कुटुंबात एकूण ${a.fam?`<b>${esc(mr(a.fam))}</b>`:blankBox(2.6)} व्यक्ती आहेत.</li>
   <li>माझ्या नावे एकूण <b>${esc(mr(a.land||"—"))}</b> हेक्टर आर शेतजमीन आहे${a.gat?` (गट क्र. <b>${esc(a.gat)}</b>)`:""}${a.fid?`; माझा ॲग्रीस्टॅक फार्मर आयडी <b>${esc(a.fid)}</b> आहे`:""}.</li>
-  ${a.rc?`<li>माझ्याकडे <b>${esc(a.rct||"")}</b> शिधापत्रिका (रेशन कार्ड) असून तिचा क्रमांक <b>${esc(a.rc)}</b> आहे.</li>`:""}
+  ${a.rc?`<li>माझ्याकडे <b>${esc(a.rct||"")}</b> शिधापत्रिका (रेशन कार्ड) असून तिचा क्रमांक <b>${esc(a.rc)}</b> आहे.</li>`:`<li>माझ्या शिधापत्रिकेचा (रेशन कार्ड) क्रमांक ${blankBox(10)} आहे.</li>`}
   <li>माझ्या कुटुंबाचे सर्व मार्गांनी मिळणारे ${mode===1?"चालू वर्षाचे":"मागील तीन वर्षांचे"} वार्षिक उत्पन्न खालीलप्रमाणे आहे :</li>
  </ol>
  <table style="width:100%;border-collapse:collapse;margin:.1em auto .8em;font-size:.95em;line-height:1.4" border="1" cellpadding="4">
@@ -503,7 +505,7 @@ function bindDecl(a){const d=document.getElementById("declD");if(!d)return;const
   b.disabled=false;b.textContent=t}}
 function verifyHTML(a){
  return `<h3>अर्ज पडताळणी — ${esc(a.no)}</h3>
- <p style="margin:0">${esc(a.nm)}, मौजे ${esc(a.v)} — ${a.fid?"फार्मर आय.डी. "+esc(a.fid):"गट "+esc(a.gat)}, ${esc(a.rct)} रेशन कार्ड ${esc(a.rc)}</p>
+ <p style="margin:0">${esc(a.nm)}, मौजे ${esc(a.v)} — ${a.fid?"फार्मर आय.डी. "+esc(a.fid):"गट "+esc(a.gat)}, ${a.rc?`${esc(a.rct)} रेशन कार्ड ${esc(a.rc)}`:"रेशन कार्ड क्रमांक दिलेला नाही (दाखल्यात मोकळी जागा राहील)"}${a.fam?"":" · कुटुंबातील व्यक्ती दिलेल्या नाहीत"}</p>
  <p class="note">शेतकऱ्याने भरलेली स्वयंघोषणा खाली आहे. ७/१२ व स्थानिक चौकशीनुसार गरज असल्यास दुरुस्त करा.</p>
  <div id="docsV">${window.docsView?docsView(a.no):""}</div>
  ${declSection(a)}
@@ -825,7 +827,23 @@ window.talHub=()=>{const b=document.getElementById("talBox");if(!b)return;
   window._openPnTal=k==="fold"?"fold":k==="pn"?"pn":"";location.hash="panchname"})};
 /* ===== प्रत्येक तलाठींचा स्वतःचा सजा व गावे (लॉग इन मोबाईलनुसार जतन) ===== */
 const TSKEY="tb-talsaja-v1";let TS={};try{TS=JSON.parse(localStorage.getItem(TSKEY)||"{}")}catch(e){TS={}}
-const saveTS=()=>{try{localStorage.setItem(TSKEY,JSON.stringify(TS))}catch(e){}};
+const saveTSl=()=>{try{localStorage.setItem(TSKEY,JSON.stringify(TS))}catch(e){}};
+/* सजा व गावे : या मोबाईलमध्ये + सर्व्हरवर (तलाठींच्या खात्यात) — कुठल्याही मोबाईल / कॉम्प्युटरवर लॉग इन केल्यावर तेच दिसतात */
+const saveTS=()=>{saveTSl();tsPush()};
+function tsPush(){if(typeof FBU==="undefined"||!FBU||FBU.kind!=="staff"||!window.FB||!FB.tsSave||window._tsPull!==FBU.uid)return;const m=FBU.mob,c=TS[m]&&TS[m].vils&&TS[m].vils.length?TS[m]:null;
+ FB.tsSave(c?{saja:c.saja||"",ta:c.ta||"",ji:c.ji||"",vils:c.vils.slice()}:null).catch(e=>{try{fbToast("सजा व गावे सर्व्हरवर जतन झाली नाहीत: "+fbErr(e&&e.code||"net"))}catch(x){}})}
+/* लॉग इन होताच सर्व्हरवरून सजा व गावे आणणे */
+function tsPull(){if(!FBU||FBU.kind!=="staff"||!window.FB||!FB.tsGet)return;const uid=FBU.uid,m=FBU.mob;window._tsPull="";window._tsT0=Date.now();
+ setTimeout(()=>{if(FBU&&FBU.uid===uid&&window._tsPull!==uid)render()},12500);
+ FB.tsGet().then(ts=>{if(!FBU||FBU.uid!==uid)return;window._tsPull=uid;
+   if(ts&&Array.isArray(ts.vils)&&ts.vils.length){const n={saja:ts.saja||"",ta:ts.ta||"",ji:ts.ji||"",vils:ts.vils.slice()};
+    if(JSON.stringify(n)!==JSON.stringify(TS[m]||null)){TS[m]=n;saveTSl();tsDraft=null;if(view&&view.k==="tsEdit")view=null}}
+   else if(TS[m]&&TS[m].vils&&TS[m].vils.length)tsPush(); /* आधी फक्त या मोबाईलमध्ये होते — आता सर्व्हरवरही */
+   applyTS();fbWatch();fbRefresh(true)})
+  .catch(e=>{console.error(e);if(FBU&&FBU.uid===uid){window._tsPull=uid;render()}})}
+/* सर्व्हरवरून सजा येईपर्यंत "पहिल्यांदा निवडा" फॉर्म दाखवू नये */
+function tsWait(){if(window.FB_FAIL)return false;if(!window.FB||typeof FBU==="undefined"||!FBU)return Date.now()-(window._tsBoot||(window._tsBoot=Date.now()))<15000;
+ return FBU.kind==="staff"&&window._tsPull!==FBU.uid&&Date.now()-(window._tsT0||0)<12000}
 const myTS=()=>sess.talathi&&TS[sess.talathi]&&TS[sess.talathi].vils&&TS[sess.talathi].vils.length?TS[sess.talathi]:null;
 function applyTS(){const c=myTS();if(!c)return;const n={saja:c.saja,mouje:c.vils.join("/"),ta:c.ta,ji:c.ji};if(JSON.stringify(n)!==JSON.stringify({saja:saja.saja,mouje:saja.mouje,ta:saja.ta,ji:saja.ji})){saja={...saja,...n};save()}}
 let tsDraft=null;
@@ -867,7 +885,7 @@ function render(){vdSync();refreshV();window._dirty=0;
  document.querySelectorAll(".tab[data-r]").forEach(t=>t.classList.toggle("on",t.dataset.r===role));
  const me=sess[role];
  if(!me){box.innerHTML=loginHTML();return bindLogin()}
- if(role==="talathi"){smAuto(me);if(!myTS()){if(!tsDraft)tsDraft={saja:"",ta:"",ji:"",vils:[]};box.innerHTML=`<div class="who"><span>लॉग इन : तलाठी — ${esc(me)}</span><button class="btn o sm" id="out">लॉग आउट</button></div>`+tsHTML(true);document.getElementById("out").onclick=()=>{sess[role]=null;tsDraft=null;render()};return bindTS(true)}
+ if(role==="talathi"){smAuto(me);if(!myTS()&&tsWait()){box.innerHTML=`<div class="who"><span>लॉग इन : तलाठी — ${esc(me)}</span></div><div class="card" id="tsWaitBox" style="text-align:center;padding:26px 14px"><b>आपला सजा व गावे सर्व्हरवरून येत आहेत… थोडे थांबा.</b></div>`;setTimeout(()=>{if(document.getElementById("tsWaitBox"))render()},1500);return}if(!myTS()){if(!tsDraft)tsDraft={saja:"",ta:"",ji:"",vils:[]};box.innerHTML=`<div class="who"><span>लॉग इन : तलाठी — ${esc(me)}</span><button class="btn o sm" id="out">लॉग आउट</button></div>`+tsHTML(true);document.getElementById("out").onclick=()=>{sess[role]=null;tsDraft=null;render()};return bindTS(true)}
   {const c=myTS();if(c&&tbVilFixReady(c.ji,c.ta,()=>render())){const F=x=>tbVilFix(c.ji,c.ta,x),s2=F(c.saja),v2=[...new Set(c.vils.map(F))];
    if(s2!==c.saja||v2.join("|")!==c.vils.join("|")){TS[sess.talathi]={...c,saja:s2,vils:v2};saveTS();if(tsDraft&&view&&view.k==="tsEdit")tsDraft=null;if(window.fbRewatch)fbRewatch()}}}
   applyTS();if(view&&view.k==="tsEdit"){if(!tsDraft){const c=myTS();tsDraft={saja:c.saja,ta:c.ta,ji:c.ji,vils:c.vils.slice()}}box.innerHTML=tsHTML(false);return bindTS(false)}}
@@ -979,11 +997,12 @@ function bindForm(){if(!document.getElementById("fApp"))return;
   if(!vil)return er.textContent="सजेचे गाव लिहा.";
   if(!g("nm"))return er.textContent="शेतकऱ्याचे नाव टाका.";
   if(!g("fid")&&!g("gat"))return er.textContent="फार्मर आय.डी. किंवा गट क्रमांक यापैकी एक टाका.";
-  if(!g("rc"))return er.textContent="रेशन कार्ड क्रमांक टाका.";
   if(!okMob(g("fm")))return er.textContent="योग्य मोबाईल नंबर टाका.";
-  if(!g("fam")||!g("land"))return er.textContent="कुटुंबातील व्यक्ती व जमीन (हे. आर.) टाका.";
+  if(g("fam")&&!/^\d{1,2}$/.test(en(g("fam"))))return er.textContent="कुटुंबातील व्यक्तींची संख्या आकड्यात (१ ते २ अंकी) लिहा, किंवा रिकामे ठेवा.";
+  if(!g("land"))return er.textContent="एकूण जमीन (हे. आर.) टाका.";
   if(!inc[2].amt)return er.textContent=`सन ${inc[2].y} चे उत्पन्न टाका.`;
   if(!isOther()&&+inc[2].amt<F.min)return er.textContent=`चालू वर्षाचे (सन ${inc[2].y}) उत्पन्न किमान ${rs(F.min)} असावे.`;
+  if(!FSG){er.textContent="खातेदाराची सही किंवा अंगठा टाकल्याशिवाय अर्ज पुढे जाणार नाही. कोऱ्या कागदावर सही किंवा अंगठा करून त्याचा फोटो काढा.";const z=document.getElementById("fsgS");if(z)z.scrollIntoView({block:"center",behavior:"smooth"});return}
   if(!document.getElementById("dec").checked)return er.textContent="स्वयंघोषणेवर खूण करा.";
   if(!fbOn())return er.textContent="सर्व्हरशी जोडणी नाही — इंटरनेट तपासा व पुन्हा लॉग इन करा.";
   const rec={v:vil,...(()=>{const t=role==="farmer"?FLOC:(myTS()||{});return t.ji&&t.ta?{ji:norm(t.ji),ta:norm(t.ta)}:{}})(),nm:g("nm"),fid:g("fid"),gat:g("gat"),rc:g("rc"),rct:g("rct"),fm:en(g("fm")),fam:g("fam"),land:g("land"),inc,mode:readMode(),by:role==="farmer"?sess.farmer:en(g("fm")),st:"p",ad:stamp(),sg:FSG,ay:jawakYear()};rec.mob=rec.by;
@@ -2654,6 +2673,8 @@ window.fbAuth=fb=>{const u=fb&&fb.user;const was=FBU?FBU.kind+"|"+FBU.mob:"";FBU
   if(FLOC.v){FLOC.v="";saveFLOC()}vdSync(true)}
  /* संघटना पान : फक्त मास्टर लॉगिन बदलले तरच माहिती पुन्हा आणा (नाहीतर तीच माहिती दोनदा येत होती) */
   try{const mNow=!!(window.MT&&MT.master());if(mNow!==!!window._mtM){window._mtM=mNow;window.mtAuthChanged&&mtAuthChanged()}else if(location.hash==="#mitalathi"&&window.mtRender)mtRender()}catch(e){}
+ if(FBU&&FBU.kind==="staff"&&now!==was)window._tsPull="";
+ if(FBU&&FBU.kind==="staff")tsPull();
  fbWatch();
  fbRefresh(true)};
 /* अर्जांची यादी : शेतकरी → स्वतःचे; तहसीलदार / master → सर्व; तलाठी → फक्त आपल्या सजातील गावांचे (तालुक्यानुसार सर्व्हरवरून, गावानुसार येथे) */
