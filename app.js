@@ -242,7 +242,7 @@ function years(){const d=new Date(),y=d.getMonth()>=3?d.getFullYear():d.getFullY
 
 /* चाचणीसाठी OTP बंद — अ‍ॅप्लिकेशन पूर्ण झाल्यावर true करा */
 const OTP_ON=false;
-const TEST_MOB="8600202237"; // टेस्टिंग संपल्यावर "" करा
+const TEST_MOB=""; // लॉगिन बॉक्स रिकामा — प्रत्येकजण आपला नंबर टाकतो
 function loginHTML(){
  const t=role==="farmer"?"शेतकरी":"तलाठी";
  return `<h3>${t} लॉग इन</h3>`+fbLoginHTML(role==="farmer"?"farmer":"staff","lg");
@@ -994,7 +994,7 @@ function bindForm(){if(!document.getElementById("fApp"))return;
   if(vil===FV_O)vil="";
   if(!vil&&role==="farmer"&&FLOC.v&&FLOC.v!=="__o")vil=FLOC.v;
   const inc=readInc();
-  if(!vil)return er.textContent="सजेचे गाव लिहा.";
+  if(!vil){if(role==="farmer"){er.textContent="आधी वर “१ आपले गाव निवडा” मध्ये आपले गाव (मौजे) निवडा.";const c=document.getElementById("fvCard");if(c)c.scrollIntoView({behavior:"smooth",block:"center"});return}return er.textContent="सजेचे गाव लिहा."}
   if(!g("nm"))return er.textContent="शेतकऱ्याचे नाव टाका.";
   if(!g("fid")&&!g("gat"))return er.textContent="फार्मर आय.डी. किंवा गट क्रमांक यापैकी एक टाका.";
   if(!okMob(g("fm")))return er.textContent="योग्य मोबाईल नंबर टाका.";
@@ -1024,7 +1024,8 @@ function bindVer(a){
  bindDpdf(a);
  document.getElementById("fVer").onsubmit=e=>{e.preventDefault();
   const inc=readInc(),fam=document.getElementById("fam").value.trim(),land=document.getElementById("land").value.trim();
-  if(!inc[2].amt||!fam){document.getElementById("vErr").textContent="कुटुंब व चालू वर्षाचे उत्पन्न आवश्यक आहे.";return}
+  /* कुटुंबातील व्यक्ती ऐच्छिक — नसल्यास दाखल्यात कंसातील मोकळी जागा राहते */
+  if(!inc[2].amt){document.getElementById("vErr").textContent="चालू वर्षाचे उत्पन्न आवश्यक आहे.";return}
   if(+inc[2].amt<F.min){document.getElementById("vErr").textContent=`चालू वर्षाचे उत्पन्न किमान ${rs(F.min)} असावे.`;return}
   const d=new Date(),p=x=>String(x).padStart(2,"0");
   if(!a.d0)a.d0=JSON.parse(JSON.stringify({inc:a.inc||[],fam:a.fam||"",land:a.land||"",mode:a.mode||1,fid:a.fid||"",gat:a.gat||""}));
