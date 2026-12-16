@@ -72,7 +72,7 @@ self.addEventListener("push", e => {
       requireInteraction: false,
       data: { url: d.url || "/#income" }
     }),
-    badgeAdd()
+    /^tb-/.test(d.tag || "") ? Promise.resolve() : badgeAdd()
   ]));
 });
 self.addEventListener("message", e => {

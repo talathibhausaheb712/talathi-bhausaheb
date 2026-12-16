@@ -2711,9 +2711,9 @@ async function pushReg(ask){const o=pushCtx();if(!o||!window.FB||!FB.pushToken)r
  if(Notification.permission==="denied")return{err:"denied"};
  if(Notification.permission!=="granted"){if(!ask)return{err:"ask"};const p=await Notification.requestPermission();if(p!=="granted")return{err:p==="denied"?"denied":"ask"}}
  const reg=await navigator.serviceWorker.register("sw.js");await navigator.serviceWorker.ready;
- const tok=await FB.pushToken(reg);if(!tok)return{err:"nosup"};
- const key=tok+"|"+JSON.stringify(o);if(key!==pushDone){await FB.pushSave(o,tok);pushDone=key}return{ok:1}}
-let BADGE=0;
+ const tok=await FB.pushToken(reg);if(!tok)return{err:"nosup"};window.pushTok=tok;
+ const key=tok+"|"+JSON.stringify(o);if(key!==pushDone){await FB.pushSave(o,tok);pushDone=key}try{localStorage.setItem("tb-push-ok",JSON.stringify(o))}catch(e){}return{ok:1}}
+let BADGE=0,pushBoot=0;
 /* घंटेवरील नंबर : sw.js नोटिफिकेशन आले की मोजतो; इथे वाचून दाखवणे / शून्य करणे */
 function badgeRead(){try{caches.open("tb-badge").then(c=>c.match("/__badge")).then(r=>r?r.text():"0").then(t=>{const n=+t||0;if(n!==BADGE){BADGE=n;pushUI()}}).catch(()=>{})}catch(e){}}
 function badgeClear(){BADGE=0;try{caches.open("tb-badge").then(c=>c.put("/__badge",new Response("0"))).catch(()=>{})}catch(e){}
@@ -2725,6 +2725,9 @@ let pushSt={s:"",e:""};
 function pushUI(){let b=document.getElementById("pushBtn");const o=pushCtx();
  if(!o){if(b)b.remove();return}
  const can=pushCan(),perm=can?Notification.permission:"nosup";
+ /* वेग : आधी नोंदणी झालेली असेल तर घंटा लगेच हिरवी; खात्री मागून शांतपणे */
+ if(can&&perm==="granted"&&!pushBoot){pushBoot=1;let prev="";try{prev=localStorage.getItem("tb-push-ok")||""}catch(e){}
+  if(prev===JSON.stringify(o)){pushSt={s:"ok",e:""};pushBusy=1;pushReg(false).then(r=>{if(!(r&&r.ok))pushSt={s:"err",e:r&&r.err||"?"}}).catch(e=>{pushSt={s:"err",e:e&&(e.code||e.message)||"net"}}).finally(()=>{pushBusy=0;pushUI()})}}
  if(can&&perm==="granted"&&!pushBusy&&pushSt.s!=="ok"&&pushSt.s!=="err"){pushBusy=1;pushSt={s:"wait",e:""};
   pushReg(false).then(r=>{pushSt=r&&r.ok?{s:"ok",e:""}:{s:"err",e:r&&r.err||"?"}}).catch(e=>{console.error(e);pushSt={s:"err",e:e&&(e.code||e.message)||"net"}}).finally(()=>{pushBusy=0;pushUI()})}
  if(can&&perm==="granted"&&pushSt.s==="ok"&&pushDone&&!pushDone.endsWith("|"+JSON.stringify(o)))pushSt={s:"",e:""};
@@ -2743,7 +2746,10 @@ async function pushClick(){const b=document.getElementById("pushBtn");const ios=
  if(pushSt.s==="ok"){if(confirm("✅ या फोनवर नोटिफिकेशन चालू आहे.\nगावे : "+(pushCtx()||{vils:[]}).vils.join(", ")+"\nया गावांचा नवीन अर्ज आला की ॲप बंद असतानाही सूचना येईल."+"\n\nचाचणी नोटिफिकेशन पाठवून पाहायचे का? (OK दाबा)")){
    try{pushDone="";await pushReg(false)}catch(e){}
    try{const reg=await navigator.serviceWorker.ready;await reg.showNotification("🔔 चाचणी नोटिफिकेशन",{body:"हे दिसले तर या फोनवर नोटिफिकेशन दिसतात ✅",icon:"icon-192.png",badge:"icon-192.png",tag:"tb-test",renotify:true,vibrate:[200,100,200]});
-    fbToast&&fbToast("चाचणी पाठवली — फोनच्या वरच्या पट्टीत नोटिफिकेशन दिसले का ते पाहा. दिसले नाही तर फोन Settings → Apps → Chrome / तलाठी भाऊसाहेब → Notifications चालू करा व Do Not Disturb बंद करा.")}
+    let srv="";
+    if(window.pushTok){try{const r=await fetch(PUSHW+"/ping",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({token:window.pushTok})});const j=await r.json();
+      srv=j.ok?"२) Google मार्गे दुसरे नोटिफिकेशन \"🛰️ सर्व्हर चाचणी\" पाठवले (Google ने स्वीकारले). ते १० सेकंद ते २ मिनिटांत यायला हवे.":"२) सर्व्हर चाचणी अयशस्वी : "+(j.err||r.status)}catch(e){srv="२) सर्व्हरशी जोडणी झाली नाही : "+(e&&e.message||e)}}
+    alert("१) फोनमधूनच \"🔔 चाचणी नोटिफिकेशन\" दाखवले — ते फोनच्या वरच्या पट्टीत दिसले का?\n"+srv+"\n\n• पहिले दिसले, दुसरे नाही → Google कडून फोनपर्यंत संदेश येत नाही (बॅटरी सेव्हर / डेटा सेव्हर / Google Play services).\n• पहिलेही दिसले नाही → फोन Settings → Apps → Chrome / तलाठी भाऊसाहेब → Notifications चालू करा, Do Not Disturb बंद करा.")}
    catch(e){alert("चाचणी नोटिफिकेशन दाखवता आले नाही : "+(e&&e.message||e))}}
   return}
  if(pushSt.s==="err"&&pushSt.e)alert("मागील प्रयत्नातील अडचण : "+pushSt.e+"\nआता पुन्हा प्रयत्न करत आहे.");
@@ -2753,6 +2759,6 @@ async function pushClick(){const b=document.getElementById("pushBtn");const ios=
   else if(r.err==="ctx")alert("आधी आपली सजा व गावे निवडा (तलाठी माहिती), मग पुन्हा हे बटण दाबा.")}
  catch(e){console.error(e);pushSt={s:"err",e:e&&(e.code||e.message)||"net"};alert("नोटिफिकेशन चालू झाले नाही : "+pushSt.e)}
  b.disabled=false;pushUI()}
-setInterval(pushUI,3000);setInterval(badgeRead,5000);badgeRead();addEventListener("hashchange",()=>setTimeout(pushUI,300));
+setInterval(pushUI,1000);setInterval(badgeRead,5000);badgeRead();addEventListener("hashchange",()=>setTimeout(pushUI,300));
 addEventListener("hashchange",route);route();render();
 }
