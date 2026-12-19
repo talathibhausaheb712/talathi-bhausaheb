@@ -21,7 +21,16 @@ self.addEventListener("fetch", e => {
 
   /* मुख्य पान : आधी इंटरनेट, नसल्यास जतन केलेले */
   if (r.mode === "navigate" || (same && /\/(index\.html)?$/.test(new URL(u).pathname))) {
-    e.respondWith(fetch(r).then(res => put(r, res)).catch(() => caches.match(r).then(m => m || caches.match("./"))));
+    /* वेग : इंटरनेट २ सेकंदांत उत्तर देत नसेल तर मोबाईलमधील जतन केलेले पान लगेच दाखवा; नवीन पान मागून जतन होते (पुढच्या वेळी दिसते) */
+    const net = fetch(r).then(res => put(r, res));
+    e.waitUntil(net.catch(() => {}));
+    e.respondWith(new Promise(resolve => {
+      let done = false;
+      const fromCache = () => caches.match(r).then(m => m || caches.match("./"));
+      const t = setTimeout(() => { fromCache().then(m => { if (!done && m) { done = true; resolve(m); } }); }, 2000);
+      net.then(res => { if (!done) { done = true; clearTimeout(t); resolve(res); } })
+         .catch(() => fromCache().then(m => { if (!done) { done = true; clearTimeout(t); resolve(m || Response.error()); } }));
+    }));
     return;
   }
   /* मुख्य प्रोग्राम (app.js?v=...) व आपले फॉन्ट : आवृत्ती बदलली की नवीन नाव — म्हणून जतन केलेलेच वापरा (खूप जलद) */

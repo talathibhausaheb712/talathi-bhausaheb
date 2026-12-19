@@ -457,7 +457,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="app.js?v=03dd0898" defer></script>
+<script src="app.js?v=03dd0899" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -522,7 +522,9 @@ const firebaseConfig={apiKey:"AIzaSyC4iblEg-sHv7ePtIlJ0pkOKDHHfa4-ejs",authDomai
 if(!location.hash||location.hash==="#home"){await new Promise(r=>{let d=0;const go=()=>{if(!d){d=1;r()}};if(document.readyState==="complete")setTimeout(go,50);else addEventListener("load",()=>setTimeout(go,50),{once:true});setTimeout(go,2500);addEventListener("hashchange",go,{once:true});addEventListener("pointerdown",go,{once:true,capture:true})})}
 try{
  const [A,Au,Fs]=await Promise.all([import(FBASE+"firebase-app.js"),import(FBASE+"firebase-auth.js"),import(FBASE+"firebase-firestore.js")]);
- const app=A.initializeApp(firebaseConfig),auth=Au.initializeAuth(app,{persistence:[Au.indexedDBLocalPersistence,Au.browserLocalPersistence,Au.browserSessionPersistence]}),db=Fs.getFirestore(app);
+ const app=A.initializeApp(firebaseConfig),auth=Au.initializeAuth(app,{persistence:[Au.indexedDBLocalPersistence,Au.browserLocalPersistence,Au.browserSessionPersistence]}),
+  /* वेग : आधी आलेले अर्ज फोनमध्ये जतन — पुढच्या वेळी लगेच दिसतात, सर्व्हरवरून फक्त नवीन / बदललेले येतात (लॉग आउट केल्यावर पुसले जातात) */
+  db=(()=>{if(window.TB_EMU)return Fs.getFirestore(app);try{return Fs.initializeFirestore(app,{localCache:Fs.persistentLocalCache({tabManager:Fs.persistentMultipleTabManager()})})}catch(e){console.warn("fs cache",e);return Fs.getFirestore(app)}})();
  if(window.TB_EMU){Au.connectAuthEmulator(auth,"http://127.0.0.1:9099",{disableWarnings:true});Fs.connectFirestoreEmulator(db,"127.0.0.1",8080)}
  const DOM="talathibhausaheb.com",fEmail=(m,v)=>`${m}v${v}@farmer.${DOM}`,sEmail=m=>`${m}@staff.${DOM}`,fPw=(m,p)=>`tbp-${p}-${m}`;
  const d=(c,id)=>Fs.doc(db,c,id),BADPW=["auth/invalid-credential","auth/user-not-found","auth/wrong-password","auth/invalid-login-credentials"];
@@ -553,7 +555,8 @@ try{
     await Fs.setDoc(d("staff",auth.currentUser.uid),{role:"talathi",mob:m,nm});return"talathi"})();
    FB._pending=job;try{const role=await job;return{ok:1,role,mob:m}}catch(e){return{err:e.code||"net"}}finally{FB._pending=null}},
   async staffResetPin(m){const v=await FB.pinVer(m);if(v===null)return{err:"nouser"};await Fs.setDoc(d("pinver",m),{v:v+1});return{ok:1}},
-  out(){return Au.signOut(auth)},
+  /* लॉग आउट : फोनमध्ये जतन केलेले अर्ज पुसून पान पुन्हा उघडणे (दुसऱ्या व्यक्तीला मागचे अर्ज दिसू नयेत) */
+  async out(){await Au.signOut(auth);try{await Fs.terminate(db);await Fs.clearIndexedDbPersistence(db)}catch(e){console.warn("fs clear",e)}try{location.reload()}catch(e){}},
   watchApps(cb,er,o){const c=Fs.collection(db,"apps"),M=s=>s.docs.map(x=>({id:x.id,data:x.data()}));
    if(FB.kind==="farmer")return Fs.onSnapshot(Fs.query(c,Fs.where("mob","==",FB.mob)),s=>cb(M(s)),er);
    if(!o)return Fs.onSnapshot(c,s=>cb(M(s)),er);
