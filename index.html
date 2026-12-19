@@ -235,16 +235,15 @@ main{min-height:100vh} /* वेगासाठी : पान तयार ह�
 <!-- ७/१२ उतारा -->
 <section class="page" id="p-satbara"><div class="band"><div class="wrap" style="max-width:760px">
   <h1>७/१२, ८-अ व मालमत्ता पत्रक पहा</h1>
-  <p style="color:var(--mute);margin-top:-4px">हवा असलेला अभिलेख निवडा, आपला गट क्रमांक शोधा आणि याच पानावर उतारा पहा.</p>
   <div class="card"><h4>अभिलेखाचा प्रकार निवडा</h4>
    <div id="skBtns" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px">
-    <button type="button" class="btn g" data-sk="712" style="justify-content:center">📄 ७/१२</button>
-    <button type="button" class="btn o" data-sk="8a" style="justify-content:center">📄 ८-अ</button>
-    <button type="button" class="btn o" data-sk="pc" style="justify-content:center">🏠 मालमत्ता पत्रक</button>
+    <button type="button" class="btn g" data-sk="712" style="justify-content:center;flex-direction:column;gap:2px;white-space:nowrap"><span>📄</span><span>७/१२</span></button>
+    <button type="button" class="btn o" data-sk="8a" style="justify-content:center;flex-direction:column;gap:2px;white-space:nowrap"><span>📄</span><span>८&#8209;अ</span></button>
+    <button type="button" class="btn o" data-sk="pc" style="justify-content:center;flex-direction:column;gap:2px;white-space:nowrap"><span>🏠</span><span>मालमत्ता पत्रक</span></button>
    </div>
    <p style="font-size:14px;margin:8px 0 0;color:var(--mute)">बटण दाबल्यावर शासकीय उताऱ्याचे पान उघडेल (कॉम्प्युटरवर बाजूच्या खिडकीत, मोबाईलवर नवीन टॅबमध्ये).</p>
    <div class="ok" id="skMsg" hidden style="margin:8px 0 0;font-size:15px"></div></div>
-  <div class="card"><h4><span class="step">१</span>आपला गट क्रमांक शोधा</h4>
+  <div class="card"><h4>गट क्रमांक माहीत नसेल तर इथे सर्च करा</h4>
    <p style="font-size:15px;margin:4px 0 8px;color:var(--mute)">नाव, फार्मर आयडी किंवा गट क्रमांक टाका.</p>
    <input id="sq" type="search" autocomplete="off" placeholder="उदा. भास्कर आबासाहेब भुजबळ">
    <div class="res" id="sres"></div></div>
@@ -457,7 +456,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="app.js?v=03dd0899" defer></script>
+<script src="app.js?v=03dd089a" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
