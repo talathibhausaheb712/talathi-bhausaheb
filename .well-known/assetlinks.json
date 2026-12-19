@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.talathibhausaheb.app",
+      "sha256_cert_fingerprints": [
+        "53:23:C2:34:16:9B:FC:6C:A4:4A:D5:93:FD:75:2E:3B:B1:DF:4A:4A:06:26:0C:EA:DB:5F:AB:76:A9:3E:9F:57"
+      ]
+    }
+  }
+]
