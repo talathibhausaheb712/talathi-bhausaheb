@@ -272,7 +272,13 @@ main{min-height:100vh} /* वेगासाठी : पान तयार ह�
   var m=document.getElementById("skMsg");if(m){m.hidden=false;m.innerHTML="✓ <b>"+k[0]+"</b> निवडले — शासकीय उताऱ्याचे पान उघडत आहे. तेथे “अधिकार अभिलेखाचा प्रकार” मध्ये <b>"+k[0]+"</b> निवडा; बाकी निवड खालील तक्त्याप्रमाणे करा."}
   op()}});
  /* शासकीय पान : कॉम्प्युटरवर बाजूच्या खिडकीत, मोबाईलवर नवीन टॅबमध्ये */
+ /* Android ॲपमधून उघडले असल्यास (?src=twa) : शासकीय पान ॲपच्या आतच उघडणे */
+ try{if(/[?&]src=twa/.test(location.search))sessionStorage.setItem("tbApp","1")}catch(x){}
+ var KC="712";document.querySelectorAll("[data-sk]").forEach(function(b){b.addEventListener("click",function(){KC=b.dataset.sk},true)});
+ function inApp(){try{return sessionStorage.getItem("tbApp")==="1"||document.referrer.indexOf("android-app://com.talathibhausaheb.app")===0}catch(x){return false}}
  function op(e){var u="https://bhulekh.mahabhumi.gov.in/",win=null;
+  if(inApp()){if(e)e.preventDefault();var gc=document.getElementById("sgc"),gat=gc&&!gc.hidden?document.getElementById("sg").textContent.trim():"",vil=(document.getElementById("sv").textContent||"").trim();
+   location.href="intent://open?k="+KC+"&v="+encodeURIComponent(vil)+"&g="+encodeURIComponent(gat)+"#Intent;scheme=tbbhulekh;package=com.talathibhausaheb.app;S.browser_fallback_url="+encodeURIComponent(u)+";end";return}
   if(innerWidth>=900&&window.screen){var w=Math.min(1100,Math.round(screen.availWidth*0.58)),h=screen.availHeight-40,l=screen.availWidth-w;
    win=window.open(u,"bhulekh","popup=yes,width="+w+",height="+h+",left="+l+",top=0")}
   else win=window.open(u,"bhulekh");
@@ -462,7 +468,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="app.js?v=03dd0896" defer></script>
+<script src="app.js?v=03dd0897" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
