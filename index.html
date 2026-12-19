@@ -234,26 +234,43 @@ main{min-height:100vh} /* वेगासाठी : पान तयार ह�
 
 <!-- ७/१२ उतारा -->
 <section class="page" id="p-satbara"><div class="band"><div class="wrap" style="max-width:760px">
-  <h1>७/१२ व ८-अ उतारा पहा</h1>
-  <p style="color:var(--mute);margin-top:-4px">७/१२ व ८-अ उतारा महाराष्ट्र शासनाच्या “महाभूलेख” वेबसाईटवर मोफत पाहता येतो. खालील माहिती वापरा.</p>
+  <h1>७/१२, ८-अ व मालमत्ता पत्रक पहा</h1>
+  <p style="color:var(--mute);margin-top:-4px">हवा असलेला अभिलेख निवडा, आपला गट क्रमांक शोधा आणि याच पानावर उतारा पहा.</p>
+  <div class="card"><h4>अभिलेखाचा प्रकार निवडा</h4>
+   <div id="skBtns" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px">
+    <button type="button" class="btn g" data-sk="712" style="justify-content:center">📄 ७/१२</button>
+    <button type="button" class="btn o" data-sk="8a" style="justify-content:center">📄 ८-अ</button>
+    <button type="button" class="btn o" data-sk="pc" style="justify-content:center">🏠 मालमत्ता पत्रक</button>
+   </div></div>
   <div class="card"><h4><span class="step">१</span>आपला गट क्रमांक शोधा</h4>
    <p style="font-size:15px;margin:4px 0 8px;color:var(--mute)">नाव, फार्मर आयडी किंवा गट क्रमांक टाका.</p>
    <input id="sq" type="search" autocomplete="off" placeholder="उदा. भास्कर आबासाहेब भुजबळ">
    <div class="res" id="sres"></div></div>
-  <div class="card"><h4><span class="step">२</span>शासकीय वेबसाईटवर ही निवड करा</h4>
+  <div class="card"><h4><span class="step">२</span>खालील उताऱ्याच्या पानावर ही निवड करा</h4>
    <div class="scroll"><table><tbody>
-    <tr><th>उतारा</th><td><b>७/१२</b> किंवा <b>८अ</b></td></tr>
+    <tr><th>अधिकार अभिलेखाचा प्रकार</th><td><b id="sk">७/१२</b></td></tr>
     <tr><th>प्रॉपर्टी UID माहीत आहे का?</th><td><b>नाही</b></td></tr>
     <tr><th>जिल्हा</th><td><b>अहिल्यानगर</b></td></tr>
     <tr><th>तालुका</th><td><b>श्रीगोंदा</b></td></tr>
     <tr><th>गाव</th><td><b id="sv">हिरडगाव / घोडेगाव</b></td></tr>
-    <tr><th>गट / सर्व्हे क्र.</th><td><b id="sg">वर शोधलेला गट क्रमांक</b> <button class="btn o sm" id="sgc" type="button" hidden>कॉपी करा</button></td></tr>
-   </tbody></table></div></div>
-  <div class="card"><h4><span class="step">३</span>शासकीय ७/१२ वेबसाईट उघडा</h4>
-   <p style="font-size:15px;margin:4px 0 10px;color:var(--mute)">वेबसाईट नवीन टॅबमध्ये उघडेल. वरील क्रमाने उतारा, जिल्हा, तालुका, गाव व गट नंबर निवडा; मोबाईल नंबर व कॅप्चा भरा. हा उतारा फक्त माहितीसाठी आहे — शासकीय / कायदेशीर कामासाठी वापरता येत नाही.</p>
-   <a class="btn g" href="https://bhulekh.mahabhumi.gov.in/" target="_blank" rel="noopener">महाभूलेख — ७/१२ व ८-अ पहा ↗</a>
-   <p style="font-size:14px;margin:10px 0 0;color:var(--mute)">पत्ता : bhulekh.mahabhumi.gov.in</p></div>
+    <tr><th id="sgL">गट / सर्व्हे क्र.</th><td><b id="sg">वर शोधलेला गट क्रमांक</b> <button class="btn o sm" id="sgc" type="button" hidden>कॉपी करा</button></td></tr>
+   </tbody></table></div>
+   <p style="font-size:14px;margin:8px 0 0;color:var(--mute)">त्यानंतर मोबाईल नंबर व चित्रातील संकेतिक क्रमांक (कॅप्चा) भरून “Submit” दाबा — उतारा खालीच दिसेल.</p></div>
+  <div class="card"><h4><span class="step">३</span>उतारा पहा</h4>
+   <div style="border:2px solid var(--p);border-radius:12px;overflow:hidden;background:#fff">
+    <iframe id="bhuF" title="७/१२, ८-अ व मालमत्ता पत्रक" src="about:blank" data-src="https://bhulekh.mahabhumi.gov.in/" style="display:block;width:100%;height:1150px;border:0" referrerpolicy="no-referrer-when-downgrade"></iframe>
+   </div>
+   <p class="note" style="font-size:14px;margin:10px 0 0">टिप : वरील उतारे (७/१२, ८-अ व मालमत्ता पत्रक) <b>bhulekh.mahabhumi.gov.in</b> या महाराष्ट्र शासनाच्या शासकीय वेबसाईटवरून घेतलेले आहेत. हे उतारे फक्त माहितीसाठी आहेत — शासकीय / कायदेशीर कामासाठी वापरता येत नाहीत.</p>
+   <p style="font-size:14px;margin:8px 0 0;color:var(--mute)">वरील चौकटीत पान दिसले नाही तर : <a href="https://bhulekh.mahabhumi.gov.in/" target="_blank" rel="noopener">येथे दाबून उघडा ↗</a></p></div>
 </div></div></section>
+
+<script>/* ७/१२ पान : अभिलेख प्रकार निवड व उताऱ्याची चौकट (पान उघडल्यावरच लोड) */
+(function(){var K={"712":["७/१२","गट / सर्व्हे क्र."],"8a":["८अ","गट / सर्व्हे क्र. (किंवा खाते क्र.)"],"pc":["मालमत्ता पत्रक","सि.स.नं. (नगर भूमापन क्र.)"]};
+ document.querySelectorAll("[data-sk]").forEach(function(b){b.onclick=function(){var k=K[b.dataset.sk];document.getElementById("sk").textContent=k[0];document.getElementById("sgL").textContent=k[1];
+  document.querySelectorAll("[data-sk]").forEach(function(x){x.className="btn "+(x===b?"g":"o")});
+  var f=document.getElementById("bhuF");if(f)f.scrollIntoView({behavior:"smooth",block:"start"})}});
+ function ld(){if(location.hash==="#satbara"){var f=document.getElementById("bhuF");if(f&&f.src.indexOf("about:")===0)f.src=f.dataset.src}}
+ addEventListener("hashchange",ld);ld()})();</script>
 
 <!-- नमुना अर्ज: नॉन क्रीमी लेयर व रहिवासी (JS ने भरले जातात) -->
 <section class="page" id="p-ncl"></section>
@@ -438,7 +455,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="app.js?v=03dd0894" defer></script>
+<script src="app.js?v=03dd0895" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
