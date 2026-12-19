@@ -241,7 +241,9 @@ main{min-height:100vh} /* वेगासाठी : पान तयार ह�
     <button type="button" class="btn g" data-sk="712" style="justify-content:center">📄 ७/१२</button>
     <button type="button" class="btn o" data-sk="8a" style="justify-content:center">📄 ८-अ</button>
     <button type="button" class="btn o" data-sk="pc" style="justify-content:center">🏠 मालमत्ता पत्रक</button>
-   </div></div>
+   </div>
+   <p style="font-size:14px;margin:8px 0 0;color:var(--mute)">बटण दाबल्यावर शासकीय उताऱ्याचे पान उघडेल (कॉम्प्युटरवर बाजूच्या खिडकीत, मोबाईलवर नवीन टॅबमध्ये).</p>
+   <div class="ok" id="skMsg" hidden style="margin:8px 0 0;font-size:15px"></div></div>
   <div class="card"><h4><span class="step">१</span>आपला गट क्रमांक शोधा</h4>
    <p style="font-size:15px;margin:4px 0 8px;color:var(--mute)">नाव, फार्मर आयडी किंवा गट क्रमांक टाका.</p>
    <input id="sq" type="search" autocomplete="off" placeholder="उदा. भास्कर आबासाहेब भुजबळ">
@@ -266,10 +268,16 @@ main{min-height:100vh} /* वेगासाठी : पान तयार ह�
    (bhulekh.mahabhumi.gov.in स्वतःला दुसऱ्या वेबसाईटच्या चौकटीत उघडू देत नाही) */
 (function(){var K={"712":["७/१२","गट / सर्व्हे क्र."],"8a":["८अ","गट / सर्व्हे क्र. (किंवा खाते क्र.)"],"pc":["मालमत्ता पत्रक","सि.स.नं. (नगर भूमापन क्र.)"]};
  document.querySelectorAll("[data-sk]").forEach(function(b){b.onclick=function(){var k=K[b.dataset.sk];document.getElementById("sk").textContent=k[0];document.getElementById("sgL").textContent=k[1];document.getElementById("bhuT").textContent=k[0];
-  document.querySelectorAll("[data-sk]").forEach(function(x){x.className="btn "+(x===b?"g":"o")})}});
- var g=document.getElementById("bhuGo");if(g)g.onclick=function(e){if(innerWidth<900||!window.screen)return;
-  var w=Math.min(1100,Math.round(screen.availWidth*0.58)),h=screen.availHeight-40,l=screen.availWidth-w;
-  var win=window.open(g.href,"bhulekh","popup=yes,width="+w+",height="+h+",left="+l+",top=0");if(win){e.preventDefault();try{win.focus()}catch(x){}}}})();</script>
+  document.querySelectorAll("[data-sk]").forEach(function(x){x.className="btn "+(x===b?"g":"o")});
+  var m=document.getElementById("skMsg");if(m){m.hidden=false;m.innerHTML="✓ <b>"+k[0]+"</b> निवडले — शासकीय उताऱ्याचे पान उघडत आहे. तेथे “अधिकार अभिलेखाचा प्रकार” मध्ये <b>"+k[0]+"</b> निवडा; बाकी निवड खालील तक्त्याप्रमाणे करा."}
+  op()}});
+ /* शासकीय पान : कॉम्प्युटरवर बाजूच्या खिडकीत, मोबाईलवर नवीन टॅबमध्ये */
+ function op(e){var u="https://bhulekh.mahabhumi.gov.in/",win=null;
+  if(innerWidth>=900&&window.screen){var w=Math.min(1100,Math.round(screen.availWidth*0.58)),h=screen.availHeight-40,l=screen.availWidth-w;
+   win=window.open(u,"bhulekh","popup=yes,width="+w+",height="+h+",left="+l+",top=0")}
+  else win=window.open(u,"bhulekh");
+  if(win){if(e)e.preventDefault();try{win.focus()}catch(x){}}}
+ var g=document.getElementById("bhuGo");if(g)g.onclick=op})();</script>
 
 <!-- नमुना अर्ज: नॉन क्रीमी लेयर व रहिवासी (JS ने भरले जातात) -->
 <section class="page" id="p-ncl"></section>
