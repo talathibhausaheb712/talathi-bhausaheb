@@ -257,20 +257,19 @@ main{min-height:100vh} /* वेगासाठी : पान तयार ह�
    </tbody></table></div>
    <p style="font-size:14px;margin:8px 0 0;color:var(--mute)">त्यानंतर मोबाईल नंबर व चित्रातील संकेतिक क्रमांक (कॅप्चा) भरून “Submit” दाबा — उतारा खालीच दिसेल.</p></div>
   <div class="card"><h4><span class="step">३</span>उतारा पहा</h4>
-   <div style="border:2px solid var(--p);border-radius:12px;overflow:hidden;background:#fff">
-    <iframe id="bhuF" title="७/१२, ८-अ व मालमत्ता पत्रक" src="about:blank" data-src="https://bhulekh.mahabhumi.gov.in/" style="display:block;width:100%;height:1150px;border:0" referrerpolicy="no-referrer-when-downgrade"></iframe>
-   </div>
-   <p class="note" style="font-size:14px;margin:10px 0 0">टिप : वरील उतारे (७/१२, ८-अ व मालमत्ता पत्रक) <b>bhulekh.mahabhumi.gov.in</b> या महाराष्ट्र शासनाच्या शासकीय वेबसाईटवरून घेतलेले आहेत. हे उतारे फक्त माहितीसाठी आहेत — शासकीय / कायदेशीर कामासाठी वापरता येत नाहीत.</p>
-   <p style="font-size:14px;margin:8px 0 0;color:var(--mute)">वरील चौकटीत पान दिसले नाही तर : <a href="https://bhulekh.mahabhumi.gov.in/" target="_blank" rel="noopener">येथे दाबून उघडा ↗</a></p></div>
+   <p style="font-size:15px;margin:4px 0 10px;color:var(--mute)">खालील बटण दाबा. कॉम्प्युटरवर शासकीय पान या पानाच्या बाजूला वेगळ्या खिडकीत उघडेल — वरील तक्ता पाहत निवडी करता येतील. मोबाईलवर ते नवीन टॅबमध्ये उघडेल; उतारा पाहून झाल्यावर मागे येऊन “तलाठी भाऊसाहेब” वर परत या.</p>
+   <a class="btn g" id="bhuGo" href="https://bhulekh.mahabhumi.gov.in/" target="_blank" rel="noopener" style="min-height:48px;font-size:17px"><span>📄 <span id="bhuT">७/१२</span> उतारा पहा ↗</span></a>
+   <p class="note" style="font-size:14px;margin:12px 0 0">टिप : वरील उतारे (७/१२, ८-अ व मालमत्ता पत्रक) <b>bhulekh.mahabhumi.gov.in</b> या महाराष्ट्र शासनाच्या शासकीय वेबसाईटवरून घेतलेले आहेत. हे उतारे फक्त माहितीसाठी आहेत — शासकीय / कायदेशीर कामासाठी वापरता येत नाहीत.</p></div>
 </div></div></section>
 
-<script>/* ७/१२ पान : अभिलेख प्रकार निवड व उताऱ्याची चौकट (पान उघडल्यावरच लोड) */
+<script>/* ७/१२ पान : अभिलेख प्रकार निवड; शासकीय पान कॉम्प्युटरवर बाजूच्या खिडकीत, मोबाईलवर नवीन टॅबमध्ये
+   (bhulekh.mahabhumi.gov.in स्वतःला दुसऱ्या वेबसाईटच्या चौकटीत उघडू देत नाही) */
 (function(){var K={"712":["७/१२","गट / सर्व्हे क्र."],"8a":["८अ","गट / सर्व्हे क्र. (किंवा खाते क्र.)"],"pc":["मालमत्ता पत्रक","सि.स.नं. (नगर भूमापन क्र.)"]};
- document.querySelectorAll("[data-sk]").forEach(function(b){b.onclick=function(){var k=K[b.dataset.sk];document.getElementById("sk").textContent=k[0];document.getElementById("sgL").textContent=k[1];
-  document.querySelectorAll("[data-sk]").forEach(function(x){x.className="btn "+(x===b?"g":"o")});
-  var f=document.getElementById("bhuF");if(f)f.scrollIntoView({behavior:"smooth",block:"start"})}});
- function ld(){if(location.hash==="#satbara"){var f=document.getElementById("bhuF");if(f&&f.src.indexOf("about:")===0)f.src=f.dataset.src}}
- addEventListener("hashchange",ld);ld()})();</script>
+ document.querySelectorAll("[data-sk]").forEach(function(b){b.onclick=function(){var k=K[b.dataset.sk];document.getElementById("sk").textContent=k[0];document.getElementById("sgL").textContent=k[1];document.getElementById("bhuT").textContent=k[0];
+  document.querySelectorAll("[data-sk]").forEach(function(x){x.className="btn "+(x===b?"g":"o")})}});
+ var g=document.getElementById("bhuGo");if(g)g.onclick=function(e){if(innerWidth<900||!window.screen)return;
+  var w=Math.min(1100,Math.round(screen.availWidth*0.58)),h=screen.availHeight-40,l=screen.availWidth-w;
+  var win=window.open(g.href,"bhulekh","popup=yes,width="+w+",height="+h+",left="+l+",top=0");if(win){e.preventDefault();try{win.focus()}catch(x){}}}})();</script>
 
 <!-- नमुना अर्ज: नॉन क्रीमी लेयर व रहिवासी (JS ने भरले जातात) -->
 <section class="page" id="p-ncl"></section>
@@ -455,7 +454,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="app.js?v=03dd0895" defer></script>
+<script src="app.js?v=03dd0896" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
