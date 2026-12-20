@@ -315,35 +315,25 @@ main{min-height:100vh} /* वेगासाठी : पान तयार ह�
 <section class="page" id="p-ferfar"><div class="band"><div class="wrap" style="max-width:760px">
   <h1>मोफत फेरफार नोटीस पहा</h1>
   <p style="color:var(--mute);margin-top:-4px">गावातील नवीन फेरफार नोंदींच्या नोटीसा महाराष्ट्र शासनाच्या “आपली चावडी” (डिजिटल नोटीस बोर्ड) वरून मोफत पाहता येतात.</p>
-  <div class="card"><h4><span class="step">१</span>नोटीसचा प्रकार निवडा</h4>
+  <div class="card"><h4>नोटीसचा प्रकार निवडा</h4>
    <div id="chT" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:6px">
-    <button type="button" class="btn g" data-fnt="712" style="justify-content:center;flex-direction:column;gap:2px;white-space:nowrap;font-size:15px"><span>📄</span><span>७/१२ फेरफार</span></button>
-    <button type="button" class="btn o" data-fnt="pc" style="justify-content:center;flex-direction:column;gap:2px;white-space:nowrap;font-size:15px"><span>🏠</span><span>मालमत्ता पत्रक फेरफार</span></button>
-    <button type="button" class="btn o" data-fnt="mj" style="justify-content:center;flex-direction:column;gap:2px;white-space:nowrap;font-size:15px"><span>📐</span><span>मोजणी नोटीस</span></button>
-    <button type="button" class="btn o" data-fnt="pp" style="justify-content:center;flex-direction:column;gap:2px;white-space:nowrap;font-size:15px"><span>🌾</span><span>पीक पाहणी</span></button>
-   </div></div>
-  <div class="card"><h4><span class="step">२</span>गाव निवडा</h4>
-   <p style="font-size:14px;margin:2px 0 8px;color:var(--mute)">जिल्हा अहिल्यानगर, तालुका श्रीगोंदा</p>
-   <div id="chV" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">
-    <button type="button" class="btn g" data-fnv="हिरडगाव" style="justify-content:center">हिरडगाव</button>
-    <button type="button" class="btn o" data-fnv="घोडेगाव" style="justify-content:center">घोडेगाव</button>
-   </div></div>
-  <div class="card"><h4><span class="step">३</span>फेरफार नोटीस पहा</h4>
-   <button type="button" class="btn g" id="chGo" style="width:100%;justify-content:center">📋 फेरफार नोटीस पहा</button>
-   <div class="ok" id="chMsg" hidden style="margin:8px 0 0;font-size:15px"></div>
-   <p style="font-size:13px;margin:8px 0 0;color:var(--mute)">ॲपमध्ये प्रकार, जिल्हा, तालुका व गाव आधीच निवडलेले असतात — फक्त कॅप्चा भरून “आपली चावडी पहा” दाबा. वेबसाईटवर शासकीय पान नवीन टॅबमध्ये उघडते; तिथे वरील निवड करून कॅप्चा भरा.</p></div>
+    <button type="button" class="btn g" data-fnt="712" style="justify-content:center;flex-direction:column;gap:4px;white-space:normal;line-height:1.25;text-align:center;font-size:15px;min-height:84px"><span>📄</span><span>७/१२ फेरफारची नोटीस पहा</span></button>
+    <button type="button" class="btn g" data-fnt="pc" style="justify-content:center;flex-direction:column;gap:4px;white-space:normal;line-height:1.25;text-align:center;font-size:15px;min-height:84px"><span>🏠</span><span>मालमत्ता पत्रक फेरफारची नोटीस पहा</span></button>
+    <button type="button" class="btn g" data-fnt="mj" style="justify-content:center;flex-direction:column;gap:4px;white-space:normal;line-height:1.25;text-align:center;font-size:15px;min-height:84px"><span>📐</span><span>मोजणीची नोटीस पहा</span></button>
+    <button type="button" class="btn g" data-fnt="pp" style="justify-content:center;flex-direction:column;gap:4px;white-space:normal;line-height:1.25;text-align:center;font-size:15px;min-height:84px"><span>🌾</span><span>पीक पाहणी पहा</span></button>
+   </div>
+   <div class="ok" id="chMsg" hidden style="margin:10px 0 0;font-size:15px"></div>
+   <p style="font-size:13px;margin:10px 0 0;color:var(--mute)">बटण दाबल्यावर शासकीय “आपली चावडी” पान उघडेल (ॲपमध्ये ॲपच्या आतच, निवडलेला प्रकार आधीच निवडलेला). तेथे जिल्हा, तालुका व गाव निवडा, कॅप्चा भरून “आपली चावडी पहा” दाबा.</p></div>
   <p class="note" style="font-size:13px">टिप : फेरफार नोटीसा <b>digitalsatbara.mahabhumi.gov.in/aaplichawdi</b> या महाराष्ट्र शासनाच्या शासकीय वेबसाईटवरून दाखवल्या जातात. एखाद्या फेरफारावर हरकत असल्यास नोटीसीत दिलेल्या मुदतीत तलाठी कार्यालयात लेखी हरकत द्यावी.</p>
 </div></div></section>
-<script>/* फेरफार नोटीस : प्रकार व गाव निवडून शासकीय "आपली चावडी" पान (ॲपमध्ये ॲपच्या आत, निवड आधीच भरलेली) */
-(function(){var CT="712",CV="हिरडगाव",N={"712":"७/१२ फेरफार","pc":"मालमत्ता पत्रक फेरफार","mj":"मोजणी नोटीस","pp":"पीक पाहणी"},
+<script>/* फेरफार नोटीस : प्रकाराचे बटण दाबताच शासकीय "आपली चावडी" पान (ॲपमध्ये ॲपच्या आत, प्रकार आधीच निवडलेला) */
+(function(){var N={"712":"७/१२ फेरफारची नोटीस","pc":"मालमत्ता पत्रक फेरफारची नोटीस","mj":"मोजणीची नोटीस","pp":"पीक पाहणी"},
  U="https://digitalsatbara.mahabhumi.gov.in/aaplichawdi";
- function grp(sel,attr,set){document.querySelectorAll(sel).forEach(function(b){b.onclick=function(){set(b.getAttribute(attr));document.querySelectorAll(sel).forEach(function(x){x.className="btn "+(x===b?"g":"o")})}})}
- grp("[data-fnt]","data-fnt",function(v){CT=v});grp("[data-fnv]","data-fnv",function(v){CV=v});
  function inApp(){try{return sessionStorage.getItem("tbApp")==="1"||/[?&]src=twa/.test(location.search)||document.referrer.indexOf("android-app://com.talathibhausaheb.app")===0}catch(x){return false}}
- var g=document.getElementById("chGo");if(g)g.onclick=function(){var m=document.getElementById("chMsg");
-  if(m){m.hidden=false;m.innerHTML="✓ <b>"+N[CT]+"</b> — <b>"+CV+"</b> : शासकीय “आपली चावडी” पान उघडत आहे. कॅप्चा भरून “आपली चावडी पहा” दाबा."}
-  if(inApp()){location.href="intent://open?k=ch&t="+CT+"&v="+encodeURIComponent(CV)+"#Intent;scheme=tbbhulekh;package=com.talathibhausaheb.app;S.browser_fallback_url="+encodeURIComponent(U)+";end";return}
-  var w=window.open(U,"aaplichawdi");if(w){try{w.focus()}catch(x){}}else location.href=U}})();</script>
+ document.querySelectorAll("[data-fnt]").forEach(function(b){b.onclick=function(){var CT=b.getAttribute("data-fnt"),m=document.getElementById("chMsg");
+  if(m){m.hidden=false;m.innerHTML="✓ <b>"+N[CT]+"</b> : शासकीय “आपली चावडी” पान उघडत आहे. जिल्हा, तालुका, गाव निवडून कॅप्चा भरा व “आपली चावडी पहा” दाबा."}
+  if(inApp()){location.href="intent://open?k=ch&t="+CT+"#Intent;scheme=tbbhulekh;package=com.talathibhausaheb.app;S.browser_fallback_url="+encodeURIComponent(U)+";end";return}
+  var w=window.open(U,"aaplichawdi");if(w){try{w.focus()}catch(x){}}else location.href=U}})})();</script>
 
 <!-- तहसीलदार उत्पन्नाचा दाखला -->
 <section class="page" id="p-tahsil"><div class="band"><div class="wrap" style="max-width:820px">
