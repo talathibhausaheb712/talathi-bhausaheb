@@ -160,6 +160,8 @@ main{min-height:100vh} /* वेगासाठी : पान तयार ह�
 }
 @media(max-width:600px){.row{grid-template-columns:1fr}.row3{grid-template-columns:1fr 1fr;padding:6px 0 10px;border-bottom:1px dashed var(--line)}.row3>div:last-child{grid-column:1/-1}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 @page{size:A4;margin:0}@media print{.a4wrap{height:auto!important;box-shadow:none;margin:0;overflow:visible}.a4{position:static;transform:none!important}#p-income .panel{max-width:none;margin:0}.doc{font-size:14px!important;line-height:1.5!important}header,footer,.noprint,.tabs,.who,.srch,#p-income h1,#p-income h1+p{display:none!important}.panel{border:0;padding:0}.band{padding:0}body{background:#fff}.doc{border:0;padding:0}.page{display:none!important}.page.on{display:block!important}}
+/* उत्पन्न व उत्पन्न स्रोत एकाच ओळीत; वेगळे उत्पन्न टाकल्यावर वरचे लपवा */
+#incBox .row3{align-items:end}#incBox.ovrOn .incUp,#incBox.ovrOn #rule{display:none!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -489,7 +491,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="app.js?v=03dd089e" defer></script>
+<script src="app.js?v=03dd089f" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
