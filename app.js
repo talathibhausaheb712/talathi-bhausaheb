@@ -214,8 +214,11 @@ function fvBind(){const $=id=>document.getElementById(id);if(!$("fvCard"))return
   if(window.FB&&FBU&&FBU.kind==="farmer")FB.fprofSave(FBU.mob,{...FLOC,v:o?"":FLOC.v}).catch(()=>{});
   const q=$("q");if(q){q.value="";const r=$("qres");if(r)r.innerHTML=""}vdSync();vdPick()})}
 const norm=x=>String(x??"").replace(/\s+/g," ").trim();
-function groupsBy(key,val){const t=norm(val).toLowerCase();
- const rows=master.filter(r=>norm(r[key]).toLowerCase()===t||(key==="nm"&&norm(r.en).toLowerCase()===t));const g={};
+/* वेग : यादीचा निर्देशांक (फार्मर आयडी / नावानुसार) एकदाच बनवणे — प्रत्येक शोधाला ३००० ओळी पुन्हा पुन्हा तपासाव्या लागत नाहीत */
+let GIX=null;function gIndex(){if(GIX&&GIX.m===master&&GIX.n===master.length)return GIX;const ix={m:master,n:master.length,fid:new Map(),nm:new Map()},add=(M,k,r)=>{if(!k)return;let a=M.get(k);if(!a)M.set(k,a=[]);if(!a.includes(r))a.push(r)};
+ master.forEach(r=>{add(ix.fid,norm(r.fid).toLowerCase(),r);add(ix.nm,norm(r.nm).toLowerCase(),r);add(ix.nm,norm(r.en).toLowerCase(),r)});return GIX=ix}
+function groupsBy(key,val){const t=norm(val).toLowerCase(),IX=gIndex();
+ const rows=key==="fid"||key==="nm"?(IX[key].get(t)||[]):master.filter(r=>norm(r[key]).toLowerCase()===t);const g={};
  rows.forEach(r=>{const k=r.nm+"|"+r.fid;(g[k]=g[k]||{nm:r.nm,en:r.en,fid:r.fid,v:r.v,q:r.q??2,gat:[],area:[]});g[k].gat.push(r.gat);g[k].area.push(r.area)});
  return Object.values(g).map(x=>{const a=x.area.filter(z=>norm(z));const nums=a.map(z=>parseFloat(en(z)));const ok=a.length&&nums.every(n=>!isNaN(n));
   return{nm:x.nm,en:x.en,fid:x.fid,v:x.v,q:x.q,gat:x.gat.filter(Boolean).join(", "),land:ok?String(+(nums.reduce((p,q)=>p+q,0)).toFixed(4)):a.join(" + ")}})}
@@ -1002,19 +1005,21 @@ function bindForm(){if(!document.getElementById("fApp"))return;
   const rows=master.filter(r=>{
    if(num){const toks=String(r.gat||"").split(",").map(x=>en(x).toLowerCase());
     return toks.some(k=>k===t||k.startsWith(t+"/"))||(t.length>=4&&String(r.fid).includes(t))}
-   const hay=(r.nm+" "+(r.en||"")).toLowerCase();return words.every((w,i)=>hay.includes(w)||(LW[i]&&LW[i].m&&hay.includes(LW[i].m))||(LW[i]&&skMatch(LW[i].k,r)))});
+   const hay=r._hay&&r._hay[0]===r.nm?r._hay[1]:(r._hay=[r.nm,(r.nm+" "+(r.en||"")).toLowerCase()])[1];return words.every((w,i)=>hay.includes(w)||(LW[i]&&LW[i].m&&hay.includes(LW[i].m))||(LW[i]&&skMatch(LW[i].k,r)))});
   const g={};rows.forEach(r=>{const k=r.nm+"|"+r.fid;(g[k]=g[k]||[]).push(r)});
-  found=Object.values(g).map(list=>groupsBy("fid",list[0].fid).find(x=>x.nm===list[0].nm)||groupsBy("nm",list[0].nm)[0]).filter(Boolean);
+  /* वेग : एकूण संख्या सर्व गटांची, पण तपशील (गट क्र., क्षेत्र) फक्त दाखवायच्या पहिल्या ४० चा */
+  const GL=Object.values(g),total=GL.length;
+  found=GL.slice(0,40).map(list=>groupsBy("fid",list[0].fid).find(x=>x.nm===list[0].nm)||groupsBy("nm",list[0].nm)[0]).filter(Boolean);
   if(!found.length){qres.innerHTML=`<p style="margin:0">“${esc(raw)}” साठी शेतकरी सापडला नाही.</p>`;return}
   const show=found.slice(0,40),mk=num?[t]:words;
-  qres.innerHTML=`<p style="margin:0;font-size:14px;color:var(--mute)">${mr(found.length)} शेतकरी सापडले${found.length>40?" — पहिले ४० दाखवले, शोध अधिक नेमका करा":""}</p>`+
+  qres.innerHTML=`<p style="margin:0;font-size:14px;color:var(--mute)">${mr(total)} शेतकरी सापडले${total>40?" — पहिले ४० दाखवले, शोध अधिक नेमका करा":""}</p>`+
    show.map((x,i)=>`<div class="hit"><div><b>${hl(x.nm,mk)}</b>${x.q===1?'<span class="tag y">नाव तपासा</span>':x.q===0?'<span class="tag r">७/१२ मध्ये नाही</span>':""}${x.en&&x.en!==x.nm?` <small>${hl(x.en,mk)}</small>`:""}</div>
     <div class="m">${esc(x.v||"")}${x.v?" · ":""}फार्मर आयडी ${num?hl(x.fid,mk):esc(x.fid||"-")}</div>
     <div class="m">गट ${num?hl(x.gat||"-",mk):esc(x.gat||"-")} · क्षेत्र ${esc(x.land||"-")} हे.आर.</div>
     <button type="button" class="btn g sm" data-h="${i}">हा शेतकरी निवडा</button></div>`).join("");
   qres.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{fill(show[+b.dataset.h]);q.value="";qres.innerHTML="";qinfo.hidden=false;
    $("nm").scrollIntoView({behavior:"smooth",block:"center"})})}
- q.oninput=()=>{clearTimeout(tm);tm=setTimeout(search,200)};
+ q.oninput=()=>{clearTimeout(tm);tm=setTimeout(search,150)};
  $("fid").addEventListener("change",()=>{if(!norm($("nm").value))look("fid",$("fid").value)});
  document.getElementById("fApp").onsubmit=e=>{e.preventDefault();
   const g=id=>document.getElementById(id).value.trim(),er=document.getElementById("aErr");
