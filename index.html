@@ -321,8 +321,8 @@ main{min-height:100vh} /* वेगासाठी : पान तयार ह�
    <div id="chT" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:6px">
     <button type="button" class="btn g" data-fnt="712" style="justify-content:center;flex-direction:column;gap:4px;white-space:normal;line-height:1.25;text-align:center;font-size:15px;min-height:84px"><span>📄</span><span>७/१२ फेरफारची नोटीस पहा</span></button>
     <button type="button" class="btn g" data-fnt="pc" style="justify-content:center;flex-direction:column;gap:4px;white-space:normal;line-height:1.25;text-align:center;font-size:15px;min-height:84px"><span>🏠</span><span>मालमत्ता पत्रक फेरफारची नोटीस पहा</span></button>
-    <button type="button" class="btn g" data-fnt="mj" style="justify-content:center;flex-direction:column;gap:4px;white-space:normal;line-height:1.25;text-align:center;font-size:15px;min-height:84px"><span>📐</span><span>मोजणीची नोटीस पहा</span></button>
-    <button type="button" class="btn g" data-fnt="pp" style="justify-content:center;flex-direction:column;gap:4px;white-space:normal;line-height:1.25;text-align:center;font-size:15px;min-height:84px"><span>🌾</span><span>पीक पाहणी पहा</span></button>
+    <button type="button" class="btn g" data-fnt="mj" style="grid-column:1/-1;justify-content:center;flex-direction:column;gap:4px;white-space:normal;line-height:1.25;text-align:center;font-size:15px;min-height:84px"><span>📐</span><span>मोजणीची नोटीस पहा</span></button>
+    <button type="button" class="btn g" data-fnt="pp" hidden style="display:none;justify-content:center;flex-direction:column;gap:4px;white-space:normal;line-height:1.25;text-align:center;font-size:15px;min-height:84px"><span>🌾</span><span>पीक पाहणी पहा</span></button>
    </div>
    <div class="ok" id="chMsg" hidden style="margin:10px 0 0;font-size:15px"></div>
    <p style="font-size:13px;margin:10px 0 0;color:var(--mute)">बटण दाबल्यावर शासकीय “आपली चावडी” पान उघडेल (ॲपमध्ये ॲपच्या आतच, निवडलेला प्रकार आधीच निवडलेला). तेथे जिल्हा, तालुका व गाव निवडा, कॅप्चा भरून “आपली चावडी पहा” दाबा.</p></div>
@@ -487,7 +487,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="app.js?v=03dd08a2" defer></script>
+<script src="app.js?v=03dd08a3" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;

@@ -5,15 +5,18 @@ const CERTS=[
  ["तहसीलदार उत्पन्न दाखल्याचा अर्ज","दाखला तहसीलदार साहेब देतात — येथे अर्ज सादर करा",-1],
  ["नॉन क्रीमी लेयर दाखल्यासाठी अर्ज","",-1],
  ["रहिवासी दाखल्यासाठी अर्ज","",-1],
- ["७/१२ उतारा","७/१२, ८-अ व मालमत्ता पत्रक — याच वेबसाईटवर पहा",1,"#satbara","७/१२ पहा →"],
- ["नवीन फेरफाराची नोटीस","गावातील नवीन फेरफार नोंदींच्या नोटीसा — आपली चावडीवर",1,"#ferfar","नोटीस पहा →"],["पंचनामे","",1,"#panchname","माहिती भरा →"],
- ["फेरफार नक्कल","फेरफार (६-ड) नोंदीची नक्कल",0],
+ ["७/१२ उतारा व फेरफार नक्कल","७/१२, ८-अ, मालमत्ता पत्रक व डिजिटल फेरफार नक्कल — याच वेबसाईटवर पहा",1,"#satbara","७/१२ पहा →"],
+ ["नवीन फेरफाराची नोटीस","७/१२, मालमत्ता पत्रक व मोजणीच्या नोटीसा — आपली चावडीवर",1,"#ferfar","नोटीस पहा →"],
+ ["पीक पाहणी पहा","गावातील पीक पाहणीची माहिती — आपली चावडीवर",1,"#pikpahani","पीक पाहणी पहा →"],
+ ["पंचनामे","",1,"#panchname","माहिती भरा →"],
  ["हयातीचा दाखला","पेन्शन / योजनांसाठी हयात दाखला",-1]];
 const mr=n=>String(n).replace(/\d/g,d=>"०१२३४५६७८९"[d]);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 document.getElementById("certs").innerHTML=CERTS.filter(c=>c[2]!==-1).map((c,i)=>c[2]===1
  ?`<a class="cert live" href="${c[3]}"><span class="n">${mr(i+1)}</span><h3>${c[0]}</h3><p>${c[1]}</p><span class="st">${c[4]}</span></a>`
  :`<div class="cert soon"><span class="n">${mr(i+1)}</span><h3>${c[0]}</h3><p>${c[1]}</p><span class="st">लवकरच सुरू</span></div>`).join("");
+/* "पीक पाहणी पहा" कार्ड : थेट शासकीय आपली चावडी — पीक पाहणी (फेरफार नोटीस पानावरील पीक पाहणीचे बटणच वापरले जाते) */
+document.getElementById("certs").addEventListener("click",e=>{const a=e.target.closest('a[href="#pikpahani"]');if(!a)return;e.preventDefault();const b=document.querySelector('[data-fnt="pp"]');if(b)b.click();setTimeout(()=>{const m=document.getElementById("chMsg");if(m)m.hidden=true},150)});
 
 let VILLAGES=["हिरडगाव","घोडेगाव","इतर (स्वतः लिहा)"];
 function refreshV(){if(role==="farmer"&&sess.farmer&&typeof FV!=="undefined"){VILLAGES=FV.list.map(x=>x.vil).concat(FV_O);return}
