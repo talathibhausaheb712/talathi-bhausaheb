@@ -247,8 +247,7 @@ main{min-height:100vh} /* वेगासाठी : पान तयार ह�
     <button type="button" class="btn o" data-sk="8a" style="justify-content:center;flex-direction:column;gap:2px;white-space:nowrap"><span>📄</span><span>८&#8209;अ</span></button>
     <button type="button" class="btn o" data-sk="pc" style="justify-content:center;flex-direction:column;gap:2px;white-space:nowrap"><span>🏠</span><span>मालमत्ता पत्रक</span></button>
    </div>
-   <p style="font-size:14px;margin:8px 0 0;color:var(--mute)">बटण दाबल्यावर शासकीय उताऱ्याचे पान उघडेल (कॉम्प्युटरवर बाजूच्या खिडकीत, मोबाईलवर नवीन टॅबमध्ये).</p>
-   <div class="ok" id="skMsg" hidden style="margin:8px 0 0;font-size:15px"></div></div>
+   <p style="font-size:14px;margin:8px 0 0;color:var(--mute)">बटण दाबल्यावर शासकीय उताऱ्याचे पान उघडेल (कॉम्प्युटरवर बाजूच्या खिडकीत, मोबाईलवर नवीन टॅबमध्ये).</p></div>
   <h1 style="margin-top:22px">डिजिटल स्वाक्षरीत ७/१२, ८-अ व फेरफार</h1>
   <div class="card" id="dsCard"><h4>अभिलेखाचा प्रकार निवडा</h4>
    <div id="dsBtns" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px">
@@ -257,7 +256,6 @@ main{min-height:100vh} /* वेगासाठी : पान तयार ह�
     <button type="button" class="btn o" data-ds="ff" style="justify-content:center;flex-direction:column;gap:2px;white-space:nowrap"><span>🔏</span><span>फेरफार</span></button>
    </div>
    <p style="font-size:14px;margin:8px 0 0;color:var(--mute)">हे अभिलेख <b>सर्व शासकीय व कायदेशीर कामांसाठी</b> चालतात. प्रत्येक अभिलेखासाठी <b>शासनाचे ₹15 शुल्क</b> तुमच्या शासकीय खात्यातून (balance) कापले जाते. बटण दाबल्यावर शासकीय digitalsatbara.mahabhumi.gov.in पान उघडेल.</p>
-   <div class="ok" id="dsMsg" hidden style="margin:8px 0 0;font-size:15px"></div>
    <details style="margin-top:10px"><summary style="font-weight:700;cursor:pointer">कसे काढायचे? (४ पायऱ्या)</summary>
    <ol style="font-size:15px;margin:8px 0 0;padding-left:22px;line-height:1.55">
     <li>स्वतःच्या मोबाईल नंबरने <b>OTP Based Login</b> करा (पहिल्यांदा असल्यास नोंदणी करा).</li>
@@ -280,7 +278,6 @@ main{min-height:100vh} /* वेगासाठी : पान तयार ह�
 (function(){var K={"712":["७/१२","गट / सर्व्हे क्र."],"8a":["८अ","गट / सर्व्हे क्र. (किंवा खाते क्र.)"],"pc":["मालमत्ता पत्रक","सि.स.नं. (नगर भूमापन क्र.)"]};
  document.querySelectorAll("[data-sk]").forEach(function(b){b.onclick=function(){var k=K[b.dataset.sk];document.getElementById("sk").textContent=k[0];document.getElementById("sgL").textContent=k[1];document.getElementById("bhuT").textContent=k[0];
   document.querySelectorAll("[data-sk]").forEach(function(x){x.className="btn "+(x===b?"g":"o")});
-  var m=document.getElementById("skMsg");if(m){m.hidden=false;m.innerHTML="✓ <b>"+k[0]+"</b> निवडले — शासकीय उताऱ्याचे पान उघडत आहे. तेथे जिल्हा, तालुका, गाव व गट क्रमांक निवडा आणि मोबाईल नंबर व कॅप्चा भरून Submit दाबा."}
   op()}});
  /* शासकीय पान : कॉम्प्युटरवर बाजूच्या खिडकीत, मोबाईलवर नवीन टॅबमध्ये */
  /* Android ॲपमधून उघडले असल्यास (?src=twa) : शासकीय पान ॲपच्या आतच उघडणे */
@@ -299,7 +296,6 @@ main{min-height:100vh} /* वेगासाठी : पान तयार ह�
  var DN={"712":"७/१२","8a":"८-अ","ff":"फेरफार"};
  document.querySelectorAll("[data-ds]").forEach(function(b){b.onclick=function(e){
   document.querySelectorAll("[data-ds]").forEach(function(x){x.className="btn "+(x===b?"g":"o")});
-  var m=document.getElementById("dsMsg");if(m){m.hidden=false;m.innerHTML="✓ डिजिटल <b>"+DN[b.dataset.ds]+"</b> — शासकीय पान उघडत आहे. OTP ने लॉगिन करा, तेथे <b>"+DN[b.dataset.ds]+"</b> निवडा व गट नंबर निवडून डाउनलोड करा (₹15)."}
   var prev=KC;KC="ds";
   if(inApp()){op(e);KC=prev;return}
   var w=window.open("https://digitalsatbara.mahabhumi.gov.in/dslr","digitalsatbara");if(w){try{w.focus()}catch(x){}}KC=prev}})})();</script>
