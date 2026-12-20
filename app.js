@@ -359,6 +359,13 @@ function rowsHTML(list,talathi){
  <td>${isCert(a)?'<span class="pill d">✓ प्रमाणित (डिजिटल सही)</span>':a.st==="d"?'<span class="pill p">दाखला तयार — सहीशिवाय</span>':'<span class="pill p">पडताळणी प्रलंबित</span>'}${soonNote(a)}</td>
  <td>${a.st==="d"?`<button class="btn o sm" data-see="${esc(a.no)}">दाखला पहा</button>`:(talathi?`<button class="btn g sm" data-ok="${esc(a.no)}">पडताळणी करा</button>`:"")}</td></tr>`).join("")}</tbody></table></div>`;
 }
+/* नावाचा "उच्चार सांगाडा" : स्वर काढून फक्त व्यंजने — मराठी व इंग्रजी दोन्हीसाठी सारखा */
+const DSK={"क":"k","ख":"k","ग":"g","घ":"g","ङ":"n","च":"c","छ":"c","ज":"j","झ":"j","ञ":"n","ट":"t","ठ":"t","ड":"d","ढ":"d","ण":"n","त":"t","थ":"t","द":"d","ध":"d","न":"n","प":"p","फ":"p","ब":"b","भ":"b","म":"m","य":"y","र":"r","ऱ":"r","ल":"l","ळ":"l","व":"v","श":"s","ष":"s","स":"s","ह":"h","ं":"n","ऋ":"r","ृ":"r"};
+function devSk(w){let o="",pv="";for(const ch of String(w||"").replace(/ज्ञ/g,"\u0001")){if(ch==="\u0001")o+="dny";else if(ch==="ह"&&pv==="्"){}else if(DSK[ch])o+=DSK[ch];pv=ch}return o.replace(/([a-z])\1+/g,"$1")}
+function latSk(w){w=String(w||"").toLowerCase().replace(/[^a-z]/g,"");if(!w)return"";
+ w=w.replace(/gny/g,"dny").replace(/^gy/,"dny").replace(/x/g,"ks").replace(/q/g,"k").replace(/z/g,"j").replace(/w/g,"v").replace(/f/g,"p").replace(/ck/g,"k").replace(/ch/g,"c").replace(/sh/g,"s").replace(/([kgcjtdpbsr])h/g,"$1").replace(/c(?!$)/g,"c").replace(/m(?=[bp])/g,"n");
+ return w.replace(/[aeiou]/g,"").replace(/([a-z])\1+/g,"$1")}
+function lev1(a,b){if(a===b)return true;if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,e=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++e>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}return e+(a.length-i)+(b.length-j)<=1}
 /* दाखला — वर्ड फॉरमॅटनुसार (परिशिष्ट ब - फॉर्म क) */
 /* जावक क्रमांक — वर्ष १ ऑगस्ट ते ३१ जुलै; प्रत्येक नवीन वर्षात १ पासून */
 /* जावक / अर्ज क्रमांकाचे वर्ष : आर्थिक वर्ष — १ एप्रिल ते ३१ मार्च */
@@ -984,14 +991,18 @@ function bindForm(){if(!document.getElementById("fApp"))return;
   else if(key==="nm")pick.innerHTML=`<p style="font-size:14px;color:var(--mute);margin:6px 0 0">हे नाव एक्सेल यादीत सापडले नाही — माहिती हाताने भरा.</p>`};
  $("nm").addEventListener("change",()=>look("nm",$("nm").value));
  const q=$("q"),qres=$("qres"),qinfo=$("qinfo");let tm=0,found=[];
+ const SKC={},skMatch=(k,r)=>{if(!k||k.length<2)return false;let L=SKC[r.nm];if(!L)L=SKC[r.nm]=String(r.nm).split(/\s+/).map(devSk);
+  return L.some(x=>x.startsWith(k)||(k.length>=4&&x.length>=4&&lev1(x.slice(0,k.length+1),k)))};
  const hl=(txt,w)=>{let h=esc(txt);w.forEach(x=>{if(x)h=h.replace(new RegExp(esc(x).replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi"),m=>`<mark>${m}</mark>`)});return h};
  function search(){const raw=norm(q.value);if(!raw){qres.innerHTML="";qinfo.hidden=false;return}qinfo.hidden=true;
   if(!master.length){qres.innerHTML=`<p style="margin:0">${noListMsg()}</p>`;return}
   const t=en(raw).toLowerCase(),num=/\d/.test(t)&&/^[0-9\/\-अबकड]+$/.test(t),words=raw.toLowerCase().split(" ");
+  /* इंग्रजी शब्द : मराठी रूप (toMr) + उच्चाराचा सांगाडा (व्यंजने) — उदा. Garade → ग-र-ड → गराडे */
+  const LW=words.map(w=>/[a-z]/.test(w)?{m:window.toMr?String(toMr(w)).toLowerCase():"",k:latSk(w)}:null);
   const rows=master.filter(r=>{
    if(num){const toks=String(r.gat||"").split(",").map(x=>en(x).toLowerCase());
     return toks.some(k=>k===t||k.startsWith(t+"/"))||(t.length>=4&&String(r.fid).includes(t))}
-   const hay=(r.nm+" "+(r.en||"")).toLowerCase();return words.every(w=>hay.includes(w))});
+   const hay=(r.nm+" "+(r.en||"")).toLowerCase();return words.every((w,i)=>hay.includes(w)||(LW[i]&&LW[i].m&&hay.includes(LW[i].m))||(LW[i]&&skMatch(LW[i].k,r)))});
   const g={};rows.forEach(r=>{const k=r.nm+"|"+r.fid;(g[k]=g[k]||[]).push(r)});
   found=Object.values(g).map(list=>groupsBy("fid",list[0].fid).find(x=>x.nm===list[0].nm)||groupsBy("nm",list[0].nm)[0]).filter(Boolean);
   if(!found.length){qres.innerHTML=`<p style="margin:0">“${esc(raw)}” साठी शेतकरी सापडला नाही.</p>`;return}
@@ -1175,8 +1186,38 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
   const p=Math.round(r*.6);x0=Math.max(0,x0-p);y0=Math.max(0,y0-p);x1=Math.min(W-1,x1+p);y1=Math.min(H-1,y1+p);
   const o=document.createElement("canvas");o.width=x1-x0+1;o.height=y1-y0+1;const oc=o.getContext("2d");oc.fillStyle="#fff";oc.fillRect(0,0,o.width,o.height);oc.drawImage(src,x0,y0,o.width,o.height,0,0,o.width,o.height);return o};
  const procImg=(file,k)=>new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const W=Math.min(k==="ph"?360:600,im.width),H=Math.round(im.height*W/im.width),cv=document.createElement("canvas");cv.width=W;cv.height=H;const cx=cv.getContext("2d");cx.drawImage(im,0,0,W,H);URL.revokeObjectURL(u);
-  if(k==="sg"){ok(fitSign(cleanSign(cv),20*1024))}else ok(fitJpg(cv,360,50*1024))};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u});
+  if(k==="sg"){let r=null;try{r=findSign(im)}catch(e){console.warn("sign",e)}ok(fitSign(cleanSign(r||cv),20*1024))}else ok(fitJpg(cv,360,50*1024))};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u});
  window.procImg=procImg;
+ /* सही शोधणे : शेतकरी संपूर्ण पानाचा फोटो काढतो, सही त्यात छोटी असते.
+    १) फोटो छोटा करून कागदाचा प्रकाश (सावली धरून) काढला जातो व शाईचे ठिपके शोधले जातात
+    २) कडेच्या सावल्या / पानाच्या कडा सोडून, जवळजवळचे शाईचे ठिपके एकत्र करून सर्वात मोठा "शाईचा गट" = सही
+    ३) तोच भाग मूळ (पूर्ण दर्जाच्या) फोटोतून कापला जातो — त्यामुळे सही मोठी व स्पष्ट दिसते */
+ window.findSign=im=>{const IW=im.naturalWidth||im.width,IH=im.naturalHeight||im.height;if(!IW||!IH)return null;
+  const W=Math.min(800,IW),H=Math.round(IH*W/IW),c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.drawImage(im,0,0,W,H);
+  const d=x.getImageData(0,0,W,H).data,N=W*H,g=new Float32Array(N);for(let i=0;i<N;i++){const j=i*4;g[i]=Math.min(d[j],d[j+1],d[j+2])*.6+(d[j]+d[j+1]+d[j+2])/3*.4}
+  /* कागदाचा स्थानिक प्रकाश : मोठ्या चौकटीची सरासरी (integral image) */
+  const S=new Float64Array((W+1)*(H+1));for(let y=0;y<H;y++){let r=0;for(let xx=0;xx<W;xx++){r+=g[y*W+xx];S[(y+1)*(W+1)+xx+1]=S[y*(W+1)+xx+1]+r}}
+  const R=Math.max(8,Math.round(Math.max(W,H)/25)),bgAt=(xx,y)=>{const x0=Math.max(0,xx-R),x1=Math.min(W,xx+R+1),y0=Math.max(0,y-R),y1=Math.min(H,y+R+1);return(S[y1*(W+1)+x1]-S[y0*(W+1)+x1]-S[y1*(W+1)+x0]+S[y0*(W+1)+x0])/((x1-x0)*(y1-y0))};
+  const mX=Math.round(W*.035),mY=Math.round(H*.035),cs=Math.max(4,Math.round(W/110)),GW=Math.ceil(W/cs),GH=Math.ceil(H/cs),cnt=new Int32Array(GW*GH);
+  for(let y=mY;y<H-mY;y++)for(let xx=mX;xx<W-mX;xx++){const v=g[y*W+xx],b=bgAt(xx,y);if(v<b*.72&&b-v>28)cnt[((y/cs)|0)*GW+((xx/cs)|0)]++}
+  const ink=new Uint8Array(GW*GH),th=Math.max(2,Math.round(cs*cs*.04));for(let i=0;i<cnt.length;i++)ink[i]=cnt[i]>=th?1:0;
+  /* जवळचे ठिपके जोडणे (सहीतील अक्षरांमधील अंतर) */
+  const gap=2,lab=new Int32Array(GW*GH).fill(-1),comps=[];
+  for(let i=0;i<ink.length;i++){if(!ink[i]||lab[i]>=0)continue;const st=[i];lab[i]=comps.length;const C={x0:GW,x1:-1,y0:GH,y1:-1,sum:0,cells:0};
+   while(st.length){const k=st.pop(),cx=k%GW,cy=(k/GW)|0;C.sum+=cnt[k];C.cells++;if(cx<C.x0)C.x0=cx;if(cx>C.x1)C.x1=cx;if(cy<C.y0)C.y0=cy;if(cy>C.y1)C.y1=cy;
+    for(let dy=-gap;dy<=gap;dy++)for(let dx=-gap;dx<=gap;dx++){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const n=ny*GW+nx;if(ink[n]&&lab[n]<0){lab[n]=comps.length;st.push(n)}}}
+   comps.push(C)}
+  /* आडव्या रेषा (वहीच्या ओळी) / पानाच्या कडा वगळणे; सर्वात जास्त शाई असलेला गट निवडणे */
+  const ok=comps.filter(C=>{const w=C.x1-C.x0+1,h=C.y1-C.y0+1;if(C.cells<3)return false;if(w>GW*.85&&h<GH*.06)return false;if(h>GH*.85&&w<GW*.06)return false;return true}).sort((a,b)=>b.sum-a.sum);
+  if(!ok.length)return null;let B=ok[0];
+  /* सहीचे तुकडे (उदा. आडनाव वेगळे) जवळ असल्यास तेही घेणे */
+  const near=C=>C!==B&&C.sum>=B.sum*.15&&C.x0<=B.x1+8&&C.x1>=B.x0-8&&C.y0<=B.y1+5&&C.y1>=B.y0-5;let grew=true;B={...B};
+  while(grew){grew=false;for(const C of ok)if(!C._in&&near(C)){C._in=1;B.x0=Math.min(B.x0,C.x0);B.x1=Math.max(B.x1,C.x1);B.y0=Math.min(B.y0,C.y0);B.y1=Math.max(B.y1,C.y1);B.sum+=C.sum;grew=true}}
+  const f=IW/W;let x0=B.x0*cs*f,y0=B.y0*cs*f,x1=(B.x1+1)*cs*f,y1=(B.y1+1)*cs*f;const pw=(x1-x0)*.08+8*f,ph=(y1-y0)*.15+8*f;
+  x0=Math.max(0,x0-pw);y0=Math.max(0,y0-ph);x1=Math.min(IW,x1+pw);y1=Math.min(IH,y1+ph);const cw=x1-x0,chh=y1-y0;
+  if(cw*chh>IW*IH*.8)return null;/* जवळजवळ संपूर्ण पान — सही वेगळी सापडली नाही */
+  const sc=Math.min(1200/Math.max(cw,chh),Math.max(1,500/Math.max(cw,chh))),o=document.createElement("canvas");o.width=Math.max(1,Math.round(cw*sc));o.height=Math.max(1,Math.round(chh*sc));
+  const ox=o.getContext("2d");ox.imageSmoothingQuality="high";ox.drawImage(im,x0,y0,cw,chh,0,0,o.width,o.height);return o};
  window.psHTML=()=>`<div class="card" style="margin:18px 0 6px"><h4 style="margin:0 0 4px">अर्जदाराचा फोटो व सही / अंगठा</h4><p style="font-size:14px;color:var(--mute);margin:0 0 6px">पासपोर्ट फोटो व कोऱ्या कागदावर केलेली सही किंवा अंगठा — दोन्ही अर्ज व स्वयंघोषणापत्रावर आपोआप छापले जातील. सही / अंगठ्याच्या फोटोची पार्श्वभूमी आपोआप पांढरी केली जाते.</p>
   <div class="row"><div><label>पासपोर्ट आकाराचा फोटो</label><div class="pick"><label class="btn o sm"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="margin-right:4px"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg>कॅमेरा (सेल्फी)<input type="file" accept="image/*" capture="user" data-k="ph" hidden></label><span class="or2">किंवा</span><label class="btn o sm">अपलोड करा<input type="file" accept="image/*" data-k="ph" hidden></label></div><div class="note" style="margin:8px 0 0;font-size:14px;padding:8px 10px">📸 <b>पासपोर्ट आकाराचा फोटो नसल्यास :</b> साध्या (पांढऱ्या किंवा फिक्या रंगाच्या) भिंतीसमोर उभे राहा, चेहरा सरळ कॅमेऱ्याकडे ठेवा, चांगल्या उजेडात <b>“कॅमेरा (सेल्फी)”</b> दाबून सेल्फी घ्या. टोपी / गॉगल काढा; डोके व खांदे फोटोत येतील असे ठेवा.</div><div class="signbox" style="min-height:120px;margin-top:8px" data-pv="ph"><span style="color:#888">फोटो अपलोड केलेला नाही</span></div></div>
   <div><label>कोऱ्या कागदावरील सही किंवा अंगठा</label><div class="pick"><label class="btn o sm"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="margin-right:4px"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg>कॅमेरा<input type="file" accept="image/*" capture="environment" data-k="sg" hidden></label><span class="or2">किंवा</span><label class="btn o sm">अपलोड करा<input type="file" accept="image/*" data-k="sg" hidden></label></div><div class="signbox" style="min-height:120px;margin-top:8px" data-pv="sg"><span style="color:#888">सही / अंगठा अपलोड केलेला नाही</span></div></div></div></div>`;
