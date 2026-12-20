@@ -388,14 +388,14 @@ function declFoldHTML(L){L=L.filter(a=>!a.other);const soon=L.filter(isSoon).len
  return `<details id="declFold" class="card" style="margin:10px 0 6px;border:2px solid var(--p)" ${window._declFoldOpen?"open":""}><summary style="cursor:pointer;font-weight:800;font-size:18px;list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-size:26px">📄</span>शेतकऱ्यांची स्वयंघोषणापत्रे <span class="pill p" style="font-size:14px">एकूण ${mr(L.length)}</span>${soon?`<span class="pill" style="font-size:14px;background:#fecaca;color:#991b1b">लवकरच हटणार ${mr(soon)}</span>`:""}<small style="font-weight:400;color:var(--mute);margin-left:auto">${window._declFoldOpen?"▲ बंद करा":"▼ उघडा"}</small></summary>
  <div style="margin-top:10px"><p class="note" style="font-size:14px;margin:0 0 8px">अर्जदाराने ऑनलाईन भरलेल्या माहितीवरून आपोआप तयार झालेली स्वयंघोषणापत्रे. कोणत्या स्वयंघोषणापत्रावरून कोणता दाखला (जावक क्रमांक) दिला ते येथे दिसते. ही सुद्धा ${mr(KEEPM)} महिने ठेवली जातात.</p>${soonBanner(L,"स्वयंघोषणापत्रे")}
  ${L.length?`<div class="scroll"><table class="stack"><thead><tr><th>अर्ज क्र.</th><th>नाव</th><th>गाव</th><th>अर्जाचा दिनांक</th><th>दाखला</th><th></th></tr></thead><tbody>${L.slice().reverse().map(a=>`<tr><td>${esc(a.no)}</td><td>${esc(a.nm)}</td><td>${esc(a.v)}</td><td>${esc(String(a.ad||"").split(" ")[0])}</td>
- <td>${a.st==="d"?`<span class="pill d">दाखला दिला</span>${a.jk?`<br><small>जावक क्र. ${mr(a.jk)} / ${mr(a.jy)}<br>दि. ${esc(a.dt||"")}</small>`:""}`:'<span class="pill p">पडताळणी प्रलंबित</span>'}${soonNote(a)}</td>
+ <td>${a.st==="d"?`<span class="pill d">दाखला दिला</span>${a.jk?`<br><small>जावक क्र. ${mr(a.jk)} / ${mr(a.jy)}<br>दि. ${esc(a.dt||"")}</small>`:""}`:a.st==="r"?'<span class="pill" style="background:#fef3c7;color:#92400e">↩ माघारी पाठवला</span>':'<span class="pill p">पडताळणी प्रलंबित</span>'}${soonNote(a)}</td>
  <td><button type="button" class="btn o sm" data-dcl="${esc(a.no)}">स्वयंघोषणापत्र PDF</button></td></tr>`).join("")}</tbody></table></div>`:`<p style="color:var(--mute)">अजून एकही स्वयंघोषणापत्र नाही.</p>`}<div class="err" id="dclE"></div></div></details>`}
 function rowsHTML(list,talathi){
  list=list.filter(a=>!isGone(a));
  if(!list.length)return `<p style="color:var(--mute)">अजून एकही अर्ज नाही.</p>`;
  return `${soonBanner(list,"दाखले / अर्ज")}<div class="scroll"><table class="stack"><thead><tr><th>अर्ज क्र.</th><th>नाव</th><th>गाव</th><th>फार्मर आय.डी. / गट</th><th>स्थिती</th><th></th></tr></thead><tbody>${
  list.map(a=>`<tr><td>${esc(a.no)}${a.other?'<br><span class="tag y" style="margin:0">इतर काम</span>':""}</td><td>${esc(a.nm)}</td><td>${esc(a.v)}</td><td>${esc(a.fid||("गट "+a.gat))}</td>
- <td>${isCert(a)?'<span class="pill d">✓ प्रमाणित (डिजिटल सही)</span>':a.st==="d"?'<span class="pill p">दाखला तयार — सहीशिवाय</span>':'<span class="pill p">पडताळणी प्रलंबित</span>'}${soonNote(a)}</td>
+ <td>${isCert(a)?'<span class="pill d">✓ प्रमाणित (डिजिटल सही)</span>':a.st==="d"?'<span class="pill p">दाखला तयार — सहीशिवाय</span>':a.st==="r"?`<span class="pill" style="background:#fef3c7;color:#92400e">↩ माघारी पाठवला</span>${a.rr?`<br><small>कारण : ${esc(a.rr)}${a.rd?` (दि. ${esc(a.rd)})`:""}</small>`:""}`:'<span class="pill p">पडताळणी प्रलंबित</span>'}${soonNote(a)}</td>
  <td>${a.st==="d"?`<button class="btn o sm" data-see="${esc(a.no)}">दाखला पहा</button>`:(talathi?`<button class="btn g sm" data-ok="${esc(a.no)}">पडताळणी करा</button>`:"")}</td></tr>`).join("")}</tbody></table></div>`;
 }
 /* नावाचा "उच्चार सांगाडा" : स्वर काढून फक्त व्यंजने — मराठी व इंग्रजी दोन्हीसाठी सारखा */
@@ -572,6 +572,19 @@ function verifyHTML(a){
   ${incRows(a)}
   <div class="err" id="vErr"></div>
   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn g">पडताळणी पूर्ण — दाखला द्या</button><button type="button" class="btn o" id="back">रद्द</button></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn sm" id="vRet" style="background:#f59e0b;color:#fff;border:0">↩ माघारी पाठवा</button><button type="button" class="btn sm" id="vDel" style="background:#dc2626;color:#fff;border:0">🗑 अर्ज डिलीट करा</button></div>
+  <div id="vRetP" class="card" hidden style="margin:10px 0 0;border:2px solid #f59e0b;background:#fffbeb">
+   <b>↩ अर्ज शेतकऱ्याकडे माघारी पाठवा</b>
+   <p style="margin:4px 0 6px;font-size:14px;color:var(--mute)">शेतकऱ्याला त्याच्या "माझे दाखले" मध्ये हे कारण दिसेल. तो दुरुस्ती करून नवीन अर्ज करू शकतो.</p>
+   <label for="vRetW" style="margin-top:0">माघारी पाठवण्याचे कारण</label>
+   <textarea id="vRetW" rows="3" style="width:100%;box-sizing:border-box" placeholder="उदा. आधार कार्डचा फोटो स्पष्ट नाही / ७/१२ जोडलेला नाही / सही नाही">${esc(a.rr||"")}</textarea>
+   <div class="err" id="vRetE"></div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn g sm" id="vRetOk">माघारी पाठवा</button><button type="button" class="btn o sm" id="vRetNo">रद्द</button></div></div>
+  <div id="vDelP" class="card" hidden style="margin:10px 0 0;border:2px solid #dc2626;background:#fef2f2">
+   <b style="color:#991b1b">🗑 हा अर्ज कायमचा डिलीट करायचा?</b>
+   <p style="margin:4px 0 8px;font-size:14px">अर्ज क्र. ${esc(a.no)} — ${esc(a.nm)}. अर्ज व त्यासोबतची सर्व कागदपत्रे सर्व्हरवरून कायमची हटवली जातील. ही क्रिया परत घेता येत नाही.</p>
+   <div class="err" id="vDelE"></div>
+   <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn sm" id="vDelOk" style="background:#dc2626;color:#fff;border:0">होय, कायमचा डिलीट करा</button><button type="button" class="btn o sm" id="vDelNo">नाही</button></div></div>
  </form>`;
 }
 function masterHTML(){return `<details style="margin:6px 0 4px" ><summary style="cursor:pointer;font-weight:700">शेतकरी यादी — ${custom?"तुम्ही अपलोड केलेली, "+mr(master.length)+" नोंदी":"हिरडगाव व घोडेगाव, "+mr(master.length)+" शेतकरी"}</summary>
@@ -854,7 +867,7 @@ window.talHub=()=>{const b=document.getElementById("talBox");if(!b)return;
   fbBindLogin("th","staff",()=>talHub());return}
  if(window._hubView==="docs")return talDocs(b);
  smAuto(sess.talathi);const c=myTS(),me=sess.talathi;
- const A=apps,pend=A.filter(a=>a.st!=="d").length,done=A.filter(a=>a.st==="d").length;
+ const A=apps,pend=A.filter(a=>a.st!=="d"&&a.st!=="r").length,done=A.filter(a=>a.st==="d").length;
  let P=[];try{P=JSON.parse(localStorage.getItem("tb-panchname-v1")||"[]")}catch(e){}
  let PV={rows:[],files:[]};try{PV=Object.assign(PV,JSON.parse(localStorage.getItem("tb-pn-prev-v1")||"{}"))}catch(e){}
  const card=(ic,t,sub,btn,k)=>`<div class="card" style="margin:0;display:flex;flex-direction:column;gap:6px"><h3 style="margin:0;font-size:19px"><span style="font-size:24px">${ic}</span> ${t}</h3><p style="margin:0;font-size:15px;color:var(--mute);flex:1">${sub}</p><button type="button" class="btn g" data-hub="${k}" style="width:100%">${btn} →</button></div>`;
@@ -980,7 +993,7 @@ function render(){vdSync();refreshV();window._dirty=0;
    b.disabled=false;b.textContent=t});return}
  if(view&&view.k==="ver"){box.innerHTML=verifyHTML(view.a);bindWords();bindDecl(view.a);bindVer(view.a);return fbLoadDocs(view.a)}
  const mine=(role==="farmer"?apps.filter(a=>a.by===me):apps).filter(a=>!isGone(a));
- const pend=mine.filter(a=>a.st!=="d").length;
+ const pend=mine.filter(a=>a.st!=="d"&&a.st!=="r").length;
  const LIST=role==="farmer"?(mine.length?`<details class="card" style="margin:20px 0 6px;border:2px solid var(--p)"><summary style="cursor:pointer;font-weight:800;font-size:18px;list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-size:26px">📁</span>माझे अर्ज <span class="pill p" style="font-size:14px">एकूण ${mr(mine.length)}</span>${pend?`<span class="pill" style="font-size:14px;background:#fde68a;color:#7c2d12">प्रलंबित ${mr(pend)}</span>`:""}</summary><div style="margin-top:10px;overflow-x:auto">${rowsHTML(mine.slice().reverse(),false)}</div></details>`:""):
   `<details id="appFold" class="card" style="margin:16px 0 6px;border:2px solid var(--p)" ${window._appFoldOpen?"open":""}><summary style="cursor:pointer;font-weight:800;font-size:18px;list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-size:26px">📁</span>शेतकऱ्यांकडून आलेले अर्ज <span class="pill p" style="font-size:14px">एकूण ${mr(mine.length)}</span>${pend?`<span class="pill" style="font-size:14px;background:#fde68a;color:#7c2d12">पडताळणी प्रलंबित ${mr(pend)}</span>`:""}<small style="font-weight:400;color:var(--mute);margin-left:auto">${window._appFoldOpen?"▲ बंद करा":"▼ उघडा"}</small></summary><div style="margin-top:10px">${rowsHTML(mine.slice().reverse(),true)}</div></details>${declFoldHTML(mine)}`;
  box.innerHTML=`<div class="who"><span>${role==="farmer"?"📱 मोबाईल : "+esc(me):"लॉग इन : तलाठी — "+esc(me)}</span><span style="display:flex;gap:8px;flex-wrap:wrap">${role==="farmer"?`<button class="btn g sm" id="mine">${fOK(me)?"":"🔒 "}माझे दाखले</button>`:""}<button class="btn o sm" id="out">लॉग आउट</button></span></div>
@@ -1106,6 +1119,19 @@ function bindForm(){if(!document.getElementById("fApp"))return;
 }
 function bindVer(a){
  document.getElementById("back").onclick=()=>{view=null;render()};
+ {const $=id=>document.getElementById(id),rp=$("vRetP"),dp=$("vDelP");
+  $("vRet").onclick=()=>{dp.hidden=true;rp.hidden=false;$("vRetW").focus();rp.scrollIntoView({block:"center"})};
+  $("vRetNo").onclick=()=>{rp.hidden=true};
+  $("vRetOk").onclick=()=>{const w=$("vRetW").value.trim();if(!w){$("vRetE").textContent="माघारी पाठवण्याचे कारण लिहा.";return}
+   const d=new Date(),p=x=>String(x).padStart(2,"0");Object.assign(a,{st:"r",rr:w,rd:mr(`${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}`)});save();view=null;render();
+   setTimeout(()=>{const m=document.getElementById("msg");if(m)m.innerHTML=`<div class="ok">↩ अर्ज क्र. ${esc(a.no)} (${esc(a.nm)}) शेतकऱ्याकडे माघारी पाठवला.</div>`},0)};
+  $("vDel").onclick=()=>{rp.hidden=true;dp.hidden=false;dp.scrollIntoView({block:"center"})};
+  $("vDelNo").onclick=()=>{dp.hidden=true};
+  $("vDelOk").onclick=async()=>{const b=$("vDelOk");b.disabled=true;b.textContent="डिलीट होत आहे…";
+   try{if(a._id&&fbOn()&&FB.delApp){PURGED.add(a._id);await FB.delApp(a._id,Date.now()-1000)}}
+   catch(e){PURGED.delete(a._id);b.disabled=false;b.textContent="होय, कायमचा डिलीट करा";$("vDelE").textContent="अर्ज सर्व्हरवरून डिलीट झाला नाही: "+fbErr(e&&e.code||"net");return}
+   const i=apps.indexOf(a);if(i>=0)apps.splice(i,1);if(a._id)delete SYNC[a._id];if(!a._id)save();view=null;render();
+   setTimeout(()=>{const m=document.getElementById("msg");if(m)m.innerHTML=`<div class="ok">🗑 अर्ज क्र. ${esc(a.no)} (${esc(a.nm)}) डिलीट केला.</div>`},0)};}
  bindDpdf(a);
  document.getElementById("fVer").onsubmit=e=>{e.preventDefault();
   const inc=readInc(),fam=document.getElementById("fam").value.trim(),land=document.getElementById("land").value.trim();
@@ -1845,20 +1871,21 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
  window.bzCount=()=>B.length+V.length}
 /* ===== माझे दाखले — शेतकऱ्यांना मिळालेले अंतिम दाखले ===== */
 {const myOth=me=>{try{return JSON.parse(localStorage.getItem("tb-myapps-v1")||"[]").filter(r=>r.by===me)}catch(e){return[]}};
- const sec=(ic,t,inner,n)=>`<details class="card" style="margin:0 0 12px;border:2px solid ${n?"var(--g)":"var(--line)"}" ${n?"open":""}><summary style="cursor:pointer;font-weight:800;font-size:18px;list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-size:24px">${ic}</span>${t}<span class="pill ${n?"p":""}" style="font-size:14px;margin-left:auto">${n?mr(n)+" दाखले":"अजून नाही"}</span></summary><div style="margin-top:10px">${inner}</div></details>`;
+ const sec=(ic,t,inner,n,op)=>`<details class="card" style="margin:0 0 12px;border:2px solid ${n?"var(--g)":op?"#f59e0b":"var(--line)"}" ${n||op?"open":""}><summary style="cursor:pointer;font-weight:800;font-size:18px;list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-size:24px">${ic}</span>${t}<span class="pill ${n?"p":""}" style="font-size:14px;margin-left:auto">${n?mr(n)+" दाखले":op?"↩ माघारी":"अजून नाही"}</span></summary><div style="margin-top:10px">${inner}</div></details>`;
  const none=t=>`<p style="color:var(--mute);margin:0">${t}</p>`;
  window.mcRender=()=>{const b=document.getElementById("mcBox");if(!b)return;
   if(!sess.farmer){b.innerHTML=`<div class="card"><p style="margin:0 0 8px;color:var(--mute)">आपले दाखले पाहण्यासाठी अर्ज करताना दिलेल्या मोबाईल नंबरने लॉग इन करा.</p>
     ${fbLoginHTML("farmer","mc")}</div>`;
    fbBindLogin("mc","farmer",()=>{const g=id=>{const x=document.getElementById(id);return x&&!x.closest("[hidden]")?en(x.value):""};fOkSet(g("mcRM")||g("mcM"));mcRender()});return}
   if(!fOK(sess.farmer)){b.innerHTML=fGateHTML("mg",sess.farmer);fGateBind("mg",sess.farmer,()=>mcRender());return}
-  const me=sess.farmer,A=apps.filter(a=>a.by===me),D=A.filter(a=>a.st==="d"),P=A.filter(a=>a.st!=="d"),O=myOth(me);
+  const me=sess.farmer,A=apps.filter(a=>a.by===me),D=A.filter(a=>a.st==="d"),R=A.filter(a=>a.st==="r"),P=A.filter(a=>a.st!=="d"&&a.st!=="r"),O=myOth(me);
   const tah=O.filter(r=>r.k==="tahsil"),ncl=O.filter(r=>r.k==="ncl"),rah=O.filter(r=>r.k==="rahiwasi");
   const incHTML=(D.length?`<div class="scroll"><table class="stack"><thead><tr><th>अर्ज क्र.</th><th>नाव</th><th>गाव</th><th>कालावधी</th><th>स्थिती</th><th></th></tr></thead><tbody>${D.slice().reverse().map(a=>`<tr><td>${esc(mr(a.no))}</td><td>${esc(a.nm)}</td><td>${esc(a.v)}</td><td>${a.mode===3?"३ वर्षे":"१ वर्ष"}</td><td>${isCert(a)?`<span style="color:var(--g);font-weight:700">✅ डिजिटल सहीने प्रमाणित</span>`:"✅ मंजूर"}</td><td><button type="button" class="btn g sm" data-mcs="${esc(a.no)}">दाखला पहा / PDF</button></td></tr>`).join("")}</tbody></table></div>`:none("अजून एकही उत्पन्नाचा दाखला मिळालेला नाही."))
+   +(R.length?`<div class="card" style="margin:10px 0 0;border:2px solid #f59e0b;background:#fffbeb;padding:10px 12px"><b style="color:#92400e">↩ तलाठी भाऊसाहेबांनी माघारी पाठवलेले अर्ज</b>${R.slice().reverse().map(a=>`<p style="margin:6px 0 0;font-size:15px">अर्ज क्र. ${esc(mr(a.no))} — ${esc(a.nm)}${a.rd?` (दि. ${esc(a.rd)})`:""}<br><b>कारण :</b> ${esc(a.rr||"—")}</p>`).join("")}<p style="margin:8px 0 0;font-size:14px;color:var(--mute)">दिलेल्या कारणानुसार दुरुस्ती करून नवीन अर्ज करा.</p></div>`:"")
    +(P.length?`<p class="note" style="font-size:14px;margin:10px 0 0">⏳ प्रक्रियेत असलेले अर्ज : ${P.map(a=>`क्र. ${esc(mr(a.no))}`).join(", ")} — तलाठी भाऊसाहेबांनी पडताळणी करून दाखला दिल्यावर तो येथे दिसेल.</p>`:"");
   const pend=(L,t)=>L.length?`<p class="note" style="font-size:14px;margin:10px 0 0">⏳ ${t} — ${L.map(r=>esc(r.d&&r.d.dt||"")).filter(Boolean).join(", ")||mr(L.length)+" अर्ज"}. दाखला मिळाल्यावर तो येथे दिसेल.</p>`:"";
   b.innerHTML=`<div class="who"><span>लॉग इन : शेतकरी — ${esc(me)}</span><button class="btn o sm" id="mcOut">लॉग आउट</button></div>
-   ${sec("💰","तलाठी उत्पन्नाचा दाखला",incHTML,D.length)}
+   ${sec("💰","तलाठी उत्पन्नाचा दाखला",incHTML,D.length,R.length)}
    ${sec("🏛️","तहसीलदार उत्पन्नाचा दाखला",none("तहसील कार्यालयाकडून मिळालेला अंतिम दाखला येथे दिसेल.")+pend(tah,"सादर केलेले अर्ज"),0)}
    ${sec("📜","नॉन क्रीमी लेयर दाखला",none("मंजूर झालेला नॉन क्रीमी लेयर दाखला येथे दिसेल.")+pend(ncl,"तयार केलेले अर्ज"),0)}
    ${sec("🏠","रहिवासी दाखला",none("मंजूर झालेला रहिवासी दाखला येथे दिसेल.")+pend(rah,"तयार केलेले अर्ज"),0)}
