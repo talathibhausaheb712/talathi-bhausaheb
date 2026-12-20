@@ -132,6 +132,11 @@ main{min-height:100vh} /* वेगासाठी : पान तयार ह�
 @media(max-width:700px){
  body{font-size:16px;padding-bottom:calc(62px + env(safe-area-inset-bottom))}
  .top{padding:8px 14px}.logo{font-size:20px}
+ /* घंटी आल्यावरही नाव, घंटी व "मागे जा" एकाच ओळीत */
+ .top{flex-wrap:nowrap;gap:8px}.logo{min-width:0;white-space:nowrap}#backBtn{padding:4px 10px!important;font-size:13.5px!important;flex:none}
+ #pushBtn{margin:0 auto 0 0!important}
+ /* "लॉग इन : …" ओळीच्या वर-खालची मोकळी जागा कमी */
+ #p-income .panel>.tabs{margin-bottom:10px}#box>.who{margin:0 0 6px;min-height:0}#box>.who .btn.sm{min-height:34px;padding:0 12px}
  nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:var(--grad);padding:2.5px 4px calc(2.5px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(20,10,50,.25)}
  nav a{flex-direction:column;gap:2px;padding:6px 2px;font-size:12.5px;min-height:44px;justify-content:center;text-align:center;border-radius:8px}
  nav a.on{background:rgba(255,255,255,.2);box-shadow:none}
@@ -484,7 +489,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="app.js?v=03dd089d" defer></script>
+<script src="app.js?v=03dd089e" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;

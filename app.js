@@ -895,7 +895,7 @@ function bindTS(first){if(window.mrIME)mrIME(...["tsS","tsV"].map(id=>document.g
   vnAuto(nv.ji,nv.ta,[nv.saja,...nv.vils]).then(ch=>{if(ch.length){const m=document.getElementById("msg");if(m)m.innerHTML=`<div class="ok">✓ गावांची नावे यादीत आपोआप दुरुस्त झाली : ${ch.map(c=>esc(c.from)+" → <b>"+esc(c.to)+"</b>").join(", ")}. आता या तालुक्यातील सर्वांना हीच नावे दिसतील.</div>`}}).catch(()=>{})};
  const cc=$("tsCancel");if(cc)cc.onclick=()=>{tsDraft=null;view=null;render()};
  const dd=$("tsDel");if(dd)dd.onclick=()=>{if(!confirm("आपला सजा व सर्व गावे हटवायची? पुन्हा लॉग इनमध्ये नव्याने निवडावे लागतील."))return;delete TS[sess.talathi];saveTS();tsDraft=null;view=null;if(window.fbRewatch)fbRewatch();render()}}
-function tsCardHTML(){const c=myTS();return `<div class="card" style="margin:6px 0 4px;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between"><div><b>माझा सजा : ${esc(c.saja)}</b> <span style="color:var(--mute)">(ता. ${esc(c.ta)}, जि. ${esc(c.ji)})</span><br><span style="font-size:15px">गावे : ${c.vils.map(esc).join(", ")}</span></div><button type="button" class="btn o sm" id="tsEdit">सजा / गावे बदला</button></div>`}
+function tsCardHTML(){const c=myTS();return `<div class="card" style="margin:6px 0 4px;padding:8px 12px"><div><b>माझा सजा : ${esc(c.saja)}</b> <span style="color:var(--mute);font-size:15px">(ता. ${esc(c.ta)}, जि. ${esc(c.ji)})</span></div><div style="display:flex;gap:10px;align-items:center;margin-top:6px"><button type="button" class="btn o sm" id="tsEdit" style="flex:none">सजा / गावे बदला</button><span style="font-size:15px;line-height:1.3">गावे : ${c.vils.map(esc).join(", ")}</span></div></div>`}
 function sajaHTML(){return `<details style="margin:6px 0 4px"><summary style="cursor:pointer;font-weight:700">तलाठी सजा माहिती (दाखल्यावर छापली जाते) — सजा ${esc(saja.saja)}, ता. ${esc(saja.ta)}</summary>
  <form id="fSaja" class="row" style="margin-top:6px"><div><label for="sj">सजा</label><input id="sj" value="${esc(saja.saja)}"></div>
  <div><label for="sm">मौजे (ठिकाण)</label><input id="sm" value="${esc(saja.mouje)}"></div>
@@ -909,6 +909,18 @@ function render(){vdSync();refreshV();window._dirty=0;
   {const c=myTS();if(c&&tbVilFixReady(c.ji,c.ta,()=>render())){const F=x=>tbVilFix(c.ji,c.ta,x),s2=F(c.saja),v2=[...new Set(c.vils.map(F))];
    if(s2!==c.saja||v2.join("|")!==c.vils.join("|")){TS[sess.talathi]={...c,saja:s2,vils:v2};saveTS();if(tsDraft&&view&&view.k==="tsEdit")tsDraft=null;if(window.fbRewatch)fbRewatch()}}}
   applyTS();if(view&&view.k==="tsEdit"){if(!tsDraft){const c=myTS();tsDraft={saja:c.saja,ta:c.ta,ji:c.ji,vils:c.vils.slice()}}box.innerHTML=tsHTML(false);return bindTS(false)}}
+ if(role==="farmer"&&view&&view.k==="done"){const v=view;
+  box.innerHTML=`<div class="card" style="text-align:center;padding:22px 16px;border:2px solid var(--g)">
+   <div style="font-size:46px;line-height:1">✅</div>
+   <h2 style="margin:8px 0 4px;color:var(--g)">अर्ज सादर झाला</h2>
+   <p style="margin:0 0 14px;font-size:16px;color:var(--mute)">अर्ज क्रमांक <b>${esc(mr(v.no))}</b>${v.a4?` · आधार XXXX-XXXX-${esc(v.a4)}`:""}</p>
+   <p style="font-size:24px;font-weight:800;line-height:1.5;margin:0 0 18px">खाली दिलेले <span style="color:var(--p)">“माझे दाखले”</span> फोल्डर थोड्या वेळाने चेक करा. तलाठी भाऊसाहेब यांनी दाखल्यावर सही केली की तुम्हाला या फोल्डरमध्ये दाखला मिळेल.</p>
+   ${v.dOk?"":`<p class="err" style="font-size:16px">काही कागदपत्रे सर्व्हरवर पोहोचली नाहीत — ती तलाठी कार्यालयात प्रत्यक्ष द्या.</p>`}
+   <button type="button" class="btn g" id="doneOk" style="width:100%;min-height:54px;font-size:22px">ठीक आहे</button>
+   <button type="button" id="doneMine" style="margin:18px auto 0;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:2px dashed var(--p);border-radius:16px;padding:14px 28px;cursor:pointer;color:var(--p);font:800 19px Mukta,sans-serif"><span style="font-size:58px;line-height:1">📁</span>🔒 माझे दाखले</button>
+  </div>`;
+  document.getElementById("doneOk").onclick=()=>{view=null;render();scrollTo(0,0)};
+  document.getElementById("doneMine").onclick=()=>{view={k:"mine"};render();scrollTo(0,0)};return}
  if(role==="farmer"&&!view&&window._fWant&&fOK(me)){view={k:"mine"};window._fWant=""}
  if(role==="farmer"&&view&&(view.k==="see"||view.k==="mine")&&!fOK(me)){box.innerHTML=`<div class="who"><span>📱 मोबाईल : ${esc(me)}</span><button class="btn o sm" id="gback">← मागे</button></div>`+(view.k==="see"&&view.fy?fyNote(view.a):"")+fGateHTML("fg",me);
   document.getElementById("gback").onclick=()=>{window._fWant="";window._fWantNo="";view=null;render()};window._fWantNo=view.k==="see"&&view.fy?view.a.no:"";fGateBind("fg",me,()=>render());return}
@@ -939,7 +951,7 @@ function render(){vdSync();refreshV();window._dirty=0;
   ${role==="farmer"&&fmode!=="job"?fvHTML():""}
   <div class="srch" ${(role==="talathi"&&["formula","data","sign","pn"].includes(tmode))||(role==="farmer"&&fmode==="job")?"hidden":""}><label for="q" style="margin-top:0">${role==="farmer"?`<span class="step" style="width:26px;height:26px;font-size:13px;display:inline-grid;margin-right:6px">२</span>`:""}शेतकरी शोधा${role==="talathi"&&sess.talathi&&myTS()?` <small style="font-weight:400;color:var(--mute)">(फक्त आपल्या सजातील गावे — ${esc(myTS().vils.join(", "))})</small>`:""}</label>
    <input id="q" type="search" autocomplete="off" placeholder="नाव, फार्मर आयडी किंवा गट क्रमांक टाका">
-   <div id="qinfo" style="font-size:14px;color:var(--mute);margin-top:6px">उदा. “दरेकर”, “Shantilal”, “4619” (फार्मर आयडीचा भाग) किंवा “235” (गट क्र.)</div>
+   <div id="qinfo" style="font-size:14px;color:var(--mute);margin-top:6px;${role==="talathi"?"display:none":""}">उदा. “दरेकर”, “Shantilal”, “4619” (फार्मर आयडीचा भाग) किंवा “235” (गट क्र.)</div>
    <div class="res" id="qres"></div></div>
   ${role==="talathi"?tsCardHTML():""}
   <div id="msg"></div>
@@ -1052,6 +1064,7 @@ function bindForm(){if(!document.getElementById("fApp"))return;
    if(L.length){B.textContent="कागदपत्रे पाठवत आहे…";dOk=await FB.addDocs(r.id,rec.mob,r.no,L.map(x=>({i:x.i,m:x.m||0,img:x.jpg||"",pdf:x.pdf?b64ab(x.pdf):""})))}
    if(f4){try{await FB.setPinKey(rec.mob,f4)}catch(x){}}
    if(oth){view={k:"see",a:apps.find(y=>y._id===r.id)||{...rec,_id:r.id,no:r.no,an:r.an}};render();return}
+   if(role==="farmer"){window._dirty=0;view={k:"done",no:r.no,a4:rec.aadhaar4||"",dOk};render();scrollTo(0,0);return}
    render();document.getElementById("msg").innerHTML=`<div class="ok">अर्ज क्रमांक <b>${esc(r.no)}</b> नोंदवला. तलाठी भाऊसाहेबांच्या पडताळणीनंतर दाखला येथेच मिळेल.${rec.aadhaar4?`<br>आधार क्रमांक : XXXX-XXXX-${esc(rec.aadhaar4)}`:""}${dOk?"":"<br><b>काही कागदपत्रे सर्व्हरवर पोहोचली नाहीत — ती तलाठी कार्यालयात प्रत्यक्ष द्या.</b>"}</div>`}
   catch(x){console.error(x);B.disabled=false;B.textContent=bt;er.textContent="अर्ज सर्व्हरवर पोहोचला नाही — "+fbErr(x&&x.code||"net")}})()};
 }
