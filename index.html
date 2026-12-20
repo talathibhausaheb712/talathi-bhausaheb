@@ -240,7 +240,12 @@ main{min-height:100vh} /* वेगासाठी : पान तयार ह�
 
 <!-- ७/१२ उतारा -->
 <section class="page" id="p-satbara"><div class="band"><div class="wrap" style="max-width:760px">
-  <h1>मोफत ७/१२, ८-अ व मालमत्ता पत्रक पहा</h1>
+  <h1 class="mofat" aria-label="मोफत"><span class="mofatS"><span>मोफत</span></span></h1>
+  <style>.mofat{margin:6px 0 10px;display:flex}
+   .mofatS{position:relative;display:grid;place-items:center;width:150px;height:150px;transform:rotate(-8deg)}
+   .mofatS::before{content:"";position:absolute;inset:0;background:#ffd166;clip-path:polygon(50.0% 0.0%,58.2% 8.8%,69.1% 3.8%,73.3% 15.1%,85.4% 14.6%,84.9% 26.7%,96.2% 30.9%,91.2% 41.8%,100.0% 50.0%,91.2% 58.2%,96.2% 69.1%,84.9% 73.3%,85.4% 85.4%,73.3% 84.9%,69.1% 96.2%,58.2% 91.2%,50.0% 100.0%,41.8% 91.2%,30.9% 96.2%,26.7% 84.9%,14.6% 85.4%,15.1% 73.3%,3.8% 69.1%,8.8% 58.2%,0.0% 50.0%,8.8% 41.8%,3.8% 30.9%,15.1% 26.7%,14.6% 14.6%,26.7% 15.1%,30.9% 3.8%,41.8% 8.8%);filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
+   .mofatS::after{content:"";position:absolute;inset:16px;border:3px dashed #c62828;border-radius:50%}
+   .mofatS>span{position:relative;font:800 36px "Tiro Devanagari Marathi",Mukta,sans-serif;color:#c62828;letter-spacing:.5px}</style>
   <div class="card"><h4>अभिलेखाचा प्रकार निवडा</h4>
    <div id="skBtns" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px">
     <button type="button" class="btn g" data-sk="712" style="justify-content:center;flex-direction:column;gap:2px;white-space:nowrap"><span>📄</span><span>७/१२</span></button>
@@ -248,7 +253,7 @@ main{min-height:100vh} /* वेगासाठी : पान तयार ह�
     <button type="button" class="btn o" data-sk="pc" style="justify-content:center;flex-direction:column;gap:2px;white-space:nowrap"><span>🏠</span><span>मालमत्ता पत्रक</span></button>
    </div>
    <p style="font-size:14px;margin:8px 0 0;color:var(--mute)">बटण दाबल्यावर शासकीय उताऱ्याचे पान उघडेल (कॉम्प्युटरवर बाजूच्या खिडकीत, मोबाईलवर नवीन टॅबमध्ये).</p></div>
-  <h1 style="margin-top:22px">डिजिटल स्वाक्षरीत ७/१२, ८-अ व फेरफार</h1>
+  <h1 style="margin-top:22px">डिजिटल स्वाक्षरीचे उतारे</h1>
   <div class="card" id="dsCard"><h4>अभिलेखाचा प्रकार निवडा</h4>
    <div id="dsBtns" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px">
     <button type="button" class="btn g" data-ds="712" style="justify-content:center;flex-direction:column;gap:2px;white-space:nowrap"><span>🔏</span><span>७/१२</span></button>
@@ -263,7 +268,21 @@ main{min-height:100vh} /* वेगासाठी : पान तयार ह�
     <li>वर निवडलेला अभिलेख (७/१२, ८-अ किंवा फेरफार) शासकीय पानावर निवडा, मग जिल्हा, तालुका, गाव व गट नंबर निवडा.</li>
     <li>“Yes, download” दाबल्यावर ₹15 कापून डिजिटल स्वाक्षरीत PDF मिळते.</li>
    </ol></details>
-   <p style="font-size:13px;margin:8px 0 0;color:var(--mute)">लॉगिन, OTP आणि पैसे भरणे हे सर्व थेट शासकीय वेबसाईटवरच होते. तलाठी भाऊसाहेब तुमचा OTP, खाते किंवा पैसे पाहत नाही आणि स्वतः कोणतेही शुल्क घेत नाही.</p></div>
+   <p hidden style="font-size:13px;margin:8px 0 0;color:var(--mute)">लॉगिन, OTP आणि पैसे भरणे हे सर्व थेट शासकीय वेबसाईटवरच होते. तलाठी भाऊसाहेब तुमचा OTP, खाते किंवा पैसे पाहत नाही आणि स्वतः कोणतेही शुल्क घेत नाही.</p></div>
+  <h1 style="margin-top:22px">जुने ७/१२ व फेरफार</h1>
+  <div class="card" id="erCard"><h4>अभिलेखाचा प्रकार निवडा</h4>
+   <div id="erBtns" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:6px">
+    <button type="button" class="btn g" data-er="712" style="justify-content:center;flex-direction:column;gap:2px;white-space:nowrap"><span>🗂️</span><span>जुना ७/१२</span></button>
+    <button type="button" class="btn o" data-er="ff" style="justify-content:center;flex-direction:column;gap:2px;white-space:nowrap"><span>🗂️</span><span>जुना फेरफार</span></button>
+   </div>
+   <p style="font-size:14px;margin:8px 0 0;color:var(--mute)">तहसील कार्यालयातील स्कॅन केलेले जुने अभिलेख (सन १९३० पासून). यादीतील <b>“View (Free)”</b> दाबल्यास <b>मोफत</b> पाहता येतात; डिजिटल सहीचा PDF हवा असल्यास प्रत्येक पानासाठी <b>शासनाचे ₹30</b>. डिजिटल ७/१२ च्याच लॉगिनने (OTP) उघडते.</p>
+   <details style="margin-top:10px"><summary style="font-weight:700;cursor:pointer">कसे पाहायचे? (४ पायऱ्या)</summary>
+   <ol style="font-size:15px;margin:8px 0 0;padding-left:22px;line-height:1.55">
+    <li>स्वतःच्या मोबाईल नंबरने <b>OTP Based Login</b> करा (डिजिटल ७/१२ चे खाते चालते).</li>
+    <li>कार्यालय <b>“TAHSIL OFFICE / तहसिलदार कार्यालय”</b>, मग जिल्हा, तालुका व गाव निवडा. दस्तऐवज (७/१२ किंवा फेरफार) आपोआप निवडला जातो.</li>
+    <li>गट / सर्वे नंबर टाकून <b>Search</b> दाबा — वर्षानुसार अभिलेखांची यादी येते.</li>
+    <li><b>“View (Free)”</b> दाबा — PDF फोनमध्ये जतन होऊन लगेच उघडतो. एका ७/१२ चे ७ व १२ भाग वेगवेगळ्या पानांत असू शकतात. <b>“Download (Paid)”</b> दाबल्यास ₹30 कापले जातात.</li>
+   </ol></details></div>
   <div class="card"><h4>गट क्रमांक माहीत नसेल तर इथे सर्च करा</h4>
    <p style="font-size:15px;margin:4px 0 8px;color:var(--mute)">नाव, फार्मर आयडी किंवा गट क्रमांक टाका.</p>
    <input id="sq" type="search" autocomplete="off" placeholder="उदा. भास्कर आबासाहेब भुजबळ">
@@ -298,7 +317,13 @@ main{min-height:100vh} /* वेगासाठी : पान तयार ह�
   document.querySelectorAll("[data-ds]").forEach(function(x){x.className="btn "+(x===b?"g":"o")});
   var prev=KC;KC="ds";
   if(inApp()){op(e);KC=prev;return}
-  var w=window.open("https://digitalsatbara.mahabhumi.gov.in/dslr","digitalsatbara");if(w){try{w.focus()}catch(x){}}KC=prev}})})();</script>
+  var w=window.open("https://digitalsatbara.mahabhumi.gov.in/dslr","digitalsatbara");if(w){try{w.focus()}catch(x){}}KC=prev}});
+ /* जुने ७/१२ व फेरफार : शासकीय eRecords पान (डिजिटल ७/१२ लॉगिन); ॲपमध्ये ॲपच्या आत, दस्तऐवज आधीच निवडलेला */
+ var ER="https://digitalsatbara.mahabhumi.gov.in/DSLR/eRecords/eRecords?class=navbar-brand";
+ document.querySelectorAll("[data-er]").forEach(function(b){b.onclick=function(e){
+  document.querySelectorAll("[data-er]").forEach(function(x){x.className="btn "+(x===b?"g":"o")});
+  if(inApp()){if(e)e.preventDefault();location.href="intent://open?k=er&t="+b.dataset.er+"#Intent;scheme=tbbhulekh;package=com.talathibhausaheb.app;S.browser_fallback_url="+encodeURIComponent(ER)+";end";return}
+  var w=window.open(ER,"digitalsatbara");if(w){try{w.focus()}catch(x){}}}})})();</script>
 
 <!-- नमुना अर्ज: नॉन क्रीमी लेयर व रहिवासी (JS ने भरले जातात) -->
 <section class="page" id="p-ncl"></section>
