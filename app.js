@@ -244,6 +244,7 @@ function years(){const d=new Date(),y=d.getMonth()>=3?d.getFullYear():d.getFullY
 const OTP_ON=false;
 const TEST_MOB=""; // लॉगिन बॉक्स रिकामा — प्रत्येकजण आपला नंबर टाकतो
 function loginHTML(){
+ if(role==="farmer")return fqHTML();
  const t=role==="farmer"?"शेतकरी":"तलाठी";
  return `<h3>${t} लॉग इन</h3>`+fbLoginHTML(role==="farmer"?"farmer":"staff","lg");
 }
@@ -332,7 +333,7 @@ function fySame(a,w){const f1=fyId(a.fid),f2=fyId(w.fid);if(f1&&f2)return f1===f
 function fyCert(me,w){if(!me||!w||(!fyId(w.fid)&&!fyNm(w.nm)))return null;const cur=fyOf(new Date());
  return apps.filter(a=>(a.by===me||a.mob===me)&&a.st==="d"&&!a.other&&fySame(a,w)).map(a=>({a,b:recBase(a)})).filter(x=>x.b&&fyOf(x.b)===cur).sort((x,y)=>y.b-x.b).map(x=>x.a)[0]||null}
 function fyNote(a){const y=fyOf(new Date());return `<div class="ok noprint" style="margin:0 0 10px"><b>✓ शेतकरी ${esc(a.nm||"")} यांना चालू आर्थिक वर्षात (${fyLbl(y)}) उत्पन्नाचा दाखला${a.inc&&a.inc[2]&&a.inc[2].y?` (सन ${esc(String(a.inc[2].y).replace("/","-"))} चे उत्पन्न)`:""} आधीच मिळाला आहे.</b><br>अर्ज क्र. ${esc(a.no||"")}${a.dt?`, दाखला दिनांक ${esc(a.dt)}`:""}. एका आर्थिक वर्षात एकच दाखला मिळतो — त्यामुळे नवीन अर्ज करता येणार नाही. या शेतकऱ्याचा पुढचा अर्ज <b>१ एप्रिल ${mr(y+1)}</b> पासून करता येईल.</div>`}
-function fyBlockHTML(a){return `<div class="card" style="margin:10px 0 4px;border:2px solid var(--p);text-align:center;padding:14px 12px">${fyNote(a)}<button type="button" class="btn g" id="fySee" style="min-height:46px">📄 मिळालेला दाखला पहा</button><p style="font-size:14px;color:var(--mute);margin:8px 0 0">याच मोबाईलवरून दुसऱ्या शेतकऱ्याचा अर्ज करायचा असल्यास वर दुसरे नाव निवडा.</p></div>`}
+function fyBlockHTML(a){return `<div class="card" style="margin:10px 0 4px;border:2px solid var(--p);text-align:center;padding:14px 12px">${fyNote(a)}<button type="button" class="btn g" id="fySee" style="min-height:46px">🔒 माझे दाखले — पासवर्ड टाकून मिळालेला दाखला पहा</button><p style="font-size:14px;color:var(--mute);margin:8px 0 0">याच मोबाईलवरून दुसऱ्या शेतकऱ्याचा अर्ज करायचा असल्यास वर दुसरे नाव निवडा.</p></div>`}
 const isGone=a=>{const l=recLeft(a);return l!==null&&l<=0},isSoon=a=>{const l=recLeft(a);return l!==null&&l>0&&l<=31};
 const dmyM=d=>{const p=x=>String(x).padStart(2,"0");return mr(`${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}`)};
 const expExp=()=>{const e=new Date();e.setHours(0,0,0,0);e.setMonth(e.getMonth()+KEEPM);return e.getTime()};
@@ -898,19 +899,23 @@ function render(){vdSync();refreshV();window._dirty=0;
   {const c=myTS();if(c&&tbVilFixReady(c.ji,c.ta,()=>render())){const F=x=>tbVilFix(c.ji,c.ta,x),s2=F(c.saja),v2=[...new Set(c.vils.map(F))];
    if(s2!==c.saja||v2.join("|")!==c.vils.join("|")){TS[sess.talathi]={...c,saja:s2,vils:v2};saveTS();if(tsDraft&&view&&view.k==="tsEdit")tsDraft=null;if(window.fbRewatch)fbRewatch()}}}
   applyTS();if(view&&view.k==="tsEdit"){if(!tsDraft){const c=myTS();tsDraft={saja:c.saja,ta:c.ta,ji:c.ji,vils:c.vils.slice()}}box.innerHTML=tsHTML(false);return bindTS(false)}}
- if(view&&view.k==="see"){const m=view.mode||view.a.mode||1;box.innerHTML=certHTML(view.a,m);if(view.fy&&role==="farmer")box.insertAdjacentHTML("afterbegin",fyNote(view.a));scaleA4();fitA4(box.querySelector(".a4")).then(scaleA4);document.getElementById("back").onclick=()=>{view=null;render()};
+ if(role==="farmer"&&!view&&window._fWant&&fOK(me)){view={k:"mine"};window._fWant=""}
+ if(role==="farmer"&&view&&(view.k==="see"||view.k==="mine")&&!fOK(me)){box.innerHTML=`<div class="who"><span>📱 मोबाईल : ${esc(me)}</span><button class="btn o sm" id="gback">← मागे</button></div>`+(view.k==="see"&&view.fy?fyNote(view.a):"")+fGateHTML("fg",me);
+  document.getElementById("gback").onclick=()=>{window._fWant="";window._fWantNo="";view=null;render()};window._fWantNo=view.k==="see"&&view.fy?view.a.no:"";fGateBind("fg",me,()=>render());return}
+ if(view&&view.k==="see"){const m=view.mode||view.a.mode||1;box.innerHTML=certHTML(view.a,m);if(view.fy&&role==="farmer")box.insertAdjacentHTML("afterbegin",fyNote(view.a));scaleA4();fitA4(box.querySelector(".a4")).then(scaleA4);document.getElementById("back").onclick=()=>{window._fWant="";window._fWantNo="";view=null;render()};
   box.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{view.mode=+b.dataset.m;render()});
   box.querySelectorAll("[data-ds]").forEach(b=>b.onclick=()=>{const a=view.a;
    if(b.dataset.ds==="1"){const img=okImg(a.sign)?a.sign:SG.img;if(!okImg(img)){document.getElementById("dsErr").textContent="आधी “सही-शिक्का अपलोड” टॅबमध्ये सही-शिक्का अपलोड करा.";return}a.sign=img;a.useSign=true;a.cert=1;a.certAt=stamp()}
    else{a.useSign=false;a.cert=0;a.certAt=""}save();render();
    box.insertAdjacentHTML("afterbegin",b.dataset.ds==="1"?`<div class="ok noprint"><b>✓ दाखला प्रमाणित झाला</b> (अर्ज क्र. ${esc(a.no)}). शेतकऱ्याला तो त्याच्या लॉग इनमध्ये मिळेल — PDF / वर्ड डाऊनलोड ऐच्छिक आहे.</div>`:`<div class="note noprint">डिजिटल सही काढली — दाखला आता सहीशिवाय आहे (प्रमाणित नाही).</div>`)});bindDl(view.a,m);return}
+ if(view&&view.k==="mine"&&window._fWantNo){const a=apps.find(x=>x.no===window._fWantNo);if(a){window._fWantNo="";view={k:"see",a,fy:1};return render()}}
  if(view&&view.k==="mine"){const my=apps.filter(a=>a.by===me);let oth=[];try{oth=JSON.parse(localStorage.getItem("tb-myapps-v1")||"[]").filter(r=>r.by===me)}catch(e){}
-  box.innerHTML=`<div class="who"><span>लॉग इन : शेतकरी — ${esc(me)}</span><button class="btn o sm" id="mback">← मागे</button></div>
+  box.innerHTML=`<div class="who"><span>🔓 माझे दाखले — मोबाईल ${esc(me)}</span><button class="btn o sm" id="mback">← मागे</button></div>
    <h3 style="margin-top:10px">माझे दाखले</h3>
    <h4 style="margin:14px 0 6px">तलाठी उत्पन्नाचे दाखले</h4>${rowsHTML(my.slice().reverse(),false)}
    <h4 style="margin:22px 0 6px">तयार केलेले अर्ज</h4>${oth.length?`<div class="scroll"><table class="stack"><thead><tr><th>अर्ज</th><th>नाव</th><th>दिनांक</th><th></th></tr></thead><tbody>${oth.map((r,i)=>[r,i]).reverse().map(([r,i])=>`<tr><td>${esc(r.title)}</td><td>${esc(r.d.nm)}</td><td>${esc(r.d.dt)}</td><td><button class="btn o sm" data-mp="${i}">PDF डाऊनलोड करा</button></td></tr>`).join("")}</tbody></table></div>`:`<p style="color:var(--mute)">अजून एकही अर्ज तयार केलेला नाही.</p>`}
    <div class="err" id="mErr"></div>`;
-  document.getElementById("mback").onclick=()=>{view=null;render()};
+  document.getElementById("mback").onclick=()=>{window._fWant="";window._fWantNo="";view=null;render()};
   box.querySelectorAll("[data-see]").forEach(b=>b.onclick=()=>{view={k:"see",a:apps.find(a=>a.no===b.dataset.see)};render()});
   box.querySelectorAll("[data-mp]").forEach(b=>b.onclick=async()=>{const r=oth[+b.dataset.mp],t=b.textContent;b.disabled=true;b.textContent="तयार होत आहे…";
    try{const blob=r.k==="tahsil"?await tPdfD(r.d):await gPdf(r.k,r.d);await saveFile(blob,`${r.title.replace(/\s+/g,"_")}_${r.d.nm.replace(/\s+/g,"_")}.pdf`)}catch(e){document.getElementById("mErr").textContent="PDF तयार झाली नाही. इंटरनेट चालू आहे का ते तपासा."}
@@ -920,7 +925,7 @@ function render(){vdSync();refreshV();window._dirty=0;
  const pend=mine.filter(a=>a.st!=="d").length;
  const LIST=role==="farmer"?(mine.length?`<details class="card" style="margin:20px 0 6px;border:2px solid var(--p)"><summary style="cursor:pointer;font-weight:800;font-size:18px;list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-size:26px">📁</span>माझे अर्ज <span class="pill p" style="font-size:14px">एकूण ${mr(mine.length)}</span>${pend?`<span class="pill" style="font-size:14px;background:#fde68a;color:#7c2d12">प्रलंबित ${mr(pend)}</span>`:""}</summary><div style="margin-top:10px;overflow-x:auto">${rowsHTML(mine.slice().reverse(),false)}</div></details>`:""):
   `<details id="appFold" class="card" style="margin:16px 0 6px;border:2px solid var(--p)" ${window._appFoldOpen?"open":""}><summary style="cursor:pointer;font-weight:800;font-size:18px;list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-size:26px">📁</span>शेतकऱ्यांकडून आलेले अर्ज <span class="pill p" style="font-size:14px">एकूण ${mr(mine.length)}</span>${pend?`<span class="pill" style="font-size:14px;background:#fde68a;color:#7c2d12">पडताळणी प्रलंबित ${mr(pend)}</span>`:""}<small style="font-weight:400;color:var(--mute);margin-left:auto">${window._appFoldOpen?"▲ बंद करा":"▼ उघडा"}</small></summary><div style="margin-top:10px">${rowsHTML(mine.slice().reverse(),true)}</div></details>${declFoldHTML(mine)}`;
- box.innerHTML=`<div class="who"><span>लॉग इन : ${role==="farmer"?"शेतकरी":"तलाठी"} — ${esc(me)}</span><span style="display:flex;gap:8px;flex-wrap:wrap">${role==="farmer"?`<button class="btn g sm" id="mine">माझे दाखले</button>`:""}<button class="btn o sm" id="out">लॉग आउट</button></span></div>
+ box.innerHTML=`<div class="who"><span>${role==="farmer"?"📱 मोबाईल : "+esc(me):"लॉग इन : तलाठी — "+esc(me)}</span><span style="display:flex;gap:8px;flex-wrap:wrap">${role==="farmer"?`<button class="btn g sm" id="mine">${fOK(me)?"":"🔒 "}माझे दाखले</button>`:""}<button class="btn o sm" id="out">लॉग आउट</button></span></div>
   ${role==="farmer"&&fmode!=="job"?fvHTML():""}
   <div class="srch" ${(role==="talathi"&&["formula","data","sign","pn"].includes(tmode))||(role==="farmer"&&fmode==="job")?"hidden":""}><label for="q" style="margin-top:0">${role==="farmer"?`<span class="step" style="width:26px;height:26px;font-size:13px;display:inline-grid;margin-right:6px">२</span>`:""}शेतकरी शोधा${role==="talathi"&&sess.talathi&&myTS()?` <small style="font-weight:400;color:var(--mute)">(फक्त आपल्या सजातील गावे — ${esc(myTS().vils.join(", "))})</small>`:""}</label>
    <input id="q" type="search" autocomplete="off" placeholder="नाव, फार्मर आयडी किंवा गट क्रमांक टाका">
@@ -931,7 +936,7 @@ function render(){vdSync();refreshV();window._dirty=0;
   ${role==="talathi"?`<div class="tabs many" role="tablist" style="margin:14px 0 6px">${[["reg","उत्पन्नाचा दाखला"],["other","इतर कामासाठी उत्पन्नाचा दाखला"],["formula","उत्पन्नाचे सूत्र"],["data","📁 तलाठी फोल्डर"],["sign","सही-शिक्का अपलोड"]].map(([k,t])=>`<button type="button" class="tab ${tmode===k?"on":""}" data-tm="${k}">${t}</button>`).join("")}</div>`:""}
   ${role==="talathi"&&tmode==="formula"?formulaHTML():role==="talathi"&&tmode==="data"?dataHTML():role==="talathi"&&tmode==="sign"?signHTML():(role==="farmer"?`${fmode==="job"?`<button type="button" class="btn o sm" data-fm="new" style="margin-top:12px">← मागे (शेतकरी उत्पन्नाचा अर्ज)</button>`:`<div style="display:flex;justify-content:flex-end;margin-top:12px"><button type="button" class="btn" data-fm="job" style="background:var(--grad);color:#fff;width:50%;min-height:44px;font-size:15px;line-height:1.25;padding:6px 10px">नोकरदारांसाठीचा उत्पन्नाचा दाखला →</button></div>`}`:"")+(role==="farmer"&&fmode==="job"?jobHTML():`${role==="talathi"?LIST:""}<h3 style="margin-top:${role==="talathi"?"30px":"10px"}">${role==="farmer"?"नवीन अर्ज":isOther()?"इतर कामासाठी उत्पन्नाचा दाखला":"शेतकऱ्यातर्फे अर्ज नोंदवा"}</h3>${formHTML()}`)}
   ${role==="talathi"&&!["formula","data","sign","pn"].includes(tmode)?"":LIST}`;
- document.getElementById("out").onclick=()=>{sess[role]=null;otp=null;otpMob="";render()};
+ document.getElementById("out").onclick=()=>{if(role==="farmer")fOkSet("");sess[role]=null;otp=null;otpMob="";render()};
  {const af=document.getElementById("appFold");if(af)af.addEventListener("toggle",()=>{window._appFoldOpen=af.open;if(af.open&&BADGE>0)badgeClear();const sm=af.querySelector("summary small");if(sm)sm.textContent=af.open?"▲ बंद करा":"▼ उघडा"})}
  {const df=document.getElementById("declFold");if(df)df.addEventListener("toggle",()=>{window._declFoldOpen=df.open;const sm=df.querySelector("summary small");if(sm)sm.textContent=df.open?"▲ बंद करा":"▼ उघडा"})}
  box.querySelectorAll("[data-dcl]").forEach(b=>b.onclick=async()=>{const a=apps.find(x=>x.no===b.dataset.dcl);if(!a)return;const t=b.textContent;b.disabled=true;b.textContent="तयार होत आहे…";
@@ -949,7 +954,7 @@ function render(){vdSync();refreshV();window._dirty=0;
  box.querySelectorAll("[data-ok]").forEach(b=>b.onclick=()=>{view={k:"ver",a:apps.find(a=>a.no===b.dataset.ok)};render()});
 }
 const okMob=m=>/^[6-9]\d{9}$/.test(en(m));
-function bindLogin(){fbBindLogin("lg",role==="farmer"?"farmer":"staff")}
+function bindLogin(){if(role==="farmer")return fqBind();fbBindLogin("lg","staff")}
 function bindForm(){if(!document.getElementById("fApp"))return;
  const v=document.getElementById("v"),vo=document.getElementById("vOther");
  v.onchange=()=>{vo.hidden=v.value!==VILLAGES[VILLAGES.length-1]};
@@ -1750,7 +1755,8 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
  window.mcRender=()=>{const b=document.getElementById("mcBox");if(!b)return;
   if(!sess.farmer){b.innerHTML=`<div class="card"><p style="margin:0 0 8px;color:var(--mute)">आपले दाखले पाहण्यासाठी अर्ज करताना दिलेल्या मोबाईल नंबरने लॉग इन करा.</p>
     ${fbLoginHTML("farmer","mc")}</div>`;
-   fbBindLogin("mc","farmer",()=>mcRender());return}
+   fbBindLogin("mc","farmer",()=>{const g=id=>{const x=document.getElementById(id);return x&&!x.closest("[hidden]")?en(x.value):""};fOkSet(g("mcRM")||g("mcM"));mcRender()});return}
+  if(!fOK(sess.farmer)){b.innerHTML=fGateHTML("mg",sess.farmer);fGateBind("mg",sess.farmer,()=>mcRender());return}
   const me=sess.farmer,A=apps.filter(a=>a.by===me),D=A.filter(a=>a.st==="d"),P=A.filter(a=>a.st!=="d"),O=myOth(me);
   const tah=O.filter(r=>r.k==="tahsil"),ncl=O.filter(r=>r.k==="ncl"),rah=O.filter(r=>r.k==="rahiwasi");
   const incHTML=(D.length?`<div class="scroll"><table class="stack"><thead><tr><th>अर्ज क्र.</th><th>नाव</th><th>गाव</th><th>कालावधी</th><th>स्थिती</th><th></th></tr></thead><tbody>${D.slice().reverse().map(a=>`<tr><td>${esc(mr(a.no))}</td><td>${esc(a.nm)}</td><td>${esc(a.v)}</td><td>${a.mode===3?"३ वर्षे":"१ वर्ष"}</td><td>${isCert(a)?`<span style="color:var(--g);font-weight:700">✅ डिजिटल सहीने प्रमाणित</span>`:"✅ मंजूर"}</td><td><button type="button" class="btn g sm" data-mcs="${esc(a.no)}">दाखला पहा / PDF</button></td></tr>`).join("")}</tbody></table></div>`:none("अजून एकही उत्पन्नाचा दाखला मिळालेला नाही."))
@@ -1762,7 +1768,7 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
    ${sec("📜","नॉन क्रीमी लेयर दाखला",none("मंजूर झालेला नॉन क्रीमी लेयर दाखला येथे दिसेल.")+pend(ncl,"तयार केलेले अर्ज"),0)}
    ${sec("🏠","रहिवासी दाखला",none("मंजूर झालेला रहिवासी दाखला येथे दिसेल.")+pend(rah,"तयार केलेले अर्ज"),0)}
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px"><a class="btn g" href="#income" style="text-decoration:none">+ नवीन उत्पन्न दाखल्यासाठी अर्ज</a><a class="btn o" href="#home" style="text-decoration:none">सर्व दाखले व सेवा</a></div>`;
-  document.getElementById("mcOut").onclick=()=>{sess.farmer=null;mcRender()};
+  document.getElementById("mcOut").onclick=()=>{fOkSet("");sess.farmer=null;mcRender()};
   b.querySelectorAll("[data-mcs]").forEach(x=>x.onclick=()=>{const a=apps.find(y=>y.no===x.dataset.mcs);if(!a)return;role="farmer";view={k:"see",a};location.hash="income"})}}
 /* ===== 👤 मी तलाठी — राज्यातील तलाठी संघटना (संघटन रचना) ===== */
 {/* ===== मी तलाठी — संघटना (Firebase सर्व्हरवर) ===== */
@@ -2602,6 +2608,74 @@ function fbErr(c){return({pin:"PIN चुकीचा आहे. पुन्ह
  "auth/too-many-requests":"अनेक वेळा चुकीचा प्रयत्न झाला. १५–२० मिनिटांनी पुन्हा प्रयत्न करा.","auth/network-request-failed":"इंटरनेट जोडणी नाही. इंटरनेट तपासा.",
  "auth/operation-not-allowed":"Firebase मध्ये Email/Password लॉगिन चालू केलेले नाही (Authentication → Sign-in method).","auth/unauthorized-domain":"ही वेबसाईट Firebase च्या Authorized domains मध्ये जोडलेली नाही.",
  "permission-denied":"सर्व्हरने परवानगी नाकारली (Firestore Rules तपासा).",unavailable:"सर्व्हरशी जोडणी झाली नाही. इंटरनेट तपासा.",net:"सर्व्हरशी जोडणी झाली नाही. पुन्हा प्रयत्न करा."})[c]||"काहीतरी चुकले ("+c+"). पुन्हा प्रयत्न करा."}
+/* ===== शेतकरी : अर्जासाठी लॉग इन नाही — फक्त मोबाईल नंबर; "माझे दाखले" साठी मात्र ४ अंकी पासवर्ड =====
+   मागे सर्व्हरला शेतकऱ्याचे खाते लागतेच (अर्ज त्या मोबाईलच्या नावावर जातो). म्हणून मोबाईल नंबर टाकताच
+   या फोनसाठी गुप्त (आपोआप) पासवर्डने खाते तयार / उघडले जाते — शेतकऱ्याला तो पासवर्ड माहीत असण्याची गरज नाही.
+   दाखला पाहण्यासाठी त्याचा स्वतःचा पासवर्ड लागतो — पहिल्यांदा आधारच्या पहिल्या ४ अंकांनी तो तयार करायचा. */
+const FQK="tb-qpin-v1",FOKK="tb-fok-v1";
+function fqPins(){try{return JSON.parse(localStorage.getItem(FQK)||"{}")}catch(e){return{}}}
+function fqPinSet(m,p){try{const o=fqPins();o[m]=p;localStorage.setItem(FQK,JSON.stringify(o))}catch(e){}}
+function fOK(m){if(!m)return false;try{return sessionStorage.getItem(FOKK)===m}catch(e){return window._fok===m}}
+function fOkSet(m){window._fok=m||"";try{if(m)sessionStorage.setItem(FOKK,m);else sessionStorage.removeItem(FOKK)}catch(e){}}
+function fqHTML(){const L=window.tbFloc?tbFloc():{ji:"",ta:""};
+ return `<h3 style="margin-bottom:4px">उत्पन्नाच्या दाखल्यासाठी अर्ज</h3>
+ <p class="note" style="font-size:15px;margin:0 0 10px">लॉग इनची गरज नाही — फक्त आपला मोबाईल नंबर, जिल्हा व तालुका निवडा आणि अर्ज भरा. तयार झालेला दाखला <b>“🔒 माझे दाखले”</b> मध्ये ४ अंकी पासवर्डने पाहता येईल.</p>
+ <form id="fqF" novalidate>
+  <label for="fqM" style="margin-top:0">अर्जदाराचा मोबाईल नंबर</label><input id="fqM" type="tel" inputmode="numeric" maxlength="20" placeholder="१० अंकी मोबाईल नंबर" value="${esc(TEST_MOB)}" autocomplete="tel">
+  <div class="row"><div><label for="fqD">जिल्हा</label><select id="fqD">${window.tbDistOpts?tbDistOpts(L.ji):""}</select></div><div><label for="fqT">तालुका</label><select id="fqT" ${L.ji?"":"disabled"}>${window.tbTalOpts?tbTalOpts(L.ji,L.ta):""}</select></div></div>
+  <div class="err" id="fqE"></div>
+  <button class="btn g" style="width:100%" id="fqB">पुढे — अर्ज भरा</button>
+  <p style="margin:12px 0 0;font-size:15px"><a href="#mycerts">आधी अर्ज केला आहे? 🔒 माझे दाखले पहा</a></p>
+ </form><div id="fqOld" hidden></div>`}
+function fqBind(){const $=id=>document.getElementById(id),f=$("fqF");if(!f)return;
+ $("fqD").onchange=()=>{$("fqT").innerHTML=window.tbTalOpts?tbTalOpts($("fqD").value,""):"";$("fqT").disabled=!$("fqD").value};
+ f.onsubmit=async e=>{e.preventDefault();const E=$("fqE"),B=$("fqB"),m=en($("fqM").value);E.textContent="";
+  if(!okMob(m))return E.textContent="कृपया योग्य १० अंकी मोबाईल नंबर टाका.";
+  if(!$("fqD").value)return E.textContent="आपला जिल्हा निवडा.";if(!$("fqT").value)return E.textContent="आपला तालुका निवडा.";
+  if(!window.FB){E.textContent=window.FB_FAIL?"सर्व्हरशी जोडणी झाली नाही. इंटरनेट चालू करून पान पुन्हा उघडा.":"थोडे थांबा — सर्व्हरशी जोडणी होत आहे… पुन्हा दाबा.";return}
+  if(window.tbSetFloc){const L=tbFloc();if(L.ji!==$("fqD").value||L.ta!==$("fqT").value)tbSetFloc({ji:$("fqD").value,ta:$("fqT").value})}
+  let saved={};try{saved=JSON.parse(localStorage.getItem("tb-pins-v1")||"{}")}catch(x){}
+  const pin=fqPins()[m]||saved[m]||String(1000+(crypto.getRandomValues(new Uint16Array(1))[0]%9000));
+  const t=B.textContent;B.disabled=true;B.textContent="थांबा…";
+  try{const r=await FB.farmerLogin(m,pin,true);B.disabled=false;B.textContent=t;
+   if(r.ok){fqPinSet(m,pin);try{FB.fprofSave(m,tbFloc()).catch(()=>{})}catch(x){}return}
+   if(r.err!=="pin")return E.textContent=fbErr(r.err);
+   /* हा नंबर आधी दुसऱ्या फोनवर नोंदलेला आहे — त्याचा पासवर्ड लागतो (एकदाच, या फोनसाठी) */
+   const o=$("fqOld");f.hidden=true;o.hidden=false;
+   o.innerHTML=`<div class="note" style="font-size:15px;margin:0 0 10px">हा मोबाईल नंबर <b>आधीच नोंदलेला</b> आहे (दुसऱ्या फोनवर / आधीच्या अर्जात). या फोनवर पहिल्यांदा अर्ज करताना त्या नंबरचा ४ अंकी पासवर्ड एकदा टाका. पासवर्ड नसेल / आठवत नसेल तर “PIN विसरलात?” वापरा, किंवा <a href="#" id="fqBack">दुसरा मोबाईल नंबर वापरा</a>.</div>`+fbLoginHTML("farmer","lg");
+   $("lgM").value=m;$("lgM").readOnly=true;{const lb=document.querySelector('label[for="lgP"]');if(lb)lb.textContent="या नंबरचा ४ अंकी पासवर्ड टाका";const lb2=$("lgB");if(lb2)lb2.textContent="पुढे — अर्ज भरा"}const dd=$("lgD");if(dd&&dd.closest(".row"))dd.closest(".row").hidden=true;
+   $("fqBack").onclick=ev=>{ev.preventDefault();o.hidden=true;o.innerHTML="";f.hidden=false};
+   fbBindLogin("lg","farmer",()=>{const p=en($("lgRP")&&!$("lgR").hidden?$("lgRP").value:$("lgP").value);if(/^\d{4}$/.test(p))fqPinSet(m,p);fOkSet(m)});$("lgP").focus()}
+  catch(x){B.disabled=false;B.textContent=t;E.textContent=fbErr(x&&x.code||"net")}}}
+/* "माझे दाखले" चे कुलूप : मोबाईलचा ४ अंकी पासवर्ड — पहिल्यांदा आधारच्या पहिल्या ४ अंकांनी तयार करायचा */
+function fGateHTML(p,m){const A='inputmode="numeric" maxlength="4" pattern="[0-9]*"';
+ return `<div class="card" style="border:2px solid var(--p)"><h3 style="margin:0 0 4px">🔒 माझे दाखले</h3>
+ <p style="font-size:15px;color:var(--mute);margin:0 0 8px">अर्ज करण्यासाठी पासवर्ड लागत नाही, पण <b>दाखला पाहण्यासाठी / डाऊनलोड करण्यासाठी</b> मोबाईल <b>${esc(m)}</b> चा ४ अंकी पासवर्ड टाका.</p>
+ <form id="${p}F" novalidate><label for="${p}P" style="margin-top:0">४ अंकी पासवर्ड</label>
+  <div style="display:flex;gap:8px"><input id="${p}P" type="password" ${A} autocomplete="current-password" placeholder="४ अंकी पासवर्ड" style="flex:1"><button type="button" class="btn o sm" id="${p}Sh">👁</button></div>
+  <div class="err" id="${p}E"></div><button class="btn g" style="width:100%" id="${p}B">दाखले उघडा</button></form>
+ <details id="${p}N" style="margin-top:14px" ${fqPins()[m]&&!(()=>{try{return JSON.parse(localStorage.getItem("tb-pins-v1")||"{}")[m]}catch(e){return 0}})()?"open":""}><summary style="cursor:pointer;font-weight:700;color:var(--p)">पहिल्यांदाच दाखला पाहत आहात? / पासवर्ड विसरलात? — येथे पासवर्ड तयार करा</summary>
+ <form id="${p}R" novalidate style="margin-top:8px"><p style="font-size:14px;color:var(--mute);margin:0 0 6px">अर्जासोबत दिलेल्या आधार कार्डचे <b>पहिले ४ अंक</b> टाका आणि स्वतःचा नवीन ४ अंकी पासवर्ड ठेवा. अर्जात आधारचा फोटो नसेल तर तलाठी कार्यालयातून पासवर्ड रीसेट करून घ्या.</p>
+  <label for="${p}RA">आधार क्रमांकाचे पहिले ४ अंक</label><input id="${p}RA" ${A} autocomplete="off">
+  <div class="row"><div><label for="${p}RP">नवीन ४ अंकी पासवर्ड</label><input id="${p}RP" type="password" ${A} autocomplete="new-password"></div><div><label for="${p}RP2">तोच पासवर्ड पुन्हा</label><input id="${p}RP2" type="password" ${A} autocomplete="new-password"></div></div>
+  <div class="err" id="${p}RE"></div><button class="btn g" style="width:100%" id="${p}RB">पासवर्ड तयार करा व दाखले उघडा</button></form></details></div>`}
+function fGateBind(p,m,done){const $=id=>document.getElementById(p+id);if(!$("F"))return;
+ $("Sh").onclick=()=>{const P=$("P");P.type=P.type==="password"?"text":"password"};
+ const busy=(B,on,t)=>{B.disabled=on;if(t)B.textContent=t};
+ const ok=pin=>{fqPinSet(m,pin);fOkSet(m);window._dirty=0;/* पासवर्डनंतर सर्व्हर-लॉग इन बदलल्याने पान रिकामे झाले तरी "माझे दाखले" (व आधीचा दाखला) आपोआप उघडा */window._fWant="mine";setTimeout(()=>{window._fWant="";window._fWantNo=""},10000);done&&done()};
+ $("F").onsubmit=async e=>{e.preventDefault();const E=$("E"),B=$("B"),pin=en($("P").value);E.textContent="";
+  if(!/^\d{4}$/.test(pin))return E.textContent="पासवर्ड ४ अंकी असावा.";if(!window.FB)return E.textContent="थोडे थांबा — सर्व्हरशी जोडणी होत आहे… पुन्हा दाबा.";
+  const t=B.textContent;busy(B,true,"तपासत आहे…");
+  try{const r=await FB.farmerLogin(m,pin,false);busy(B,false,t);if(r.ok)return ok(pin);
+   E.textContent=r.err==="pin"?"पासवर्ड चुकीचा आहे. पहिल्यांदाच पाहत असाल किंवा पासवर्ड विसरला असाल तर खालील भाग उघडून पासवर्ड तयार करा.":fbErr(r.err||r.need||"net");if(r.err==="pin")$("N").open=true}
+  catch(x){busy(B,false,t);E.textContent=fbErr(x&&x.code||"net")}};
+ $("R").onsubmit=async e=>{e.preventDefault();const E=$("RE"),B=$("RB"),a4=en($("RA").value),pin=en($("RP").value);E.textContent="";
+  if(!/^[2-9]\d{3}$/.test(a4))return E.textContent="आधार क्रमांकाचे पहिले ४ अंक टाका (आधार क्रमांक २ ते ९ ने सुरू होतो).";
+  if(!/^\d{4}$/.test(pin))return E.textContent="नवीन पासवर्ड ४ अंकी असावा.";if(en($("RP2").value)!==pin)return E.textContent="दोन्ही पासवर्ड सारखे नाहीत.";
+  if(!window.FB)return E.textContent="थोडे थांबा — सर्व्हरशी जोडणी होत आहे… पुन्हा दाबा.";
+  const t=B.textContent;busy(B,true,"थांबा…");
+  try{const r=await FB.farmerReset(m,a4,pin);busy(B,false,t);if(r.err)return E.textContent=fbErr(r.err);ok(pin)}
+  catch(x){busy(B,false,t);E.textContent=fbErr(x&&x.code||"net")}}}
 /* लॉगिन फॉर्म — शेतकरी (मोबाईल + ४ अंकी PIN) / कर्मचारी (मोबाईल + पासवर्ड) */
 function fbLoginHTML(kind,p){const F=kind==="farmer",pinA=F?'inputmode="numeric" maxlength="4" pattern="[0-9]*"':'minlength="6"';
  return `<form id="${p}F" novalidate>
