@@ -487,7 +487,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="app.js?v=03dd08a1" defer></script>
+<script src="app.js?v=03dd08a2" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -720,7 +720,7 @@ try{
 /* सर्व पानांच्या मागे मुख्य पानासारखा निळा-जांभळा-गुलाबी ग्रेडियंट */
 html{background:#6d2a95}
 body{background:transparent!important}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(170deg,#006EB6 0%,#8B2990 55%,#BD395C 100%)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(170deg,#006EB6 0%,#8B2990 55%,#BD395C 100%);transform:translateZ(0);will-change:transform}
 
 /* ग्रेडियंटवर थेट येणारी शीर्षके व ओळी पांढऱ्या */
 .page .wrap>h1,.page .wrap>h2,.page .wrap>p:not(.note),.page>div>h1,.page>div>h2,.page .scroll>p:not(.note),#sk,#sv,#bhuT{color:#fff!important}

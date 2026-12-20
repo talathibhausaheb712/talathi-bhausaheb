@@ -182,24 +182,28 @@ window.tbCombo=(sel,ph)=>{if(!sel||sel.dataset.combo||sel.disabled&&!sel.options
    L.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("on",i===ix));const b=L.querySelectorAll("button")[ix];if(b)b.scrollIntoView({block:"nearest"})}
   else if(e.key==="Enter"){e.preventDefault();pick(hits[ix])}else if(e.key==="Escape"){L.hidden=true;inp.value=curT()}});
  inp.addEventListener("blur",()=>setTimeout(()=>{L.hidden=true;if(inp.value.trim()!==curT()){const q=inp.value.trim();const ex=all.find(o=>o.t===q||o.v===q);if(ex)pick(ex);else inp.value=curT()}},150))};
-/* ⌨️ मोबाईल कीबोर्ड (Gboard) उघडल्यावर : शोध-बॉक्स आपोआप वर सरकतो म्हणजे खालची गावांची यादी कीबोर्डखाली लपत नाही;
-   कीबोर्ड बंद केला (Back) की पान आपोआप पूर्वीच्या जागी खाली येते. खालची पट्टी कीबोर्ड उघडा असताना लपते. */
-(()=>{const vv=window.visualViewport,H=()=>vv?vv.height:innerHeight;let base=H(),open=false,savedY=null,t=0,blurT=0;
+/* ⌨️ मोबाईल कीबोर्ड (Gboard) उघडल्यावर : सर्व शोध-बॉक्स (गाव, शेतकरी, ७/१२ नाव शोध, पंचनामे, बाजार, संघटना…) लगेच वर सरकतात
+   म्हणजे खाली येणारी नावांची यादी कीबोर्डखाली लपत नाही; Back दाबून कीबोर्ड बंद केला की पान लगेच पूर्वीच्या जागी.
+   वेग : वाट न पाहता बॉक्सवर दाबताच एका झटक्यात (smooth नाही) सरकते; कीबोर्ड उघडल्यानंतर फक्त यादीची उंची जुळवली जाते. */
+(()=>{const vv=window.visualViewport,H=()=>vv?vv.height:innerHeight;let base=H(),open=false,savedY=null,blurT=0,raf=0;
  const css=document.createElement("style");css.textContent=`body.kbOpen #nav{display:none!important}body.kbOpen{padding-bottom:100vh!important}`;document.head.appendChild(css);
  const typ=el=>el&&(el.tagName==="TEXTAREA"||(el.tagName==="INPUT"&&!/^(checkbox|radio|file|button|submit|range|color|hidden)$/.test(el.type)));
- const topBar=()=>{const h=document.querySelector("header,.top");const r=h&&getComputedStyle(h).position==="fixed"||h&&getComputedStyle(h).position==="sticky"?h.getBoundingClientRect().bottom:0;return Math.max(0,r)+8};
- const place=()=>{const el=document.activeElement;if(!typ(el))return;const r=el.getBoundingClientRect(),vh=H(),combo=el.closest(".tbc");
-  if(combo){/* शोध-बॉक्स : वरच्या पट्टीखाली आणा — यादीसाठी जास्तीत जास्त जागा */const want=topBar(),d=r.top-want;if(Math.abs(d)>4)scrollBy({top:d,behavior:"smooth"});
-   const L=combo.querySelector(".tbcL");if(L){const kbH=open?0:Math.round(vh*0.42);L.style.maxHeight=Math.max(150,Math.min(320,vh-kbH-want-r.height-16))+"px"}}
-  else{/* इतर बॉक्स : दिसणाऱ्या भागाच्या मध्यभागी */const want=Math.max(topBar(),(vh-r.height)/2-40);if(r.top<topBar()||r.bottom>vh-12)scrollBy({top:r.top-want,behavior:"smooth"})}};
- const kbOn=()=>{if(open)return;open=true;document.body.classList.add("kbOpen")};
- const kbOff=()=>{if(!open&&savedY===null)return;open=false;document.body.classList.remove("kbOpen");document.querySelectorAll(".tbcL").forEach(L=>L.style.maxHeight="");
-  if(savedY!==null){const y=savedY;savedY=null;requestAnimationFrame(()=>scrollTo({top:y,behavior:"smooth"}))}};
- document.addEventListener("focusin",e=>{if(!typ(e.target)||!matchMedia("(pointer:coarse)").matches)return;clearTimeout(blurT);if(savedY===null)savedY=scrollY;
-  if(e.target.closest(".tbc"))document.body.classList.add("kbOpen");clearTimeout(t);t=setTimeout(place,320)});
- document.addEventListener("focusout",()=>{clearTimeout(blurT);blurT=setTimeout(()=>{if(!typ(document.activeElement))kbOff()},250)});
- const onR=()=>{const h=H();if(h>base)base=h;if(h<base*0.8){kbOn();clearTimeout(t);t=setTimeout(place,120)}else if(open){kbOff();const el=document.activeElement;if(typ(el)&&el.closest(".tbc")){/* कीबोर्ड बंद पण बॉक्स चालू : यादीही बंद */el.blur()}}};
- (vv||window).addEventListener("resize",onR);addEventListener("orientationchange",()=>{base=0;setTimeout(()=>{base=H()},500)})})();
+ const isSrch=el=>!!(el.closest(".tbc")||el.type==="search"||el.dataset.kbtop);
+ let barH=-1;const topBar=()=>{if(barH<0){const h=document.querySelector("header,.top"),cs=h&&getComputedStyle(h);barH=cs&&(cs.position==="fixed"||cs.position==="sticky")?h.offsetHeight:0}return barH+8};
+ const go=d=>{if(Math.abs(d)>3)scrollTo(0,scrollY+d)};
+ const place=()=>{raf=0;const el=document.activeElement;if(!typ(el))return;const r=el.getBoundingClientRect(),vh=H(),want=topBar();
+  if(isSrch(el)){go(r.top-want);const c=el.closest(".tbc"),L=c&&c.querySelector(".tbcL");
+   if(L){const kbH=open?0:Math.round(vh*0.42);L.style.maxHeight=Math.max(150,Math.min(320,vh-kbH-want-r.height-16))+"px"}}
+  else if(r.top<want||r.bottom>vh-12)go(r.top-Math.max(want,(vh-r.height)/2-40))};
+ const soon=()=>{if(!raf)raf=requestAnimationFrame(place)};
+ const kbOff=()=>{open=false;document.body.classList.remove("kbOpen");document.querySelectorAll(".tbcL").forEach(L=>L.style.maxHeight="");
+  if(savedY!==null){const y=savedY;savedY=null;scrollTo(0,y)}};
+ document.addEventListener("focusin",e=>{const el=e.target;if(!typ(el)||!matchMedia("(pointer:coarse)").matches)return;clearTimeout(blurT);if(savedY===null)savedY=scrollY;
+  if(isSrch(el)){document.body.classList.add("kbOpen");place()}else soon()});
+ document.addEventListener("focusout",()=>{clearTimeout(blurT);blurT=setTimeout(()=>{if(!typ(document.activeElement))kbOff()},120)});
+ const onR=()=>{const h=H();if(h>base)base=h;if(h<base*0.8){if(!open){open=true;document.body.classList.add("kbOpen")}soon()}
+  else if(open){const el=document.activeElement;kbOff();if(typ(el)&&isSrch(el))el.blur()}};
+ (vv||window).addEventListener("resize",onR,{passive:true});addEventListener("orientationchange",()=>{base=0;barH=-1;setTimeout(()=>{base=H()},500)})})();
 /* लिहिता येणारे बॉक्स (input + datalist) : मोबाईलवर खाली आडव्या पट्टीत सूचना येण्याऐवजी बॉक्सखालीच शोध-यादी. स्वतःचे नावही लिहिता येते. */
 window.tbComboInput=inp=>{if(!inp||inp.dataset.combo)return;const dl=document.getElementById(inp.getAttribute("list"));if(!dl)return;inp.dataset.combo="1";inp.removeAttribute("list");inp.setAttribute("autocomplete","off");
  const w=document.createElement("div");w.className="tbc";inp.parentNode.insertBefore(w,inp);w.appendChild(inp);const L=document.createElement("div");L.className="tbcL";L.hidden=true;w.appendChild(L);
