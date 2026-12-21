@@ -1686,6 +1686,28 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
  /* ---------- व्यापारी / खरेदीदार ---------- */
  const VK="tb-bazar-vyapari-v1";let V=[];try{V=JSON.parse(localStorage.getItem(VK)||"[]")}catch(e){V=[]}
  const saveV=()=>{try{localStorage.setItem(VK,JSON.stringify(V));return true}catch(e){return false}};
+ /* ===== ☁️ सर्व्हरशी जोडणी : जाहिराती (bzsell) व व्यापारी (bzvy) आता Firebase वर — सर्व मोबाईलवर सर्वांना दिसतात.
+    फोनमधील प्रत (B, V) फक्त पटकन दाखवण्यासाठी. नोंद फक्त ती टाकणाऱ्या मोबाईलवरूनच (किंवा ॲडमिन / मास्टर) बदलता / काढता येते. */
+ const BZC={sell:"bzsell",vy:"bzvy"};let bzOn=0,bzErr="";const bzGot={sell:0,vy:0};
+ const bzRe=()=>{const pg=(location.hash||"").slice(1),ae=document.activeElement,typing=ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
+  if(pg==="bazar"&&!st.form&&!st.vform&&!typing&&document.getElementById("bzBox"))bzRender();
+  const mf=document.getElementById("bzMF");if(mf&&mf.open&&!typing&&window.mstRender)mstRender()};
+ /* या मोबाईलमध्ये आधी (सर्व्हरपूर्वी) टाकलेल्या नोंदी एकदाच सर्व्हरवर पाठवणे */
+ const bzMig=(k,L,local)=>{const MK="tb-bz-mig-"+k;try{if(localStorage.getItem(MK))return;localStorage.setItem(MK,"1")}catch(e){return}
+  local.filter(r=>!r.demo&&!r.uid&&/^\d{10}$/.test(String(r.by||""))&&!L.some(x=>x.id===r.id)).forEach(r=>BZS.put(BZC[k],r).catch(e=>console.warn("bz mig",e)))};
+ const bzStart=()=>{if(bzOn)return;if(!window.BZS){bzOn=-1;setTimeout(()=>{if(bzOn===-1){bzOn=0;bzStart()}},600);return}bzOn=1;const oB=B.slice(),oV=V.slice();
+  const er=e=>{bzErr=(e&&e.code)||"net";console.warn("bazar",e);bzRe()};
+  BZS.watch(BZC.sell,L=>{bzErr="";if(!bzGot.sell){bzGot.sell=1;bzMig("sell",L,oB)}B=L;saveB();bzRe()},er);
+  BZS.watch(BZC.vy,L=>{bzErr="";if(!bzGot.vy){bzGot.vy=1;bzMig("vy",L,oV)}V=L;saveV();bzRe()},er)};
+ const bzPut=(k,r)=>window.BZS?BZS.put(BZC[k],r).then(o=>{if(o&&o.uid)r.uid=o.uid;return o}):Promise.reject({code:"noserver"});
+ const bzDelS=(k,r)=>window.BZS?BZS.del(BZC[k],r):Promise.reject({code:"noserver"});
+ const bzMsg=e=>{const c=String((e&&e.code)||""),m=String((e&&e.message)||"");
+  return c==="permission-denied"?"ही नोंद दुसऱ्या मोबाईलवरून टाकली आहे — ती त्याच मोबाईलवरून बदलता / काढता येईल."
+  :/operation-not-allowed|admin-restricted/.test(c)?"सर्व्हरवर बाजाराचे लॉगिन अजून चालू केलेले नाही — ॲडमिनला कळवा."
+  :c==="noserver"?"सर्व्हरशी जोडणी होत आहे — थोड्या वेळाने पुन्हा प्रयत्न करा."
+  :/invalid-argument|resource-exhausted/.test(c)||/too large|maximum|bytes/i.test(m)?"फोटो खूप मोठे आहेत — एखादा फोटो काढून पुन्हा प्रयत्न करा."
+  :"जतन झाले नाही — इंटरनेट चालू आहे का ते तपासा व पुन्हा प्रयत्न करा."};
+ const bzBusy=(id,t)=>{const x=document.getElementById(id);if(x){x.disabled=!!t;if(t){x.dataset.t=x.textContent;x.textContent=t}else if(x.dataset.t)x.textContent=x.dataset.t}};
  const VTYPE=["होलसेल व्यापारी","किरकोळ व्यापारी","APMC आडते / कमिशन एजंट","प्रक्रिया उद्योग / कंपनी","दूध संकलन केंद्र / डेअरी","निर्यातदार","जनावरांचे व्यापारी","इतर"];
  const PICK=["शेतावर येऊन माल उचलतो","आमच्या दुकानात / बाजारात माल आणावा","दोन्ही चालेल"];
  const PAY=["लगेच — रोख / ऑनलाइन","८ दिवसांत","१५ दिवसांत","बोलून ठरवू"];
@@ -1752,7 +1774,7 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
  window.bzBackStep=()=>{if(st.form){st.form=null;bzRender();return true}if(st.vform){st.vform=null;bzRender();return true}if(st.mine){st.mine="";bzRender();return true}if(st.all){st.all=false;st.q="";st.vil="";st.open="";bzRender();return true}if(st.cat){st.cat="";st.item="";st.q="";st.vil="";st.open="";bzRender();return true}if(st.pick){st.pick=false;bzRender();return true}return false};
  window.bzVyProfile=()=>{st.form=null;st.retAll=st.all;st.all=false;if(sess.vy&&V.some(r=>r.by===sess.vy)){st.vform=null;st.mine="buy"}else{st.mine="";newBuy()}bzRender();scrollTo(0,0)};
  window.bzRender=()=>{const b=document.getElementById("bzBox");if(!b)return;if(st.retAll&&!st.vform&&!st.mine){st.all=true;st.retAll=false}const go=()=>bzRender();
-  const note=`<div class="note" style="font-size:14px;margin:0 0 12px">ℹ️ ही <b>खासगी सेवा</b> आहे — शासकीय बाजार नाही. व्यवहार शेतकरी व व्यापारी / खरेदीदार यांच्यात थेट होतो; पैसे देण्यापूर्वी माल व दर प्रत्यक्ष तपासा. ही वेबसाईट पैसे घेत नाही.</div>`;
+  bzStart();const note=(bzErr&&!st.form&&!st.vform?`<div class="note" style="font-size:14px;margin:0 0 10px;border-color:#BD395C">⚠️ सर्व्हरशी जोडणी झाली नाही — दिसणारी माहिती जुनी असू शकते. इंटरनेट चालू करून पान पुन्हा उघडा.</div>`:"")+(!bzErr&&!(bzGot.sell&&bzGot.vy)&&!st.form&&!st.vform?`<div style="font-size:14px;color:#fff;margin:0 0 8px">⏳ जाहिराती व व्यापारी सर्व्हरवरून येत आहेत…</div>`:"")+`<div class="note" style="font-size:14px;margin:0 0 12px">ℹ️ ही <b>खासगी सेवा</b> आहे — शासकीय बाजार नाही. व्यवहार शेतकरी व व्यापारी / खरेदीदार यांच्यात थेट होतो; पैसे देण्यापूर्वी माल व दर प्रत्यक्ष तपासा. ही वेबसाईट पैसे घेत नाही.</div>`;
   /* --- शेतकरी: विक्री फॉर्म --- */
   if(st.form){if(!sess.farmer){b.innerHTML=note;const d=document.createElement("div");b.appendChild(d);return login(d,"farmer","माल विक्रीला टाकण्यासाठी शेतकरी लॉग इन",()=>{st.form=null;go()})}
    b.innerHTML=note+formHTML();const f=st.form;
@@ -1765,10 +1787,11 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
    document.getElementById("bfSave").onclick=()=>{readF();const E=document.getElementById("bfE");
     if(!f.item)return E.textContent="माल / सेवेचे नाव लिहा.";if(!f.dist||!f.tal)return E.textContent="जिल्हा व तालुका निवडा.";if(!f.vil)return E.textContent="गाव निवडा / लिहा.";if(!f.nm)return E.textContent="आपले नाव लिहा.";
     if(f.qty&&isNaN(parseFloat(f.qty)))return E.textContent="प्रमाण अंकात लिहा.";    if(!fixMap(f))return E.textContent="Google Maps ची लिंक https:// ने सुरू होणारी असावी (किंवा “📍 माझे सध्याचे ठिकाण घ्या” दाबा / लिंकचा बॉक्स रिकामा ठेवा).";
-    const r={id:f.id||("b"+Date.now()),cat:f.cat,type:f.type,item:f.item,qty:f.qty,unit:f.unit,rate:f.rate,avail:f.avail,dist:f.dist,lat:f.lat||null,lng:f.lng||null,map:f.map||"",vil:f.vil,tal:f.tal,nm:f.nm,fid:f.fid,note:f.note,ph:f.ph||[],by:sess.farmer,at:f.at||today(),sold:!!f.sold,ts:f.ts||Date.now()};
-    const i=B.findIndex(x=>x.id===r.id);if(i>=0)B[i]=r;else B.push(r);
-    if(!saveB()){if(i<0)B.pop();return E.textContent="जतन झाले नाही — फोटो कमी करा (मोबाईलमध्ये जागा कमी आहे)."}
-    st.form=null;st.mine="";st.pick=false;st.cat="";st.item="";go();scrollTo(0,0)};return}
+    const r={uid:f.uid||undefined,id:f.id||("b"+Date.now()+Math.random().toString(36).slice(2,6)),cat:f.cat,type:f.type,item:f.item,qty:f.qty,unit:f.unit,rate:f.rate,avail:f.avail,dist:f.dist,lat:f.lat||null,lng:f.lng||null,map:f.map||"",vil:f.vil,tal:f.tal,nm:f.nm,fid:f.fid,note:f.note,ph:f.ph||[],by:sess.farmer,at:f.at||today(),sold:!!f.sold,ts:f.ts||Date.now()};
+    if(JSON.stringify(r).length>900000)return E.textContent="फोटो खूप मोठे आहेत — एखादा फोटो काढून पुन्हा प्रयत्न करा.";
+    E.textContent="";bzBusy("bfSave","⏳ जतन होत आहे…");
+    bzPut("sell",r).then(()=>{const i=B.findIndex(x=>x.id===r.id);if(i>=0)B[i]=r;else B.push(r);saveB();
+     st.form=null;st.mine="";st.pick=false;st.cat="";st.item="";go();scrollTo(0,0)}).catch(e=>{console.warn(e);bzBusy("bfSave");E.textContent=bzMsg(e)})};return}
   /* --- व्यापारी फॉर्म --- */
   if(st.vform){if(!sess.vy){b.innerHTML=note;const d=document.createElement("div");b.appendChild(d);return login(d,"vy","व्यापारी लॉग इन — खरेदी दर टाकण्यासाठी",()=>{st.vform=null;go()})}
    b.innerHTML=note+vformHTML();const f=st.vform;
@@ -1782,9 +1805,10 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
    document.getElementById("vfSave").onclick=()=>{readV();const E=document.getElementById("vfE");
     if(!f.firm)return E.textContent="दुकान / फर्मचे नाव लिहा.";if(!f.nm)return E.textContent="संपर्क व्यक्तीचे नाव लिहा.";if(!f.dist||!f.tal)return E.textContent="जिल्हा व तालुका निवडा.";if(!f.vil)return E.textContent="गाव / शहर निवडा / लिहा.";
     if(!fixMap(f))return E.textContent="Google Maps ची लिंक https:// ने सुरू होणारी असावी (किंवा “📍 माझे सध्याचे ठिकाण घ्या” दाबा / लिंकचा बॉक्स रिकामा ठेवा).";
-    const r={id:f.id||("v"+Date.now()),pic:f.pic||"",cat:(f.rows[0]&&f.rows[0].cat)||f.cat,vt:f.vt,firm:f.firm,nm:f.nm,dist:f.dist,vil:f.vil,tal:f.tal,lat:f.lat||null,lng:f.lng||null,map:f.map||"",pick:f.pick,pay:f.pay,minq:f.minq,addr:f.addr,lic:f.lic,note:f.note,rows:f.rows.filter(x=>x.item).map(x=>({cat:x.cat||f.cat,item:x.item,rate:x.rate,unit:x.unit})),by:sess.vy,at:today(),off:!!f.off,ts:Date.now()};
-    const i=V.findIndex(x=>x.id===r.id);if(i>=0)V[i]=r;else V.push(r);if(!saveV()){if(i<0)V.pop();return E.textContent="जतन झाले नाही — मोबाईलमध्ये जागा कमी आहे."}
-    st.vform=null;st.mine="buy";go();scrollTo(0,0)};return}
+    const r={uid:f.uid||undefined,id:f.id||("v"+Date.now()+Math.random().toString(36).slice(2,6)),pic:f.pic||"",cat:(f.rows[0]&&f.rows[0].cat)||f.cat,vt:f.vt,firm:f.firm,nm:f.nm,dist:f.dist,vil:f.vil,tal:f.tal,lat:f.lat||null,lng:f.lng||null,map:f.map||"",pick:f.pick,pay:f.pay,minq:f.minq,addr:f.addr,lic:f.lic,note:f.note,rows:f.rows.filter(x=>x.item).map(x=>({cat:x.cat||f.cat,item:x.item,rate:x.rate,unit:x.unit})),by:sess.vy,at:today(),off:!!f.off,ts:Date.now()};
+    E.textContent="";bzBusy("vfSave","⏳ जतन होत आहे…");
+    bzPut("vy",r).then(()=>{const i=V.findIndex(x=>x.id===r.id);if(i>=0)V[i]=r;else V.push(r);saveV();
+     st.vform=null;st.mine="buy";go();scrollTo(0,0)}).catch(e=>{console.warn(e);bzBusy("vfSave");E.textContent=bzMsg(e)})};return}
   const nS=k=>B.filter(r=>(!k||r.cat===k)&&!r.sold).length,nB=k=>V.filter(r=>vHas(r,k)&&!r.off).length;
   const acts=`<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px">
     <button type="button" class="btn g" id="bzPick" style="min-height:64px;line-height:1.3;text-align:center;flex-direction:column;gap:2px"><span style="font-size:24px;line-height:1">📢</span>आपल्या मालाची जाहिरात करा</button>
@@ -1795,12 +1819,12 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
    b.querySelectorAll("[data-mine]").forEach(x=>x.onclick=()=>{st.mine=x.dataset.mine;go();scrollTo(0,0)});
    b.querySelectorAll("[data-bzo]").forEach(x=>x.onclick=()=>{st.open=st.open===x.dataset.bzo?"":x.dataset.bzo;go()});
    b.querySelectorAll("[data-bze]").forEach(x=>x.onclick=()=>{const r=B.find(y=>y.id===x.dataset.bze);st.form=Object.assign({},r,{ph:(r.ph||[]).slice(),ok:true});go();scrollTo(0,0)});
-   b.querySelectorAll("[data-bzs]").forEach(x=>x.onclick=()=>{const r=B.find(y=>y.id===x.dataset.bzs);r.sold=!r.sold;saveB();go()});
-   b.querySelectorAll("[data-bzd]").forEach(x=>x.onclick=()=>{const r=B.find(y=>y.id===x.dataset.bzd);if(!ownerOk(r.by))return;if(!confirm(`“${r.item}” ही जाहिरात काढायची?`))return;B=B.filter(y=>y.id!==r.id);saveB();go()});
+   b.querySelectorAll("[data-bzs]").forEach(x=>x.onclick=()=>{const r=B.find(y=>y.id===x.dataset.bzs);r.sold=!r.sold;saveB();go();bzPut("sell",r).catch(e=>{r.sold=!r.sold;saveB();go();alert(bzMsg(e))})});
+   b.querySelectorAll("[data-bzd]").forEach(x=>x.onclick=()=>{const r=B.find(y=>y.id===x.dataset.bzd);if(!ownerOk(r.by))return;if(!confirm(`“${r.item}” ही जाहिरात काढायची?`))return;bzDelS("sell",r).then(()=>{B=B.filter(y=>y.id!==r.id);saveB();go()}).catch(e=>alert(bzMsg(e)))});
    b.querySelectorAll("[data-vye]").forEach(x=>x.onclick=()=>{const r=V.find(y=>y.id===x.dataset.vye);st.vform=Object.assign({dist:"अहिल्यानगर"},r,{rows:r.rows.map(z=>({cat:z.cat||r.cat,...z})),ok:true});go();scrollTo(0,0)});
-   b.querySelectorAll("[data-vyt]").forEach(x=>x.onclick=()=>{const r=V.find(y=>y.id===x.dataset.vyt);r.at=today();r.ts=Date.now();saveV();go()});
-   b.querySelectorAll("[data-vyf]").forEach(x=>x.onclick=()=>{const r=V.find(y=>y.id===x.dataset.vyf);r.off=!r.off;saveV();go()});
-   b.querySelectorAll("[data-vyd]").forEach(x=>x.onclick=()=>{const r=V.find(y=>y.id===x.dataset.vyd);if(!ownerOk(r.by))return;if(!confirm(`“${r.firm}” ची माहिती काढायची?`))return;V=V.filter(y=>y.id!==r.id);saveV();go()})};
+   b.querySelectorAll("[data-vyt]").forEach(x=>x.onclick=()=>{const r=V.find(y=>y.id===x.dataset.vyt),o={at:r.at,ts:r.ts};r.at=today();r.ts=Date.now();saveV();go();bzPut("vy",r).catch(e=>{Object.assign(r,o);saveV();go();alert(bzMsg(e))})});
+   b.querySelectorAll("[data-vyf]").forEach(x=>x.onclick=()=>{const r=V.find(y=>y.id===x.dataset.vyf);r.off=!r.off;saveV();go();bzPut("vy",r).catch(e=>{r.off=!r.off;saveV();go();alert(bzMsg(e))})});
+   b.querySelectorAll("[data-vyd]").forEach(x=>x.onclick=()=>{const r=V.find(y=>y.id===x.dataset.vyd);if(!ownerOk(r.by))return;if(!confirm(`“${r.firm}” ची माहिती काढायची?`))return;bzDelS("vy",r).then(()=>{V=V.filter(y=>y.id!==r.id);saveV();go()}).catch(e=>alert(bzMsg(e)))})};
   /* --- माझ्या नोंदी --- */
   if(st.mine){const sell=st.mine==="sell",L=sell?B.filter(r=>r.by===sess.farmer):V.filter(r=>r.by===sess.vy);
    b.innerHTML=note+`<button type="button" class="btn o sm" id="bzBack" style="margin:0 0 10px">← शेतकरी बाजार</button><h3 style="margin:0 0 4px">${sell?"माझ्या जाहिराती (शेतकरी)":"माझे खरेदी दर (व्यापारी)"}</h3><p style="font-size:14px;color:var(--mute);margin:0 0 10px">लॉग इन : ${esc(sell?sess.farmer:sess.vy)} — येथून बदल करा${sell?", “विकले गेले” करा":", दर रोज अद्ययावत करा"} किंवा काढा.</p>
@@ -1885,16 +1909,18 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
   ["dhanya","होलसेल व्यापारी","महालक्ष्मी मका खरेदी केंद्र","बेलवंडी","श्रीगोंदा","आमच्या दुकानात / बाजारात माल आणावा","लगेच — रोख / ऑनलाइन",[["मका","2150","क्विंटल"],["गहू","2700","क्विंटल"]]],
   ["dhanya","होलसेल व्यापारी","किसान मल्टी ट्रेडर्स (कांदा, मका, लिंबू)","काष्टी","श्रीगोंदा","शेतावर येऊन माल उचलतो","लगेच — रोख / ऑनलाइन",[["मका","2200","क्विंटल","dhanya"],["कांदा","2000","क्विंटल","bhaji"],["लिंबू","42","किलो","phal"],["पेरू","30","किलो","phal"]]],
   ["phal","होलसेल व्यापारी","साई लिंबू मार्केट","श्रीगोंदा","श्रीगोंदा","आमच्या दुकानात / बाजारात माल आणावा","लगेच — रोख / ऑनलाइन",[["लिंबू","40","किलो"]]]];
- window.bzMasterHTML=()=>{const n=B.length,s=B.filter(r=>r.sold).length,d=B.filter(r=>r.demo).length+V.filter(r=>r.demo).length;
+ window.bzMasterHTML=()=>{bzStart();const n=B.length,s=B.filter(r=>r.sold).length,d=B.filter(r=>r.demo).length+V.filter(r=>r.demo).length;
   return `<details id="bzMF" class="card" style="margin:14px 0 6px;border:2px solid var(--p)" ${window._bzMOpen?"open":""}><summary style="cursor:pointer;font-weight:800;font-size:18px;list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-size:26px">🛒</span>शेतकरी बाजार — जाहिरातींवर नियंत्रण <span class="pill p" style="font-size:14px">${mr(n)} जाहिराती · ${mr(V.length)} व्यापारी</span></summary>
    <div style="margin-top:10px"><div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px"><button type="button" class="btn g sm" id="bzDemo">नमुना जाहिराती व व्यापारी टाका (डेमो)</button>${d?`<button type="button" class="btn o sm" id="bzDemoX">नमुना जाहिराती काढा (${mr(d)})</button>`:""}<a class="btn o sm" href="#bazar" style="text-decoration:none">बाजार उघडा →</a></div>
    ${n?B.slice().sort((a,b)=>b.ts-a.ts).map(r=>`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px dashed var(--line);padding:6px 0;font-size:15px"><span>${C(r.cat)[1]} <b>${esc(r.item)}</b> — ${esc(r.vil)} · ${esc(r.nm)} (${esc(r.by)})${r.sold?" · ✅ विकले":""}${r.demo?" · नमुना":""}</span><button type="button" class="btn o sm" data-bzmx="${r.id}">काढा</button></div>`).join(""):`<p style="color:var(--mute);margin:0">अजून एकही जाहिरात नाही.</p>`}
    <h4 style="margin:14px 0 4px">🏪 व्यापारी / खरेदीदार (${mr(V.length)})</h4>${V.length?V.slice().sort((a,b)=>b.ts-a.ts).map(r=>`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px dashed var(--line);padding:6px 0;font-size:15px"><span>${[...new Set((r.rows||[]).map(x=>C(rcat(x,r))[1]))].join("")} <b>${esc(r.firm)}</b> — ${esc(r.vt)} · ${esc(r.vil)} (${esc(r.by)})${r.demo?" · नमुना":""}</span><button type="button" class="btn o sm" data-vymx="${r.id}">काढा</button></div>`).join(""):`<p style="color:var(--mute);margin:0">अजून एकही व्यापारी नाही.</p>`}</div></details>`};
  window.bindBzMaster=()=>{const f=document.getElementById("bzMF");if(!f)return;f.addEventListener("toggle",()=>{window._bzMOpen=f.open});const re=()=>{window._bzMOpen=true;mstRender()};
-  document.getElementById("bzDemo").onclick=()=>{V=V.filter(r=>!r.demo);VDEMO.forEach((x,i)=>V.push({id:"vdemo"+i,demo:1,cat:x[0],vt:x[1],firm:x[2],nm:"नमुना व्यापारी",vil:x[3],tal:x[4],pick:x[5],pay:x[6],minq:"",addr:"",lic:"",note:"",rows:x[7].map(z=>({cat:z[3]||x[0],item:z[0],rate:z[1],unit:z[2]})),by:"9000000001",at:today(),off:false,ts:Date.now()-i*60000}));saveV();B=B.filter(r=>!r.demo);const t=Date.now();DEMO.forEach((x,i)=>B.push({id:"demo"+i,demo:1,cat:x[0],type:x[1],item:x[2],qty:x[3],unit:x[4],rate:x[5],vil:x[6],tal:"श्रीगोंदा",dist:"अहिल्यानगर",avail:x[7],note:x[8],nm:"नमुना शेतकरी",fid:"",ph:[],by:"9000000000",at:today(),sold:false,ts:t-i*60000}));saveB();re()};
-  const dx=document.getElementById("bzDemoX");if(dx)dx.onclick=()=>{B=B.filter(r=>!r.demo);V=V.filter(r=>!r.demo);saveB();saveV();re()};
-  f.querySelectorAll("[data-vymx]").forEach(x=>x.onclick=()=>{const r=V.find(y=>y.id===x.dataset.vymx);if(!confirm(`“${r.firm}” ही व्यापारी नोंद काढायची?`))return;V=V.filter(y=>y.id!==r.id);saveV();re()});
-  f.querySelectorAll("[data-bzmx]").forEach(x=>x.onclick=()=>{const r=B.find(y=>y.id===x.dataset.bzmx);if(!confirm(`“${r.item}” (${r.nm}) ही जाहिरात बाजारातून काढायची?`))return;B=B.filter(y=>y.id!==r.id);saveB();re()})};
+  document.getElementById("bzDemo").onclick=()=>{V=V.filter(r=>!r.demo);VDEMO.forEach((x,i)=>V.push({id:"vdemo"+i,demo:1,cat:x[0],vt:x[1],firm:x[2],nm:"नमुना व्यापारी",vil:x[3],tal:x[4],pick:x[5],pay:x[6],minq:"",addr:"",lic:"",note:"",rows:x[7].map(z=>({cat:z[3]||x[0],item:z[0],rate:z[1],unit:z[2]})),by:"9000000001",at:today(),off:false,ts:Date.now()-i*60000}));B=B.filter(r=>!r.demo);const t=Date.now();DEMO.forEach((x,i)=>B.push({id:"demo"+i,demo:1,cat:x[0],type:x[1],item:x[2],qty:x[3],unit:x[4],rate:x[5],vil:x[6],tal:"श्रीगोंदा",dist:"अहिल्यानगर",avail:x[7],note:x[8],nm:"नमुना शेतकरी",fid:"",ph:[],by:"9000000000",at:today(),sold:false,ts:t-i*60000}));saveB();saveV();re();
+   Promise.all(B.filter(r=>r.demo).map(r=>bzPut("sell",r)).concat(V.filter(r=>r.demo).map(r=>bzPut("vy",r)))).catch(e=>alert(bzMsg(e)))};
+  const dx=document.getElementById("bzDemoX");if(dx)dx.onclick=()=>{const L=B.filter(r=>r.demo).map(r=>bzDelS("sell",r)).concat(V.filter(r=>r.demo).map(r=>bzDelS("vy",r)));
+   B=B.filter(r=>!r.demo);V=V.filter(r=>!r.demo);saveB();saveV();re();Promise.all(L).catch(e=>alert(bzMsg(e)))};
+  f.querySelectorAll("[data-vymx]").forEach(x=>x.onclick=()=>{const r=V.find(y=>y.id===x.dataset.vymx);if(!confirm(`“${r.firm}” ही व्यापारी नोंद काढायची?`))return;bzDelS("vy",r).then(()=>{V=V.filter(y=>y.id!==r.id);saveV();re()}).catch(e=>alert(bzMsg(e)))});
+  f.querySelectorAll("[data-bzmx]").forEach(x=>x.onclick=()=>{const r=B.find(y=>y.id===x.dataset.bzmx);if(!confirm(`“${r.item}” (${r.nm}) ही जाहिरात बाजारातून काढायची?`))return;bzDelS("sell",r).then(()=>{B=B.filter(y=>y.id!==r.id);saveB();re()}).catch(e=>alert(bzMsg(e)))})};
  window.bzCount=()=>B.length+V.length}
 /* ===== माझे दाखले — शेतकऱ्यांना मिळालेले अंतिम दाखले ===== */
 {const myOth=me=>{try{return JSON.parse(localStorage.getItem("tb-myapps-v1")||"[]").filter(r=>r.by===me)}catch(e){return[]}};
