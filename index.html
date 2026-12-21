@@ -181,11 +181,11 @@ main{min-height:100vh} /* वेगासाठी : पान तयार ह�
 <main>
 <section class="page" id="p-home">
   <div class="band hero"><div class="wrap" style="max-width:none">
-    <div style="display:flex;gap:14px;align-items:flex-start;justify-content:space-between">
-     <div style="flex:1;min-width:0"><h1 style="margin:0">गावातील दाखले आता मोबाईलवरून मिळणार</h1>
+    <div class="hTop" style="display:flex;gap:14px;align-items:flex-start;justify-content:space-between">
+     <div class="hTxt" style="flex:1;min-width:0"><h1 style="margin:0">गावातील दाखले आता मोबाईलवरून मिळणार</h1>
       <a class="btn y" href="#income" style="margin-top:14px;width:auto;display:inline-flex">तलाठी उत्पन्नाचा दाखला — अर्ज करा</a></div>
-     <div style="flex:0 0 auto;display:flex;flex-direction:column;gap:10px">
-      <a href="#mitalathi" aria-label="तलाठी संघटना चलो नागपूर" style="width:104px;min-height:104px;box-sizing:border-box;padding:8px 4px;border-radius:18px;background:#fff;color:#8B2990;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 8px 22px rgba(0,0,0,.25);text-align:center;line-height:1.15"><span style="font-size:28px;line-height:1">👤</span><b style="font-size:16px">तलाठी संघटना</b><b style="font-size:15px;color:#d32f2f;margin-top:1px">चलो नागपूर</b></a>
+     <div class="hTiles" style="flex:0 0 auto;display:flex;flex-direction:column;gap:10px">
+      <a href="#mitalathi" aria-label="तलाठी संघटना" style="width:104px;min-height:104px;box-sizing:border-box;padding:8px 4px;border-radius:18px;background:#fff;color:#8B2990;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 8px 22px rgba(0,0,0,.25);text-align:center;line-height:1.15"><span style="font-size:28px;line-height:1">👤</span><b style="font-size:16px">तलाठी<br>संघटना</b></a>
       <a href="#bazar" aria-label="शेतकरी बाजार" style="width:104px;min-height:104px;box-sizing:border-box;padding:8px 4px;border-radius:18px;background:#e8f5e9;color:#1b5e20;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 8px 22px rgba(0,0,0,.25);text-align:center;line-height:1.15"><span style="font-size:28px;line-height:1">🌾</span><b style="font-size:16px">शेतकरी</b><b style="font-size:14px;color:#2e7d32;margin-top:1px">बाजार</b></a>
      </div>
     </div>
@@ -211,10 +211,11 @@ main{min-height:100vh} /* वेगासाठी : पान तयार ह�
   <div class="band"><div class="wrap">
     <h2>सर्व दाखले व सेवा — एकाच ठिकाणी</h2>
     <div class="grid" id="certs"></div>
+    <div class="homeMore">
     <!-- ॲप इंस्टॉल बटण : मोबाईल परवानगी देतो तेव्हाच दिसते; ॲप बसवल्यावर आपोआप लपते -->
     <button type="button" id="appInst" class="card" style="display:none;align-items:center;gap:12px;margin:14px 0 0;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;border:2px solid var(--p);background:linear-gradient(90deg,#fff7e0,#fff)"><img src="icon-192.png?v=2" alt="" width="44" height="44" style="border-radius:10px;flex:none"><span style="flex:1"><b style="font-size:17px">📲 ॲप मोबाईलवर इंस्टॉल करा</b><br><small style="color:var(--mute)">होम स्क्रीनवर लोगो येईल · एका स्पर्शात उघडेल</small></span><span style="font-size:20px">›</span></button>
     <a href="#about" class="card" style="display:flex;align-items:center;gap:12px;margin:14px 0 0;text-decoration:none;color:inherit"><span style="font-size:28px">ℹ️</span><span style="flex:1"><b style="font-size:17px">माहिती व आवश्यक कागदपत्रे</b><br><small style="color:var(--mute)">प्रत्येक दाखल्यासाठी लागणारी कागदपत्रे · संपर्क</small></span><span style="font-size:20px">›</span></a>
-    <div style="display:flex;justify-content:flex-end;margin-top:14px">
+    <div class="lgWrap" style="display:flex;justify-content:flex-end;margin-top:14px">
      <details class="card lgFold" style="margin:0;max-width:340px;width:100%;border:2px solid var(--p)">
       <summary style="cursor:pointer;font-weight:800;font-size:18px;list-style:none;display:flex;align-items:center;gap:10px">📁 Login <small style="font-weight:600;color:var(--mute);font-size:14px">(ॲडमिन · तलाठी · मास्टर)</small><span style="margin-left:auto">▾</span></summary>
       <div style="display:grid;gap:10px;margin-top:12px">
@@ -233,6 +234,7 @@ main{min-height:100vh} /* वेगासाठी : पान तयार ह�
      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px"><b style="font-size:17px">📊 ॲप वापरकर्ते</b><span id="tbsTot2" style="background:#8B2990;color:#fff;border-radius:999px;padding:2px 10px;font-size:14px;font-weight:700">एकूण नोंदणी …</span><button type="button" id="tbsClose" style="margin-left:auto;background:none;border:1.5px solid #8B2990;color:#8B2990;border-radius:10px;padding:3px 10px;font:inherit;font-size:14px;cursor:pointer">▲ बंद करा</button></div>
      <div id="tbsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px"></div>
      <p id="tbsNote" style="font-size:12.5px;color:#666;margin:10px 0 0"></p>
+    </div>
     </div>
   </div></div>
 </section>
@@ -816,6 +818,32 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 
 /* कार्डबाहेरची रेषेची बटणे (उदा. तलाठी कामकाज लॉगिन) स्पष्ट दिसावीत */
 .btn.o{background:#fff}
+
+/* ===== लॅपटॉप / कॉम्प्युटर मांडणी (मोबाईलवर काहीही बदल नाही) ===== */
+@media(min-width:901px){
+ .top{max-width:calc(1180px + 2*max(5vw,16px))}
+ #p-home .hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;padding:44px max(5vw,calc((100% - 1180px)/2)) 48px}
+ #p-home .hero>.wrap{max-width:none;margin:0}
+ #p-home .hero .hTop{flex-direction:column;gap:26px!important}
+ #p-home .hero .hTxt h1{font-size:clamp(40px,3.6vw,54px);line-height:1.15}
+ #p-home .hero .hTxt .btn{margin-top:20px!important;min-height:54px;font-size:19px;padding:0 28px}
+ #p-home .hero .hTiles{flex-direction:row!important;gap:16px!important}
+ #p-home .hero .hTiles>a{width:150px!important;min-height:118px!important;border-radius:20px!important;transition:transform .15s,box-shadow .15s}
+ #p-home .hero .hTiles>a:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(0,0,0,.3)!important}
+ #p-home .hero .hTiles>a>span:first-child{font-size:34px!important}
+ #p-home .hero .hTiles>a b{font-size:18px!important}
+ #p-home .hero .fig{min-height:320px;border-radius:24px;overflow:hidden;box-shadow:0 18px 40px rgba(20,10,50,.28)}
+ #p-home #certs{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+ #p-home .cert{min-height:190px;transition:transform .15s,box-shadow .15s}
+ #p-home .homeMore{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:22px;align-items:stretch}
+ #p-home .homeMore>*{margin:0!important}
+ #p-home .homeMore>#appInst{min-height:84px}
+ #p-home .homeMore>a.card{min-height:84px}
+ #p-home .homeMore .lgWrap{justify-content:stretch!important;align-items:flex-start}
+ #p-home .homeMore .lgFold{max-width:none!important}
+ #p-home .homeMore>#tbStats{min-height:66px;align-self:start}
+ #p-home .homeMore>#tbStatsP{grid-column:1/-1}
+}
 </style>
 </body>
 </html>
