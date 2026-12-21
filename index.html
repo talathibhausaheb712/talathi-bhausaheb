@@ -804,6 +804,16 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .card h1,.card h2,.card h3,.card h4,.panel h1,.panel h2,.panel h3,.panel h4,.cert h3,.cert h4{color:#4a148c}
 .cert.live{box-shadow:0 5px 0 rgba(0,0,0,.18)!important}
 
+/* तलाठी संघटना : ग्रेडियंटवर थेट येणारी सर्व अक्षरे (शीर्षके, जिल्हा/तालुका नाव, "संघटना निवडा", खालील माहिती, मास्टर लॉगिन ओळ) पांढरी */
+#p-mitalathi .wrap{--mute:rgba(255,255,255,.9);color:#fff}
+#p-mitalathi .wrap :is(h1,h2,h3,h4){color:#fff!important}
+#p-mitalathi .wrap a:not(.btn):not(.card){color:#fff}
+/* पांढऱ्या / फिक्या रंगाच्या चौकटी, बटणे व फॉर्मच्या आत मूळ गडद अक्षरे */
+#p-mitalathi .wrap :is(.card,.panel,.tabs,.btn.o,.note,input,select,textarea,.tbcL,[style*="background:#fff"],[style*="background:var(--g2)"],[style*="background:var(--card)"],[style*="background:var(--bg)"],[style*="background:#f"],[style*="background:linear-gradient(180deg,#fff"]){--mute:#5a6378;color:#17203a}
+#p-mitalathi .wrap :is(.card,.panel,.tabs,.note,[style*="background:#fff"],[style*="background:var(--g2)"],[style*="background:var(--card)"],[style*="background:#f"]) :is(h1,h2,h3,h4){color:#4a148c!important}
+#p-mitalathi .wrap :is(.card,.panel,.note,[style*="background:#fff"]) a:not(.btn){color:#006EB6}
+#p-mitalathi .wrap :is(.card,.panel){color:#17203a!important} /* "color:inherit" असलेल्या कार्ड-बटणांमध्येही (जिल्हा फोल्डर) गडद अक्षरे */
+
 /* कार्डबाहेरची रेषेची बटणे (उदा. तलाठी कामकाज लॉगिन) स्पष्ट दिसावीत */
 .btn.o{background:#fff}
 </style>
