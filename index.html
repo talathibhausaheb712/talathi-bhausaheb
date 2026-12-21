@@ -882,6 +882,15 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
  #p-home .cert{min-height:140px}
  .band{padding-top:clamp(18px,2.2vw,34px)}
 }
+/* ===== मोबाईल : "शेतकरी उत्पादने" व "सर्व दाखले व सेवा" यांमधील मोकळी जागा कमी — चावडीचे चित्र बटणाखालच्या रिकाम्या जागेत ===== */
+@media(max-width:760px){
+ #p-home .hero{position:relative;gap:0;padding-bottom:10px}
+ #p-home .hero>.wrap{position:relative;z-index:1;width:100%}
+ #p-home .hero .fig{position:absolute;left:0;right:0;bottom:0;height:56px;min-height:0;margin:0;z-index:0}
+ #p-home .hero+.band{padding-top:10px}
+ #p-home .hero+.band h2{margin-top:0;margin-bottom:8px}
+}
+@media(max-width:345px){#p-home .hero .fig{display:none}}
 </style>
 </body>
 </html>
