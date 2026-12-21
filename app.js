@@ -2,9 +2,9 @@
 {
 const CERTS=[
  ["तलाठी उत्पन्नाचा दाखला","शेतकऱ्यांसाठी — तलाठी भाऊसाहेबांकडून",1,"#income","अर्ज करा →"],
- ["तहसीलदार उत्पन्न दाखल्याचा अर्ज","दाखला तहसीलदार साहेब देतात — येथे अर्ज सादर करा",1,"#tahsil","अर्ज करा →"],
- ["नॉन क्रीमी लेयर दाखल्यासाठी अर्ज","",1,"#ncl","अर्ज करा →"],
- ["रहिवासी दाखल्यासाठी अर्ज","",1,"#rahiwasi","अर्ज करा →"],
+ ["तहसीलदार उत्पन्न दाखला","आपले सरकार वेबसाईटवरून — नोंदणी व अर्ज",1,"#tahsil","अर्ज करा →"],
+ ["नॉन क्रीमी लेयर दाखला","आपले सरकार वेबसाईटवरून — नोंदणी व अर्ज",1,"#ncl","अर्ज करा →"],
+ ["इतर दाखले","अधिवास, रहिवासी, जात, जन्म-मृत्यू, रेशन कार्ड व इतर सेवा",1,"#rahiwasi","दाखले पहा →"],
  ["७/१२ उतारा व फेरफार नक्कल","७/१२, ८-अ, मालमत्ता पत्रक व डिजिटल फेरफार नक्कल — याच वेबसाईटवर पहा",1,"#satbara","७/१२ पहा →"],
  ["नवीन फेरफाराची नोटीस","७/१२, मालमत्ता पत्रक व मोजणीच्या नोटीसा — आपली चावडीवर",1,"#ferfar","नोटीस पहा →"],
  ["पीक पाहणी पहा","गावातील पीक पाहणीची माहिती — आपली चावडीवर",1,"#pikpahani","पीक पाहणी पहा →"],
@@ -1586,14 +1586,37 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
    try{await pnVilExcel(x.v)}catch(e){document.getElementById("pnVE").textContent="एक्सेल तयार झाली नाही — इंटरनेट चालू आहे का ते तपासा."}b.disabled=false;b.textContent=t})}}
 /* ===== क्र. २, ३, ४ (तहसीलदार उत्पन्न दाखला अर्ज, नॉन क्रीमी लेयर, रहिवासी) : जुनी प्रक्रिया काढली — नवीन प्रक्रिया नंतर येथे येईल.
    जुना कोड (tPrep / aPrep) फक्त बंद ठेवला आहे, म्हणजे बाकी वेबसाईटला धक्का लागत नाही. */
-window.newProc=p=>{const sec=document.getElementById("p-"+p);if(!sec)return;
- const T={tahsil:"तहसीलदार उत्पन्न दाखल्याचा अर्ज",ncl:"नॉन क्रीमी लेयर दाखल्यासाठी अर्ज",rahiwasi:"रहिवासी दाखल्यासाठी अर्ज"}[p];
- [...sec.children].forEach(x=>{if(x.id!=="np-"+p)x.hidden=true});
- if(!document.getElementById("np-"+p))sec.insertAdjacentHTML("afterbegin",`<div id="np-${p}" class="band"><div class="wrap" style="max-width:820px"><h1 style="color:#fff">${T}</h1>
-  <div class="card" style="border:2px solid #ffd166;text-align:center;padding:28px 16px"><div style="font-size:52px">🛠️</div>
-  <p style="font-size:20px;font-weight:800;margin:10px 0 6px">नवीन प्रक्रिया लवकरच सुरू होईल</p>
-  <p style="font-size:16px;color:var(--mute);margin:0 0 16px">या दाखल्याच्या अर्जाची नवीन पद्धत तयार होत आहे. ती सुरू झाल्यावर येथेच अर्ज करता येईल.</p>
-  <a class="btn g" href="#home" style="text-decoration:none">← मुख्यपृष्ठ</a></div></div></div>`)};
+window.newProc=(()=>{
+ /* ===== क्र. २, ३, ४ : महाराष्ट्र शासनाच्या "आपले सरकार" वेबसाईटवरून दाखले =====
+    ॲपमध्ये : आपले सरकार वेबसाईट ॲपच्या आत (७/१२ प्रमाणे) — रंग, लोगो तसाच; फक्त नोंदणीचा भाग दिसतो.
+    जुन्या ॲपमध्ये / वेबसाईटवर : तीच शासकीय वेबसाईट नवीन टॅबमध्ये. (जुना tPrep / aPrep कोड बंद ठेवला आहे.) */
+ const AS="https://aaplesarkar.mahaonline.gov.in",REG=AS+"/mr/Registration/Register";
+ const inApp=()=>{try{if(/[?&](src=twa|app=android)/.test(location.search))sessionStorage.setItem("tbApp","1");return sessionStorage.getItem("tbApp")==="1"||document.referrer.indexOf("android-app://com.talathibhausaheb.app")===0}catch(x){return false}};
+ inApp();
+ /* "tbaaple" फक्त नवीन ॲपला (१.१० पासून) समजते; जुने ॲप असल्यास तीच वेबसाईट आपोआप ब्राउझरमध्ये उघडते */
+ const openAS=(u,k)=>{if(inApp()){location.href="intent://open?k="+(k||"reg")+"&u="+encodeURIComponent(u)+"#Intent;scheme=tbaaple;package=com.talathibhausaheb.app;S.browser_fallback_url="+encodeURIComponent(u)+";end";return}
+  const w=window.open(u,"aaplesarkar");if(w){try{w.focus()}catch(x){}}else location.href=u};
+ window.tbOpenAS=openAS;
+ const OTHER=[["🏠","वय, राष्ट्रीयत्व व अधिवास दाखला"],["🏡","रहिवासी दाखला (तात्पुरता)"],["📜","जातीचा दाखला"],["👴","ज्येष्ठ नागरिक दाखला"],["🌾","शेतकरी असल्याचा दाखला"],["🌱","अल्पभूधारक शेतकरी दाखला"],["🚫","भूमिहीन दाखला"],["💰","ऐपत (पत) दाखला"],["📄","सत्यप्रत (प्रमाणित प्रत)"],["✍️","सर्वसाधारण प्रतिज्ञापत्र"],["⛰️","डोंगरी भागातील रहिवासी दाखला"],["🎭","सांस्कृतिक कार्यक्रम परवानगी"],["👶","जन्म दाखला"],["🕯️","मृत्यू दाखला"],["💍","विवाह नोंदणी दाखला"],["🏷️","दारिद्र्य रेषेखालील (BPL) दाखला"],["🧾","ग्रामपंचायत थकबाकी नसल्याचा दाखला"],["🧓","निराधार वृद्धापकाळ दाखला"],["🏘️","कर आकारणी (असेसमेंट) दाखला"],["🍚","नवीन रेशन कार्ड"],["➕","रेशन कार्डमध्ये नाव वाढवणे"],["➖","रेशन कार्डमधून नाव कमी करणे"],["✏️","रेशन कार्डमधील नाव दुरुस्ती"],["📍","रेशन कार्डवरील पत्ता बदल"],["🗂️","दुय्यम (डुप्लिकेट) रेशन कार्ड"]];
+ const SRC=`<p class="note" style="font-size:14px;margin:12px 0 0">ℹ️ हे दाखले <b>महाराष्ट्र शासनाच्या “आपले सरकार” वेबसाईटवरून</b> (<b>aaplesarkar.mahaonline.gov.in</b>) मिळतात — नोंदणी, अर्ज, शुल्क व दाखला सर्व याच शासकीय वेबसाईटवर होतात. तलाठी भाऊसाहेब हे खासगी ॲप आहे, शासकीय नाही; ते फक्त ही शासकीय वेबसाईट सोप्या पद्धतीने उघडून देते. दाखला शासकीय अधिकाऱ्यांच्या डिजिटल स्वाक्षरीनेच मिळतो.</p>`;
+ const STEP1=`<div class="card" style="border:2px solid #ffd166;margin:0 0 12px"><h3 style="margin:0 0 6px"><span class="step">१</span>आपले सरकार वर नवीन नोंदणी (नवीन युजर)</h3>
+  <p style="font-size:15px;margin:0 0 10px;color:var(--mute)">पहिल्यांदा अर्ज करत असाल तर आधी नोंदणी करा — फक्त <b>जिल्हा, मोबाईल नंबर व OTP</b>; मग युजर नेम व पासवर्ड. एकदा नोंदणी केली की सर्व दाखल्यांसाठी तेच लॉग इन चालते.</p>
+  <button type="button" class="btn g" data-asreg style="width:100%;min-height:52px;font-size:18px">📝 नवीन नोंदणी करा (OTP द्वारे)</button>
+  <p style="font-size:13px;margin:8px 0 0;color:var(--mute)">OTP आपल्या मोबाईलवर येईल — तो कोणालाही सांगू नका. पासवर्ड स्वतःच ठेवा.</p></div>`;
+ const SOON=t=>`<div class="card" style="border:2px dashed var(--p);margin:0 0 12px;text-align:center;padding:18px 12px"><div style="font-size:40px">🛠️</div><p style="font-size:18px;font-weight:800;margin:6px 0 4px">${t||"लवकरच सुरू होईल"}</p><p style="font-size:14px;color:var(--mute);margin:0">ही सेवा लवकरच याच ठिकाणी सुरू होईल.</p></div>`;
+ const T={tahsil:"तहसीलदार उत्पन्न दाखला",ncl:"नॉन क्रीमी लेयर दाखला",rahiwasi:"इतर दाखले"};
+ let open=-1;
+ const html=p=>{const head=`<h1 style="color:#fff;margin-bottom:10px">${T[p]}</h1>`;
+  if(p!=="rahiwasi")return head+STEP1+`<div class="card" style="margin:0 0 12px"><h3 style="margin:0 0 6px"><span class="step">२</span>लॉग इन करून ${T[p]}साठी अर्ज</h3>${SOON("पुढील पायरी लवकरच सुरू होईल")}</div>`+SRC;
+  return head+STEP1+
+   `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px">${OTHER.map((x,i)=>`<div class="card" style="margin:0;padding:0;overflow:hidden"><button type="button" data-oth="${i}" style="all:unset;box-sizing:border-box;width:100%;display:flex;gap:10px;align-items:center;padding:14px;cursor:pointer;font-size:17px;font-weight:700"><span style="font-size:28px">📁</span><span style="flex:1">${x[0]} ${x[1]}</span><span style="color:var(--mute)">${open===i?"▴":"▾"}</span></button>${open===i?`<div style="padding:0 12px 12px">${SOON()}</div>`:""}</div>`).join("")}</div><p style="color:#fff;margin:12px 0 0;font-size:15px">वरील प्रत्येक दाखला महाराष्ट्र शासनाच्या आपले सरकार वेबसाईटवरून मिळेल. सर्व दाखल्यांसाठी एकच नोंदणी पुरते.</p>`+SRC};
+ const render=p=>{const sec=document.getElementById("p-"+p);if(!sec)return;
+  [...sec.children].forEach(x=>{if(x.id!=="np-"+p)x.hidden=true});
+  let box=document.getElementById("np-"+p);if(!box){sec.insertAdjacentHTML("afterbegin",`<div id="np-${p}" class="band"><div class="wrap" style="max-width:900px"></div></div>`);box=document.getElementById("np-"+p)}
+  box.firstElementChild.innerHTML=html(p);
+  box.querySelectorAll("[data-asreg]").forEach(b=>b.onclick=()=>openAS(REG,"reg"));
+  box.querySelectorAll("[data-oth]").forEach(b=>b.onclick=()=>{const i=+b.dataset.oth;open=open===i?-1:i;render(p)})};
+ return render})();
 /* ===== 🛒 शेतकरी बाजार ===== */
 {const BK="tb-bazar-v1";const today=()=>{const d=new Date(),z=n=>String(n).padStart(2,"0");return mr(`${z(d.getDate())}/${z(d.getMonth()+1)}/${d.getFullYear()}`)};let B=[];try{B=JSON.parse(localStorage.getItem(BK)||"[]")}catch(e){B=[]}
  const saveB=()=>{try{localStorage.setItem(BK,JSON.stringify(B));return true}catch(e){return false}};
