@@ -1603,18 +1603,24 @@ window.newProc=(()=>{
   <p style="font-size:15px;margin:0 0 10px;color:var(--mute)">पहिल्यांदा अर्ज करत असाल तर आधी नोंदणी करा — फक्त <b>जिल्हा, मोबाईल नंबर व OTP</b>; मग युजर नेम व पासवर्ड. एकदा नोंदणी केली की सर्व दाखल्यांसाठी तेच लॉग इन चालते.</p>
   <button type="button" class="btn g" data-asreg style="width:100%;min-height:52px;font-size:18px">📝 नवीन नोंदणी करा (OTP द्वारे)</button>
   <p style="font-size:13px;margin:8px 0 0;color:var(--mute)">OTP आपल्या मोबाईलवर येईल — तो कोणालाही सांगू नका. पासवर्ड स्वतःच ठेवा.</p></div>`;
+ /* ज्यांच्याकडे आपले सरकारचा युजरनेम-पासवर्ड आधीच आहे : शासकीय लॉग इन पान (सर्व दाखल्यांसाठी एकच) */
+ const STEP2=()=>`<div class="card" style="border:2px solid #5fb236;margin:0 0 12px"><h3 style="margin:0 0 6px"><span class="step">२</span>आधीच नोंदणी केली आहे? लॉग इन करा</h3>
+  <p style="font-size:15px;margin:0 0 10px;color:var(--mute)">आपले सरकारचा <b>युजरनेम व पासवर्ड</b> आधीच असेल तर पुन्हा नोंदणी करू नका. त्याच लॉग इनने आपले सरकारवरील <b>सर्व सेवांसाठी</b> अर्ज करता येतो.</p>
+  <button type="button" class="btn g" data-aslogin style="width:100%;min-height:52px;font-size:18px">🔑 लॉग इन करा (युजरनेम व पासवर्ड)</button>
+  <p style="font-size:13px;margin:8px 0 0;color:var(--mute)">${inApp()?"":"उघडलेल्या शासकीय पानावर “नोंदणी केलेली आहे ? येथे लॉग इन करा.” हा हिरवा भाग पहा. "}पासवर्ड किंवा युजरनेम विसरला असल्यास त्याच पानावरील “पासवर्ड विसरलात?” / “युजरनेम विसरलात?” दाबा.</p></div>`;
  const SOON=t=>`<div class="card" style="border:2px dashed var(--p);margin:0 0 12px;text-align:center;padding:18px 12px"><div style="font-size:40px">🛠️</div><p style="font-size:18px;font-weight:800;margin:6px 0 4px">${t||"लवकरच सुरू होईल"}</p><p style="font-size:14px;color:var(--mute);margin:0">ही सेवा लवकरच याच ठिकाणी सुरू होईल.</p></div>`;
  const T={tahsil:"तहसीलदार उत्पन्न दाखला",ncl:"नॉन क्रीमी लेयर दाखला",rahiwasi:"इतर दाखले"};
  let open=-1;
  const html=p=>{const head=`<h1 style="color:#fff;margin-bottom:10px">${T[p]}</h1>`;
-  if(p!=="rahiwasi")return head+STEP1+`<div class="card" style="margin:0 0 12px"><h3 style="margin:0 0 6px"><span class="step">२</span>लॉग इन करून ${T[p]}साठी अर्ज</h3>${SOON("पुढील पायरी लवकरच सुरू होईल")}</div>`+SRC;
-  return head+STEP1+
+  if(p!=="rahiwasi")return head+STEP1+STEP2()+`<div class="card" style="margin:0 0 12px"><h3 style="margin:0 0 6px"><span class="step">३</span>लॉग इन केल्यावर ${T[p]}साठी अर्ज</h3>${SOON("पुढील पायरी लवकरच सुरू होईल")}</div>`+SRC;
+  return head+STEP1+STEP2()+
    `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px">${OTHER.map((x,i)=>`<div class="card" style="margin:0;padding:0;overflow:hidden"><button type="button" data-oth="${i}" style="all:unset;box-sizing:border-box;width:100%;display:flex;gap:10px;align-items:center;padding:14px;cursor:pointer;font-size:17px;font-weight:700"><span style="font-size:28px">📁</span><span style="flex:1">${x[0]} ${x[1]}</span><span style="color:var(--mute)">${open===i?"▴":"▾"}</span></button>${open===i?`<div style="padding:0 12px 12px">${SOON()}</div>`:""}</div>`).join("")}</div><p style="color:#fff;margin:12px 0 0;font-size:15px">वरील प्रत्येक दाखला महाराष्ट्र शासनाच्या आपले सरकार वेबसाईटवरून मिळेल. सर्व दाखल्यांसाठी एकच नोंदणी पुरते.</p>`+SRC};
  const render=p=>{const sec=document.getElementById("p-"+p);if(!sec)return;
   [...sec.children].forEach(x=>{if(x.id!=="np-"+p)x.hidden=true});
   let box=document.getElementById("np-"+p);if(!box){sec.insertAdjacentHTML("afterbegin",`<div id="np-${p}" class="band"><div class="wrap" style="max-width:900px"></div></div>`);box=document.getElementById("np-"+p)}
   box.firstElementChild.innerHTML=html(p);
   box.querySelectorAll("[data-asreg]").forEach(b=>b.onclick=()=>openAS(REG,"reg"));
+  box.querySelectorAll("[data-aslogin]").forEach(b=>b.onclick=()=>openAS(AS+"/mr","login"));
   box.querySelectorAll("[data-oth]").forEach(b=>b.onclick=()=>{const i=+b.dataset.oth;open=open===i?-1:i;render(p)})};
  return render})();
 /* ===== 🛒 शेतकरी बाजार ===== */
