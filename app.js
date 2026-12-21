@@ -1608,8 +1608,32 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
  const TALS={"अहिल्यानगर": ["अहिल्यानगर", "अकोले", "जामखेड", "कर्जत", "कोपरगाव", "नेवासा", "पारनेर", "पाथर्डी", "राहाता", "राहुरी", "संगमनेर", "शेवगाव", "श्रीगोंदा", "श्रीरामपूर"], "अकोला": ["अकोला", "अकोट", "तेल्हारा", "बाळापूर", "पातूर", "मूर्तिजापूर", "बार्शीटाकळी"], "अमरावती": ["अमरावती", "भातकुली", "नांदगाव खंडेश्वर", "धारणी", "चिखलदरा", "अचलपूर", "चांदूर बाजार", "मोर्शी", "वरूड", "दर्यापूर", "अंजनगाव सुर्जी", "चांदूर रेल्वे", "धामणगाव रेल्वे", "तिवसा"], "बीड": ["बीड", "आष्टी", "पाटोदा", "शिरूर (कासार)", "गेवराई", "माजलगाव", "वडवणी", "धारूर", "केज", "अंबाजोगाई", "परळी"], "भंडारा": ["भंडारा", "तुमसर", "मोहाडी", "साकोली", "लाखनी", "लाखांदूर", "पवनी"], "बुलढाणा": ["बुलढाणा", "चिखली", "देऊळगाव राजा", "मेहकर", "सिंदखेड राजा", "लोणार", "खामगाव", "शेगाव", "मलकापूर", "मोताळा", "नांदुरा", "जळगाव (जामोद)", "संग्रामपूर"], "चंद्रपूर": ["चंद्रपूर", "बल्लारपूर", "भद्रावती", "वरोरा", "चिमूर", "नागभीड", "ब्रह्मपुरी", "सिंदेवाही", "मूल", "सावली", "पोंभुर्णा", "गोंडपिपरी", "राजुरा", "कोरपना", "जिवती"], "छत्रपती संभाजीनगर": ["छत्रपती संभाजीनगर", "कन्नड", "सोयगाव", "सिल्लोड", "फुलंब्री", "खुलताबाद", "वैजापूर", "गंगापूर", "पैठण"], "धाराशिव": ["धाराशिव", "तुळजापूर", "उमरगा", "लोहारा", "कळंब", "भूम", "परंडा", "वाशी"], "धुळे": ["धुळे", "साक्री", "शिंदखेडा", "शिरपूर"], "गडचिरोली": ["गडचिरोली", "धानोरा", "चामोर्शी", "मुलचेरा", "देसाईगंज (वडसा)", "आरमोरी", "कुरखेडा", "कोरची", "अहेरी", "एटापल्ली", "भामरागड", "सिरोंचा"], "गोंदिया": ["गोंदिया", "तिरोडा", "गोरेगाव", "आमगाव", "सालेकसा", "देवरी", "अर्जुनी मोरगाव", "सडक अर्जुनी"], "हिंगोली": ["हिंगोली", "सेनगाव", "कळमनुरी", "औंढा नागनाथ", "वसमत"], "जळगाव": ["जळगाव", "जामनेर", "एरंडोल", "धरणगाव", "भुसावळ", "यावल", "रावेर", "मुक्ताईनगर", "बोदवड", "पाचोरा", "भडगाव", "चाळीसगाव", "अमळनेर", "पारोळा", "चोपडा"], "जालना": ["जालना", "बदनापूर", "भोकरदन", "जाफराबाद", "परतूर", "मंठा", "अंबड", "घनसावंगी"], "कोल्हापूर": ["करवीर", "कागल", "हातकणंगले", "शिरोळ", "पन्हाळा", "शाहूवाडी", "गगनबावडा", "राधानगरी", "भुदरगड", "आजरा", "गडहिंग्लज", "चंदगड"], "लातूर": ["लातूर", "औसा", "रेणापूर", "निलंगा", "शिरूर अनंतपाळ", "देवणी", "उदगीर", "जळकोट", "अहमदपूर", "चाकूर"], "मुंबई शहर": ["मुंबई शहर"], "मुंबई उपनगर": ["अंधेरी", "बोरिवली", "कुर्ला"], "नागपूर": ["नागपूर (शहर)", "नागपूर (ग्रामीण)", "हिंगणा", "कामठी", "मौदा", "पारशिवनी", "रामटेक", "सावनेर", "कळमेश्वर", "काटोल", "नरखेड", "उमरेड", "कुही", "भिवापूर"], "नांदेड": ["नांदेड", "अर्धापूर", "मुदखेड", "भोकर", "उमरी", "हदगाव", "हिमायतनगर", "किनवट", "माहूर", "कंधार", "लोहा", "मुखेड", "देगलूर", "बिलोली", "नायगाव (खैरगाव)", "धर्माबाद"], "नंदुरबार": ["नंदुरबार", "नवापूर", "शहादा", "तळोदा", "अक्कलकुवा", "अक्राणी (धडगाव)"], "नाशिक": ["नाशिक", "इगतपुरी", "त्र्यंबकेश्वर", "दिंडोरी", "पेठ", "सुरगाणा", "कळवण", "देवळा", "बागलाण (सटाणा)", "मालेगाव", "नांदगाव", "चांदवड", "निफाड", "सिन्नर", "येवला"], "पालघर": ["पालघर", "वसई", "डहाणू", "तलासरी", "जव्हार", "मोखाडा", "विक्रमगड", "वाडा"], "परभणी": ["परभणी", "गंगाखेड", "पाथरी", "जिंतूर", "पूर्णा", "पालम", "सेलू", "सोनपेठ", "मानवत"], "पुणे": ["हवेली", "पुणे शहर", "पिंपरी-चिंचवड", "बारामती", "दौंड", "इंदापूर", "शिरूर", "खेड", "आंबेगाव", "जुन्नर", "मावळ", "मुळशी", "भोर", "राजगड (वेल्हे)", "पुरंदर"], "रायगड": ["अलिबाग", "पेण", "पनवेल", "उरण", "कर्जत", "खालापूर", "सुधागड (पाली)", "रोहा", "माणगाव", "तळा", "श्रीवर्धन", "म्हसळा", "महाड", "पोलादपूर", "मुरुड"], "रत्नागिरी": ["रत्नागिरी", "राजापूर", "लांजा", "संगमेश्वर", "चिपळूण", "खेड", "दापोली", "मंडणगड", "गुहागर"], "सांगली": ["मिरज", "तासगाव", "कवठेमहांकाळ", "जत", "खानापूर (विटा)", "आटपाडी", "कडेगाव", "पलूस", "वाळवा (इस्लामपूर)", "शिराळा"], "सातारा": ["सातारा", "कराड", "पाटण", "वाई", "महाबळेश्वर", "खंडाळा", "फलटण", "माण", "खटाव", "कोरेगाव", "जावळी"], "सिंधुदुर्ग": ["कणकवली", "मालवण", "देवगड", "वैभववाडी", "कुडाळ", "सावंतवाडी", "वेंगुर्ला", "दोडामार्ग"], "सोलापूर": ["उत्तर सोलापूर", "दक्षिण सोलापूर", "अक्कलकोट", "बार्शी", "करमाळा", "माढा", "मोहोळ", "माळशिरस", "सांगोला", "पंढरपूर", "मंगळवेढा"], "ठाणे": ["ठाणे", "कल्याण", "भिवंडी", "उल्हासनगर", "अंबरनाथ", "मुरबाड", "शहापूर"], "वर्धा": ["वर्धा", "सेलू", "देवळी", "आर्वी", "आष्टी", "कारंजा", "हिंगणघाट", "समुद्रपूर"], "वाशिम": ["वाशिम", "मालेगाव", "रिसोड", "मंगरूळपीर", "मानोरा", "कारंजा"], "यवतमाळ": ["यवतमाळ", "बाभूळगाव", "कळंब", "दारव्हा", "दिग्रस", "नेर", "पुसद", "उमरखेड", "महागाव", "आर्णी", "घाटंजी", "केळापूर (पांढरकवडा)", "राळेगाव", "मारेगाव", "झरी जामणी", "वणी"]};
  window._DIST=DIST;window._TALS=TALS;
 
+ /* जिल्हा → तालुका → गाव (LGD यादीतून, टाइप करून शोधा) */
+ const lgdVil=(id,ji,ta,cur,cb)=>{const L=ji&&ta&&window.tbLgdSync?tbLgdSync(ji,ta,cb):[];
+  return `<input id="${id}" list="${id}L" value="${esc(cur||"")}" autocomplete="off" placeholder="${!ji||!ta?"आधी जिल्हा व तालुका निवडा":(L===null?"⏳ गावांची यादी येत आहे…":"गावाचे नाव टाइप करा व निवडा")}"><datalist id="${id}L">${(L||[]).map(x=>`<option value="${esc(x.v)}">${x.en&&x.mr?esc(x.en):""}</option>`).join("")}</datalist>`};
+ const placeHTML=(p,f,who)=>`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 10px">
+    <div><label>जिल्हा</label><select id="${p}D">${tbDistOpts(f.dist||"")}</select></div>
+    <div><label>तालुका</label><select id="${p}Ta" ${f.dist?"":"disabled"}>${tbTalOpts(f.dist||"",f.tal||"")}</select></div>
+    <div><label>गाव</label>${lgdVil(p+"V",f.dist,f.tal,f.vil,()=>{const o=document.getElementById(p+"V");if(o&&document.getElementById(p+"D").value===f.dist){(p==="bf"?readF:readV)();bzRender()}})}</div></div>
+   <div style="background:var(--g2);border-radius:12px;padding:10px;margin-top:10px">
+    <b style="font-size:15px">Google Map लोकेशन</b> <small style="color:var(--mute)">(ऐच्छिक — ${who} नकाशावरून थेट पोहोचता येते)</small>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn g sm" id="${p}Gps">📍 माझे सध्याचे ठिकाण घ्या</button><a class="btn o sm" href="https://www.google.com/maps" target="_blank" rel="noopener" style="text-decoration:none">Google Maps उघडा</a></div>
+    <div id="${p}Loc" style="font-size:14px;margin-top:6px">${f.lat?`✅ ठिकाण घेतले (${(+f.lat).toFixed(5)}, ${(+f.lng).toFixed(5)}) — <a href="https://www.google.com/maps?q=${f.lat},${f.lng}" target="_blank" rel="noopener">नकाशावर पहा</a> · <a href="#" id="${p}LocX">काढा</a>`:""}</div>
+    <label style="margin-top:6px">किंवा Google Maps मधील लोकेशनची लिंक येथे पेस्ट करा</label><input id="${p}M" value="${esc(f.map||"")}" placeholder="https://maps.app.goo.gl/..." inputmode="url">
+    <p style="font-size:12px;color:var(--mute);margin:4px 0 0">लोकेशन न दिल्यास गावाच्या नावाने नकाशा उघडेल.</p></div>`;
+ const bindPlace=(p,f,read)=>{const g=id=>document.getElementById(p+id);
+  g("D").onchange=()=>{read();f.dist=g("D").value;f.tal="";f.vil="";bzRender()};
+  g("Ta").onchange=()=>{read();f.tal=g("Ta").value;f.vil="";bzRender()};
+  g("Gps").onclick=()=>{read();const L=g("Loc");if(!navigator.geolocation){L.innerHTML='<span class="err">या मोबाईल / ब्राउझरमध्ये लोकेशन मिळत नाही — Google Maps ची लिंक पेस्ट करा.</span>';return}
+   L.textContent="लोकेशन घेत आहे…";navigator.geolocation.getCurrentPosition(q=>{f.lat=+q.coords.latitude.toFixed(6);f.lng=+q.coords.longitude.toFixed(6);bzRender()},e=>{L.innerHTML=`<span class="err">लोकेशन मिळाले नाही${e&&e.code===1?" — लोकेशनची परवानगी द्या":""}. मोबाईलचे GPS चालू करा किंवा Google Maps ची लिंक पेस्ट करा.</span>`},{enableHighAccuracy:true,timeout:15000})};
+  const lx=g("LocX");if(lx)lx.onclick=e=>{e.preventDefault();read();f.lat=null;f.lng=null;bzRender()}};
+ /* नोंद काढताना : लॉग इन असलेली व्यक्ती मालक असेल तर थेट, नाहीतर नोंद टाकताना दिलेला मोबाईल नंबर विचारा */
+ const ownerOk=by=>{if(sess.farmer===by||sess.vy===by)return true;const m=prompt("ही नोंद टाकताना दिलेला १० अंकी मोबाईल नंबर टाका :");if(m==null)return false;
+  if(en(m).slice(-10)===String(by)){return true}alert("मोबाईल नंबर जुळला नाही — फक्त नोंद टाकणारी व्यक्तीच ती काढू शकते.");return false};
  const mapUrl=r=>r.lat?`https://www.google.com/maps?q=${r.lat},${r.lng}`:(r.map||`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([r.vil,r.tal,r.dist||"",'महाराष्ट्र'].filter(Boolean).join(", "))}`);
  const locTxt=r=>`${esc(r.vil)}${r.tal?`, ता. ${esc(r.tal)}`:""}${r.dist?`, जि. ${esc(r.dist)}`:""}`;
+ const contact=(r,wa)=>`<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px">
+    <a class="btn g sm" href="tel:+91${esc(r.by)}" style="justify-content:center;text-decoration:none;white-space:nowrap;padding-inline:4px">📞 कॉल</a><a class="btn sm" href="${wa}" target="_blank" rel="noopener" style="justify-content:center;text-decoration:none;background:#1f9d55;color:#fff;white-space:nowrap;padding-inline:2px;font-size:14.5px">💬 WhatsApp</a><a class="btn o sm" href="${mapUrl(r)}" target="_blank" rel="noopener" style="justify-content:center;text-decoration:none;white-space:nowrap;padding-inline:4px">📍 नकाशा</a></div>`;
  const card=r=>{const c=C(r.cat),me=sess.farmer&&r.by===sess.farmer,op=st.open===r.id;
   const wa=`https://wa.me/91${r.by}?text=${encodeURIComponent(`नमस्कार, “तलाठी भाऊसाहेब — शेतकरी” वरील आपली जाहिरात पाहिली: ${r.item}${r.qty?` (${r.qty} ${r.unit})`:""}. अधिक माहिती हवी आहे.`)}`;
   const img=r.ph&&r.ph[0]?`<img src="${r.ph[0]}" alt="" style="width:112px;height:112px;object-fit:cover;border-radius:10px;display:block">`:`<span style="width:112px;height:112px;border-radius:10px;background:var(--g2);display:grid;place-items:center;font-size:48px">${c[1]}</span>`;
@@ -1623,10 +1647,10 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
      <div style="font-size:12px;color:var(--mute)">${esc(r.at)}${r.demo?` · <span class="pill d" style="font-size:11px">नमुना</span>`:""}${verified(r)?` · <span style="color:var(--g);font-weight:700">✅ पडताळलेला शेतकरी</span>`:""}</div>
     </div></div>
    ${op?`<div style="font-size:14px;background:var(--g2);border-radius:10px;padding:8px;margin-top:8px">👤 ${esc(r.nm)} · 📞 ${esc(mr(r.by))}<br>${esc(r.type||"")}${r.avail?` · उपलब्ध : <b>${esc(r.avail)}</b>`:""}${r.note?`<br>${esc(r.note)}`:""}${r.ph&&r.ph.length>1?`<div style="display:flex;gap:6px;margin-top:6px;overflow:auto">${r.ph.map(p=>`<img src="${p}" alt="" style="height:110px;border-radius:8px">`).join("")}</div>`:""}</div>`:""}
-   <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
-    ${me?`<button type="button" class="btn o sm" data-bze="${r.id}">बदला</button><button type="button" class="btn g sm" data-bzs="${r.id}">${r.sold?"पुन्हा उपलब्ध":(r.cat==="majur"?"पूर्ण झाले ✅":"विकले गेले ✅")}</button><button type="button" class="btn o sm" data-bzd="${r.id}">काढा</button>`
-     :`<a class="btn g sm" href="tel:+91${esc(r.by)}" style="flex:1;justify-content:center;text-decoration:none;white-space:nowrap;padding-inline:6px">📞 कॉल</a><a class="btn sm" href="${wa}" target="_blank" rel="noopener" style="flex:1;justify-content:center;text-decoration:none;background:#1f9d55;color:#fff;white-space:nowrap;padding-inline:6px">💬 WhatsApp</a>`}
-    <a class="btn o sm" href="${mapUrl(r)}" target="_blank" rel="noopener" style="flex:1;justify-content:center;text-decoration:none;white-space:nowrap;padding-inline:6px">📍 नकाशा</a></div></div>`};
+   ${contact(r,wa)}
+   <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
+    ${me?`<button type="button" class="btn o sm" style="flex:1" data-bze="${r.id}">बदला</button><button type="button" class="btn g sm" style="flex:1.4" data-bzs="${r.id}">${r.sold?"पुन्हा उपलब्ध":(r.cat==="majur"?"पूर्ण झाले ✅":"विकले गेले ✅")}</button>`:""}
+    <button type="button" class="btn o sm" style="flex:1;color:#BD395C;border-color:#BD395C" data-bzd="${r.id}">🗑 काढा</button></div></div>`};
  const formHTML=()=>{const f=st.form,c=C(f.cat);const sel=(id,arr,v,ex="")=>`<select id="${id}" ${ex}>${arr.map(x=>`<option ${x===v?"selected":""}>${esc(x)}</option>`).join("")}</select>`;
   const tl=TALS[f.dist]||[];
   return `<div class="card" style="border:2px solid var(--p)"><h3 style="margin:0 0 4px">${f.id?"माहिती बदला":"🌾 माल विक्रीसाठी टाका"}</h3><p style="font-size:14px;color:var(--mute);margin:0 0 8px">फक्त थोडी माहिती भरा — माल, प्रमाण, किंमत, फोटो व ठिकाण.</p>
@@ -1641,16 +1665,7 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
    <label>मालाचे फोटो <small>(३ पर्यंत)</small></label><input id="bfP" type="file" accept="image/*" multiple>
    <div id="bfPv" style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">${(f.ph||[]).map((p,i)=>`<span style="position:relative"><img src="${p}" alt="" style="height:70px;border-radius:8px"><button type="button" data-bfx="${i}" style="position:absolute;top:-6px;right:-6px;border:0;border-radius:50%;width:22px;height:22px;background:#7a1f3c;color:#fff;cursor:pointer">×</button></span>`).join("")}</div>
    <h4 style="margin:16px 0 0">📍 माल कुठे आहे?</h4>
-   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 10px">
-    <div><label>जिल्हा</label>${sel("bfD",DIST,f.dist||"अहिल्यानगर")}</div>
-    <div><label>तालुका</label><input id="bfTa" list="bfTl" value="${esc(f.tal||"")}" autocomplete="off" placeholder="तालुका निवडा / लिहा"><datalist id="bfTl">${tl.map(t=>`<option value="${esc(t)}">`).join("")}</datalist></div>
-    <div><label>गाव</label><input id="bfV" list="bfVl" value="${esc(f.vil||"")}" autocomplete="off" placeholder="गाव लिहा"><datalist id="bfVl">${vils().map(v=>`<option value="${esc(v)}">`).join("")}</datalist></div></div>
-   <div style="background:var(--g2);border-radius:12px;padding:10px;margin-top:10px">
-    <b style="font-size:15px">Google Map लोकेशन</b> <small style="color:var(--mute)">(ऐच्छिक — खरेदीदाराला शेतापर्यंत येणे सोपे होते)</small>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn g sm" id="bfGps">📍 माझे सध्याचे ठिकाण घ्या</button><a class="btn o sm" href="https://www.google.com/maps" target="_blank" rel="noopener" style="text-decoration:none">Google Maps उघडा</a></div>
-    <div id="bfLoc" style="font-size:14px;margin-top:6px">${f.lat?`✅ ठिकाण घेतले (${(+f.lat).toFixed(5)}, ${(+f.lng).toFixed(5)}) — <a href="https://www.google.com/maps?q=${f.lat},${f.lng}" target="_blank" rel="noopener">नकाशावर पहा</a> · <a href="#" id="bfLocX">काढा</a>`:""}</div>
-    <label style="margin-top:6px">किंवा Google Maps मधील लोकेशनची लिंक येथे पेस्ट करा</label><input id="bfM" value="${esc(f.map||"")}" placeholder="https://maps.app.goo.gl/..." inputmode="url">
-    <p style="font-size:12px;color:var(--mute);margin:4px 0 0">माल शेतात असताना “माझे सध्याचे ठिकाण घ्या” दाबा. लोकेशन न दिल्यास गावाच्या नावाने नकाशा उघडेल.</p></div>
+   ${placeHTML("bf",f,"खरेदीदाराला शेतापर्यंत")}
    <label>आपले नाव</label><input id="bfN" value="${esc(f.nm||"")}" placeholder="उदा. रामेश्वर गोरे">
    <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">अधिक माहिती (ऐच्छिक)</summary>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 10px">
@@ -1658,11 +1673,11 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
      <div><label>केव्हापासून उपलब्ध</label><input id="bfA" value="${esc(f.avail||"")}" placeholder="उदा. लगेच"></div>
      <div><label>फार्मर आयडी <small>(“पडताळलेला शेतकरी” बॅजसाठी)</small></label><input id="bfF" value="${esc(f.fid||"")}"></div></div>
     <label>मालाबद्दल माहिती</label><textarea id="bfNo" rows="2" style="width:100%;box-sizing:border-box" placeholder="उदा. माल वाळलेला व स्वच्छ">${esc(f.note||"")}</textarea></details>
-   <label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;margin-top:12px"><input type="checkbox" id="bfOk" ${f.ok?"checked":""} style="width:auto;margin-top:5px"> खरेदीदारांना माझा मोबाईल नंबर (${esc(sess.farmer)}) कॉल / WhatsApp साठी दिसू द्या.</label>
+   <p style="font-size:13px;color:var(--mute);margin:12px 0 0">📞 खरेदीदार आपल्याला थेट कॉल / WhatsApp करू शकतील — मोबाईल : <b>${esc(sess.farmer)}</b></p>
    <div class="err" id="bfE"></div>
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn g" id="bfSave">${f.id?"बदल जतन करा":"माल विक्रीसाठी टाका"}</button><button type="button" class="btn o" id="bfCancel">रद्द करा</button></div></div>`};
  const readF=()=>{const f=st.form,g=id=>(document.getElementById(id)||{}).value||"";const it=g("bfI");
-  Object.assign(f,{cat:g("bfC")||f.cat,type:g("bfT")||f.type,item:it==="इतर"?(g("bfIo").trim()||""):it,qty:en(g("bfQ")).trim(),unit:g("bfU"),rate:en(g("bfR")).replace(/[^\d.]/g,""),avail:g("bfA").trim(),dist:g("bfD"),vil:g("bfV").trim(),tal:g("bfTa").trim(),map:g("bfM").trim(),nm:g("bfN").trim(),fid:en(g("bfF")).trim(),note:g("bfNo").trim(),ok:document.getElementById("bfOk").checked})};
+  Object.assign(f,{cat:g("bfC")||f.cat,type:g("bfT")||f.type,item:it==="इतर"?(g("bfIo").trim()||""):it,qty:en(g("bfQ")).trim(),unit:g("bfU"),rate:en(g("bfR")).replace(/[^\d.]/g,""),avail:g("bfA").trim(),dist:g("bfD"),vil:g("bfV").trim(),tal:g("bfTa"),map:g("bfM").trim(),nm:g("bfN").trim(),fid:en(g("bfF")).trim(),note:g("bfNo").trim()})};
  /* ---------- व्यापारी / खरेदीदार ---------- */
  const VK="tb-bazar-vyapari-v1";let V=[];try{V=JSON.parse(localStorage.getItem(VK)||"[]")}catch(e){V=[]}
  const saveV=()=>{try{localStorage.setItem(VK,JSON.stringify(V));return true}catch(e){return false}};
@@ -1678,19 +1693,18 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
   const top=idx===0&&!st.mine&&irate(r)>0,m=rows[0];
   const av=r.pic?`<img src="${r.pic}" alt="" style="width:84px;height:84px;border-radius:50%;object-fit:cover;display:block">`:`<span style="width:84px;height:84px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font-size:34px;font-weight:800">${esc((r.nm||r.firm||"?").trim().charAt(0))}</span>`;
   const more=rows.slice(1,3).map(x=>`${esc(x.item)} ${x.rate?rs(x.rate):"बोलून"}`).join(" · ");
-  return `<div style="display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);${r.off?"opacity:.6":""}">
+  return `<div style="padding:12px 0;border-bottom:1px solid var(--line);${r.off?"opacity:.6":""}"><div style="display:flex;gap:12px;align-items:flex-start">
    <div style="flex:0 0 84px;position:relative;cursor:pointer" data-bzo="${r.id}">${av}${top?`<span style="position:absolute;bottom:-2px;right:-2px;font-size:24px">🥇</span>`:""}</div>
    <div style="flex:1;min-width:0">
     <div style="display:flex;justify-content:space-between;gap:6px;align-items:flex-start"><b style="font-size:17px;line-height:1.25;cursor:pointer" data-bzo="${r.id}">${esc(r.firm)}</b>${r.demo?`<span class="pill d" style="font-size:11px">नमुना</span>`:""}</div>
     ${m?`<div style="font-size:15px;margin-top:1px">${esc(m.item)} : <b style="color:${top?"#1f9d55":"var(--g)"}">${m.rate?`${rs(m.rate)} / ${esc(m.unit)}`:"भाव बोलून ठरवू"}</b>${top?` <span style="font-size:12px;color:#1f9d55;font-weight:700">सर्वाधिक भाव</span>`:""}</div>`:""}
     ${more?`<div style="font-size:13px;color:var(--mute)">${more}${rows.length>3?" …":""}</div>`:""}
-    <div style="font-size:13px;color:var(--mute)">👤 ${esc(r.nm)} · 📞 ${esc(mr(r.by))} · 📍 ${esc(r.vil)}${r.off?` · <b style="color:#7a1f3c">खरेदी बंद</b>`:""}</div>
+    <div style="font-size:13px;color:var(--mute)">👤 ${esc(r.nm)} · 📞 ${esc(mr(r.by))} · 📍 ${locTxt(r)}${r.off?` · <b style="color:#7a1f3c">खरेदी बंद</b>`:""}</div>
     ${op?`<div style="font-size:14px;background:var(--g2);border-radius:10px;padding:8px;margin-top:6px">${esc(r.vt)}<br>${rows.map(x=>`${esc(x.item)} — <b>${x.rate?`${rs(x.rate)} / ${esc(x.unit)}`:"बोलून ठरवू"}</b>`).join("<br>")}<br>🚚 ${esc(r.pick)}<br>पैसे : <b>${esc(r.pay)}</b>${r.minq?`<br>किमान प्रमाण : <b>${esc(r.minq)}</b>`:""}${r.addr?`<br>पत्ता : ${esc(r.addr)}`:""}${r.tal?`, ता. ${esc(r.tal)}`:""}${r.lic?`<br>परवाना / GST : ${esc(r.lic)}`:""}${r.note?`<br>${esc(r.note)}`:""}<br><span style="font-size:12px;color:var(--mute)">दर अद्ययावत : ${esc(r.at)}</span></div>`:""}
-    <div style="display:flex;gap:8px;margin-top:8px">
-     ${me?`<button type="button" class="btn g sm" style="flex:1" data-vyt="${r.id}">दर आज अद्ययावत</button><button type="button" class="btn o sm" style="flex:1" data-vye="${r.id}">बदला</button>`
-      :`<a class="btn g sm" href="tel:+91${esc(r.by)}" style="flex:1;justify-content:center;text-decoration:none">📞 कॉल करा</a><a class="btn sm" href="${wa}" target="_blank" rel="noopener" style="flex:1;justify-content:center;text-decoration:none;background:var(--g2);color:var(--ink)">💬 WhatsApp</a>`}</div>
-    ${me?`<div style="display:flex;gap:8px;margin-top:6px"><button type="button" class="btn o sm" style="flex:1" data-vyf="${r.id}">${r.off?"खरेदी पुन्हा सुरू":"खरेदी बंद"}</button><button type="button" class="btn o sm" style="flex:1" data-vyd="${r.id}">काढा</button></div>`:""}
-   </div></div>`};
+   </div></div>
+    ${contact(r,wa)}
+    ${me?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px"><button type="button" class="btn g sm" data-vyt="${r.id}">दर आज अद्ययावत</button><button type="button" class="btn o sm" data-vye="${r.id}">बदला</button><button type="button" class="btn o sm" data-vyf="${r.id}">${r.off?"खरेदी पुन्हा सुरू":"खरेदी बंद"}</button><button type="button" class="btn o sm" style="color:#BD395C;border-color:#BD395C" data-vyd="${r.id}">🗑 काढा</button></div>`:""}
+</div>`};
  const vformHTML=()=>{const f=st.vform,c=C(f.cat);const sel=(id,arr,v,extra="")=>`<select id="${id}" ${extra}>${arr.map(x=>`<option ${x===v?"selected":""}>${esc(x)}</option>`).join("")}</select>`;
   return `<div class="card" style="border:2px solid var(--g)"><h3 style="margin:0 0 8px">${f.id?"व्यापारी माहिती / दर बदला":"🏪 व्यापारी — खरेदी दर व माहिती टाका"}</h3>
    <p style="font-size:14px;color:var(--mute);margin:0 0 6px">किरकोळ / होलसेल व्यापारी, आडते, कंपन्या, डेअरी — आपण कोणता माल कोणत्या दराने घेता ते शेतकऱ्यांना येथे थेट कळवा.</p>
@@ -1698,12 +1712,12 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
     <div><label>व्यापाराचा प्रकार</label>${sel("vfT",VTYPE,f.vt)}</div>
     <div><label>दुकान / फर्मचे नाव</label><input id="vfFi" value="${esc(f.firm||"")}" placeholder="उदा. गोरे ट्रेडर्स"></div>
     <div><label>संपर्क व्यक्तीचे नाव</label><input id="vfN" value="${esc(f.nm||"")}"></div>
-    <div><label>गाव / शहर</label><input id="vfV" list="bfVl2" value="${esc(f.vil||"")}" autocomplete="off"><datalist id="bfVl2">${vils().map(v=>`<option value="${esc(v)}">`).join("")}</datalist></div>
-    <div><label>तालुका</label><input id="vfTa" value="${esc(f.tal||"श्रीगोंदा")}"></div>
     <div><label>माल उचलण्याची सोय</label>${sel("vfPi",PICK,f.pick)}</div>
     <div><label>पैसे केव्हा देता?</label>${sel("vfPa",PAY,f.pay)}</div>
     <div><label>किमान प्रमाण <small>(ऐच्छिक)</small></label><input id="vfM" value="${esc(f.minq||"")}" placeholder="उदा. किमान ५ क्विंटल"></div>
    </div>
+   <h4 style="margin:16px 0 0">📍 दुकान / खरेदी केंद्र कुठे आहे?</h4>
+   ${placeHTML("vf",f,"शेतकऱ्यांना आपल्या दुकानापर्यंत")}
    <label>व्यापाऱ्याचा फोटो <small>(ऐच्छिक — प्रोफाईलवर छोटा गोल फोटो दिसेल)</small></label>
    <div style="display:flex;gap:10px;align-items:center">${f.pic?`<img src="${f.pic}" alt="" style="width:58px;height:58px;border-radius:50%;object-fit:cover"><button type="button" class="btn o sm" id="vfPx">फोटो काढा</button>`:""}<input id="vfP" type="file" accept="image/*" ${f.pic?"hidden":""}></div>
    <label>आपण कोणता माल घेता व किती भाव देता? <small>(एकापेक्षा जास्त माल निवडा — १२ पर्यंत; भाव रिकामा = बोलून ठरवू)</small></label>
@@ -1716,17 +1730,17 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
     <div><label>पत्ता <small>(ऐच्छिक)</small></label><input id="vfA" value="${esc(f.addr||"")}"></div>
     <div><label>परवाना / GST क्र. <small>(ऐच्छिक)</small></label><input id="vfL" value="${esc(f.lic||"")}"></div></div>
    <label>अधिक माहिती <small>(ऐच्छिक)</small></label><textarea id="vfNo" rows="2" style="width:100%;box-sizing:border-box" placeholder="उदा. वजन आमच्या काट्यावर; माल कोरडा हवा">${esc(f.note||"")}</textarea>
-   <label style="display:flex;gap:8px;align-items:flex-start;font-weight:400;margin-top:12px"><input type="checkbox" id="vfOk" ${f.ok?"checked":""} style="width:auto;margin-top:5px"> शेतकऱ्यांना माझा मोबाईल नंबर (${esc(sess.vy)}) कॉल / WhatsApp साठी दिसू द्या. दिलेले दर माहितीसाठी आहेत; प्रत्यक्ष व्यवहार माझ्या व शेतकऱ्याच्या जबाबदारीवर आहे.</label>
+   <p style="font-size:13px;color:var(--mute);margin:12px 0 0">📞 शेतकरी आपल्याला थेट कॉल / WhatsApp करू शकतील — मोबाईल : <b>${esc(sess.vy)}</b>. दिलेले दर माहितीसाठी आहेत; प्रत्यक्ष व्यवहार व्यापारी व शेतकरी यांच्या जबाबदारीवर आहे.</p>
    <div class="err" id="vfE"></div>
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn g" id="vfSave">${f.id?"बदल जतन करा":"माहिती प्रसिद्ध करा"}</button><button type="button" class="btn o" id="vfCancel">रद्द करा</button></div></div>`};
  const readV=()=>{const f=st.vform,g=id=>(document.getElementById(id)||{}).value||"";
   f.rows=f.rows.map((x,i)=>({cat:(document.querySelector(`[data-vrc="${i}"]`)||{}).value||x.cat||f.cat,item:(document.querySelector(`[data-vri="${i}"]`)||{}).value||x.item,rate:en((document.querySelector(`[data-vrr="${i}"]`)||{}).value||"").replace(/[^\d.]/g,""),unit:(document.querySelector(`[data-vru="${i}"]`)||{}).value||x.unit}));
-  Object.assign(f,{vt:g("vfT"),firm:g("vfFi").trim(),nm:g("vfN").trim(),vil:g("vfV").trim(),tal:g("vfTa").trim(),pick:g("vfPi"),pay:g("vfPa"),minq:g("vfM").trim(),addr:g("vfA").trim(),lic:g("vfL").trim(),note:g("vfNo").trim(),ok:document.getElementById("vfOk").checked})};
+  Object.assign(f,{vt:g("vfT"),firm:g("vfFi").trim(),nm:g("vfN").trim(),dist:g("vfD"),vil:g("vfV").trim(),tal:g("vfTa"),map:g("vfM").trim(),pick:g("vfPi"),pay:g("vfPa"),minq:g("vfM").trim(),addr:g("vfA").trim(),lic:g("vfL").trim(),note:g("vfNo").trim()})};
  const login=(b,key,title,back)=>{b.innerHTML=`<div class="card"><h3 style="margin:0 0 6px">${title}</h3><form id="bzL" novalidate><label for="bzM" style="margin-top:0">मोबाईल नंबर</label><input id="bzM" type="tel" inputmode="numeric" maxlength="20" value="${esc(TEST_MOB)}"><div class="err" id="bzE"></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn g">लॉग इन करा</button><button type="button" class="btn o" id="bzLc">रद्द करा</button></div></form></div>`;
   document.getElementById("bzL").onsubmit=e=>{e.preventDefault();const m=en(document.getElementById("bzM").value);if(!okMob(m))return document.getElementById("bzE").textContent="कृपया योग्य १० अंकी मोबाईल नंबर टाका.";if(key==="farmer"&&OTP_ON){role="farmer";location.hash="income";return}sess[key]=m;bzRender()};
   document.getElementById("bzLc").onclick=back};
  const newSell=()=>{const c=CAT.find(x=>x[0]===st.cat)||CAT[0];const DEFU={"कांदा":"क्विंटल","मका":"क्विंटल","लिंबू":"किलो","द्राक्ष":"किलो","पेरू":"किलो","कांद्याचे रोप":"किलो"},it0=st.cat&&st.item?st.item:c[3][0];st.form={cat:c[0],type:c[5][0],unit:c[4].includes(DEFU[it0])?DEFU[it0]:c[4][0],item:it0,ph:[],dist:"अहिल्यानगर",tal:"श्रीगोंदा",ok:false}};
- const newBuy=()=>{const c=CAT.find(x=>x[0]===st.cat)||CAT[0];st.vform={cat:c[0],vt:VTYPE[0],pick:PICK[0],pay:PAY[0],tal:"श्रीगोंदा",rows:[{cat:c[0],item:st.cat&&st.item?st.item:c[3][0],rate:"",unit:c[4][0]}],ok:false}};
+ const newBuy=()=>{const c=CAT.find(x=>x[0]===st.cat)||CAT[0];st.vform={cat:c[0],vt:VTYPE[0],pick:PICK[0],pay:PAY[0],dist:"अहिल्यानगर",tal:"श्रीगोंदा",rows:[{cat:c[0],item:st.cat&&st.item?st.item:c[3][0],rate:"",unit:c[4][0]}],ok:false}};
  const GEN={"कांदा":"कांद्याची","मका":"मक्याची","लिंबू":"लिंबाची","द्राक्ष":"द्राक्षाची","पेरू":"पेरूची","कांद्याचे रोप":"कांद्याच्या रोपाची","सोयाबीन":"सोयाबीनची","गहू":"गव्हाची","डाळिंब":"डाळिंबाची","टोमॅटो":"टोमॅटोची","केळी":"केळीची","हरभरा":"हरभऱ्याची","तूर":"तुरीची","ज्वारी":"ज्वारीची","बाजरी":"बाजरीची","कापूस":"कापसाची","ऊस":"उसाची","कडबा":"कडब्याची","आंबा":"आंब्याची","बटाटा":"बटाट्याची","मिरची":"मिरचीची","लसूण":"लसणाची"};
  const CGEN={chara:"चाऱ्याची",jana:"जनावरांची",dudh:"दुधाची",avjar:"अवजारांची",majur:"कामाची",biyane:"बियाण्यांची / रोपांची",phal:"फळांची",bhaji:"भाजीपाल्याची",dhanya:"धान्याची"};
  const adTxt=it=>it?(GEN[it]?`आपल्या ${GEN[it]} जाहिरात करा`:`आपल्या मालाची (${it}) जाहिरात करा`):(CGEN[st.cat]?`आपल्या ${CGEN[st.cat]} जाहिरात करा`:"आपल्या मालाची जाहिरात करा");
@@ -1738,18 +1752,14 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
   if(st.form){if(!sess.farmer){b.innerHTML=note;const d=document.createElement("div");b.appendChild(d);return login(d,"farmer","माल विक्रीला टाकण्यासाठी शेतकरी लॉग इन",()=>{st.form=null;go()})}
    b.innerHTML=note+formHTML();const f=st.form;
    document.getElementById("bfC").onchange=()=>{const k=document.getElementById("bfC").value;readF();const c=C(k);Object.assign(f,{cat:c[0],type:c[5][0],unit:c[4][0],item:c[3][0]});go()};
-   document.getElementById("bfD").onchange=()=>{readF();f.tal="";go()};
-   document.getElementById("bfGps").onclick=()=>{readF();const L=document.getElementById("bfLoc");if(!navigator.geolocation){L.innerHTML='<span class="err">या मोबाईल / ब्राउझरमध्ये लोकेशन मिळत नाही — Google Maps ची लिंक पेस्ट करा.</span>';return}
-    L.textContent="लोकेशन घेत आहे…";navigator.geolocation.getCurrentPosition(p=>{f.lat=+p.coords.latitude.toFixed(6);f.lng=+p.coords.longitude.toFixed(6);go()},e=>{L.innerHTML=`<span class="err">लोकेशन मिळाले नाही${e&&e.code===1?" — लोकेशनची परवानगी द्या":""}. मोबाईलचे GPS चालू करा किंवा Google Maps ची लिंक पेस्ट करा.</span>`},{enableHighAccuracy:true,timeout:15000})};
-   const lx=document.getElementById("bfLocX");if(lx)lx.onclick=e=>{e.preventDefault();readF();f.lat=null;f.lng=null;go()};
+   bindPlace("bf",f,readF);
    const I=document.getElementById("bfI");I.onchange=()=>{document.getElementById("bfIo").hidden=I.value!=="इतर"};
    b.querySelectorAll("[data-bfx]").forEach(x=>x.onclick=()=>{readF();f.ph.splice(+x.dataset.bfx,1);go()});
    document.getElementById("bfP").onchange=async e=>{readF();const E=document.getElementById("bfE");for(const fl of [...e.target.files]){if((f.ph||[]).length>=3){E.textContent="३ पेक्षा जास्त फोटो टाकता येत नाहीत.";break}try{f.ph=(f.ph||[]).concat(await shrink(fl))}catch(x){E.textContent="फोटो वाचता आला नाही."}}go()};
    document.getElementById("bfCancel").onclick=()=>{st.form=null;go()};
    document.getElementById("bfSave").onclick=()=>{readF();const E=document.getElementById("bfE");
-    if(!f.item)return E.textContent="माल / सेवेचे नाव लिहा.";if(!f.vil)return E.textContent="गाव लिहा.";if(!f.nm)return E.textContent="आपले नाव लिहा.";
-    if(f.qty&&isNaN(parseFloat(f.qty)))return E.textContent="प्रमाण अंकात लिहा.";if(!f.ok)return E.textContent="खरेदीदार संपर्क करू शकतील यासाठी मोबाईल नंबर दिसू देण्यास संमती द्या.";
-    if(f.map&&!/^https?:\/\//i.test(f.map))return E.textContent="Google Maps ची लिंक https:// ने सुरू होणारी असावी.";
+    if(!f.item)return E.textContent="माल / सेवेचे नाव लिहा.";if(!f.dist||!f.tal)return E.textContent="जिल्हा व तालुका निवडा.";if(!f.vil)return E.textContent="गाव निवडा / लिहा.";if(!f.nm)return E.textContent="आपले नाव लिहा.";
+    if(f.qty&&isNaN(parseFloat(f.qty)))return E.textContent="प्रमाण अंकात लिहा.";    if(f.map&&!/^https?:\/\//i.test(f.map))return E.textContent="Google Maps ची लिंक https:// ने सुरू होणारी असावी.";
     const r={id:f.id||("b"+Date.now()),cat:f.cat,type:f.type,item:f.item,qty:f.qty,unit:f.unit,rate:f.rate,avail:f.avail,dist:f.dist,lat:f.lat||null,lng:f.lng||null,map:f.map||"",vil:f.vil,tal:f.tal,nm:f.nm,fid:f.fid,note:f.note,ph:f.ph||[],by:sess.farmer,at:f.at||today(),sold:!!f.sold,ts:f.ts||Date.now()};
     const i=B.findIndex(x=>x.id===r.id);if(i>=0)B[i]=r;else B.push(r);
     if(!saveB()){if(i<0)B.pop();return E.textContent="जतन झाले नाही — फोटो कमी करा (मोबाईलमध्ये जागा कमी आहे)."}
@@ -1761,12 +1771,13 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
    const ad=document.getElementById("vfAdd");if(ad)ad.onclick=()=>{readV();const last=f.rows[f.rows.length-1],c=C(last?last.cat||f.cat:f.cat),used=f.rows.map(z=>z.item);f.rows.push({cat:c[0],item:c[3].find(z=>!used.includes(z))||c[3][0],rate:"",unit:c[4][0]});go()};
    b.querySelectorAll("[data-vrx]").forEach(x=>x.onclick=()=>{readV();if(f.rows.length>1)f.rows.splice(+x.dataset.vrx,1);go()});
    document.getElementById("vfP").onchange=async e=>{readV();const fl=e.target.files[0];if(!fl)return;try{f.pic=await shrinkTo(fl,240,.7)}catch(x){document.getElementById("vfE").textContent="फोटो वाचता आला नाही."}go()};
+   bindPlace("vf",f,readV);
    const px=document.getElementById("vfPx");if(px)px.onclick=()=>{readV();f.pic="";go()};
    document.getElementById("vfCancel").onclick=()=>{st.vform=null;go()};
    document.getElementById("vfSave").onclick=()=>{readV();const E=document.getElementById("vfE");
-    if(!f.firm)return E.textContent="दुकान / फर्मचे नाव लिहा.";if(!f.nm)return E.textContent="संपर्क व्यक्तीचे नाव लिहा.";if(!f.vil)return E.textContent="गाव / शहर लिहा.";
-    if(!f.ok)return E.textContent="शेतकरी संपर्क करू शकतील यासाठी मोबाईल नंबर दिसू देण्यास संमती द्या.";
-    const r={id:f.id||("v"+Date.now()),pic:f.pic||"",cat:(f.rows[0]&&f.rows[0].cat)||f.cat,vt:f.vt,firm:f.firm,nm:f.nm,vil:f.vil,tal:f.tal,pick:f.pick,pay:f.pay,minq:f.minq,addr:f.addr,lic:f.lic,note:f.note,rows:f.rows.filter(x=>x.item).map(x=>({cat:x.cat||f.cat,item:x.item,rate:x.rate,unit:x.unit})),by:sess.vy,at:today(),off:!!f.off,ts:Date.now()};
+    if(!f.firm)return E.textContent="दुकान / फर्मचे नाव लिहा.";if(!f.nm)return E.textContent="संपर्क व्यक्तीचे नाव लिहा.";if(!f.dist||!f.tal)return E.textContent="जिल्हा व तालुका निवडा.";if(!f.vil)return E.textContent="गाव / शहर निवडा / लिहा.";
+    if(f.map&&!/^https?:\/\//i.test(f.map))return E.textContent="Google Maps ची लिंक https:// ने सुरू होणारी असावी.";
+    const r={id:f.id||("v"+Date.now()),pic:f.pic||"",cat:(f.rows[0]&&f.rows[0].cat)||f.cat,vt:f.vt,firm:f.firm,nm:f.nm,dist:f.dist,vil:f.vil,tal:f.tal,lat:f.lat||null,lng:f.lng||null,map:f.map||"",pick:f.pick,pay:f.pay,minq:f.minq,addr:f.addr,lic:f.lic,note:f.note,rows:f.rows.filter(x=>x.item).map(x=>({cat:x.cat||f.cat,item:x.item,rate:x.rate,unit:x.unit})),by:sess.vy,at:today(),off:!!f.off,ts:Date.now()};
     const i=V.findIndex(x=>x.id===r.id);if(i>=0)V[i]=r;else V.push(r);if(!saveV()){if(i<0)V.pop();return E.textContent="जतन झाले नाही — मोबाईलमध्ये जागा कमी आहे."}
     st.vform=null;st.mine="buy";go();scrollTo(0,0)};return}
   const nS=k=>B.filter(r=>(!k||r.cat===k)&&!r.sold).length,nB=k=>V.filter(r=>vHas(r,k)&&!r.off).length;
@@ -1780,11 +1791,11 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
    b.querySelectorAll("[data-bzo]").forEach(x=>x.onclick=()=>{st.open=st.open===x.dataset.bzo?"":x.dataset.bzo;go()});
    b.querySelectorAll("[data-bze]").forEach(x=>x.onclick=()=>{const r=B.find(y=>y.id===x.dataset.bze);st.form=Object.assign({},r,{ph:(r.ph||[]).slice(),ok:true});go();scrollTo(0,0)});
    b.querySelectorAll("[data-bzs]").forEach(x=>x.onclick=()=>{const r=B.find(y=>y.id===x.dataset.bzs);r.sold=!r.sold;saveB();go()});
-   b.querySelectorAll("[data-bzd]").forEach(x=>x.onclick=()=>{const r=B.find(y=>y.id===x.dataset.bzd);if(!confirm(`“${r.item}” ही जाहिरात काढायची?`))return;B=B.filter(y=>y.id!==r.id);saveB();go()});
-   b.querySelectorAll("[data-vye]").forEach(x=>x.onclick=()=>{const r=V.find(y=>y.id===x.dataset.vye);st.vform=Object.assign({},r,{rows:r.rows.map(z=>({cat:z.cat||r.cat,...z})),ok:true});go();scrollTo(0,0)});
+   b.querySelectorAll("[data-bzd]").forEach(x=>x.onclick=()=>{const r=B.find(y=>y.id===x.dataset.bzd);if(!ownerOk(r.by))return;if(!confirm(`“${r.item}” ही जाहिरात काढायची?`))return;B=B.filter(y=>y.id!==r.id);saveB();go()});
+   b.querySelectorAll("[data-vye]").forEach(x=>x.onclick=()=>{const r=V.find(y=>y.id===x.dataset.vye);st.vform=Object.assign({dist:"अहिल्यानगर"},r,{rows:r.rows.map(z=>({cat:z.cat||r.cat,...z})),ok:true});go();scrollTo(0,0)});
    b.querySelectorAll("[data-vyt]").forEach(x=>x.onclick=()=>{const r=V.find(y=>y.id===x.dataset.vyt);r.at=today();r.ts=Date.now();saveV();go()});
    b.querySelectorAll("[data-vyf]").forEach(x=>x.onclick=()=>{const r=V.find(y=>y.id===x.dataset.vyf);r.off=!r.off;saveV();go()});
-   b.querySelectorAll("[data-vyd]").forEach(x=>x.onclick=()=>{const r=V.find(y=>y.id===x.dataset.vyd);if(!confirm(`“${r.firm}” ची माहिती काढायची?`))return;V=V.filter(y=>y.id!==r.id);saveV();go()})};
+   b.querySelectorAll("[data-vyd]").forEach(x=>x.onclick=()=>{const r=V.find(y=>y.id===x.dataset.vyd);if(!ownerOk(r.by))return;if(!confirm(`“${r.firm}” ची माहिती काढायची?`))return;V=V.filter(y=>y.id!==r.id);saveV();go()})};
   /* --- माझ्या नोंदी --- */
   if(st.mine){const sell=st.mine==="sell",L=sell?B.filter(r=>r.by===sess.farmer):V.filter(r=>r.by===sess.vy);
    b.innerHTML=note+`<button type="button" class="btn o sm" id="bzBack" style="margin:0 0 10px">← शेतकरी बाजार</button><h3 style="margin:0 0 4px">${sell?"माझ्या जाहिराती (शेतकरी)":"माझे खरेदी दर (व्यापारी)"}</h3><p style="font-size:14px;color:var(--mute);margin:0 0 10px">लॉग इन : ${esc(sell?sess.farmer:sess.vy)} — येथून बदल करा${sell?", “विकले गेले” करा":", दर रोज अद्ययावत करा"} किंवा काढा.</p>

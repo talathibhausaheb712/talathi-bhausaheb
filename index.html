@@ -520,7 +520,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="app.js?v=3af5baa7" defer></script>
+<script src="app.js?v=bz20261221" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -843,6 +843,26 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
  #p-home .homeMore .lgFold{max-width:none!important}
  #p-home .homeMore>#tbStats{min-height:66px;align-self:start}
  #p-home .homeMore>#tbStatsP{grid-column:1/-1}
+}
+
+/* ===== शेतकरी बाजार : ग्रेडियंटवरील मजकूर पांढरा ===== */
+#bzBox>h2,#bzBox>h3,#bzBox>p,#bzBox>label,#bzBox>h2 small,#bzBox>h3 small{color:#fff!important}
+#bzBox>p{opacity:.92}#bzBox>label input{accent-color:#ffd166}
+/* ===== कॉम्प्युटर : वरचा भाग लहान, १ ते ८ सेवा वर ===== */
+@media(min-width:901px){
+ #p-home .hero{gap:36px;padding-top:20px!important;padding-bottom:22px!important}
+ #p-home .hero .hTop{gap:14px!important}
+ #p-home .hero .hTxt h1{font-size:clamp(30px,2.5vw,40px)}
+ #p-home .hero .hTxt .btn{margin-top:12px!important;min-height:44px;font-size:17px;padding:0 20px}
+ #p-home .hero .hTiles>a{width:122px!important;min-height:86px!important;border-radius:16px!important}
+ #p-home .hero .hTiles>a>span:first-child{font-size:26px!important}
+ #p-home .hero .hTiles>a b{font-size:15.5px!important}
+ #p-home .hero .fig{min-height:200px;max-height:230px}
+ #p-home .hero+.band{padding-top:18px}
+ #p-home .hero+.band h2{font-size:28px;margin-bottom:12px}
+ #p-home #certs{gap:14px}
+ #p-home .cert{min-height:140px}
+ .band{padding-top:clamp(18px,2.2vw,34px)}
 }
 </style>
 </body>
