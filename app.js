@@ -287,8 +287,10 @@ function ruleIncome(land){const ac=acres(land);if(ac<=F.upto)return F.min;const 
 /* मागील वर्षांचे उत्पन्न: i=0 (२ वर्षांपूर्वी), i=1 (मागील वर्ष), i=2 (चालू वर्ष) */
 function yearIncome(cur,i){if(i===2)return cur;const k=1-F.dec/100,back=2-i;return rnd(cur*(F.step?Math.pow(k,back):k))}
 const rs=n=>"₹"+mr(Number(n).toLocaleString("en-IN"));
-function incRows(a,other){const far=role==="farmer"&&!a,mode=a?.mode||1;
- return `<div id="incBox" data-mode="${mode}"${far?' data-far="1"':""}><div class="tabs" role="tablist" style="margin:18px 0 4px"><button type="button" class="tab ${mode===1?"on":""}" data-ym="1">१ वर्षाचा उत्पन्नाचा दाखला</button><button type="button" class="tab ${mode===3?"on":""}" data-ym="3">३ वर्षांचा उत्पन्नाचा दाखला</button></div>`+
+function incRows(a,other){const far=role==="farmer"&&!a,mode=a?.mode||1,rah=a&&a.rah===false?0:1;
+ return `<div id="incBox" data-mode="${mode}" data-rah="${rah}"${far?' data-far="1"':""}><div class="tabs" role="tablist" style="margin:18px 0 4px"><button type="button" class="tab ${mode===1?"on":""}" data-ym="1">१ वर्षाचा उत्पन्नाचा दाखला</button><button type="button" class="tab ${mode===3?"on":""}" data-ym="3">३ वर्षांचा उत्पन्नाचा दाखला</button></div>`+
+ /* अहवालाचा प्रकार : रहिवासी अहवालासह उत्पन्न अहवाल (दोन सही-शिक्के) किंवा फक्त उत्पन्न अहवाल (एक सही-शिक्का) */
+ `<div style="font-weight:700;font-size:15px;margin:12px 0 4px">अहवालाचा प्रकार</div><div class="tabs" role="tablist" style="margin:0 0 4px"><button type="button" class="tab ${rah?"on":""}" data-rh="1">🏠 रहिवासी अहवालासह उत्पन्न अहवाल</button><button type="button" class="tab ${rah?"":"on"}" data-rh="0">📄 फक्त उत्पन्न अहवाल (रहिवासी अहवालाशिवाय)</button></div>`+
  (far?`<p class="note" style="margin:10px 0 0;font-size:15px">आपले उत्पन्न तलाठी भाऊसाहेब ७/१२ व स्थानिक चौकशीनुसार ठरवतील आणि ते दाखल्यात येईल. येथे फक्त १ वर्षाचा की ३ वर्षांचा दाखला हवा ते निवडा.</p><p id="rule" hidden></p>`:other?`<p class="note" style="margin:10px 0 0;font-size:15px">इतर कामासाठीचा दाखला: उत्पन्न आपोआप भरत नाही, किमान मर्यादाही नाही — तुम्हाला द्यायचे ते उत्पन्न लिहा.</p>`:`<p id="rule" class="note" style="margin:10px 0 0;font-size:15px"></p>`)+
  years().map((y,i)=>`<div class="row3 incUp${i<2?" prev":""}" ${far||(i<2&&mode===1)?"hidden":""}><div><label for="i${i}">सन ${y} — उत्पन्न ₹ ${i===2?(other?"<small>(चालू वर्ष)</small>":`<small>(चालू वर्ष, किमान ${rs(F.min)})</small>`):`<small>(मागील वर्ष${other?"":`, ${mr(F.dec)}% कमी`})</small>`}</label><input id="i${i}" inputmode="numeric" placeholder="${other?"उत्पन्न लिहा":""}" value="${esc(a?.inc?.[i]?.amt)}" data-auto="${far?1:(other||a?.inc?.[i]?.amt?0:1)}" ${far?'readonly style="background:var(--g2);cursor:not-allowed"':""}></div>
  <div><label for="s${i}">उत्पन्न स्रोत</label><input id="s${i}" value="${esc(a?.inc?.[i]?.src??"शेती")}"></div><div><label>अक्षरी</label><p id="w${i}" style="margin:12px 0 0;font-size:15px;color:var(--mute)"></p></div></div>`).join("")+(a&&!far&&!other?ovrHTML(a,mode):"")+`</div>`}
@@ -301,12 +303,14 @@ function ovrHTML(a,mode){const on=!!a.ovr;return `<details id="ovrBox" class="ca
 function ovrOn(){const b=document.getElementById("ovrBox");if(!b)return false;return [0,1,2].some(i=>{const o=document.getElementById("o"+i);return o&&!o.closest("[hidden]")&&en(o.value).trim()})}
 function ovrSync(){const ib=document.getElementById("incBox");if(ib)ib.classList.toggle("ovrOn",ovrOn())}
 const readMode=()=>+(document.getElementById("incBox")?.dataset.mode||1);
+const readRah=()=>(document.getElementById("incBox")?.dataset.rah||"1")!=="0";
 function bindWords(){if(!document.getElementById("i0"))return;
  const ib=document.getElementById("incBox");ib.querySelectorAll("[data-ym]").forEach(b=>b.onclick=()=>{ib.dataset.mode=b.dataset.ym;
   ib.querySelectorAll("[data-ym]").forEach(x=>x.classList.toggle("on",x===b));ib.querySelectorAll(".prev").forEach(r=>r.hidden=ib.dataset.far==="1"||b.dataset.ym==="1")});
  [0,1,2].forEach(i=>{const f=document.getElementById("i"+i),o=document.getElementById("w"+i);const u=()=>o.textContent=en(f.value)?words(en(f.value)):"";f.oninput=()=>{f.dataset.auto="0";u()};f._u=u;u()});
  if(document.getElementById("ovrBox"))[0,1,2].forEach(i=>{const f=document.getElementById("o"+i),o=document.getElementById("ow"+i);const u=()=>{o.textContent=en(f.value)?words(en(f.value)):"";ovrSync()};f.oninput=u;u()});
  ib.querySelectorAll("[data-ym]").forEach(b=>b.addEventListener("click",ovrSync));
+ ib.querySelectorAll("[data-rh]").forEach(b=>b.onclick=()=>{ib.dataset.rah=b.dataset.rh;ib.querySelectorAll("[data-rh]").forEach(x=>x.classList.toggle("on",x===b))});
  const L=document.getElementById("land");if(L){L.addEventListener("input",autoInc);autoInc()}}
 function autoInc(){const L=document.getElementById("land"),r=document.getElementById("rule");if(!L||!r)return;
  const land=L.value.trim(),ac=acres(land),amt=ruleIncome(land);
@@ -414,11 +418,14 @@ const fnNo=n=>String(n).replace(/[\/\\]/g,"-");
 function nextJawak(){const jy=jawakYear();const mx=apps.reduce((m,x)=>x.jy===jy&&+x.jk>m?+x.jk:m,0);return{jk:mx+1,jy}}
 function certBody(a,mode,noSign){const rows=mode===1?a.inc.slice(2):a.inc,n=rows.length;
  const S=a.saja,mz=esc(S.mouje),loc=`ता. ${esc(S.ta)} जि. ${esc(S.ji)}`,signed=!noSign&&a.useSign!==false&&a.sign&&okImg(a.sign);
+ /* रहिवासी अहवाल : जुन्या दाखल्यांत असायचाच — म्हणून rah:false असेल तरच वगळला जातो */
+ const rah=a.rah!==false;
+ const sgn=h=>signed?`<img src="${a.sign}" alt="सही-शिक्का" style="height:${h}em;max-width:16em;object-fit:contain;display:block;margin:0 auto">`:`(सही व शिक्का)<br>ग्रा.म.अधिकारी ${mz}<br>${loc.replace(" जि.","<br>जि.")}`;
  const B="border:1px solid #333;padding:.3em .45em;vertical-align:middle",TH=B+";background:#f3f3f3;font-weight:700;text-align:center",C=B+";text-align:center";
  return `<div class="cb" style="display:flex;flex-direction:column;flex:1;min-height:0">
  ${certDecl(a,mode)}
  ${a.fid||a.jk?`<p style="text-align:right;margin:0 0 2px">${a.fid?`फार्मर आयडी : <b>${esc(a.fid)}</b>`:""}${a.fid&&a.jk?"<br>":""}${a.jk?`जावक क्रमांक : <b>${mr(a.jk)}</b> / ${mr(a.jy)}`:""}</p>`:""}
- <p style="text-align:center;margin:0"><b style="font-size:1.45em">-: उत्पन्नाचा अहवाल :-</b></p>
+ <p style="text-align:center;margin:0"><b style="font-size:1.45em">-: उत्पन्नाचा अहवाल :-</b></p>${rah?`<p style="text-align:center;margin:0;font-size:.9em">(रहिवासी चौकशी अहवालासह)</p>`:""}
  <p style="text-align:center;margin:0 0 .3em"><b>(परीशिष्ट ब -फॉर्म क)</b></p>
  <p style="margin:0"><b>वाचले-</b> १. शासन निर्णय महसूल व वनविभाग संकीर्ण २०११/प्र.क्र/१-ई/८३/ दि २१/०२/२०११</p>
  <p style="margin:0 0 0 3.2em">२. शासन निर्णय महसूल व वनविभाग संकीर्ण २०१२/प्र.क्र.१८ई-१/ दि ३१/०३/२०१२</p>
@@ -431,10 +438,12 @@ function certBody(a,mode,noSign){const rows=mode===1?a.inc.slice(2):a.inc,n=rows
   ${rows.map(r=>`<tr><td style="${C};white-space:nowrap">${esc(r.y)}</td><td style="${C}">${r.amt?esc(mr(r.amt)):""}</td><td style="${C}">${esc(r.w)}</td><td style="${C}">${r.amt?esc(r.src):""}</td></tr>`).join("")}
  </table>
  <p style="text-align:justify;margin:0 0 .35em">मी अर्जदार <b>${esc(a.nm)}</b>, स्वयंघोषणापत्र व अर्जामध्ये खरी माहिती देत आहे. जर मी दिलेली माहिती खोटी आढळून आल्यास भारतीय न्याय संहिता, २०२३ चे कलम २३६ व २३७ अन्वये संबंधित कायद्यानुसार माझ्यावर खटला भरला जाईल व कलम २२९(२) नुसार मी शिक्षेस पात्र राहीन. स्वयंघोषणापत्रा मधील माहितीबाबत अर्जदाराची सर्वस्वी जबाबदारी राहील. हा उत्पन्न अहवाल अर्जदार यांचे अर्ज व स्वयंघोषणापत्र यावरून दिला आहे.</p>
+ ${rah?`<table style="width:100%;border:0;border-collapse:collapse;margin:0 0 .2em"><tr><td style="border:0;padding:0"></td><td style="border:0;text-align:center;vertical-align:bottom;padding:0;width:45%">${sgn(4.6)}</td></tr></table>
+ <div style="border-top:1.5px dashed #555;margin:.15em 0 .2em"></div>
  <p style="text-align:center;margin:.2em 0 .1em"><b style="font-size:1.15em">रहिवाशी चौकशी अहवाल</b></p>
- <p style="text-align:justify;margin:0">ग्राम महसूल अधिकारी सजा - ${esc(S.saja)} ${loc} यांचे कडून स्थानिक चौकशी अहवाल देण्यात येतो कि, <b>${esc(a.nm)}</b> हे मौजे ${esc(a.v)} ${loc} येथिल रहिवासी आहेत. हा रहिवासी अहवाल स्थानिक चौकशी व ${a.rc?`<b>${esc(a.rct)}</b> शिधा पत्रिका क्र. <b>${esc(a.rc)}</b>`:`<span style="white-space:nowrap">शिधा पत्रिका क्र. ${blankBox(10)}</span>`} वरुन दिला असे.</p>
+ <p style="text-align:justify;margin:0">ग्राम महसूल अधिकारी सजा - ${esc(S.saja)} ${loc} यांचे कडून स्थानिक चौकशी अहवाल देण्यात येतो कि, <b>${esc(a.nm)}</b> हे मौजे ${esc(a.v)} ${loc} येथिल रहिवासी आहेत. हा रहिवासी अहवाल स्थानिक चौकशी व ${a.rc?`<b>${esc(a.rct)}</b> शिधा पत्रिका क्र. <b>${esc(a.rc)}</b>`:`<span style="white-space:nowrap">शिधा पत्रिका क्र. ${blankBox(10)}</span>`} वरुन दिला असे.</p>`:""}
  <table style="width:100%;margin-top:auto;padding-top:.4em;border:0;border-collapse:collapse"><tr><td style="border:0;vertical-align:bottom;padding:0">ठिकाण :- ${mz}<br>दिनांक :- ${esc(a.dt)}<br>अर्ज क्र. :- ${esc(mr(a.no))}${a.fm?`<br>मोबाईल :- ${esc(mr(a.fm))}`:""}</td>
- <td style="border:0;text-align:center;vertical-align:bottom;padding:0;width:45%">${signed?`<img src="${a.sign}" alt="सही-शिक्का" style="height:6em;max-width:16em;object-fit:contain;display:block;margin:0 auto">`:`(सही व शिक्का)<br>ग्रा.म.अधिकारी ${mz}<br>${loc.replace(" जि.","<br>जि.")}`}</td></tr></table></div>`;
+ <td style="border:0;text-align:center;vertical-align:bottom;padding:0;width:45%">${sgn(rah?4.6:6)}</td></tr></table></div>`;
 }
 /* रेशन कार्ड क्रमांक / कुटुंबातील व्यक्ती दिल्या नसल्यास दाखल्यात हाताने लिहिण्यासाठी कंसातील मोकळी जागा */
 const blankBox=w=>`<span style="white-space:nowrap">(<span style="display:inline-block;width:${w}em"></span>)</span>`;
@@ -476,6 +485,7 @@ function certHTML(a,mode){
  return `<div class="tabs noprint" role="tablist" style="margin:4px 0 10px"><button class="tab ${mode===1?"on":""}" data-m="1">१ वर्षाचा उत्पन्न दाखला</button><button class="tab ${mode===3?"on":""}" data-m="3">३ वर्षांचा उत्पन्न दाखला</button></div>
  <p class="noprint" style="margin:0 0 8px;font-size:14px;color:var(--mute)">${mode===1?`फक्त चालू वर्ष (${esc(a.inc[2].y)}) चे उत्पन्न`:`चालू वर्ष व मागील २ वर्षे (${esc(a.inc[0].y)} ते ${esc(a.inc[2].y)})`}</p>
  ${isCert(a)?`<div class="ok noprint" style="margin:6px 0 0"><b>✓ हा दाखला प्रमाणित आहे</b> — तलाठींनी डिजिटल सही-शिक्क्याने प्रमाणित केला (${esc(a.certAt||a.dt)}). ${role==="farmer"?"खालील बटणाने PDF डाऊनलोड करता येईल.":"शेतकऱ्याला तो त्याच्या लॉग इनमध्ये लगेच दिसेल."}</div>`:a.st==="d"&&role==="farmer"?`<div class="note noprint" style="margin:6px 0 0">हा दाखला डिजिटल सहीने प्रमाणित केलेला नाही — प्रत तलाठी कार्यालयातून सही-शिक्का करून घ्या.</div>`:""}
+ ${role==="talathi"?`<div class="tabs noprint" role="tablist" style="margin:0 0 10px"><button type="button" class="tab ${a.rah!==false?"on":""}" data-rh2="1">🏠 रहिवासी अहवालासह (२ सही-शिक्के)</button><button type="button" class="tab ${a.rah===false?"on":""}" data-rh2="0">📄 फक्त उत्पन्न अहवाल (१ सही-शिक्का)</button></div>`:""}
  <div class="a4wrap" id="doc">${pageHTML(a,mode)}</div>
   ${role==="talathi"?`<div class="card noprint" style="margin:16px 0 0"><h4 style="margin:0 0 4px">डिजिटल सहीचा दाखला द्यायचा आहे का?</h4><p style="margin:0 0 8px;font-size:14px;color:var(--mute)">“होय” दाबताच दाखला प्रमाणित होतो (१ व ३ वर्षांचे दोन्ही). डाऊनलोड करणे आवश्यक नाही.</p>
    <div class="tabs" role="radiogroup" style="margin:0"><button type="button" class="tab ${isSigned(a)?"on":""}" data-ds="1" role="radio" aria-checked="${isSigned(a)}">होय — सही-शिक्क्यासह</button><button type="button" class="tab ${isSigned(a)?"":"on"}" data-ds="0" role="radio" aria-checked="${!isSigned(a)}">नाही — सहीशिवाय</button></div>
@@ -975,6 +985,7 @@ function render(){vdSync();refreshV();window._dirty=0;
   document.getElementById("gback").onclick=()=>{window._fWant="";window._fWantNo="";view=null;render()};window._fWantNo=view.k==="see"&&view.fy?view.a.no:"";fGateBind("fg",me,()=>render());return}
  if(view&&view.k==="see"){const m=view.mode||view.a.mode||1;box.innerHTML=certHTML(view.a,m);if(view.fy&&role==="farmer")box.insertAdjacentHTML("afterbegin",fyNote(view.a));scaleA4();fitA4(box.querySelector(".a4")).then(scaleA4);document.getElementById("back").onclick=()=>{window._fWant="";window._fWantNo="";view=null;render()};
   box.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{view.mode=+b.dataset.m;render()});
+   box.querySelectorAll("[data-rh2]").forEach(b=>b.onclick=()=>{const v=b.dataset.rh2==="1";if((view.a.rah!==false)===v)return;view.a.rah=v;save();render()});
   box.querySelectorAll("[data-ds]").forEach(b=>b.onclick=()=>{const a=view.a;
    if(b.dataset.ds==="1"){const img=okImg(a.sign)?a.sign:SG.img;if(!okImg(img)){document.getElementById("dsErr").textContent="आधी “सही-शिक्का अपलोड” टॅबमध्ये सही-शिक्का अपलोड करा.";return}a.sign=img;a.useSign=true;a.cert=1;a.certAt=stamp()}
    else{a.useSign=false;a.cert=0;a.certAt=""}save();render();
@@ -1102,7 +1113,7 @@ function bindForm(){if(!document.getElementById("fApp"))return;
   if(!FSG){er.textContent="खातेदाराची सही किंवा अंगठा टाकल्याशिवाय अर्ज पुढे जाणार नाही. कोऱ्या कागदावर सही किंवा अंगठा करून त्याचा फोटो काढा.";const z=document.getElementById("fsgS");if(z)z.scrollIntoView({block:"center",behavior:"smooth"});return}
   if(!document.getElementById("dec").checked)return er.textContent="स्वयंघोषणेवर खूण करा.";
   if(!fbOn())return er.textContent="सर्व्हरशी जोडणी नाही — इंटरनेट तपासा व पुन्हा लॉग इन करा.";
-  const rec={v:vil,...(()=>{const t=role==="farmer"?FLOC:(myTS()||{});return t.ji&&t.ta?{ji:norm(t.ji),ta:norm(t.ta)}:{}})(),nm:g("nm"),fid:g("fid"),gat:g("gat"),rc:g("rc"),rct:g("rct"),fm:en(g("fm")),fam:g("fam"),land:g("land"),inc,mode:readMode(),by:role==="farmer"?sess.farmer:en(g("fm")),st:"p",ad:stamp(),sg:FSG,ay:jawakYear()};rec.mob=rec.by;
+  const rec={v:vil,...(()=>{const t=role==="farmer"?FLOC:(myTS()||{});return t.ji&&t.ta?{ji:norm(t.ji),ta:norm(t.ta)}:{}})(),nm:g("nm"),fid:g("fid"),gat:g("gat"),rc:g("rc"),rct:g("rct"),fm:en(g("fm")),fam:g("fam"),land:g("land"),inc,mode:readMode(),rah:readRah(),by:role==="farmer"?sess.farmer:en(g("fm")),st:"p",ad:stamp(),sg:FSG,ay:jawakYear()};rec.mob=rec.by;
   const B=document.querySelector("#fApp > button.btn.g"),bt=B.textContent,oth=isOther();B.disabled=true;er.textContent="";
   (async()=>{try{let f4="";
    if(role==="farmer"){const im=[0,1].flatMap(k=>FD[k]&&FD[k].items?FD[k].items.filter(x=>x.jpg).map(x=>x.jpg):[]);
@@ -1140,7 +1151,7 @@ function bindVer(a){
   const ovr=ovrOn();if(!ovr&&+inc[2].amt<F.min){document.getElementById("vErr").textContent=`चालू वर्षाचे उत्पन्न किमान ${rs(F.min)} असावे.`;return}
   const d=new Date(),p=x=>String(x).padStart(2,"0");
   if(!a.d0)a.d0=JSON.parse(JSON.stringify({inc:a.inc||[],fam:a.fam||"",land:a.land||"",mode:a.mode||1,fid:a.fid||"",gat:a.gat||""}));
-  Object.assign(a,{ovr:ovr,st:"d",...nextJawak(),exp:expExp(),sign:SG.img||"",useSign:false,cert:0,inc,fam,land,mode:readMode(),fid:document.getElementById("vfid").value.trim(),gat:document.getElementById("vgat").value.trim(),saja:{...saja},dt:mr(`${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}`)});save();view={k:"see",a};render()};
+  Object.assign(a,{ovr:ovr,st:"d",...nextJawak(),exp:expExp(),sign:SG.img||"",useSign:false,cert:0,inc,fam,land,mode:readMode(),rah:readRah(),fid:document.getElementById("vfid").value.trim(),gat:document.getElementById("vgat").value.trim(),saja:{...saja},dt:mr(`${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}`)});save();view={k:"see",a};render()};
 }
 document.querySelectorAll(".tab[data-r]").forEach(t=>t.onclick=()=>{role=t.dataset.r;view=null;otp=null;otpMob="";render()});
 
