@@ -1621,6 +1621,11 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
     <div id="${p}Loc" style="font-size:14px;margin-top:6px">${f.lat?`✅ ठिकाण घेतले (${(+f.lat).toFixed(5)}, ${(+f.lng).toFixed(5)}) — <a href="https://www.google.com/maps?q=${f.lat},${f.lng}" target="_blank" rel="noopener">नकाशावर पहा</a> · <a href="#" id="${p}LocX">काढा</a>`:""}</div>
     <label style="margin-top:6px">किंवा Google Maps मधील लोकेशनची लिंक येथे पेस्ट करा</label><input id="${p}M" value="${esc(f.map||"")}" placeholder="https://maps.app.goo.gl/..." inputmode="url">
     <p style="font-size:12px;color:var(--mute);margin:4px 0 0">लोकेशन न दिल्यास गावाच्या नावाने नकाशा उघडेल.</p></div>`;
+ /* Google Maps लिंक तपासणी : https:// नसेल तर आपोआप जोडणे; GPS ठिकाण घेतले असेल तर चुकीची लिंक दुर्लक्षित करणे */
+ const fixMap=f=>{let m=String(f.map||"").trim();if(!m){f.map="";return true}
+  if(!/^https?:\/\//i.test(m)&&/^(www\.)?(maps\.app\.goo\.gl|goo\.gl|maps\.google\.|google\.)/i.test(m))m="https://"+m;
+  if(/^https?:\/\/\S+\.\S+/i.test(m)){f.map=m;return true}
+  if(f.lat){f.map="";return true}return false};
  const bindPlace=(p,f,read)=>{const g=id=>document.getElementById(p+id);
   g("D").onchange=()=>{read();f.dist=g("D").value;f.tal="";f.vil="";bzRender()};
   g("Ta").onchange=()=>{read();f.tal=g("Ta").value;f.vil="";bzRender()};
@@ -1714,7 +1719,7 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
     <div><label>संपर्क व्यक्तीचे नाव</label><input id="vfN" value="${esc(f.nm||"")}"></div>
     <div><label>माल उचलण्याची सोय</label>${sel("vfPi",PICK,f.pick)}</div>
     <div><label>पैसे केव्हा देता?</label>${sel("vfPa",PAY,f.pay)}</div>
-    <div><label>किमान प्रमाण <small>(ऐच्छिक)</small></label><input id="vfM" value="${esc(f.minq||"")}" placeholder="उदा. किमान ५ क्विंटल"></div>
+    <div><label>किमान प्रमाण <small>(ऐच्छिक)</small></label><input id="vfMq" value="${esc(f.minq||"")}" placeholder="उदा. किमान ५ क्विंटल"></div>
    </div>
    <h4 style="margin:16px 0 0">📍 दुकान / खरेदी केंद्र कुठे आहे?</h4>
    ${placeHTML("vf",f,"शेतकऱ्यांना आपल्या दुकानापर्यंत")}
@@ -1735,7 +1740,7 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn g" id="vfSave">${f.id?"बदल जतन करा":"माहिती प्रसिद्ध करा"}</button><button type="button" class="btn o" id="vfCancel">रद्द करा</button></div></div>`};
  const readV=()=>{const f=st.vform,g=id=>(document.getElementById(id)||{}).value||"";
   f.rows=f.rows.map((x,i)=>({cat:(document.querySelector(`[data-vrc="${i}"]`)||{}).value||x.cat||f.cat,item:(document.querySelector(`[data-vri="${i}"]`)||{}).value||x.item,rate:en((document.querySelector(`[data-vrr="${i}"]`)||{}).value||"").replace(/[^\d.]/g,""),unit:(document.querySelector(`[data-vru="${i}"]`)||{}).value||x.unit}));
-  Object.assign(f,{vt:g("vfT"),firm:g("vfFi").trim(),nm:g("vfN").trim(),dist:g("vfD"),vil:g("vfV").trim(),tal:g("vfTa"),map:g("vfM").trim(),pick:g("vfPi"),pay:g("vfPa"),minq:g("vfM").trim(),addr:g("vfA").trim(),lic:g("vfL").trim(),note:g("vfNo").trim()})};
+  Object.assign(f,{vt:g("vfT"),firm:g("vfFi").trim(),nm:g("vfN").trim(),dist:g("vfD"),vil:g("vfV").trim(),tal:g("vfTa"),map:g("vfM").trim(),pick:g("vfPi"),pay:g("vfPa"),minq:g("vfMq").trim(),addr:g("vfA").trim(),lic:g("vfL").trim(),note:g("vfNo").trim()})};
  const login=(b,key,title,back)=>{b.innerHTML=`<div class="card"><h3 style="margin:0 0 6px">${title}</h3><form id="bzL" novalidate><label for="bzM" style="margin-top:0">मोबाईल नंबर</label><input id="bzM" type="tel" inputmode="numeric" maxlength="20" value="${esc(TEST_MOB)}"><div class="err" id="bzE"></div><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn g">लॉग इन करा</button><button type="button" class="btn o" id="bzLc">रद्द करा</button></div></form></div>`;
   document.getElementById("bzL").onsubmit=e=>{e.preventDefault();const m=en(document.getElementById("bzM").value);if(!okMob(m))return document.getElementById("bzE").textContent="कृपया योग्य १० अंकी मोबाईल नंबर टाका.";if(key==="farmer"&&OTP_ON){role="farmer";location.hash="income";return}sess[key]=m;bzRender()};
   document.getElementById("bzLc").onclick=back};
@@ -1759,7 +1764,7 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
    document.getElementById("bfCancel").onclick=()=>{st.form=null;go()};
    document.getElementById("bfSave").onclick=()=>{readF();const E=document.getElementById("bfE");
     if(!f.item)return E.textContent="माल / सेवेचे नाव लिहा.";if(!f.dist||!f.tal)return E.textContent="जिल्हा व तालुका निवडा.";if(!f.vil)return E.textContent="गाव निवडा / लिहा.";if(!f.nm)return E.textContent="आपले नाव लिहा.";
-    if(f.qty&&isNaN(parseFloat(f.qty)))return E.textContent="प्रमाण अंकात लिहा.";    if(f.map&&!/^https?:\/\//i.test(f.map))return E.textContent="Google Maps ची लिंक https:// ने सुरू होणारी असावी.";
+    if(f.qty&&isNaN(parseFloat(f.qty)))return E.textContent="प्रमाण अंकात लिहा.";    if(!fixMap(f))return E.textContent="Google Maps ची लिंक https:// ने सुरू होणारी असावी (किंवा “📍 माझे सध्याचे ठिकाण घ्या” दाबा / लिंकचा बॉक्स रिकामा ठेवा).";
     const r={id:f.id||("b"+Date.now()),cat:f.cat,type:f.type,item:f.item,qty:f.qty,unit:f.unit,rate:f.rate,avail:f.avail,dist:f.dist,lat:f.lat||null,lng:f.lng||null,map:f.map||"",vil:f.vil,tal:f.tal,nm:f.nm,fid:f.fid,note:f.note,ph:f.ph||[],by:sess.farmer,at:f.at||today(),sold:!!f.sold,ts:f.ts||Date.now()};
     const i=B.findIndex(x=>x.id===r.id);if(i>=0)B[i]=r;else B.push(r);
     if(!saveB()){if(i<0)B.pop();return E.textContent="जतन झाले नाही — फोटो कमी करा (मोबाईलमध्ये जागा कमी आहे)."}
@@ -1776,7 +1781,7 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
    document.getElementById("vfCancel").onclick=()=>{st.vform=null;go()};
    document.getElementById("vfSave").onclick=()=>{readV();const E=document.getElementById("vfE");
     if(!f.firm)return E.textContent="दुकान / फर्मचे नाव लिहा.";if(!f.nm)return E.textContent="संपर्क व्यक्तीचे नाव लिहा.";if(!f.dist||!f.tal)return E.textContent="जिल्हा व तालुका निवडा.";if(!f.vil)return E.textContent="गाव / शहर निवडा / लिहा.";
-    if(f.map&&!/^https?:\/\//i.test(f.map))return E.textContent="Google Maps ची लिंक https:// ने सुरू होणारी असावी.";
+    if(!fixMap(f))return E.textContent="Google Maps ची लिंक https:// ने सुरू होणारी असावी (किंवा “📍 माझे सध्याचे ठिकाण घ्या” दाबा / लिंकचा बॉक्स रिकामा ठेवा).";
     const r={id:f.id||("v"+Date.now()),pic:f.pic||"",cat:(f.rows[0]&&f.rows[0].cat)||f.cat,vt:f.vt,firm:f.firm,nm:f.nm,dist:f.dist,vil:f.vil,tal:f.tal,lat:f.lat||null,lng:f.lng||null,map:f.map||"",pick:f.pick,pay:f.pay,minq:f.minq,addr:f.addr,lic:f.lic,note:f.note,rows:f.rows.filter(x=>x.item).map(x=>({cat:x.cat||f.cat,item:x.item,rate:x.rate,unit:x.unit})),by:sess.vy,at:today(),off:!!f.off,ts:Date.now()};
     const i=V.findIndex(x=>x.id===r.id);if(i>=0)V[i]=r;else V.push(r);if(!saveV()){if(i<0)V.pop();return E.textContent="जतन झाले नाही — मोबाईलमध्ये जागा कमी आहे."}
     st.vform=null;st.mine="buy";go();scrollTo(0,0)};return}
