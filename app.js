@@ -330,6 +330,10 @@ function kindRender(){const b=document.getElementById("incKind");if(!b)return;b.
  b.querySelectorAll("[data-ik]").forEach(x=>x.onclick=()=>{const k=x.dataset.ik;if(k!==fmode){fmode=k;view=null;render()}kindGo()})}
 /* स्वयंघोषणापत्रे : फक्त याच मोबाईलमध्ये जतन — तलाठ्याकडे किंवा सर्व्हरवर जात नाहीत */
 const SDK="tb-selfdecl-v1";
+/* पासपोर्ट फोटो : ३५×४५ मि.मी. प्रमाणात कापून ५० KB पेक्षा लहान */
+const passFit=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onerror=()=>{URL.revokeObjectURL(u);no()};im.onload=()=>{URL.revokeObjectURL(u);try{const W=im.width,H=im.height,a=35/45;let w=W,h=W/a;if(h>H){h=H;w=H*a}
+ const c=document.createElement("canvas");c.width=350;c.height=450;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,350,450);x.imageSmoothingQuality="high";x.drawImage(im,(W-w)/2,(H-h)*.3,w,h,0,0,350,450);
+ let r="";for(const q of [.9,.8,.7,.6,.5]){r=c.toDataURL("image/jpeg",q);if(r.length<66000)break}ok(r)}catch(e){no(e)}};im.src=u});
 const sdAll=()=>{try{const L=JSON.parse(localStorage.getItem(SDK)||"[]");return Array.isArray(L)?L:[]}catch(e){return[]}};
 const sdSet=L=>{try{localStorage.setItem(SDK,JSON.stringify(L.slice(-15)));return true}catch(e){return false}};
 function sdListHTML(){const L=sdAll().filter(a=>a.by===sess.farmer);return L.length?`<details class="card" style="margin:20px 0 6px;border:2px solid var(--p)" open><summary style="cursor:pointer;font-weight:800;font-size:18px;list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-size:26px">📁</span>माझी स्वयंघोषणापत्रे <span class="pill p" style="font-size:14px">एकूण ${mr(L.length)}</span></summary>${L.slice().reverse().map(a=>`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px dashed var(--line);padding:10px 0;margin-top:8px"><span><b>${esc(a.nm)}</b><br><small>${esc(a.v)} · दि. ${esc(String(a.ad).split(" ")[0])} · ${a.mode===3?"३ वर्षे":"१ वर्ष"}</small></span><span style="display:flex;gap:6px;flex:none"><button type="button" class="btn g sm" data-sds="${esc(a.no)}">पहा / PDF</button><button type="button" class="btn o sm" data-sdx="${esc(a.no)}" aria-label="हटवा">✕</button></span></div>`).join("")}<p style="font-size:14px;color:var(--mute);margin:8px 0 0">ही स्वयंघोषणापत्रे फक्त याच मोबाईलमध्ये जतन आहेत.</p></details>`:""}
@@ -471,6 +475,7 @@ function formHTML(){
    <div><label for="land">एकूण क्षेत्र (हेक्टर आर)${isJob()?' <small style="color:var(--mute)">(शेती नसल्यास रिकामे ठेवा)</small>':""}</label><input id="land" placeholder="उदा. ०.८०"></div>
   </div>
   ${isJob()?`<label for="jirr">शेतीची माहिती</label><select id="jirr"><option>जिरायत</option><option>बागायत</option><option>जिरायत व बागायत</option></select>`+jobFields():incRows(null,isOther())}
+  ${isSelf()?`<details class="phF" id="phF" open><summary>📁 पासपोर्ट फोटो <small>(ऐच्छिक)</small></summary><div class="asR"><b>फोटो टाका</b><span class="asU"><label class="btn g"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg>कॅमेरा<input type="file" accept="image/*" capture="user" id="phC" aria-label="पासपोर्ट फोटो — कॅमेरा"></label><span class="or2">किंवा</span><label class="btn o">अपलोड करा<input type="file" accept="image/*" id="phU" aria-label="पासपोर्ट फोटो — अपलोड"></label></span><span class="asP phP"><span class="ds" id="phS"></span><button type="button" class="btn o sm" id="phX" hidden>काढा</button></span></div></details>`:""}
   <div class="asR sgR"><b>सही किंवा अंगठा</b><span class="asU"><label class="btn g"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg>कॅमेरा<input type="file" accept="image/*" capture="environment" id="fsgC" aria-label="सही किंवा अंगठा — कॅमेरा"></label><span class="or2">किंवा</span><label class="btn o">अपलोड करा<input type="file" accept="image/*" id="fsgU" aria-label="सही किंवा अंगठा — अपलोड"></label></span><small class="sgN">(कोऱ्या कागदावर सही किंवा अंगठा करून फोटो काढा)</small><span class="asP sgP"><span class="ds" id="fsgS"></span><button type="button" class="btn o sm" id="fsgX" hidden>काढा</button></span></div>
   ${role==="farmer"&&!isSelf()?`<h3 style="margin-top:26px">कागदपत्रे अपलोड करा <small class="asN">(कागदपत्रे अपलोड केल्याशिवाय अर्ज करता येणार नाही)</small></h3><div id="fdocs"></div>`:""}
   <label style="font-weight:400;display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="dec" style="width:22px;min-height:22px;margin-top:4px"> वरील माहिती खरी असून ती खोटी आढळल्यास कायदेशीर कारवाईस मी पात्र राहीन.</label>
@@ -718,9 +723,9 @@ function declBody(a){const S=a.saja||saja,loc=`ता. ${esc(S.ta)} जि. ${es
  const B="border:1px solid #333;padding:.3em .45em;vertical-align:middle",TH=B+";background:#f3f3f3;font-weight:700;text-align:center",C=B+";text-align:center";
  const dt=a.ad?String(a.ad).split(" ")[0]:(a.dt||"");
  return `<div class="cb" style="display:flex;flex-direction:column;flex:1;min-height:0">
- <p style="text-align:right;margin:0 0 2px">${a.self?"":`अर्ज क्र. : <b>${esc(mr(a.no))}</b>`}${a.fid?`${a.self?"":"<br>"}फार्मर आयडी : <b>${esc(a.fid)}</b>`:""}</p>
+ ${a.self?`<div style="position:relative;min-height:158px;margin:0 0 .5em"><div style="padding:34px 130px 0;text-align:center"><b style="font-size:1.45em">-: स्वयंघोषणापत्र :-</b><br><b>(उत्पन्नाचा दाखला मिळण्यासाठी)</b></div><div style="position:absolute;right:0;top:0;width:120px;height:154px;border:1px solid #333;box-sizing:border-box;overflow:hidden;text-align:center;font-size:13px;line-height:1.4;color:#555">${a.ph&&okImg(a.ph)?`<img src="${a.ph}" alt="अर्जदाराचा फोटो" style="width:118px;height:152px;display:block">`:`<div style="padding-top:52px">पासपोर्ट<br>फोटो</div>`}</div></div>`:`<p style="text-align:right;margin:0 0 2px">${a.self?"":`अर्ज क्र. : <b>${esc(mr(a.no))}</b>`}${a.fid?`${a.self?"":"<br>"}फार्मर आयडी : <b>${esc(a.fid)}</b>`:""}</p>
  <p style="text-align:center;margin:0"><b style="font-size:1.45em">-: स्वयंघोषणापत्र :-</b></p>
- <p style="text-align:center;margin:0 0 .8em"><b>(उत्पन्नाचा दाखला मिळण्यासाठी)</b></p>
+ <p style="text-align:center;margin:0 0 .8em"><b>(उत्पन्नाचा दाखला मिळण्यासाठी)</b></p>`}
  <p style="margin:0 0 .6em">प्रति,<br>${a.self?`मा. तहसीलदार साहेब,<br>तहसील कार्यालय, ${loc}`:`ग्राम महसूल अधिकारी (तलाठी),<br>सजा - ${esc(S.saja)}, ${loc}`}</p>
  <p style="text-align:justify;margin:0 0 .6em">मी, <b>${esc(a.nm)}</b>, राहणार मौजे <b>${esc(a.v)}</b>, ${loc}${a.fm?`, मोबाईल क्रमांक <b>${esc(mr(a.fm))}</b>`:""}, याद्वारे स्वयंघोषणा करतो / करते की —</p>
  <ol style="margin:0 0 .6em 1.2em;padding:0;text-align:justify">
@@ -1246,6 +1251,9 @@ function bindForm(){if(!document.getElementById("fApp"))return;
    try{const u=await window.procImg(f,"sg");if(!okImg(u))throw 0;FSG=u;S.style.color="var(--g)";S.innerHTML=`✓ <img src="${u}" alt="सही" style="height:40px;background:#fff">`;X.hidden=false}
    catch(e){FSG="";S.style.color="var(--r)";S.textContent="फोटो उघडता आला नाही — JPG किंवा PNG फोटो द्या";X.hidden=true}};
   if(S){$("fsgC").onchange=e=>put(e.target);$("fsgU").onchange=e=>put(e.target);X.onclick=()=>{FSG="";S.textContent="";X.hidden=true}}}
+ let FPH="";if($("phC")){const S=$("phS"),X=$("phX"),put=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;S.style.color="var(--mute)";S.textContent="वाचत आहे…";
+   try{const u=await passFit(f);if(!okImg(u))throw 0;FPH=u;S.style.color="var(--g)";S.innerHTML=`✓ <img src="${u}" alt="पासपोर्ट फोटो">`;X.hidden=false}catch(z){FPH="";X.hidden=true;S.style.color="var(--r)";S.textContent="फोटो उघडता आला नाही — JPG किंवा PNG फोटो द्या"}};
+  $("phC").onchange=put;$("phU").onchange=put;X.onclick=()=>{FPH="";S.textContent="";X.hidden=true}}
  const FD={};if(window.docsHTML&&$("fdocs")){$("fdocs").innerHTML=isJob()?jobDocsHTML():docsRows(FDOCS.slice(0,4),"");bindRows($("fdocs"),FD)}
  if(pick&&role==="farmer"&&!$("fyBox"))pick.insertAdjacentHTML("afterend",`<div id="fyBox"></div>`);
  const fyChk=()=>{const b=$("fyBox");if(!b||role!=="farmer"||isSelf())return;const a=fyCert(sess.farmer,{nm:$("nm").value,fid:$("fid").value,jb:isJob()});
@@ -1324,7 +1332,7 @@ function bindForm(){if(!document.getElementById("fApp"))return;
    if(g.length){er.textContent=g.join(" व ")+" अपलोड केल्याशिवाय अर्ज करता येणार नाही.";$("fdocs").scrollIntoView({block:"center",behavior:"smooth"});return}}
   if(!document.getElementById("dec").checked)return er.textContent="स्वयंघोषणेवर खूण करा.";
   /* स्वयंघोषणापत्र : तलाठ्याकडे अर्ज / नोटिफिकेशन जात नाही — पत्र लगेच तयार */
-  if(isSelf()){const a={self:1,no:"SD"+Date.now(),v:vil,saja:{saja:"",ta:norm(FLOC.ta),ji:norm(FLOC.ji)},nm:g("nm"),fid:g("fid"),gat:g("gat"),adn,rc:g("rc"),rct:g("rct"),fm:en(g("fm")),fam:g("fam"),land:g("land"),inc,mode:readMode(),by:sess.farmer,ad:stamp(),sg:FSG};
+  if(isSelf()){const a={self:1,no:"SD"+Date.now(),v:vil,saja:{saja:"",ta:norm(FLOC.ta),ji:norm(FLOC.ji)},nm:g("nm"),fid:g("fid"),gat:g("gat"),adn,rc:g("rc"),rct:g("rct"),fm:en(g("fm")),fam:g("fam"),land:g("land"),inc,mode:readMode(),by:sess.farmer,ad:stamp(),sg:FSG,ph:FPH};
    const ok=sdSet(sdAll().concat(a));view={k:"sd",a,fresh:1,mem:!ok};render();scrollTo(0,0);return}
   if(!fbOn())return er.textContent="सर्व्हरशी जोडणी नाही — इंटरनेट तपासा व पुन्हा लॉग इन करा.";
   const rec={v:vil,...(()=>{const t=role==="farmer"?FLOC:(myTS()||{});return t.ji&&t.ta?{ji:norm(t.ji),ta:norm(t.ta)}:{}})(),nm:g("nm"),fid:g("fid"),gat:g("gat"),rc:g("rc"),rct:g("rct"),fm:en(g("fm")),fam:g("fam"),land,inc,mode:jb?3:readMode(),rah:jb?false:readRah(),by:role==="farmer"?sess.farmer:en(g("fm")),st:"p",ad:stamp(),sg:FSG,ay:jawakYear()};rec.mob=rec.by;
