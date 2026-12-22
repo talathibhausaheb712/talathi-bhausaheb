@@ -1835,17 +1835,17 @@ window.newProc=(()=>{
     लॉग इन नंतर ॲप शासकीय फॉर्म भरते व तीच कागदपत्रे जोडते. वेबसाईटवर (ब्राउझरमध्ये) काही बदल नाही. ===== */
  const WV=!!(window.TB&&window.TB.docPut);
  if(WV)document.documentElement.classList.add("tbWV");
- else document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest('a[href="#tahsil"]');if(!l||!inApp())return;e.preventDefault();e.stopPropagation();openAS(AS+"/mr","inc")},true);
+ else document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest('a[href="#tahsil"],a[href="#ncl"]');if(!l||!inApp())return;e.preventDefault();e.stopPropagation();openAS(AS+"/mr",l.getAttribute("href")==="#ncl"?"ncl":"inc")},true);
  const b64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=no;r.readAsDataURL(b)});
  const give=async k=>{if(!WV)return;try{const o=[];for(const x of D[k]||[])o.push(x.pdf?{t:"application/pdf",b:await b64(x.pdf)}:{t:"image/jpeg",b:x.jpg.split(",")[1]});window.TB.docPut(k,JSON.stringify(o))}catch(e){}};
- const NEED=[["adh","आधार कार्ड"],["pan","पॅन कार्ड"],["income","उत्पन्न अहवाल"]];
+ const NEED={tahsil:[["adh","आधार कार्ड"],["pan","पॅन कार्ड"],["income","उत्पन्न अहवाल"]],ncl:[["adh","आधार कार्ड"],["inc3","तहसीलदार उत्पन्न दाखला (३ वर्षांचा)"],["caste","जातीचा दाखला"]]};
  const OTHER=[["🏠","वय, राष्ट्रीयत्व व अधिवास दाखला"],["🏡","रहिवासी दाखला (तात्पुरता)"],["📜","जातीचा दाखला"],["🍚","नवीन रेशन कार्ड"],["➕","रेशन कार्डमध्ये नाव वाढवणे"],["➖","रेशन कार्डमधून नाव कमी करणे"],["✏️","रेशन कार्डमधील नाव दुरुस्ती"],["📍","रेशन कार्डवरील पत्ता बदल"],["🗂️","दुय्यम (डुप्लिकेट) रेशन कार्ड"],["👴","ज्येष्ठ नागरिक दाखला"],["🌾","शेतकरी असल्याचा दाखला"],["🌱","अल्पभूधारक शेतकरी दाखला"],["🚫","भूमिहीन दाखला"],["💰","ऐपत (पत) दाखला"],["📄","सत्यप्रत (प्रमाणित प्रत)"],["✍️","सर्वसाधारण प्रतिज्ञापत्र"],["⛰️","डोंगरी भागातील रहिवासी दाखला"],["🎭","सांस्कृतिक कार्यक्रम परवानगी"],["👶","जन्म दाखला"],["🕯️","मृत्यू दाखला"],["💍","विवाह नोंदणी दाखला"],["🏷️","दारिद्र्य रेषेखालील (BPL) दाखला"],["🧾","ग्रामपंचायत थकबाकी नसल्याचा दाखला"],["🧓","निराधार वृद्धापकाळ दाखला"],["🏘️","कर आकारणी (असेसमेंट) दाखला"]];
  const SRC=`<p class="note" style="font-size:14px;margin:12px 0 0">ℹ️ हे दाखले <b>महाराष्ट्र शासनाच्या “आपले सरकार” वेबसाईटवरून</b> (<b>aaplesarkar.mahaonline.gov.in</b>) मिळतात — नोंदणी, अर्ज, शुल्क व दाखला सर्व याच शासकीय वेबसाईटवर होतात. तलाठी भाऊसाहेब हे खासगी ॲप आहे, शासकीय नाही; ते फक्त ही शासकीय वेबसाईट सोप्या पद्धतीने उघडून देते. दाखला शासकीय अधिकाऱ्यांच्या डिजिटल स्वाक्षरीनेच मिळतो.</p>`;
  /* नोंदणी व लॉग इन : फक्त क्रमांक व बटण (सूचना काढल्या — २२ डिसें. २०२६) */
  const STEP=(n,at,t)=>`<div class="card asS"><span class="step">${n}</span><button type="button" class="btn g" ${at}>${t}</button></div>`;
  const STEPS=(a,b)=>STEP(a,"data-asreg","📝 नवीन नोंदणी करा (OTP द्वारे)")+STEP(b,"data-aslogin","🔑 आधीच नोंदणी केली आहे? लॉग इन करा");
  /* १. कागदपत्रे अपलोड करा : फक्त याच मोबाईलमध्ये (IndexedDB) जतन — सर्व्हरवर जात नाहीत. दोन्ही दाखल्यांसाठी एकदाच. */
- const DOCS=[{k:"selfie",t:"स्वतःचा सेल्फी",cam:"user",one:1,img:1},{k:"income",t:"तलाठी उत्पन्न अहवाल किंवा स्वयंघोषणापत्र"},{k:"adh",t:"आधार कार्ड",s:"पुढील बाजू, त्यानंतर मागील बाजूचा फोटो काढा",max:2},{k:"pan",t:"पॅन कार्ड",one:1},{k:"ration",t:"रेशन कार्ड किंवा ७/१२",s:"पुढील बाजू, त्यानंतर मागील बाजूचा फोटो काढा"},{k:"caste",t:"जातीचा दाखला किंवा शाळा सोडल्याचा दाखला",only:"ncl"}];
+ const DOCS=[{k:"selfie",t:"स्वतःचा सेल्फी",cam:"user",one:1,img:1},{k:"income",t:"तलाठी उत्पन्न अहवाल किंवा स्वयंघोषणापत्र",only:"tahsil"},{k:"inc3",t:"तहसीलदार उत्पन्न दाखला (३ वर्षांचा)",only:"ncl"},{k:"caste",t:"जातीचा दाखला",only:"ncl"},{k:"adh",t:"आधार कार्ड",s:"पुढील बाजू, त्यानंतर मागील बाजूचा फोटो काढा",max:2},{k:"pan",t:"पॅन कार्ड",one:1},{k:"ration",t:"रेशन कार्ड किंवा ७/१२",s:"पुढील बाजू, त्यानंतर मागील बाजूचा फोटो काढा"}];
  const FLAT=DOCS;
  const DB={open:()=>new Promise((ok,no)=>{try{const q=indexedDB.open("tb-asdocs",1);q.onupgradeneeded=()=>q.result.createObjectStore("d");q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}catch(e){no(e)}}),
   run:async(m,fn)=>{const db=await DB.open();try{return await new Promise((ok,no)=>{const t=db.transaction("d",m),r=fn(t.objectStore("d"));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error)})}finally{db.close()}}};
@@ -1909,7 +1909,7 @@ window.newProc=(()=>{
   box.firstElementChild.innerHTML=html(p);
   if(p!=="rahiwasi"){bindDocs2(box,p);if(!loaded)load().then(()=>render(p))}
   box.querySelectorAll("[data-asreg]").forEach(b=>b.onclick=()=>openAS(REG,p==="ncl"?"ncl":"reg"));
-  box.querySelectorAll("[data-aslogin]").forEach(b=>b.onclick=()=>{if(WV&&p==="tahsil"){const m=NEED.filter(x=>!(D[x[0]]&&D[x[0]].length)).map(x=>x[1]);if(m.length&&!confirm("अजून अपलोड केले नाही : "+m.join(", ")+".\n\nही कागदपत्रे नसल्यास फॉर्म आपोआप भरणार नाही. तरीही पुढे जायचे?"))return}openAS(AS+"/mr",p==="ncl"?"ncl":"login")});
+  box.querySelectorAll("[data-aslogin]").forEach(b=>b.onclick=()=>{if(WV&&NEED[p]){const m=NEED[p].filter(x=>!(D[x[0]]&&D[x[0]].length)).map(x=>x[1]);if(m.length&&!confirm("अजून अपलोड केले नाही : "+m.join(", ")+".\n\nही कागदपत्रे नसल्यास फॉर्म आपोआप भरणार नाही. तरीही पुढे जायचे?"))return}openAS(AS+"/mr",p==="ncl"?"ncl":"login")});
   box.querySelectorAll("[data-oth]").forEach(b=>b.onclick=()=>{const i=+b.dataset.oth;open=open===i?-1:i;render(p)})};
  return render})();
 /* ===== 🛒 शेतकरी बाजार ===== */
