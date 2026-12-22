@@ -1760,8 +1760,8 @@ window.newProc=(()=>{
   let box=document.getElementById("np-"+p);if(!box){sec.insertAdjacentHTML("afterbegin",`<div id="np-${p}" class="band"><div class="wrap" style="max-width:900px"></div></div>`);box=document.getElementById("np-"+p)}
   box.firstElementChild.innerHTML=html(p);
   if(p!=="rahiwasi"){bindDocs2(box,p);if(!loaded)load().then(()=>render(p))}
-  box.querySelectorAll("[data-asreg]").forEach(b=>b.onclick=()=>openAS(REG,"reg"));
-  box.querySelectorAll("[data-aslogin]").forEach(b=>b.onclick=()=>{if(WV&&p==="tahsil"){const m=NEED.filter(x=>!(D[x[0]]&&D[x[0]].length)).map(x=>x[1]);if(m.length&&!confirm("अजून अपलोड केले नाही : "+m.join(", ")+".\n\nही कागदपत्रे नसल्यास फॉर्म आपोआप भरणार नाही. तरीही पुढे जायचे?"))return}openAS(AS+"/mr","login")});
+  box.querySelectorAll("[data-asreg]").forEach(b=>b.onclick=()=>openAS(REG,p==="ncl"?"ncl":"reg"));
+  box.querySelectorAll("[data-aslogin]").forEach(b=>b.onclick=()=>{if(WV&&p==="tahsil"){const m=NEED.filter(x=>!(D[x[0]]&&D[x[0]].length)).map(x=>x[1]);if(m.length&&!confirm("अजून अपलोड केले नाही : "+m.join(", ")+".\n\nही कागदपत्रे नसल्यास फॉर्म आपोआप भरणार नाही. तरीही पुढे जायचे?"))return}openAS(AS+"/mr",p==="ncl"?"ncl":"login")});
   box.querySelectorAll("[data-oth]").forEach(b=>b.onclick=()=>{const i=+b.dataset.oth;open=open===i?-1:i;render(p)})};
  return render})();
 /* ===== 🛒 शेतकरी बाजार ===== */
