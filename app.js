@@ -144,17 +144,15 @@ function fvHTML(){fvEnsure();const has=FLOC.ji&&FLOC.ta,L=FV.list,cur=FLOC.v==="
  const inList=cur&&L.some(x=>norm(x.vil)===norm(cur));
  const info=!has?"":FV.loading?`<p style="font-size:14px;color:var(--mute);margin:6px 0 0">⏳ ता. ${esc(FLOC.ta)} मधील गावांची यादी येत आहे…</p>`
   :!L.length?`<p class="note" style="font-size:14px;margin:8px 0 0">ता. ${esc(FLOC.ta)} मधील गावांची यादी उपलब्ध नाही. “${FV_O}” निवडून गावाचे नाव लिहा व माहिती स्वतः भरा.</p>`
-  :!cur?`<p style="font-size:14px;color:var(--p);margin:6px 0 0;font-weight:700">ता. ${esc(FLOC.ta)} मधील सर्व ${mr(L.length)} महसुली गावांमधून आपले गाव निवडा. “✓ यादी उपलब्ध” असलेल्या गावांत खाली शेतकरी शोधता येतो.</p>`
-  :cur===FV_O?`<p style="font-size:14px;color:var(--mute);margin:6px 0 0">आपल्या गावाची यादी उपलब्ध नाही — खालील अर्जात नाव, गट क्रमांक व क्षेत्र स्वतः भरा.</p>`
-  :vdLoading()?`<p style="font-size:14px;color:var(--mute);margin:6px 0 0">⏳ ${esc(cur)} गावातील शेतकरी यादी येत आहे…</p>`
-  :!master.length?`<p class="note" style="font-size:14px;margin:8px 0 0">“${esc(cur)}” गावाची शेतकरी यादी तलाठी भाऊसाहेबांनी अजून अपलोड केलेली नाही — खालील अर्जात आपले नाव, गट क्रमांक व क्षेत्र स्वतः भरा.</p>`
-  :`<p class="ok" style="font-size:14px;margin:8px 0 0">✓ ${esc(cur)} — ${mr(master.length)} नोंदी उपलब्ध. आता खाली “शेतकरी शोधा” मध्ये आपले नाव, फार्मर आयडी किंवा गट क्रमांक टाका.</p>`;
- return `<div class="card" id="fvCard" style="border:2px solid var(--p);margin:12px 0 6px">
-  <h4 style="margin:0 0 6px"><span class="step">१</span>आपले गाव निवडा</h4>
-  ${has?`<p style="font-size:15px;margin:0 0 6px">जिल्हा : <b>${esc(FLOC.ji)}</b> · तालुका : <b>${esc(FLOC.ta)}</b> <button type="button" class="btn o sm" id="fvCh" style="margin-left:6px">बदला</button></p>`:""}
+  :!cur||cur===FV_O?""
+  :vdLoading()?`<p style="font-size:14px;color:var(--mute);margin:4px 0 0">⏳</p>`
+  :master.length?`<p style="font-size:15px;color:var(--g);margin:4px 0 0;font-weight:700">✓ यादी उपलब्ध</p>`:"";
+ return `<div class="card" id="fvCard" style="border:2px solid var(--p);margin:8px 0 6px;padding:8px 12px 10px">
+  <h4 style="margin:0 0 2px"><span class="step">१</span>गाव निवडा</h4>
+  ${has?`<p style="font-size:15px;margin:0 0 4px">जिल्हा : <b>${esc(FLOC.ji)}</b> · तालुका : <b>${esc(FLOC.ta)}</b> <button type="button" class="btn o sm" id="fvCh" style="margin-left:6px;min-height:32px;padding:0 12px">बदला</button></p>`:""}
   <div id="fvLoc" ${has?"hidden":""}><div class="row"><div><label for="fvD" style="margin-top:0">जिल्हा</label><select id="fvD">${distOpts(FLOC.ji)}</select></div><div><label for="fvT" style="margin-top:0">तालुका</label><select id="fvT" ${FLOC.ji?"":"disabled"}>${talOpts(FLOC.ji,FLOC.ta)}</select></div></div>
    <div class="err" id="fvE"></div><button type="button" class="btn g sm" id="fvS" style="margin-top:8px">जतन करा</button></div>
-  ${has?`<label for="v" style="margin-top:4px">गाव (मौजे)</label><select id="v" ${FV.loading?"disabled":""}><option value="">— गाव निवडा —</option>${L.map(x=>`<option value="${esc(x.vil)}" ${inList&&norm(x.vil)===norm(cur)?"selected":""}>${esc(x.label||x.vil)}${x.src!=="l"&&x.n?" ✓ यादी उपलब्ध":""}</option>`).join("")}<option ${cur===FV_O?"selected":""}>${FV_O}</option></select>
+  ${has?`<select id="v" aria-label="गाव" ${FV.loading?"disabled":""}><option value="">— गाव निवडा —</option>${L.map(x=>`<option value="${esc(x.vil)}" ${inList&&norm(x.vil)===norm(cur)?"selected":""}>${esc(x.label||x.vil)}${x.src!=="l"&&x.n?" ✓ यादी उपलब्ध":""}</option>`).join("")}<option ${cur===FV_O?"selected":""}>${FV_O}</option></select>
   <input id="vOther" placeholder="गावाचे नाव लिहा" ${cur===FV_O?"":"hidden"} style="margin-top:8px">`:`<select id="v" hidden><option value=""></option></select><input id="vOther" hidden>`}
   <div id="fvInfo">${info}</div></div>`}
 function vdPick(){const c=document.getElementById("fvCard");if(!c)return;const vo=document.getElementById("vOther"),keep=vo?vo.value:"";
@@ -221,7 +219,7 @@ window.tbComboInput=inp=>{if(!inp||inp.dataset.combo)return;const dl=document.ge
   else if(e.key==="Enter"&&ix>=0){e.preventDefault();pick(hits[ix])}else if(e.key==="Escape")L.hidden=true});
  inp.addEventListener("blur",()=>setTimeout(()=>{L.hidden=true},150))};
 /* संपूर्ण वेबसाईटवर गावांच्या निवडी आपोआप शोध-बॉक्समध्ये बदलणे (नवीन पान / फॉर्म आला तरी) */
-(()=>{const SEL={"v":"आपले गाव निवडा","tsSs":"सजाचे मुख्य गाव निवडा","tsVs":"सजातील गाव निवडा","mtSs":"सजा / गाव निवडा","pnFV":"गाव निवडा","upV":"गाव निवडा"};
+(()=>{const SEL={"v":"गाव निवडा","tsSs":"सजाचे मुख्य गाव निवडा","tsVs":"सजातील गाव निवडा","mtSs":"सजा / गाव निवडा","pnFV":"गाव निवडा","upV":"गाव निवडा"};
  const run=()=>{Object.entries(SEL).forEach(([id,ph])=>{const el=document.getElementById(id);if(el&&el.tagName==="SELECT"&&!el.dataset.combo&&!el.hidden&&el.options.length>2)tbCombo(el,ph)});
   document.querySelectorAll("input[list]").forEach(i=>tbComboInput(i))};
  let q=0;const mo=new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;run()})});
@@ -320,17 +318,16 @@ function autoInc(){const L=document.getElementById("land"),r=document.getElement
   :`जमीन नसल्यास किंवा ${mr(F.upto)} एकरपर्यंत असल्यास उत्पन्न <b>${rs(F.min)}</b>. जमीन टाकली की उत्पन्न आपोआप भरेल.${far?" <b>उत्पन्न सूत्रानुसार ठरते, बदलता येत नाही.</b>":""}`}
 function readInc(){if(ovrOn())return years().map((y,i)=>{const amt=en(document.getElementById("o"+i).value).trim();return{y,amt,src:document.getElementById("os"+i).value.trim(),w:amt?words(amt):""}});
  return years().map((y,i)=>{const amt=en(document.getElementById("i"+i).value);return{y,amt,src:document.getElementById("s"+i).value.trim(),w:amt?words(amt):""}})}
-let fmode="new";
+let fmode="";/* "" = अजून प्रकार निवडलेला नाही — खालील अर्ज बंद */
 /* ===== 📁 अर्ज करा उत्पन्न दाखल्यासाठी : ३ उपप्रकार — शेतकरी / नोकरदार / स्वयंघोषणापत्र ===== */
 const KINDS=[["new","🌾","शेतकऱ्यांसाठी उत्पन्नाचा दाखला","तलाठी भाऊसाहेब पडताळणी करून दाखला देतात"],["job","💼","नोकरदारांसाठी उत्पन्नाचा दाखला","नोकरदार / पगारदार व्यक्तींसाठी"],["self","✍️","स्वयंघोषणापत्रावरून उत्पन्नाचा दाखला","तलाठी अहवाल लागत नाही — स्वतःचे स्वयंघोषणापत्र तहसीलदार अर्जात जोडा"]];
 const isSelf=()=>role==="farmer"&&fmode==="self";
-let kindOpen=false;
+const kindGo=()=>{const b=document.getElementById("box");if(b)b.scrollIntoView({behavior:"smooth",block:"start"})};
 function kindRender(){const b=document.getElementById("incKind");if(!b)return;b.hidden=role!=="farmer"||!!view;if(b.hidden){b.innerHTML="";return}
- const cur=KINDS.find(k=>k[0]===fmode)||KINDS[0];
- b.innerHTML=`<div class="ikF"><button type="button" class="ikH" id="ikH" aria-expanded="${kindOpen}" aria-controls="ikL"><span class="ikI">📁</span><span class="ikT"><b>अर्ज करा उत्पन्न दाखल्यासाठी</b><small>निवडलेला प्रकार : ${cur[2]}</small></span><span class="ikA">${kindOpen?"▲":"▼"}</span></button>
-  <div id="ikL" ${kindOpen?"":"hidden"}>${KINDS.map((k,i)=>`<button type="button" class="ikR${k===cur?" on":""}" data-ik="${k[0]}" aria-pressed="${k===cur}"><span class="step">${mr(i+1)}</span><span class="ikT"><b>${k[1]} ${k[2]}</b><small>${k[3]}</small></span><span class="ikA">${k===cur?"✓":"›"}</span></button>`).join("")}</div></div>`;
- document.getElementById("ikH").onclick=()=>{kindOpen=!kindOpen;kindRender()};
- b.querySelectorAll("[data-ik]").forEach(x=>x.onclick=()=>{const k=x.dataset.ik;kindOpen=false;if(k===fmode)return kindRender();fmode=k;view=null;render()})}
+ const cur=KINDS.find(k=>k[0]===fmode);
+ b.innerHTML=`<div class="ikF"><div class="ikH"><span class="ikI">📁</span><span class="ikT"><b>अर्ज करा उत्पन्न दाखल्यासाठी</b></span></div>
+  <div id="ikL">${KINDS.map((k,i)=>`<button type="button" class="ikR${k===cur?" on":""}" data-ik="${k[0]}" aria-pressed="${k===cur}"><span class="step">${mr(i+1)}</span><span class="ikT"><b>${k[1]} ${k[2]}</b><small>${k[3]}</small></span><span class="ikA">${k===cur?"✓":"›"}</span></button>`).join("")}</div></div>`;
+ b.querySelectorAll("[data-ik]").forEach(x=>x.onclick=()=>{const k=x.dataset.ik;if(k!==fmode){fmode=k;view=null;render()}kindGo()})}
 /* स्वयंघोषणापत्रे : फक्त याच मोबाईलमध्ये जतन — तलाठ्याकडे किंवा सर्व्हरवर जात नाहीत */
 const SDK="tb-selfdecl-v1",SDX={};
 const sdAll=()=>{try{const L=JSON.parse(localStorage.getItem(SDK)||"[]");return Array.isArray(L)?L:[]}catch(e){return[]}};
@@ -1061,6 +1058,9 @@ function sajaHTML(){return `<details style="margin:6px 0 4px"><summary style="cu
 function render(){vdSync();refreshV();window._dirty=0;kindRender();
  document.querySelectorAll(".tab[data-r]").forEach(t=>t.classList.toggle("on",t.dataset.r===role));
  const me=sess[role];
+ /* वर ३ पैकी प्रकार निवडल्याशिवाय खालील अर्ज उघडत नाही */
+ if(role==="farmer"&&!fmode&&!view&&!(window._fWant&&me&&fOK(me))){box.innerHTML=me?`<div class="who"><span>📱 मोबाईल : ${esc(me)}</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn g sm" id="mine">${fOK(me)?"":"🔒 "}माझे दाखले</button><button class="btn o sm" id="out">लॉग आउट</button></span></div>`:"";
+  if(me){document.getElementById("mine").onclick=()=>{view={k:"mine"};render()};document.getElementById("out").onclick=()=>{fOkSet("");sess[role]=null;otp=null;otpMob="";render()}}return}
  if(!me){box.innerHTML=loginHTML();return bindLogin()}
  if(role==="talathi"){smAuto(me);if(!myTS()&&tsWait()){box.innerHTML=`<div class="who"><span>लॉग इन : तलाठी — ${esc(me)}</span></div><div class="card" id="tsWaitBox" style="text-align:center;padding:26px 14px"><b>आपला सजा व गावे सर्व्हरवरून येत आहेत… थोडे थांबा.</b></div>`;setTimeout(()=>{if(document.getElementById("tsWaitBox"))render()},1500);return}if(!myTS()){if(!tsDraft)tsDraft={saja:"",ta:"",ji:"",vils:[]};box.innerHTML=`<div class="who"><span>लॉग इन : तलाठी — ${esc(me)}</span><button class="btn o sm" id="out">लॉग आउट</button></div>`+tsHTML(true);document.getElementById("out").onclick=()=>{sess[role]=null;tsDraft=null;render()};return bindTS(true)}
   {const c=myTS();if(c&&tbVilFixReady(c.ji,c.ta,()=>render())){const F=x=>tbVilFix(c.ji,c.ta,x),s2=F(c.saja),v2=[...new Set(c.vils.map(F))];
@@ -1127,14 +1127,14 @@ function render(){vdSync();refreshV();window._dirty=0;kindRender();
    <div class="res" id="qres"></div></div>
   <div id="msg"></div>
   ${role==="talathi"?`<div class="tabs many" role="tablist" style="margin:14px 0 6px">${[["reg","उत्पन्नाचा दाखला"],["formula","उत्पन्नाचे सूत्र"],["data","📁 तलाठी फोल्डर"],["sign","सही-शिक्का अपलोड"]].map(([k,t])=>`<button type="button" class="tab ${tmode===k?"on":""}" data-tm="${k}">${t}</button>`).join("")}</div>`:""}
-  ${role==="talathi"&&tmode==="formula"?formulaHTML():role==="talathi"&&tmode==="data"?dataHTML():role==="talathi"&&tmode==="sign"?signHTML():(role==="farmer"?`${fmode==="job"?`<button type="button" class="btn o sm" data-fm="new" style="margin-top:12px">← मागे (शेतकरी उत्पन्नाचा अर्ज)</button>`:isSelf()?"":`<div style="display:flex;justify-content:flex-end;margin-top:12px"><button type="button" class="btn" data-fm="job" style="background:var(--grad);color:#fff;width:50%;min-height:44px;font-size:15px;line-height:1.25;padding:6px 10px">नोकरदारांसाठीचा उत्पन्नाचा दाखला →</button></div>`}`:"")+(role==="farmer"&&fmode==="job"?jobHTML():`${role==="talathi"?LIST+tsCardHTML():""}<h3 style="margin-top:${role==="talathi"?"30px":"10px"}">${isSelf()?"स्वयंघोषणापत्र तयार करा":role==="farmer"?"नवीन अर्ज":isOther()?"इतर कामासाठी उत्पन्नाचा दाखला":"शेतकऱ्यातर्फे अर्ज नोंदवा"}</h3>${formHTML()}`)}
+  ${role==="talathi"&&tmode==="formula"?formulaHTML():role==="talathi"&&tmode==="data"?dataHTML():role==="talathi"&&tmode==="sign"?signHTML():(role==="farmer"&&fmode==="job"?jobHTML():`${role==="talathi"?LIST+tsCardHTML():""}<h3 style="margin-top:${role==="talathi"?"30px":"10px"}">${isSelf()?"स्वयंघोषणापत्र तयार करा":role==="farmer"?"नवीन अर्ज":isOther()?"इतर कामासाठी उत्पन्नाचा दाखला":"शेतकऱ्यातर्फे अर्ज नोंदवा"}</h3>${formHTML()}`)}
   ${role==="talathi"&&!["formula","data","sign","pn"].includes(tmode)?"":(isSelf()?sdListHTML():LIST)+(role==="talathi"?tsCardHTML():"")}`;
  if(role==="talathi"){const sr=box.querySelector(".srch"),nl=box.querySelector('#fApp label[for="nm"]');if(sr&&nl&&!sr.hidden){sr.style.margin="14px 0 6px";nl.before(sr)}}
  document.getElementById("out").onclick=()=>{if(role==="farmer")fOkSet("");sess[role]=null;otp=null;otpMob="";render()};
  {const af=document.getElementById("appFold");if(af)af.addEventListener("toggle",()=>{window._appFoldOpen=af.open;if(af.open&&BADGE>0)badgeClear();const sm=af.querySelector("summary small");if(sm)sm.textContent=af.open?"▲ बंद करा":"▼ उघडा"})}
  {const df=document.getElementById("declFold");if(df)df.addEventListener("toggle",()=>{window._declFoldOpen=df.open;const sm=df.querySelector("summary small");if(sm)sm.textContent=df.open?"▲ बंद करा":"▼ उघडा"})}
  box.querySelectorAll("[data-dcv]").forEach(b=>b.onclick=()=>{const a=apps.find(x=>x.no===b.dataset.dcv);if(!a)return;view={k:"dcl",a};render();scrollTo(0,Math.max(0,box.getBoundingClientRect().top+scrollY-90))});
- box.querySelectorAll("[data-fm]").forEach(b=>b.onclick=()=>{fmode=b.dataset.fm;render()});bindJob();sdBind();fvBind();
+ bindJob();sdBind();fvBind();
  const mb=document.getElementById("mine");if(mb)mb.onclick=()=>{view={k:"mine"};render()};
  const tse=document.getElementById("tsEdit");if(tse)tse.onclick=()=>{view={k:"tsEdit"};tsDraft=null;render()};
  const fs=document.getElementById("fSaja");if(fs)fs.onsubmit=e=>{e.preventDefault();const g=id=>document.getElementById(id).value.trim();
@@ -1212,7 +1212,7 @@ function bindForm(){if(!document.getElementById("fApp"))return;
   if(vil===FV_O)vil="";
   if(!vil&&role==="farmer"&&FLOC.v&&FLOC.v!=="__o")vil=FLOC.v;
   const inc=readInc();
-  if(!vil){if(role==="farmer"){er.textContent="आधी वर “१ आपले गाव निवडा” मध्ये आपले गाव (मौजे) निवडा.";const c=document.getElementById("fvCard");if(c)c.scrollIntoView({behavior:"smooth",block:"center"});return}return er.textContent="सजेचे गाव लिहा."}
+  if(!vil){if(role==="farmer"){er.textContent="आधी वर “१ गाव निवडा” मध्ये आपले गाव निवडा.";const c=document.getElementById("fvCard");if(c)c.scrollIntoView({behavior:"smooth",block:"center"});return}return er.textContent="सजेचे गाव लिहा."}
   if(!g("nm"))return er.textContent="शेतकऱ्याचे नाव टाका.";
   if(!g("fid")&&!g("gat"))return er.textContent="फार्मर आय.डी. किंवा गट क्रमांक यापैकी एक टाका.";
   if(!okMob(g("fm")))return er.textContent="योग्य मोबाईल नंबर टाका.";
@@ -1271,7 +1271,7 @@ function bindVer(a){
   const chg=incDiff(a.d0.inc,inc,readMode());
   Object.assign(a,{ovr:ovr,st:"d",...nextJawak(),exp:expExp(),sign:SG.img||"",useSign:false,cert:0,inc,fam,land,mode:readMode(),rah:readRah(),fid:document.getElementById("vfid").value.trim(),gat:document.getElementById("vgat").value.trim(),saja:{...saja},dt:mr(`${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}`)});if(chg)askSign(a);save();view={k:"see",a};render()};
 }
-document.querySelectorAll(".tab[data-r]").forEach(t=>t.onclick=()=>{if(t.dataset.r==="farmer"){if(role==="farmer"&&!view){kindOpen=!kindOpen;return kindRender()}kindOpen=true}role=t.dataset.r;view=null;otp=null;otpMob="";render()});
+document.querySelectorAll(".tab[data-r]").forEach(t=>t.onclick=()=>{if(t.dataset.r==="farmer"){if(role==="farmer"&&!view)return;if(role!=="farmer")fmode=""}role=t.dataset.r;view=null;otp=null;otpMob="";render()});
 
 const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl","rahiwasi","panchname","admin","talathi","master","mycerts","bazar","mitalathi"];
 /* ===== नमुना अर्ज: नॉन क्रीमी लेयर व रहिवासी दाखला ===== */
@@ -3169,7 +3169,7 @@ window.fbAuth=fb=>{const u=fb&&fb.user;const was=FBU?FBU.kind+"|"+FBU.mob:"";FBU
  if(fbUnsub){try{fbUnsub()}catch(e){}fbUnsub=null}
  apps.splice(0);Object.keys(SYNC).forEach(k=>delete SYNC[k]);Object.keys(RDOCS).forEach(k=>delete RDOCS[k]);view=null;
  /* नवीन लॉग इन (किंवा पान उघडताच आधीचे लॉग इन) : नेहमी मुख्य पानावर, सर्वात वर — मागील टॅब / उघडलेली यादी / स्क्रोल नाही */
- const now=FBU?FBU.kind+"|"+FBU.mob:"";if(now!==was){tmode="reg";if(!FBU||FBU.kind!=="farmer")fmode="new";window._appFoldOpen=false;window._dirty=0;window._hubView="";UP={vil:"",land:null,ids:null,lbook:null,ibook:null,lsh:"",ish:"",res:null};
+ const now=FBU?FBU.kind+"|"+FBU.mob:"";if(now!==was){tmode="reg";if(!FBU||FBU.kind!=="farmer")fmode="";window._appFoldOpen=false;window._dirty=0;window._hubView="";UP={vil:"",land:null,ids:null,lbook:null,ibook:null,lsh:"",ish:"",res:null};
   setTimeout(()=>{if(now)scrollTo(0,0)},0);CTX="";CTXW="";master=[];
   /* प्रत्येक लॉग इनला गावाचा बॉक्स रिकामा ("गाव निवडा") — आधीच्या शेतकऱ्याचे / आधीच्या भेटीचे गाव आपोआप दिसू नये */
   if(FLOC.v){FLOC.v="";saveFLOC()}vdSync(true)}
