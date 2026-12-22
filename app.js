@@ -1,7 +1,7 @@
 /* तलाठी भाऊसाहेब — मुख्य प्रोग्राम (index.html मधून वेगळा काढला : मोबाईल ही फाईल जतन ठेवतो, त्यामुळे वेबसाईट पटकन उघडते) */
 {
 const CERTS=[
- ["तलाठी उत्पन्नाचा दाखला","शेतकऱ्यांसाठी — तलाठी भाऊसाहेबांकडून",1,"#income","अर्ज करा →"],
+ ["तलाठी उत्पन्नाचा दाखला / स्वयंघोषणापत्र","शेतकऱ्यांसाठी — तलाठी भाऊसाहेबांकडून",1,"#income","अर्ज करा →"],
  ["तहसीलदार उत्पन्न दाखला","आपले सरकार वेबसाईटवरून — नोंदणी व अर्ज",1,"#tahsil","अर्ज करा →"],
  ["नॉन क्रीमी लेयर दाखला","आपले सरकार वेबसाईटवरून — नोंदणी व अर्ज",1,"#ncl","अर्ज करा →"],
  ["इतर दाखले","अधिवास, रहिवासी, जात, जन्म-मृत्यू, रेशन कार्ड व इतर सेवा",1,"#rahiwasi","दाखले पहा →"],
@@ -290,7 +290,7 @@ function incRows(a,other){const far=role==="farmer"&&!a,mode=a?.mode||1,rah=a&&a
  /* अहवालाचा प्रकार : रहिवासी अहवालासह उत्पन्न अहवाल (दोन सही-शिक्के) किंवा फक्त उत्पन्न अहवाल (एक सही-शिक्का) */
  `<div${far&&isSelf()?" hidden":""}><div style="font-weight:700;font-size:15px;margin:12px 0 4px">अहवालाचा प्रकार</div><div class="tabs repT" role="tablist" style="margin:0 0 4px"><button type="button" class="tab ${rah?"on":""}" data-rh="1">रहिवाशी अहवालासह<br>उत्पन्न अहवाल</button><button type="button" class="tab ${rah?"":"on"}" data-rh="0">उत्पन्न अहवाल<br>रहिवाशी अहवालाशिवाय</button></div></div>`+
  (far?`<p id="rule" hidden></p>`:other?`<p class="note" style="margin:10px 0 0;font-size:15px">इतर कामासाठीचा दाखला: उत्पन्न आपोआप भरत नाही, किमान मर्यादाही नाही — तुम्हाला द्यायचे ते उत्पन्न लिहा.</p>`:`<p id="rule" class="note" style="margin:10px 0 0;font-size:15px"></p>`)+
- years().map((y,i)=>far?`<div class="incUp incF${i<2?" prev":""}" ${i<2&&mode===1?"hidden":""}><b class="yh">सन ${y} <small>${i===2?"(चालू वर्ष)":"(मागील वर्ष)"}</small></b><div><label for="i${i}">उत्पन्न ₹</label><input id="i${i}" inputmode="numeric" data-auto="1"></div><div><label for="s${i}">उत्पन्न स्रोत</label><input id="s${i}" value="शेती"></div><div><label>अक्षरी</label><p id="w${i}" class="wb"></p></div></div>`:`<div class="row3 incUp${i<2?" prev":""}" ${i<2&&mode===1?"hidden":""}><div><label for="i${i}">सन ${y} — उत्पन्न ₹ ${i===2?(other||far?"<small>(चालू वर्ष)</small>":`<small>(चालू वर्ष, किमान ${rs(F.min)})</small>`):`<small>(मागील वर्ष${other?"":`, ${mr(F.dec)}% कमी`})</small>`}</label><input id="i${i}" inputmode="numeric" placeholder="${other?"उत्पन्न लिहा":""}" value="${esc(a?.inc?.[i]?.amt)}" data-auto="${far?1:(other||a?.inc?.[i]?.amt?0:1)}" ></div>
+ years().map((y,i)=>far?`<div class="incUp incF${i<2?" prev":""}" ${i<2&&mode===1?"hidden":""}><b class="yh">सन ${y} <small>${i===2?"(चालू वर्ष)":"(मागील वर्ष)"}</small></b><div><label for="i${i}">उत्पन्न ₹</label><input id="i${i}" inputmode="numeric" data-auto="${isSelf()?0:1}"${isSelf()?' placeholder="रक्कम"':""}></div><div><label for="s${i}">उत्पन्न स्रोत</label><input id="s${i}" value="शेती"></div><div><label>अक्षरी</label><p id="w${i}" class="wb"></p></div></div>`:`<div class="row3 incUp${i<2?" prev":""}" ${i<2&&mode===1?"hidden":""}><div><label for="i${i}">सन ${y} — उत्पन्न ₹ ${i===2?(other||far?"<small>(चालू वर्ष)</small>":`<small>(चालू वर्ष, किमान ${rs(F.min)})</small>`):`<small>(मागील वर्ष${other?"":`, ${mr(F.dec)}% कमी`})</small>`}</label><input id="i${i}" inputmode="numeric" placeholder="${other?"उत्पन्न लिहा":""}" value="${esc(a?.inc?.[i]?.amt)}" data-auto="${far?1:(other||a?.inc?.[i]?.amt?0:1)}" ></div>
  <div><label for="s${i}">उत्पन्न स्रोत</label><input id="s${i}" value="${esc(a?.inc?.[i]?.src??"शेती")}"></div><div><label>अक्षरी</label><p id="w${i}" style="margin:12px 0 0;font-size:15px;color:var(--mute)"></p></div></div>`).join("")+(a&&!far&&!other?ovrHTML(a,mode):"")+`</div>`}
 /* तलाठी पडताळणी : सूत्राऐवजी वेगळे उत्पन्न (इतर कामासाठीच्या दाखल्यासारखे) — येथे टाकले की वरचे आपोआप आलेले उत्पन्न लपते व हेच दाखल्यावर येते */
 function ovrHTML(a,mode){const on=!!a.ovr;return `<details id="ovrBox" class="card" style="margin:16px 0 4px;border:2px dashed var(--p);padding:10px 12px" ${on?"open":""}>
@@ -329,7 +329,7 @@ function kindRender(){const b=document.getElementById("incKind");if(!b)return;b.
   <div id="ikL">${KINDS.map((k,i)=>`<button type="button" class="ikR${k===cur?" on":""}" data-ik="${k[0]}" aria-pressed="${k===cur}"><span class="step">${mr(i+1)}</span><span class="ikT"><b>${k[1]} ${k[2]}</b><small>${k[3]}</small></span><span class="ikA">${k===cur?"✓":"›"}</span></button>`).join("")}</div></div>`;
  b.querySelectorAll("[data-ik]").forEach(x=>x.onclick=()=>{const k=x.dataset.ik;if(k!==fmode){fmode=k;view=null;render()}kindGo()})}
 /* स्वयंघोषणापत्रे : फक्त याच मोबाईलमध्ये जतन — तलाठ्याकडे किंवा सर्व्हरवर जात नाहीत */
-const SDK="tb-selfdecl-v1",SDX={};
+const SDK="tb-selfdecl-v1";
 const sdAll=()=>{try{const L=JSON.parse(localStorage.getItem(SDK)||"[]");return Array.isArray(L)?L:[]}catch(e){return[]}};
 const sdSet=L=>{try{localStorage.setItem(SDK,JSON.stringify(L.slice(-15)));return true}catch(e){return false}};
 function sdListHTML(){const L=sdAll().filter(a=>a.by===sess.farmer);return L.length?`<details class="card" style="margin:20px 0 6px;border:2px solid var(--p)" open><summary style="cursor:pointer;font-weight:800;font-size:18px;list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-size:26px">📁</span>माझी स्वयंघोषणापत्रे <span class="pill p" style="font-size:14px">एकूण ${mr(L.length)}</span></summary>${L.slice().reverse().map(a=>`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px dashed var(--line);padding:10px 0;margin-top:8px"><span><b>${esc(a.nm)}</b><br><small>${esc(a.v)} · दि. ${esc(String(a.ad).split(" ")[0])} · ${a.mode===3?"३ वर्षे":"१ वर्ष"}</small></span><span style="display:flex;gap:6px;flex:none"><button type="button" class="btn g sm" data-sds="${esc(a.no)}">पहा / PDF</button><button type="button" class="btn o sm" data-sdx="${esc(a.no)}" aria-label="हटवा">✕</button></span></div>`).join("")}<p style="font-size:14px;color:var(--mute);margin:8px 0 0">ही स्वयंघोषणापत्रे फक्त याच मोबाईलमध्ये जतन आहेत.</p></details>`:""}
@@ -346,7 +346,7 @@ function sdView(a){
  const run=(id,busy,fn)=>{document.getElementById(id).onclick=async e=>{const b=e.currentTarget,t=b.textContent,E=document.getElementById("sdE");E.textContent="";b.disabled=true;b.textContent=busy;
   try{await fn()}catch(x){console.error(x);E.textContent="काम पूर्ण झाले नाही. इंटरनेट चालू आहे का ते तपासा व पुन्हा प्रयत्न करा."}b.disabled=false;b.textContent=t}};
  run("sdPdf","तयार होत आहे…",async()=>saveFile(await declPdf(a),`स्वयंघोषणापत्र_${String(a.nm).replace(/\s+/g,"_")}.pdf`));
- run("sdUse","जोडत आहे…",async()=>{await window.asPut(await declPdf(a),SDX[a.no]||{});view=null;location.hash="tahsil"})}
+ run("sdUse","जोडत आहे…",async()=>{await window.asPut(await declPdf(a));view=null;location.hash="tahsil"})}
 const JOBPDF="naukardar-utpanna-arj.pdf";
 function jobHTML(){return `<h3 style="margin-top:10px">नोकरदारांसाठीचा उत्पन्नाचा दाखला</h3>
  <div class="card"><h4><span class="step">१</span>अर्जाचा नमुना PDF डाउनलोड करा</h4><p style="font-size:15px;margin:4px 0 10px;color:var(--mute)">शासन परिपत्रक दि. २५/०३/२०१३ नुसार — परिशिष्ट-ब, फॉर्म क-१ (विनंती अर्ज) व फॉर्म ख-१ (तलाठी उत्पन्न दाखला / अहवाल), ३ पाने.</p>
@@ -371,8 +371,9 @@ function formHTML(){
    <div><label for="fid">फार्मर आय.डी.</label><input id="fid" placeholder="ॲग्रीस्टॅक फार्मर आय.डी."></div>
    <div><label for="gat">किंवा गट क्रमांक</label><input id="gat" placeholder="उदा. १२३/२"></div>
   </div>
+  ${isSelf()?`<label for="adn">आधार कार्ड क्रमांक <small style="color:var(--mute)">(ऐच्छिक)</small></label><input id="adn" inputmode="numeric" maxlength="14" autocomplete="off" placeholder="१२ अंकी आधार क्रमांक">`:""}
   <div class="row">
-   <div><label for="rc">रेशन कार्ड क्रमांक <small style="color:var(--mute)">(नसल्यास रिकामे ठेवा)</small></label><input id="rc" inputmode="numeric" maxlength="20"></div>
+   <div><label for="rc">रेशन कार्ड क्रमांक <small style="color:var(--mute)">${isSelf()?"(ऐच्छिक)":"(नसल्यास रिकामे ठेवा)"}</small></label><input id="rc" inputmode="numeric" maxlength="20"></div>
    <div><label for="rct">रेशन कार्ड प्रकार</label><select id="rct"><option>पिवळी</option><option selected>केशरी</option><option>शुभ्र</option></select></div>
   </div>
   <label for="fm">मोबाईल नंबर</label><input id="fm" type="tel" inputmode="numeric" maxlength="20" value="${role==="farmer"?esc(sess.farmer):""}">
@@ -383,11 +384,11 @@ function formHTML(){
   </div>
   ${incRows(null,isOther())}
   <div class="asR sgR"><b>सही किंवा अंगठा</b><span class="asU"><label class="btn g"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg>कॅमेरा<input type="file" accept="image/*" capture="environment" id="fsgC" aria-label="सही किंवा अंगठा — कॅमेरा"></label><span class="or2">किंवा</span><label class="btn o">अपलोड करा<input type="file" accept="image/*" id="fsgU" aria-label="सही किंवा अंगठा — अपलोड"></label></span><small class="sgN">(कोऱ्या कागदावर सही किंवा अंगठा करून फोटो काढा)</small><span class="asP sgP"><span class="ds" id="fsgS"></span><button type="button" class="btn o sm" id="fsgX" hidden>काढा</button></span></div>
-  ${role==="farmer"?`<h3 style="margin-top:26px">कागदपत्रे अपलोड करा <small class="asN">${isSelf()?"(ऐच्छिक — तहसीलदार उत्पन्न दाखल्याच्या अर्जासाठी)":"(कागदपत्रे अपलोड केल्याशिवाय अर्ज करता येणार नाही)"}</small></h3><div id="fdocs"></div>`:""}
+  ${role==="farmer"&&!isSelf()?`<h3 style="margin-top:26px">कागदपत्रे अपलोड करा <small class="asN">(कागदपत्रे अपलोड केल्याशिवाय अर्ज करता येणार नाही)</small></h3><div id="fdocs"></div>`:""}
   <label style="font-weight:400;display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="dec" style="width:22px;min-height:22px;margin-top:4px"> वरील माहिती खरी असून ती खोटी आढळल्यास कायदेशीर कारवाईस मी पात्र राहीन.</label>
   <div class="err" id="aErr"></div>
   <button class="btn g" style="width:100%">${isSelf()?"स्वयंघोषणापत्र तयार करा":role==="farmer"?"अर्ज सादर करा":isOther()?"दाखला तयार करा":"अर्ज नोंदवा"}</button>
-  ${role==="farmer"?`<p class="note" style="margin:14px 0 0;font-size:15px">वरील उत्पन्न आपल्या जमिनीवरून आपोआप आले आहे व ते आपल्या सहीच्या <b>स्वयंघोषणापत्रात छापले जाईल</b>. आपले खरे उत्पन्न वेगळे असल्यास रक्कम बदला. ${isSelf()?"या उत्पन्नाच्या खरेपणाची जबाबदारी आपली राहील.":"तलाठी भाऊसाहेब पडताळणी करून अंतिम उत्पन्न ठरवतील."}</p>`:""}
+  ${isSelf()?`<p class="note" style="margin:14px 0 0;font-size:15px">वरील उत्पन्न आपण स्वतः भरले आहे व ते आपल्या सहीच्या <b>स्वयंघोषणापत्रात छापले जाईल</b>. त्याच्या खरेपणाची जबाबदारी आपली राहील.</p>`:role==="farmer"?`<p class="note" style="margin:14px 0 0;font-size:15px">वरील उत्पन्न आपल्या जमिनीवरून आपोआप आले आहे व ते आपल्या सहीच्या <b>स्वयंघोषणापत्रात छापले जाईल</b>. आपले खरे उत्पन्न वेगळे असल्यास रक्कम बदला. तलाठी भाऊसाहेब पडताळणी करून अंतिम उत्पन्न ठरवतील.</p>`:""}
  </form>`;
 }
 /* ===== दाखले / अर्ज वेबसाईटवर ११ महिने ठेवणे — नंतर आपोआप हटवणे; शेवटच्या महिन्यात सूचना ===== */
@@ -637,6 +638,7 @@ function declBody(a){const S=a.saja||saja,loc=`ता. ${esc(S.ta)} जि. ${es
  <ol style="margin:0 0 .6em 1.2em;padding:0;text-align:justify">
   <li>माझ्या कुटुंबात एकूण ${a.fam?`<b>${esc(mr(a.fam))}</b>`:blankBox(2.6)} व्यक्ती आहेत.</li>
   <li>माझ्या नावे एकूण <b>${esc(mr(a.land||"—"))}</b> हेक्टर आर शेतजमीन आहे${a.gat?` (गट क्र. <b>${esc(a.gat)}</b>)`:""}${a.fid?`; माझा ॲग्रीस्टॅक फार्मर आयडी <b>${esc(a.fid)}</b> आहे`:""}.</li>
+  ${a.self?`<li>माझा आधार क्रमांक ${a.adn?`<b>${esc(mr(a.adn.replace(/(\d{4})(?=\d)/g,"$1 ")))}</b>`:blankBox(10)} आहे.</li>`:""}
   ${a.rc?`<li>माझ्याकडे <b>${esc(a.rct||"")}</b> शिधापत्रिका (रेशन कार्ड) असून तिचा क्रमांक <b>${esc(a.rc)}</b> आहे.</li>`:`<li>माझ्या शिधापत्रिकेचा (रेशन कार्ड) क्रमांक ${blankBox(10)} आहे.</li>`}
   <li>माझ्या कुटुंबाचे सर्व मार्गांनी मिळणारे ${mode===1?"चालू वर्षाचे":"मागील तीन वर्षांचे"} वार्षिक उत्पन्न खालीलप्रमाणे आहे :</li>
  </ol>
@@ -645,7 +647,7 @@ function declBody(a){const S=a.saja||saja,loc=`ता. ${esc(S.ta)} जि. ${es
   ${rows.map(r=>`<tr><td style="${C};white-space:nowrap">${esc(r.y)}</td><td style="${C}">${r.amt?esc(mr(r.amt)):""}</td><td style="${C}">${esc(r.w||"")}</td><td style="${C}">${r.amt?esc(r.src||""):""}</td></tr>`).join("")}
  </table>
  <p style="text-align:justify;margin:0 0 .6em">वरील सर्व माहिती माझ्या माहितीप्रमाणे खरी व बरोबर आहे. ही माहिती खोटी आढळून आल्यास भारतीय न्याय संहिता, २०२३ चे कलम २३६ व २३७ अन्वये संबंधित कायद्यानुसार माझ्यावर खटला भरला जाईल व कलम २२९(२) नुसार मी शिक्षेस पात्र राहीन, याची मला पूर्ण जाणीव आहे. या स्वयंघोषणापत्रातील माहितीबाबत सर्वस्वी जबाबदारी माझी राहील.</p>
- <table style="width:100%;margin-top:auto;padding-top:1.2em;border:0;border-collapse:collapse"><tr><td style="border:0;vertical-align:bottom;padding:0">ठिकाण :- ${esc(a.v)}<br>दिनांक :- ${esc(dt)}${a.fm?`<br>मोबाईल :- ${esc(mr(a.fm))}`:""}</td>
+ <table style="width:100%;margin-top:auto;padding-top:1.2em;border:0;border-collapse:collapse;font-size:1em"><tr><td style="border:0;vertical-align:bottom;padding:0">ठिकाण :- ${esc(a.v)}<br>दिनांक :- ${esc(dt)}${a.fm?`<br>मोबाईल :- ${esc(mr(a.fm))}`:""}</td>
  <td style="border:0;text-align:center;vertical-align:bottom;padding:0;width:45%">${a.sg&&okImg(a.sg)?`<img src="${a.sg}" alt="सही" style="height:3.6em;max-width:13em;object-fit:contain;display:block;margin:0 auto">`:"<br><br>"}(अर्जदाराची सही / अंगठा)<br><b>${esc(a.nm)}</b></td></tr></table>
  <p style="font-size:.8em;color:#555;margin:.8em 0 0;text-align:center">${a.rs?`तलाठी पडताळणीत बदललेले उत्पन्न दाखवून अर्जदाराची नवीन सही ${a.rs===2?"घेतली आहे":"मागवली आहे"}`:a.self?"हे स्वयंघोषणापत्र अर्जदाराने स्वतः भरलेल्या माहितीवरून तयार केले आहे":"हे स्वयंघोषणापत्र अर्जदाराने ऑनलाईन अर्जात भरलेल्या माहितीवरून आपोआप तयार केले आहे"}${a.by&&!a.self?` — अर्ज मोबाईल ${esc(mr(a.by))} वरून सादर`:""}.</p></div>`}
 async function declPdf(a){await loadLib("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
@@ -1217,6 +1219,9 @@ function bindForm(){if(!document.getElementById("fApp"))return;
   if(!okMob(g("fm")))return er.textContent="योग्य मोबाईल नंबर टाका.";
   if(g("fam")&&!/^\d{1,2}$/.test(en(g("fam"))))return er.textContent="कुटुंबातील व्यक्तींची संख्या आकड्यात (१ ते २ अंकी) लिहा, किंवा रिकामे ठेवा.";
   if(!g("land"))return er.textContent="एकूण जमीन (हे. आर.) टाका.";
+  const adn=isSelf()?en(g("adn")).replace(/\D/g,""):"";
+  if(isSelf()){if(g("adn")&&adn.length!==12)return er.textContent="आधार क्रमांक १२ अंकी टाका, किंवा रिकामे ठेवा.";
+   const bad=inc.slice(readMode()===1?2:0).find(r=>!/^\d+$/.test(r.amt));if(bad)return er.textContent=`सन ${bad.y} चे उत्पन्न आकड्यात टाका.`}
   if(!inc[2].amt)return er.textContent=`सन ${inc[2].y} चे उत्पन्न टाका.`;
   if(role!=="farmer"&&!isOther()&&+inc[2].amt<F.min)return er.textContent=`चालू वर्षाचे (सन ${inc[2].y}) उत्पन्न किमान ${rs(F.min)} असावे.`;
   if(!FSG){er.textContent="खातेदाराची सही किंवा अंगठा टाकल्याशिवाय अर्ज पुढे जाणार नाही. कोऱ्या कागदावर सही किंवा अंगठा करून त्याचा फोटो काढा.";const z=document.getElementById("fsgS");if(z)z.scrollIntoView({block:"center",behavior:"smooth"});return}
@@ -1225,8 +1230,7 @@ function bindForm(){if(!document.getElementById("fApp"))return;
    if(g.length){er.textContent=g.join(" व ")+" अपलोड केल्याशिवाय अर्ज करता येणार नाही.";$("fdocs").scrollIntoView({block:"center",behavior:"smooth"});return}}
   if(!document.getElementById("dec").checked)return er.textContent="स्वयंघोषणेवर खूण करा.";
   /* स्वयंघोषणापत्र : तलाठ्याकडे अर्ज / नोटिफिकेशन जात नाही — पत्र लगेच तयार */
-  if(isSelf()){const a={self:1,no:"SD"+Date.now(),v:vil,saja:{saja:"",ta:norm(FLOC.ta),ji:norm(FLOC.ji)},nm:g("nm"),fid:g("fid"),gat:g("gat"),rc:g("rc"),rct:g("rct"),fm:en(g("fm")),fam:g("fam"),land:g("land"),inc,mode:readMode(),by:sess.farmer,ad:stamp(),sg:FSG};
-   const it=(...k)=>k.flatMap(i=>FD[i]&&FD[i].items?FD[i].items:[]);SDX[a.no]={adh:it(0,1),ration:it(2,3)};
+  if(isSelf()){const a={self:1,no:"SD"+Date.now(),v:vil,saja:{saja:"",ta:norm(FLOC.ta),ji:norm(FLOC.ji)},nm:g("nm"),fid:g("fid"),gat:g("gat"),adn,rc:g("rc"),rct:g("rct"),fm:en(g("fm")),fam:g("fam"),land:g("land"),inc,mode:readMode(),by:sess.farmer,ad:stamp(),sg:FSG};
    const ok=sdSet(sdAll().concat(a));view={k:"sd",a,fresh:1,mem:!ok};render();scrollTo(0,0);return}
   if(!fbOn())return er.textContent="सर्व्हरशी जोडणी नाही — इंटरनेट तपासा व पुन्हा लॉग इन करा.";
   const rec={v:vil,...(()=>{const t=role==="farmer"?FLOC:(myTS()||{});return t.ji&&t.ta?{ji:norm(t.ji),ta:norm(t.ta)}:{}})(),nm:g("nm"),fid:g("fid"),gat:g("gat"),rc:g("rc"),rct:g("rct"),fm:en(g("fm")),fam:g("fam"),land:g("land"),inc,mode:readMode(),rah:readRah(),by:role==="farmer"?sess.farmer:en(g("fm")),st:"p",ad:stamp(),sg:FSG,ay:jawakYear()};rec.mob=rec.by;
@@ -1765,11 +1769,10 @@ window.newProc=(()=>{
  const load=async()=>{for(const d of FLAT){try{const v=await DB.run("readonly",st=>st.get(d.k));if(v&&v.length&&!D[d.k]){D[d.k]=v;let ch=false;for(const x of v)if(x.jpg&&!inR(jb(x.jpg),d.k==="selfie"?SELF:DOC)){const im=await imgOf(x.jpg);x.jpg=d.k==="selfie"?selfieFit(im):docFit(im);ch=true}if(ch)await keep(d.k)}}catch(e){}}loaded=true;if(WV)for(const d of FLAT)await give(d.k)};
  const keep=k=>DB.run("readwrite",st=>D[k]&&D[k].length?st.put(D[k],k):st.delete(k));
  window.asDocs=()=>D;
- /* स्वयंघोषणापत्र (PDF) व त्यासोबतची कागदपत्रे तहसीलदार अर्जाच्या फोल्डरमध्ये. आधार / रेशन आधीच असतील तर ती बदलत नाहीत */
- window.asPut=async(pdf,ex)=>{if(!loaded)await load();
+ /* स्वयंघोषणापत्र (PDF) तहसीलदार अर्जाच्या फोल्डरमध्ये */
+ window.asPut=async pdf=>{if(!loaded)await load();
   const conv=async(f,max)=>inR(f.size,DOC)?[{pdf:f,name:"स्वयंघोषणापत्र.pdf"}]:pdfPages(f,max),set=async(k,L)=>{if(!L.length)return;const old=D[k];D[k]=L;delete errs[k];try{await keep(k)}catch(e){D[k]=old;throw e}await give(k)};
-  await set("income",await conv(pdf,1));
-  for(const k of ["adh","ration"]){if(D[k]&&D[k].length)continue;const L=[];for(const x of ex&&ex[k]||[]){if(x.jpg)L.push({jpg:docFit(await imgOf(x.jpg))});else if(x.pdf)L.push(...await conv(new Blob([b64ab(x.pdf)],{type:"application/pdf"}),2))}await set(k,k==="adh"?L.slice(0,2):L)}};
+  await set("income",await conv(pdf,1));};
  const CAM=`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg>`;
  const ups=d=>`<span class="asU"><label class="btn g">${CAM}कॅमेरा<input type="file" accept="image/*" capture="${d.cam||"environment"}" data-asf="${d.k}" aria-label="${d.t} — कॅमेरा"></label><label class="btn o">अपलोड<input type="file" accept="image/*${d.img?"":",application/pdf"}" ${d.one?"":"multiple"} data-asf="${d.k}" aria-label="${d.t} — अपलोड"></label></span>`;
  const got=d=>{const L=D[d.k]||[];return (L.length?`<span class="asG">${L.map((x,i)=>`<span class="asT"><button type="button" class="v" data-asv="${d.k}|${i}" aria-label="${d.t} पहा">${x.pdf?"PDF":`<img src="${x.jpg}" alt="">`}</button><button type="button" class="x" data-asx="${d.k}|${i}" aria-label="${d.t} काढा">✕</button><small>${mr(Math.round((x.pdf?x.pdf.size:jb(x.jpg))/KB))} KB</small></span>`).join("")}</span>`:"")+(errs[d.k]?`<span class="asE">${errs[d.k]}</span>`:"")};
