@@ -531,7 +531,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="app.js?v=as20261222x" defer></script>
+<script src="app.js?v=as20261223a" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -644,7 +644,7 @@ try{
   const mark=()=>{if(done)return;done=true;try{localStorage.setItem(DK,String(Date.now()))}catch(e){}ST.inc("dl").then(()=>window.tbStatsLoad&&tbStatsLoad())};
   let app=false;try{app=/[?&]src=twa/.test(location.search)||sessionStorage.getItem("tbApp")==="1"||matchMedia("(display-mode: standalone)").matches||navigator.standalone===true||/^android-app:/.test(document.referrer)}catch(e){}
   if(app)mark();addEventListener("appinstalled",mark)})();
- const FB={user:null,kind:null,mob:null,role:null,_pending:null,
+ const FB={user:null,kind:null,mob:null,role:null,ok:null,_pending:null,
   async pinVer(m){const s=await Fs.getDoc(d("pinver",m));return s.exists()?+s.data().v:null},
   /* शेतकरी : मोबाईल + ४ अंकी PIN. पहिल्यांदा येणाऱ्याची नोंदणी होते. */
   async farmerLogin(m,pin,isNew){const pw=fPw(m,pin),v=await FB.pinVer(m);
@@ -677,7 +677,7 @@ try{
    /* तलाठी : आपल्या तालुक्याचे नवीन अर्ज (ji/ta) + जुने अर्ज (गावाच्या नावानुसार) */
    const P={a:[],b:[]},emit=()=>{const m=new Map();P.a.concat(P.b).forEach(x=>m.set(x.id,x));cb([...m.values()])},U=[];
    if(o.ji&&o.ta)U.push(Fs.onSnapshot(Fs.query(c,Fs.where("ji","==",o.ji),Fs.where("ta","==",o.ta)),s=>{P.a=M(s);emit()},er));
-   const vs=[...new Set(o.vils||[])].slice(0,30);if(vs.length)U.push(Fs.onSnapshot(Fs.query(c,Fs.where("v","in",vs)),s=>{P.b=M(s);emit()},er));
+   const vs=[...new Set(o.okv||o.vils||[])].slice(0,30);if(vs.length)U.push(Fs.onSnapshot(Fs.query(c,Fs.where("v","in",vs)),s=>{P.b=M(s);emit()},er));
    if(!U.length)setTimeout(()=>cb([]),0);return()=>U.forEach(f=>{try{f()}catch(e){}})},
   /* नवीन अर्ज : वर्षनिहाय क्रमांक (1, 2, 3 ...) सर्व्हरवरच ठरतो */
   createApp(rec){rec=clean(rec);const ay=rec.ay,cr=d("ctr","app-"+ay);
@@ -692,7 +692,11 @@ try{
   async delApp(id,exp){try{await Fs.updateDoc(d("apps",id),{exp:+exp||0})}catch(e){}
    const s=await Fs.getDocs(Fs.query(Fs.collection(db,"appDocs"),Fs.where("app","==",id)));for(const x of s.docs){try{await Fs.deleteDoc(x.ref)}catch(e){}}
    await Fs.deleteDoc(d("apps",id))},
-  async getDocs(id){const s=await Fs.getDocs(Fs.query(Fs.collection(db,"appDocs"),Fs.where("app","==",id)));
+  /* तलाठी : कागदपत्रे एकेक करून (सर्व्हर प्रत्येक वेळी तालुका तपासतो); ॲडमिन / मास्टर : एकत्र */
+  async getDocs(id){if(!["admin","master"].includes(FB.role)){const out=[];
+    for(let n=0;n<60;n+=10){const L=await Promise.all(Array.from({length:10},(_,j)=>Fs.getDoc(d("appDocs",id+"_"+(n+j))))),X=L.filter(x=>x.exists());X.forEach(x=>out.push({k:+x.id.split("_").pop(),...x.data()}));if(!X.length)break}
+    return out.sort((a,b)=>a.k-b.k)}
+   const s=await Fs.getDocs(Fs.query(Fs.collection(db,"appDocs"),Fs.where("app","==",id)));
    return s.docs.map(x=>({k:+x.id.split("_").pop(),...x.data()})).sort((a,b)=>a.k-b.k)},
   async setPinKey(m,f4){return Fs.setDoc(d("pinkey",m),{h:await sha(m+":"+f4+":tb")})},
   /* ===== गावनिहाय शेतकरी यादी : तलाठी अपलोड करतात, त्या गावाचे शेतकरी (व तलाठी) पाहतात ===== */
@@ -718,6 +722,10 @@ try{
   /* तलाठींचा सजा व गावे : staff/{uid} मध्ये "ts" — कोणत्याही मोबाईलवर लॉग इन केल्यावर तेच */
   async tsGet(){const u=auth.currentUser;if(!u)return null;const s=await Fs.getDoc(d("staff",u.uid));return s.exists()?(s.data().ts||null):null},
   tsSave(o){const u=auth.currentUser;if(!u)return Promise.reject({code:"auth"});return Fs.updateDoc(d("staff",u.uid),{ts:o?clean(o):null})},
+  /* ===== मंजुरी (२३ डिसें. २०२६) : मास्टरने मंजूर केलेल्या तालुक्याचेच अर्ज तलाठ्याला दिसतात ===== */
+  async okGet(){const u=auth.currentUser;if(!u)return null;const s=await Fs.getDocFromServer(d("staff",u.uid));FB.ok=s.exists()?s.data().ok||null:null;return FB.ok},
+  async staffAll(){const s=await Fs.getDocs(Fs.collection(db,"staff"));return s.docs.map(x=>({id:x.id,...x.data()}))},
+  staffOk(uid,o){return Fs.updateDoc(d("staff",uid),{ok:o?clean(o):null})},
   fprofSave(m,o){return Fs.setDoc(d("fprof",m),{dist:o.ji||"",tal:o.ta||"",vil:o.v||"",at:Date.now()})},
   /* ===== 🔔 नोटिफिकेशन : तलाठीच्या फोनची नोंद (push/{uid}) ===== */
   async pushToken(reg){const M=await import(FBASE+"firebase-messaging.js");if(!(await M.isSupported()))return null;
@@ -781,9 +789,9 @@ try{
  window.tbStatsLoad&&tbStatsLoad();
  Au.onAuthStateChanged(mAuth,u=>{const m=u&&u.email&&u.email.match(/^([a-z0-9]{6,20})-\d+@mt\./);if(u&&!m){Au.signOut(mAuth);return}MT.sid=m?m[1].toUpperCase():null;MT._ready=1;window.mtAuthChanged&&mtAuthChanged()});
  Au.onAuthStateChanged(auth,async u=>{if(FB._pending){try{await FB._pending}catch(e){}}
-  FB.user=u;FB.kind=null;FB.mob=null;FB.role=null;
+  FB.user=u;FB.kind=null;FB.mob=null;FB.role=null;FB.ok=null;
   if(u&&u.email){let m=u.email.match(/^(\d{10})v\d+@farmer\./);if(m){FB.kind="farmer";FB.mob=m[1]}
-   else if(m=u.email.match(/^(\d{10})@staff\./)){FB.kind="staff";FB.mob=m[1];try{const s=await Fs.getDoc(d("staff",u.uid));FB.role=s.exists()?s.data().role:null}catch(e){}}}
+   else if(m=u.email.match(/^(\d{10})@staff\./)){FB.kind="staff";FB.mob=m[1];try{const s=await Fs.getDoc(d("staff",u.uid));FB.role=s.exists()?s.data().role:null;FB.ok=s.exists()?s.data().ok||null:null}catch(e){}}}
   if(u&&!FB.kind){try{await Au.signOut(auth)}catch(e){}return}
   FB._ready=1;window.fbAuth&&window.fbAuth(FB);
   if(FB.kind==="staff"&&["master","admin"].includes(FB.role)){let last=0;try{last=+localStorage.getItem("tb-stsync-v1")||0}catch(e){}
