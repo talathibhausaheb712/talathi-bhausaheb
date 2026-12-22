@@ -1986,7 +1986,7 @@ window.newProc=(()=>{
    ${contact(r,wa)}
    <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
     ${me?`<button type="button" class="btn o sm" style="flex:1" data-bze="${r.id}">बदला</button><button type="button" class="btn g sm" style="flex:1.4" data-bzs="${r.id}">${r.sold?"पुन्हा उपलब्ध":(r.cat==="majur"?"पूर्ण झाले ✅":"विकले गेले ✅")}</button>`:""}
-    <button type="button" class="btn o sm" style="flex:1;color:#BD395C;border-color:#BD395C" data-bzd="${r.id}">🗑 काढा</button></div></div>`};
+    <button type="button" class="btn o sm" style="flex:1;color:#BD395C;border-color:#BD395C" data-bzd="${r.id}">🗑 काढा</button></div>${safeRow("sell",r)}</div>`};
  const formHTML=()=>{const f=st.form,c=C(f.cat);const sel=(id,arr,v,ex="")=>`<select id="${id}" ${ex}>${arr.map(x=>`<option ${x===v?"selected":""}>${esc(x)}</option>`).join("")}</select>`;
   const tl=TALS[f.dist]||[];
   return `<div class="card" style="border:2px solid var(--p)"><h3 style="margin:0 0 4px">${f.id?"माहिती बदला":"🌾 माल विक्रीसाठी टाका"}</h3><p style="font-size:14px;color:var(--mute);margin:0 0 8px">फक्त थोडी माहिती भरा — माल, प्रमाण, किंमत, फोटो व ठिकाण.</p>
@@ -2013,7 +2013,7 @@ window.newProc=(()=>{
      <div><label>फार्मर आयडी <small>(“पडताळलेला शेतकरी” बॅजसाठी)</small></label><input id="bfF" value="${esc(f.fid||"")}"></div></div>
     <label>मालाबद्दल माहिती</label><textarea id="bfNo" rows="2" style="width:100%;box-sizing:border-box" placeholder="उदा. माल वाळलेला व स्वच्छ">${esc(f.note||"")}</textarea></details>
    <p style="font-size:13px;color:var(--mute);margin:12px 0 0">📞 खरेदीदार आपल्याला थेट कॉल / WhatsApp करू शकतील — मोबाईल : <b>${esc(sess.farmer)}</b></p>
-   <div class="err" id="bfE"></div>
+   ${termsHTML()}<div class="err" id="bfE"></div>
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn g" id="bfSave">${f.id?"बदल जतन करा":"माल विक्रीसाठी टाका"}</button><button type="button" class="btn o" id="bfCancel">रद्द करा</button></div></div>`};
  const readF=()=>{const f=st.form,g=id=>(document.getElementById(id)||{}).value||"";const it=g("bfI");
   Object.assign(f,{cat:g("bfC")||f.cat,type:g("bfT")||f.type,item:it==="इतर"?(g("bfIo").trim()||""):it,qty:en(g("bfQ")).trim(),unit:g("bfU"),rate:en(g("bfR")).replace(/[^\d.]/g,""),avail:g("bfA").trim(),dist:g("bfD"),vil:g("bfV").trim(),tal:g("bfTa"),map:g("bfM").trim(),nm:g("bfN").trim(),fid:en(g("bfF")).trim(),note:g("bfNo").trim()})};
@@ -2031,8 +2031,60 @@ window.newProc=(()=>{
   local.filter(r=>!r.demo&&!r.uid&&/^\d{10}$/.test(String(r.by||""))&&!L.some(x=>x.id===r.id)).forEach(r=>BZS.put(BZC[k],r).catch(e=>console.warn("bz mig",e)))};
  const bzStart=()=>{if(bzOn)return;if(!window.BZS){bzOn=-1;setTimeout(()=>{if(bzOn===-1){bzOn=0;bzStart()}},600);return}bzOn=1;const oB=B.slice(),oV=V.slice();
   const er=e=>{bzErr=(e&&e.code)||"net";console.warn("bazar",e);bzRe()};
-  BZS.watch(BZC.sell,L=>{bzErr="";if(!bzGot.sell){bzGot.sell=1;bzMig("sell",L,oB)}B=L;saveB();bzRe()},er);
-  BZS.watch(BZC.vy,L=>{bzErr="";if(!bzGot.vy){bzGot.vy=1;bzMig("vy",L,oV)}V=L;saveV();bzRe()},er)};
+  BZS.watch(BZC.sell,L=>{bzErr="";if(!bzGot.sell){bzGot.sell=1;bzMig("sell",L,oB)}BR=L;bzFilt();bzRe()},er);
+  BZS.watch(BZC.vy,L=>{bzErr="";if(!bzGot.vy){bzGot.vy=1;bzMig("vy",L,oV)}VR=L;bzFilt();bzRe()},er);
+  if(BZS.bans)BZS.bans(L=>{BAN={};L.forEach(x=>{BAN[x.id]=x});bzFilt();bzRe()},e=>console.warn("bans",e&&e.code))};
+ /* ===== 🚩 तक्रार, 🚫 ब्लॉक व वापराच्या अटी (२२ डिसें. २०२६ — Google Play च्या नियमांनुसार) =====
+    ब्लॉक / लपवलेले : फक्त याच मोबाईलमध्ये. तक्रारी (bzrep) : फक्त ॲडमिन / मास्टरला दिसतात. बंद केलेल्या व्यक्ती (bzban) : त्यांच्या जाहिराती कोणालाच दिसत नाहीत. */
+ const LSG=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},LSS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+ const TERMV=1;let BR=null,VR=null,BAN={},REP=[],repOn=0,repErr="",BLK=LSG("tb-bz-blk",[]),HID=LSG("tb-bz-hid",[]),RPD=LSG("tb-bz-rep",[]);
+ const bzAdm=()=>!!(typeof FBU!=="undefined"&&FBU&&FBU.kind==="staff"&&["admin","master"].includes(FBU.role));
+ const isMe=r=>!!((sess.farmer&&r.by===sess.farmer)||(sess.vy&&r.by===sess.vy));
+ const blkd=r=>BLK.some(x=>(x.u&&x.u===r.uid)||x.m===r.by);
+ const seeOk=r=>isMe(r)||(!blkd(r)&&!HID.includes(r.id)&&!(r.uid&&BAN[r.uid]));
+ const bzFilt=()=>{if(BR){B=bzAdm()?BR.slice():BR.filter(seeOk);saveB()}if(VR){V=bzAdm()?VR.slice():VR.filter(seeOk);saveV()}};
+ const termsOk=()=>LSG("tb-bz-terms",{}).v===TERMV;
+ const TLINK=`<a href="/terms.html" target="_blank" rel="noopener" style="font-weight:700;text-decoration:underline">वापराच्या अटी</a>`;
+ const termsHTML=()=>termsOk()?`<p style="font-size:14px;color:var(--mute);margin:12px 0 0">✅ आपण ${TLINK} मान्य केल्या आहेत.</p>`:`<label style="display:flex;gap:10px;align-items:flex-start;margin:14px 0 0;padding:10px;background:var(--g2);border-radius:10px;font-weight:600;font-size:15px;line-height:1.4"><input type="checkbox" id="bzTc" ${st.tc?"checked":""} style="width:24px;height:24px;flex:none;margin:0"><span>मला ${TLINK} मान्य आहेत. खोटी, फसवी, अश्लील किंवा कायद्याने बंदी असलेली जाहिरात टाकणार नाही.</span></label>`;
+ const termsBind=()=>{const x=document.getElementById("bzTc");if(x)x.onchange=()=>{st.tc=x.checked}};
+ const termsGo=E=>{if(termsOk())return true;if(!st.tc){E.textContent="जाहिरात टाकण्यापूर्वी वापराच्या अटी मान्य करा (✓ करा).";return false}LSS("tb-bz-terms",{v:TERMV,at:Date.now()});return true};
+ const safeRow=(k,r)=>isMe(r)?"":`<div style="display:flex;gap:4px 18px;flex-wrap:wrap;margin-top:4px">${RPD.includes(r.id)?`<span style="font-size:14px;color:var(--mute);padding:9px 0">🚩 तक्रार नोंदवली</span>`:`<button type="button" data-rp="${k}|${esc(r.id)}" style="all:unset;cursor:pointer;font-size:14px;color:var(--mute);padding:9px 0;text-decoration:underline">🚩 तक्रार करा</button>`}<button type="button" data-bk="${k}|${esc(r.id)}" style="all:unset;cursor:pointer;font-size:14px;color:var(--mute);padding:9px 0;text-decoration:underline">🚫 ब्लॉक करा</button></div>`;
+ const recOf=x=>{const[k,...i]=x.split("|"),id=i.join("|");return[k,(k==="sell"?B:V).find(r=>r.id===id)]};
+ const ttl=(k,r)=>k==="sell"?r.item:r.firm;
+ const sheet=h=>{const o=document.createElement("div");o.id="bzSh";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center";
+  o.innerHTML=`<div style="background:var(--card,#fff);width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px 22px;box-sizing:border-box">${h}</div>`;const old=document.getElementById("bzSh");if(old)old.remove();document.body.appendChild(o);o.onclick=e=>{if(e.target===o)o.remove()};return o};
+ const WHY=["फसवणूक / खोटी माहिती","कायद्याने बंदी असलेला माल","अश्लील किंवा आक्षेपार्ह फोटो / मजकूर","चुकीचा मोबाईल नंबर / दुसऱ्याचा फोटो","पुन्हा पुन्हा तीच जाहिरात (स्पॅम)","इतर"];
+ const askRep=(k,r)=>{const o=sheet(`<h3 style="margin:0 0 2px">🚩 तक्रार करा</h3><p style="margin:0 0 8px;color:var(--mute);font-size:15px">“${esc(ttl(k,r))}” — ${esc(r.nm||"")}</p><div role="radiogroup" aria-label="तक्रारीचे कारण">${WHY.map((w,i)=>`<label style="display:flex;gap:10px;align-items:center;min-height:44px;margin:0;font-weight:500;font-size:16px;border-bottom:1px solid var(--line)"><input type="radio" name="bzW" value="${i}" style="width:22px;height:22px;margin:0;flex:none"><span>${w}</span></label>`).join("")}</div>
+   <label for="bzRt">अधिक माहिती <small>(ऐच्छिक)</small></label><textarea id="bzRt" rows="2" maxlength="300" style="width:100%;box-sizing:border-box"></textarea><p style="font-size:13px;color:var(--mute);margin:6px 0 0">आपले नाव जाहिरातदाराला कळत नाही. तक्रार केल्यावर ही जाहिरात आपल्याला दिसणार नाही.</p><div class="err" id="bzRe"></div>
+   <div style="display:flex;gap:10px;margin-top:10px"><button type="button" class="btn g" id="bzRs" style="flex:1">तक्रार पाठवा</button><button type="button" class="btn o" id="bzRc">रद्द करा</button></div>`);
+  const q=i=>o.querySelector(i);q("#bzRc").onclick=()=>o.remove();
+  q("#bzRs").onclick=()=>{const w=q("[name=bzW]:checked"),E=q("#bzRe");if(!w){E.textContent="तक्रारीचे कारण निवडा.";return}E.textContent="";bzBusy("bzRs","⏳ पाठवत आहे…");
+   (window.BZS&&BZS.report?BZS.report({c:BZC[k],rid:String(r.id),why:WHY[+w.value],txt:q("#bzRt").value.trim().slice(0,300),ow:String(r.uid||""),t:String(ttl(k,r)||"").slice(0,120),nm:String(r.nm||"").slice(0,80)}):Promise.reject({code:"noserver"}))
+   .then(()=>{RPD.push(r.id);HID.push(r.id);LSS("tb-bz-rep",RPD.slice(-500));LSS("tb-bz-hid",HID.slice(-500));if(!BR)BR=B.slice();if(!VR)VR=V.slice();bzFilt();
+     const z=sheet(`<h3 style="margin:0 0 6px">✅ तक्रार नोंदवली</h3><p style="margin:0 0 12px">आम्ही ती पाहून योग्य कारवाई करू. ही जाहिरात आता आपल्याला दिसणार नाही.</p><button type="button" class="btn g" id="bzRo" style="width:100%">ठीक आहे</button><button type="button" class="btn o" id="bzRb" style="width:100%;margin-top:8px">🚫 या व्यक्तीला ब्लॉकही करा</button>`);
+     z.querySelector("#bzRo").onclick=()=>z.remove();z.querySelector("#bzRb").onclick=()=>{z.remove();doBlk(k,r)};bzRender()})
+   .catch(e=>{console.warn("rep",e);bzBusy("bzRs");E.innerHTML=`तक्रार पाठवता आली नाही. इंटरनेट तपासून पुन्हा प्रयत्न करा, किंवा <a href="tel:+918600202237">८६००२०२२३७</a> वर कळवा.`})}};
+ const doBlk=(k,r)=>{if(!blkd(r))BLK.push({u:r.uid||"",m:r.by,n:(k==="sell"?r.nm:r.firm)||"",at:today()});LSS("tb-bz-blk",BLK);if(!BR)BR=B.slice();if(!VR)VR=V.slice();bzFilt();st.open="";bzRender()};
+ const askBlk=(k,r)=>{const o=sheet(`<h3 style="margin:0 0 6px">🚫 ब्लॉक करायचे?</h3><p style="margin:0 0 12px">“${esc((k==="sell"?r.nm:r.firm)||"")}” यांच्या कोणत्याही जाहिराती आपल्याला दिसणार नाहीत. नंतर खालच्या “ब्लॉक केलेल्या व्यक्ती” मधून परत सुरू करता येईल.</p><div style="display:flex;gap:10px"><button type="button" class="btn g" id="bzBy" style="flex:1">ब्लॉक करा</button><button type="button" class="btn o" id="bzBn">रद्द करा</button></div>`);
+  o.querySelector("#bzBn").onclick=()=>o.remove();o.querySelector("#bzBy").onclick=()=>{o.remove();doBlk(k,r)}};
+ const showBlk=()=>{const o=sheet(`<h3 style="margin:0 0 8px">🚫 ब्लॉक केलेल्या व्यक्ती</h3>${BLK.length?BLK.map((x,i)=>`<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0"><span><b>${esc(x.n||"नाव नाही")}</b><br><small style="color:var(--mute)">${esc(x.at||"")}</small></span><button type="button" class="btn o sm" data-ub="${i}">ब्लॉक काढा</button></div>`).join(""):`<p style="color:var(--mute);margin:0">कोणालाही ब्लॉक केलेले नाही.</p>`}<button type="button" class="btn g" id="bzBc" style="width:100%;margin-top:12px">बंद करा</button>`);
+  o.querySelector("#bzBc").onclick=()=>o.remove();o.querySelectorAll("[data-ub]").forEach(b=>b.onclick=()=>{BLK.splice(+b.dataset.ub,1);LSS("tb-bz-blk",BLK);bzFilt();bzRender();showBlk()})};
+ const safeBind=b=>{b.querySelectorAll("[data-rp]").forEach(x=>x.onclick=()=>{const[k,r]=recOf(x.dataset.rp);if(r)askRep(k,r)});b.querySelectorAll("[data-bk]").forEach(x=>x.onclick=()=>{const[k,r]=recOf(x.dataset.bk);if(r)askBlk(k,r)});
+  const i=document.getElementById("bzInfo");if(i&&!document.getElementById("bzSafe")){const d=document.createElement("div");d.id="bzSafe";d.style.cssText="margin-top:6px;display:flex;gap:4px 18px;flex-wrap:wrap";d.innerHTML=`<span style="padding:8px 0">${TLINK}</span><button type="button" id="bzBl" style="all:unset;cursor:pointer;font-weight:700;text-decoration:underline;padding:8px 0">ब्लॉक केलेल्या व्यक्ती (${mr(BLK.length)})</button>`;i.appendChild(d);d.querySelector("#bzBl").onclick=showBlk}};
+ /* ॲडमिन / मास्टर : तक्रारींची यादी */
+ const repStart=()=>{if(repOn||!window.BZS||!BZS.reps)return;repOn=1;let un=null;const red=()=>{const ae=document.activeElement;if(document.getElementById("bzMF")&&window.mstRender&&!(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)))mstRender()};
+  un=BZS.reps(L=>{repErr="";REP=L.sort((a,b)=>(b.ts||0)-(a.ts||0));red()},e=>{console.warn("reps",e);repErr=(e&&e.code)||"net";repOn=0;const x=document.getElementById("bzRepE");if(x)x.hidden=false})};
+ const repHTML=()=>{repStart();const g={};REP.forEach(x=>{(g[x.rid]=g[x.rid]||[]).push(x)});const K=Object.keys(g),bn=Object.keys(BAN);
+  return `<h4 style="margin:0 0 4px">🚩 तक्रारी (${mr(K.length)})</h4><p id="bzRepE" class="err" ${repErr?"":"hidden"} style="display:block;margin:0 0 6px">तक्रारी वाचता आल्या नाहीत — Firebase मध्ये नवीन नियम Publish केले आहेत का ते तपासा, मग पान पुन्हा उघडा.</p>${K.length?K.map(i=>{const L=g[i],x=L[0],k=x.c==="bzvy"?"vy":"sell",r=((k==="sell"?BR||B:VR||V)).find(y=>y.id===i),w=[...new Set(L.map(z=>z.why))];
+   return `<div style="border:1.5px solid #BD395C;border-radius:12px;padding:10px;margin:0 0 8px;font-size:15px"><b>${k==="vy"?"🏪":"🌾"} ${esc(x.t||"")}</b> — ${esc(x.nm||"")}${r?` · 📞 ${esc(mr(r.by))}`:` · <i>जाहिरात आधीच काढली आहे</i>`} <span class="pill d" style="font-size:12px">${mr(L.length)} तक्रार</span><div style="margin-top:3px">${w.map(esc).join(", ")}</div>${L.filter(z=>z.txt).slice(0,5).map(z=>`<div style="color:var(--mute);font-size:14px">“${esc(z.txt)}”</div>`).join("")}${r&&r.ph&&r.ph[0]?`<img src="${r.ph[0]}" alt="" style="height:90px;border-radius:8px;margin-top:6px">`:""}
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${r?`<button type="button" class="btn g sm" data-rdel="${esc(i)}">जाहिरात काढा</button>`:""}${x.ow&&!BAN[x.ow]?`<button type="button" class="btn o sm" style="color:#BD395C;border-color:#BD395C" data-rban="${esc(i)}">व्यक्तीला बंद करा</button>`:""}<button type="button" class="btn o sm" data-rok="${esc(i)}">तक्रार निकाली काढा</button></div></div>`}).join(""):repErr?"":`<p style="color:var(--mute);margin:0 0 8px">एकही तक्रार नाही.</p>`}
+   ${bn.length?`<details style="margin:0 0 8px"><summary style="cursor:pointer;font-weight:700">⛔ बंद केलेल्या व्यक्ती (${mr(bn.length)})</summary>${bn.map(u=>`<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px dashed var(--line);padding:6px 0"><span>${esc(BAN[u].nm||"नाव नाही")}</span><button type="button" class="btn o sm" data-runb="${esc(u)}">पुन्हा सुरू करा</button></div>`).join("")}</details>`:""}`};
+ const repBind=f=>{const of=i=>REP.filter(x=>x.rid===i),clr=i=>Promise.all(of(i).map(x=>BZS.repDel(x.id))),er=e=>{console.warn(e);alert(bzMsg(e))};
+  const rec=i=>{const x=of(i)[0];if(!x)return[];const k=x.c==="bzvy"?"vy":"sell";return[k,((k==="sell"?BR||B:VR||V)).find(y=>y.id===i),x]};
+  f.querySelectorAll("[data-rdel]").forEach(b=>b.onclick=()=>{const i=b.dataset.rdel,[k,r]=rec(i);if(!r||!confirm(`“${ttl(k,r)}” ही जाहिरात सर्वांसाठी काढायची?`))return;b.disabled=true;bzDelS(k,r).then(()=>clr(i)).catch(e=>{b.disabled=false;er(e)})});
+  f.querySelectorAll("[data-rok]").forEach(b=>b.onclick=()=>{if(!confirm("तक्रार पाहिली, जाहिरात योग्य आहे — तक्रार निकाली काढायची?"))return;b.disabled=true;clr(b.dataset.rok).catch(e=>{b.disabled=false;er(e)})});
+  f.querySelectorAll("[data-rban]").forEach(b=>b.onclick=()=>{const x=rec(b.dataset.rban)[2];if(!x||!confirm(`“${x.nm}” यांना बंद करायचे? त्यांच्या सर्व जाहिराती कोणालाही दिसणार नाहीत.`))return;b.disabled=true;BZS.ban(x.ow,x.nm||"").catch(e=>{b.disabled=false;er(e)})});
+  f.querySelectorAll("[data-runb]").forEach(b=>b.onclick=()=>{b.disabled=true;BZS.unban(b.dataset.runb).catch(e=>{b.disabled=false;er(e)})})};
  const bzPut=(k,r)=>window.BZS?BZS.put(BZC[k],r).then(o=>{if(o&&o.uid)r.uid=o.uid;return o}):Promise.reject({code:"noserver"});
  const bzDelS=(k,r)=>window.BZS?BZS.del(BZC[k],r):Promise.reject({code:"noserver"});
  const bzMsg=e=>{const c=String((e&&e.code)||""),m=String((e&&e.message)||"");
@@ -2064,7 +2116,7 @@ window.newProc=(()=>{
     ${op?`<div style="font-size:14px;background:var(--g2);border-radius:10px;padding:8px;margin-top:6px">${esc(r.vt)}<br>${rows.map(x=>`${esc(x.item)} — <b>${x.rate?`${rs(x.rate)} / ${esc(x.unit)}`:"बोलून ठरवू"}</b>`).join("<br>")}<br>🚚 ${esc(r.pick)}<br>पैसे : <b>${esc(r.pay)}</b>${r.minq?`<br>किमान प्रमाण : <b>${esc(r.minq)}</b>`:""}${r.addr?`<br>पत्ता : ${esc(r.addr)}`:""}${r.tal?`, ता. ${esc(r.tal)}`:""}${r.lic?`<br>परवाना / GST : ${esc(r.lic)}`:""}${r.note?`<br>${esc(r.note)}`:""}<br><span style="font-size:12px;color:var(--mute)">दर अद्ययावत : ${esc(r.at)}</span></div>`:""}
    </div></div>
     ${contact(r,wa)}
-    ${me?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px"><button type="button" class="btn g sm" data-vyt="${r.id}">दर आज अद्ययावत</button><button type="button" class="btn o sm" data-vye="${r.id}">बदला</button><button type="button" class="btn o sm" data-vyf="${r.id}">${r.off?"खरेदी पुन्हा सुरू":"खरेदी बंद"}</button><button type="button" class="btn o sm" style="color:#BD395C;border-color:#BD395C" data-vyd="${r.id}">🗑 काढा</button></div>`:""}
+    ${me?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px"><button type="button" class="btn g sm" data-vyt="${r.id}">दर आज अद्ययावत</button><button type="button" class="btn o sm" data-vye="${r.id}">बदला</button><button type="button" class="btn o sm" data-vyf="${r.id}">${r.off?"खरेदी पुन्हा सुरू":"खरेदी बंद"}</button><button type="button" class="btn o sm" style="color:#BD395C;border-color:#BD395C" data-vyd="${r.id}">🗑 काढा</button></div>`:""}${safeRow("vy",r)}
 </div>`};
  const vformHTML=()=>{const f=st.vform,c=C(f.cat);const sel=(id,arr,v,extra="")=>`<select id="${id}" ${extra}>${arr.map(x=>`<option ${x===v?"selected":""}>${esc(x)}</option>`).join("")}</select>`;
   return `<div class="card" style="border:2px solid var(--g)"><h3 style="margin:0 0 8px">${f.id?"व्यापारी माहिती / दर बदला":"🏪 व्यापारी — खरेदी दर व माहिती टाका"}</h3>
@@ -2092,7 +2144,7 @@ window.newProc=(()=>{
     <div><label>परवाना / GST क्र. <small>(ऐच्छिक)</small></label><input id="vfL" value="${esc(f.lic||"")}"></div></div>
    <label>अधिक माहिती <small>(ऐच्छिक)</small></label><textarea id="vfNo" rows="2" style="width:100%;box-sizing:border-box" placeholder="उदा. वजन आमच्या काट्यावर; माल कोरडा हवा">${esc(f.note||"")}</textarea>
    <p style="font-size:13px;color:var(--mute);margin:12px 0 0">📞 शेतकरी आपल्याला थेट कॉल / WhatsApp करू शकतील — मोबाईल : <b>${esc(sess.vy)}</b>. दिलेले दर माहितीसाठी आहेत; प्रत्यक्ष व्यवहार व्यापारी व शेतकरी यांच्या जबाबदारीवर आहे.</p>
-   <div class="err" id="vfE"></div>
+   ${termsHTML()}<div class="err" id="vfE"></div>
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn g" id="vfSave">${f.id?"बदल जतन करा":"माहिती प्रसिद्ध करा"}</button><button type="button" class="btn o" id="vfCancel">रद्द करा</button></div></div>`};
  const readV=()=>{const f=st.vform,g=id=>(document.getElementById(id)||{}).value||"";
   f.rows=f.rows.map((x,i)=>({cat:(document.querySelector(`[data-vrc="${i}"]`)||{}).value||x.cat||f.cat,item:(document.querySelector(`[data-vri="${i}"]`)||{}).value||x.item,rate:en((document.querySelector(`[data-vrr="${i}"]`)||{}).value||"").replace(/[^\d.]/g,""),unit:(document.querySelector(`[data-vru="${i}"]`)||{}).value||x.unit}));
@@ -2111,7 +2163,7 @@ window.newProc=(()=>{
   bzStart();const note=(bzErr&&!st.form&&!st.vform?`<div class="note" style="font-size:14px;margin:0 0 10px;border-color:#BD395C">⚠️ सर्व्हरशी जोडणी झाली नाही — दिसणारी माहिती जुनी असू शकते. इंटरनेट चालू करून पान पुन्हा उघडा.</div>`:"")+(!bzErr&&!(bzGot.sell&&bzGot.vy)&&!st.form&&!st.vform?`<div style="font-size:14px;color:#fff;margin:0 0 8px">⏳ जाहिराती व व्यापारी सर्व्हरवरून येत आहेत…</div>`:"")+`<div class="note" id="bzInfo" style="font-size:14px;margin:0 0 12px">ℹ️ ही <b>खासगी सेवा</b> आहे — शासकीय बाजार नाही. व्यवहार शेतकरी व व्यापारी / खरेदीदार यांच्यात थेट होतो; पैसे देण्यापूर्वी माल व दर प्रत्यक्ष तपासा. ही वेबसाईट पैसे घेत नाही.</div>`;
   /* --- शेतकरी: विक्री फॉर्म --- */
   if(st.form){if(!sess.farmer){b.innerHTML=note;const d=document.createElement("div");b.appendChild(d);return login(d,"farmer","माल विक्रीला टाकण्यासाठी शेतकरी लॉग इन",()=>{st.form=null;go()})}
-   b.innerHTML=note+formHTML();const f=st.form;
+   b.innerHTML=note+formHTML();termsBind();const f=st.form;
    document.getElementById("bfC").onchange=()=>{const k=document.getElementById("bfC").value;readF();const c=C(k);Object.assign(f,{cat:c[0],type:c[5][0],unit:c[4][0],item:c[3][0]});go()};
    bindPlace("bf",f,readF);
    const I=document.getElementById("bfI");I.onchange=()=>{document.getElementById("bfIo").hidden=I.value!=="इतर"};
@@ -2125,13 +2177,14 @@ window.newProc=(()=>{
     if(!f.item)return E.textContent="माल / सेवेचे नाव लिहा.";if(!f.dist||!f.tal)return E.textContent="जिल्हा व तालुका निवडा.";if(!f.vil)return E.textContent="गाव निवडा / लिहा.";if(!f.nm)return E.textContent="आपले नाव लिहा.";
     if(f.qty&&isNaN(parseFloat(f.qty)))return E.textContent="प्रमाण अंकात लिहा.";    if(!fixMap(f))return E.textContent="Google Maps ची लिंक https:// ने सुरू होणारी असावी (किंवा “📍 माझे सध्याचे ठिकाण घ्या” दाबा / लिंकचा बॉक्स रिकामा ठेवा).";
     const r={uid:f.uid||undefined,id:f.id||("b"+Date.now()+Math.random().toString(36).slice(2,6)),cat:f.cat,type:f.type,item:f.item,qty:f.qty,unit:f.unit,rate:f.rate,avail:f.avail,dist:f.dist,lat:f.lat||null,lng:f.lng||null,map:f.map||"",vil:f.vil,tal:f.tal,nm:f.nm,fid:f.fid,note:f.note,ph:f.ph||[],sp:f.sp||"",by:sess.farmer,at:f.at||today(),sold:!!f.sold,ts:f.ts||Date.now()};
+    if(!termsGo(E))return;
     if(JSON.stringify(r).length>900000)return E.textContent="फोटो खूप मोठे आहेत — एखादा फोटो काढून पुन्हा प्रयत्न करा.";
     E.textContent="";bzBusy("bfSave","⏳ जतन होत आहे…");
     bzPut("sell",r).then(()=>{const i=B.findIndex(x=>x.id===r.id);if(i>=0)B[i]=r;else B.push(r);saveB();
      st.form=null;st.mine="";st.pick=false;st.cat="";st.item="";go();scrollTo(0,0)}).catch(e=>{console.warn(e);bzBusy("bfSave");E.textContent=bzMsg(e)})};return}
   /* --- व्यापारी फॉर्म --- */
   if(st.vform){if(!sess.vy){b.innerHTML=note;const d=document.createElement("div");b.appendChild(d);return login(d,"vy","व्यापारी लॉग इन — खरेदी दर टाकण्यासाठी",()=>{st.vform=null;go()})}
-   b.innerHTML=note+vformHTML();const f=st.vform;
+   b.innerHTML=note+vformHTML();termsBind();const f=st.vform;
    b.querySelectorAll("[data-vrc]").forEach(x=>x.onchange=()=>{readV();const i=+x.dataset.vrc,c=C(x.value);f.rows[i]={cat:c[0],item:c[3][0],rate:f.rows[i].rate,unit:c[4][0]};go()});
    const ad=document.getElementById("vfAdd");if(ad)ad.onclick=()=>{readV();const last=f.rows[f.rows.length-1],c=C(last?last.cat||f.cat:f.cat),used=f.rows.map(z=>z.item);f.rows.push({cat:c[0],item:c[3].find(z=>!used.includes(z))||c[3][0],rate:"",unit:c[4][0]});go()};
    b.querySelectorAll("[data-vrx]").forEach(x=>x.onclick=()=>{readV();if(f.rows.length>1)f.rows.splice(+x.dataset.vrx,1);go()});
@@ -2144,6 +2197,7 @@ window.newProc=(()=>{
     if(!f.firm)return E.textContent="दुकान / फर्मचे नाव लिहा.";if(!f.nm)return E.textContent="संपर्क व्यक्तीचे नाव लिहा.";if(!f.dist||!f.tal)return E.textContent="जिल्हा व तालुका निवडा.";if(!f.vil)return E.textContent="गाव / शहर निवडा / लिहा.";
     if(!fixMap(f))return E.textContent="Google Maps ची लिंक https:// ने सुरू होणारी असावी (किंवा “📍 माझे सध्याचे ठिकाण घ्या” दाबा / लिंकचा बॉक्स रिकामा ठेवा).";
     const r={uid:f.uid||undefined,id:f.id||("v"+Date.now()+Math.random().toString(36).slice(2,6)),pic:f.pic||"",cat:(f.rows[0]&&f.rows[0].cat)||f.cat,vt:f.vt,firm:f.firm,nm:f.nm,dist:f.dist,vil:f.vil,tal:f.tal,lat:f.lat||null,lng:f.lng||null,map:f.map||"",pick:f.pick,pay:f.pay,minq:f.minq,addr:f.addr,lic:f.lic,note:f.note,rows:f.rows.filter(x=>x.item).map(x=>({cat:x.cat||f.cat,item:x.item,rate:x.rate,unit:x.unit})),by:sess.vy,at:today(),off:!!f.off,ts:Date.now()};
+    if(!termsGo(E))return;
     E.textContent="";bzBusy("vfSave","⏳ जतन होत आहे…");
     bzPut("vy",r).then(()=>{const i=V.findIndex(x=>x.id===r.id);if(i>=0)V[i]=r;else V.push(r);saveV();
      st.vform=null;st.mine="buy";go();scrollTo(0,0)}).catch(e=>{console.warn(e);bzBusy("vfSave");E.textContent=bzMsg(e)})};return}
@@ -2248,13 +2302,13 @@ window.newProc=(()=>{
   ["dhanya","होलसेल व्यापारी","किसान मल्टी ट्रेडर्स (कांदा, मका, लिंबू)","काष्टी","श्रीगोंदा","शेतावर येऊन माल उचलतो","लगेच — रोख / ऑनलाइन",[["मका","2200","क्विंटल","dhanya"],["कांदा","2000","क्विंटल","bhaji"],["लिंबू","42","किलो","phal"],["पेरू","30","किलो","phal"]]],
   ["phal","होलसेल व्यापारी","साई लिंबू मार्केट","श्रीगोंदा","श्रीगोंदा","आमच्या दुकानात / बाजारात माल आणावा","लगेच — रोख / ऑनलाइन",[["लिंबू","40","किलो"]]]];
  /* माहितीची सूचना (खासगी सेवा…) पानाच्या सर्वात खाली — वरती "जाहिरात करा / व्यापाऱ्यांशी संपर्क" बटणे */
- {const _r=window.bzRender;window.bzRender=()=>{_r();const b=document.getElementById("bzBox"),i=document.getElementById("bzInfo");if(b&&i){i.style.margin="18px 0 0";b.appendChild(i)}}}
- window.bzMasterHTML=()=>{bzStart();const n=B.length,s=B.filter(r=>r.sold).length,d=B.filter(r=>r.demo).length+V.filter(r=>r.demo).length;
-  return `<details id="bzMF" class="card" style="margin:14px 0 6px;border:2px solid var(--p)" ${window._bzMOpen?"open":""}><summary style="cursor:pointer;font-weight:800;font-size:18px;list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-size:26px">🛒</span>शेतकरी उत्पादने — जाहिरातींवर नियंत्रण <span class="pill p" style="font-size:14px">${mr(n)} जाहिराती · ${mr(V.length)} व्यापारी</span></summary>
-   <div style="margin-top:10px"><div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px"><button type="button" class="btn g sm" id="bzDemo">नमुना जाहिराती व व्यापारी टाका (डेमो)</button>${d?`<button type="button" class="btn o sm" id="bzDemoX">नमुना जाहिराती काढा (${mr(d)})</button>`:""}<a class="btn o sm" href="#bazar" style="text-decoration:none">बाजार उघडा →</a></div>
+ {const _r=window.bzRender;window.bzRender=()=>{_r();const b=document.getElementById("bzBox"),i=document.getElementById("bzInfo");if(b&&i){i.style.margin="18px 0 0";b.appendChild(i)}if(b)safeBind(b)}}
+ window.bzMasterHTML=()=>{bzStart();bzFilt();const n=B.length,s=B.filter(r=>r.sold).length,d=B.filter(r=>r.demo).length+V.filter(r=>r.demo).length;
+  return `<details id="bzMF" class="card" style="margin:14px 0 6px;border:2px solid var(--p)" ${window._bzMOpen?"open":""}><summary style="cursor:pointer;font-weight:800;font-size:18px;list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-size:26px">🛒</span>शेतकरी उत्पादने — जाहिरातींवर नियंत्रण <span class="pill p" style="font-size:14px">${mr(n)} जाहिराती · ${mr(V.length)} व्यापारी</span>${REP.length?`<span class="pill" style="font-size:14px;background:#BD395C;color:#fff">🚩 ${mr(new Set(REP.map(x=>x.rid)).size)}</span>`:""}</summary>
+   <div style="margin-top:10px">${repHTML()}<div style="display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 10px"><button type="button" class="btn g sm" id="bzDemo">नमुना जाहिराती व व्यापारी टाका (डेमो)</button>${d?`<button type="button" class="btn o sm" id="bzDemoX">नमुना जाहिराती काढा (${mr(d)})</button>`:""}<a class="btn o sm" href="#bazar" style="text-decoration:none">बाजार उघडा →</a></div>
    ${n?B.slice().sort((a,b)=>b.ts-a.ts).map(r=>`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px dashed var(--line);padding:6px 0;font-size:15px"><span>${C(r.cat)[1]} <b>${esc(r.item)}</b> — ${esc(r.vil)} · ${esc(r.nm)} (${esc(r.by)})${r.sold?" · ✅ विकले":""}${r.demo?" · नमुना":""}</span><button type="button" class="btn o sm" data-bzmx="${r.id}">काढा</button></div>`).join(""):`<p style="color:var(--mute);margin:0">अजून एकही जाहिरात नाही.</p>`}
    <h4 style="margin:14px 0 4px">🏪 व्यापारी / खरेदीदार (${mr(V.length)})</h4>${V.length?V.slice().sort((a,b)=>b.ts-a.ts).map(r=>`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px dashed var(--line);padding:6px 0;font-size:15px"><span>${[...new Set((r.rows||[]).map(x=>C(rcat(x,r))[1]))].join("")} <b>${esc(r.firm)}</b> — ${esc(r.vt)} · ${esc(r.vil)} (${esc(r.by)})${r.demo?" · नमुना":""}</span><button type="button" class="btn o sm" data-vymx="${r.id}">काढा</button></div>`).join(""):`<p style="color:var(--mute);margin:0">अजून एकही व्यापारी नाही.</p>`}</div></details>`};
- window.bindBzMaster=()=>{const f=document.getElementById("bzMF");if(!f)return;f.addEventListener("toggle",()=>{window._bzMOpen=f.open});const re=()=>{window._bzMOpen=true;mstRender()};
+ window.bindBzMaster=()=>{const f=document.getElementById("bzMF");if(!f)return;repBind(f);f.addEventListener("toggle",()=>{window._bzMOpen=f.open});const re=()=>{window._bzMOpen=true;mstRender()};
   document.getElementById("bzDemo").onclick=()=>{V=V.filter(r=>!r.demo);VDEMO.forEach((x,i)=>V.push({id:"vdemo"+i,demo:1,cat:x[0],vt:x[1],firm:x[2],nm:"नमुना व्यापारी",vil:x[3],tal:x[4],pick:x[5],pay:x[6],minq:"",addr:"",lic:"",note:"",rows:x[7].map(z=>({cat:z[3]||x[0],item:z[0],rate:z[1],unit:z[2]})),by:"9000000001",at:today(),off:false,ts:Date.now()-i*60000}));B=B.filter(r=>!r.demo);const t=Date.now();DEMO.forEach((x,i)=>B.push({id:"demo"+i,demo:1,cat:x[0],type:x[1],item:x[2],qty:x[3],unit:x[4],rate:x[5],vil:x[6],tal:"श्रीगोंदा",dist:"अहिल्यानगर",avail:x[7],note:x[8],nm:"नमुना शेतकरी",fid:"",ph:[],by:"9000000000",at:today(),sold:false,ts:t-i*60000}));saveB();saveV();re();
    Promise.all(B.filter(r=>r.demo).map(r=>bzPut("sell",r)).concat(V.filter(r=>r.demo).map(r=>bzPut("vy",r)))).catch(e=>alert(bzMsg(e)))};
   const dx=document.getElementById("bzDemoX");if(dx)dx.onclick=()=>{const L=B.filter(r=>r.demo).map(r=>bzDelS("sell",r)).concat(V.filter(r=>r.demo).map(r=>bzDelS("vy",r)));

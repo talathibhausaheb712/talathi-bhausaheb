@@ -459,7 +459,7 @@ main{min-height:100vh} /* वेगासाठी : पान तयार ह�
 </div></div></section>
 </main>
 
-<footer class="band" style="padding-block:24px"><div class="wrap"><div style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:12px 14px;margin:0 0 14px;line-height:1.7"><div style="font-size:17px;font-weight:800;color:#fff">📞 तक्रार निवारण</div><div>तक्रार निवारण अधिकारी : <b style="color:#fff">सारिका ढेंबरे</b></div><div>तक्रार निवारण क्रमांक : <a href="tel:+918600202237" style="color:#ffd84d;font-weight:800;font-size:18px;text-decoration:none">८६००२०२२३७</a> <small>(8600202237)</small></div></div><div><a href="/privacy.html" style="color:#ffd84d;font-weight:700;display:inline-block;padding:8px 14px 8px 0">गोपनीयता धोरण</a><a href="/privacy.html#delete" style="color:#ffd84d;font-weight:700;display:inline-block;padding:8px 14px 8px 0">खाते व माहिती काढणे</a></div>© तलाठी भाऊसाहेब — शेतकरी सेवा पोर्टल. हे खासगी सेवा पोर्टल आहे, शासकीय नाही; दाखला तलाठी भाऊसाहेबांच्या स्वाक्षरीनंतरच वैध.</div></footer>
+<footer class="band" style="padding-block:24px"><div class="wrap"><div style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:12px 14px;margin:0 0 14px;line-height:1.7"><div style="font-size:17px;font-weight:800;color:#fff">📞 तक्रार निवारण</div><div>तक्रार निवारण अधिकारी : <b style="color:#fff">सारिका ढेंबरे</b></div><div>तक्रार निवारण क्रमांक : <a href="tel:+918600202237" style="color:#ffd84d;font-weight:800;font-size:18px;text-decoration:none">८६००२०२२३७</a> <small>(8600202237)</small></div></div><div><a href="/privacy.html" style="color:#ffd84d;font-weight:700;display:inline-block;padding:8px 14px 8px 0">गोपनीयता धोरण</a><a href="/privacy.html#delete" style="color:#ffd84d;font-weight:700;display:inline-block;padding:8px 14px 8px 0">खाते व माहिती काढणे</a><a href="/terms.html" style="color:#ffd84d;font-weight:700;display:inline-block;padding:8px 14px 8px 0">वापराच्या अटी</a></div>© तलाठी भाऊसाहेब — शेतकरी सेवा पोर्टल. हे खासगी सेवा पोर्टल आहे, शासकीय नाही; दाखला तलाठी भाऊसाहेबांच्या स्वाक्षरीनंतरच वैध.</div></footer>
 
 <script>
 /* ===== ७/१२ (मराठी नावे) व फार्मर आयडी (इंग्रजी नावे) जुळवणी ===== */
@@ -531,7 +531,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="app.js?v=as20261222w" defer></script>
+<script src="app.js?v=as20261222x" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -744,7 +744,14 @@ try{
     const u=await me(),o=clean({...r,uid:r.uid||u});await Fs.setDoc(Fs.doc(bdb,c,r.id),o);return o},
    async del(c,r){await bAuth.authStateReady();
     if(!mine(r)&&adm())return Fs.deleteDoc(Fs.doc(db,c,r.id));
-    await me();return Fs.deleteDoc(Fs.doc(bdb,c,r.id))}};
+    await me();return Fs.deleteDoc(Fs.doc(bdb,c,r.id))},
+   /* तक्रार : एका मोबाईलवरून एका जाहिरातीसाठी एकदाच; वाचणे / काढणे फक्त ॲडमिन व मास्टर */
+   async report(o){const u=await me();await Fs.setDoc(Fs.doc(bdb,"bzrep",u+"_"+o.rid),{...o,uid:u,ts:Date.now()})},
+   reps(cb,er){return Fs.onSnapshot(Fs.collection(db,"bzrep"),s=>cb(s.docs.map(x=>({...x.data(),id:x.id}))),er)},
+   repDel(id){return Fs.deleteDoc(Fs.doc(db,"bzrep",id))},
+   bans(cb,er){return Fs.onSnapshot(Fs.collection(bdb,"bzban"),s=>cb(s.docs.map(x=>({...x.data(),id:x.id}))),er)},
+   ban(u,nm){return Fs.setDoc(Fs.doc(db,"bzban",u),{nm:String(nm).slice(0,80),ts:Date.now()})},
+   unban(u){return Fs.deleteDoc(Fs.doc(db,"bzban",u))}};
  }
  /* ===== मी तलाठी : वेगळे लॉगिन (सेवार्थ ID + पासवर्ड) — तलाठी लॉगिनसोबत एकाच वेळी चालू राहू शकते ===== */
  const mApp=A.initializeApp(firebaseConfig,"mt"),mAuth=Au.initializeAuth(mApp,{persistence:[Au.indexedDBLocalPersistence,Au.browserLocalPersistence,Au.browserSessionPersistence]}),mdb=Fs.getFirestore(mApp);
