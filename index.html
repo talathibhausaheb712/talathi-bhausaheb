@@ -164,6 +164,7 @@ main{min-height:100vh} /* वेगासाठी : पान तयार ह�
 #incBox .row3{align-items:end}#incBox.ovrOn .incUp,#incBox.ovrOn #rule{display:none!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>/* ॲप १.१४ च्या खिडकीत : फक्त कागदपत्रे, नोंदणी व लॉग इन */html.tbWV header,html.tbWV footer,html.tbWV #appPanel{display:none!important}</style>
 </head>
 <body>
 <header><div class="top">
@@ -520,7 +521,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="app.js?v=as20261222i" defer></script>
+<script src="app.js?v=as20261222j" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;

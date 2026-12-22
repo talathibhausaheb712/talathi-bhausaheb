@@ -1642,9 +1642,17 @@ window.newProc=(()=>{
  const inApp=()=>{try{if(/[?&](src=twa|app=android)/.test(location.search))sessionStorage.setItem("tbApp","1");return sessionStorage.getItem("tbApp")==="1"||document.referrer.indexOf("android-app://com.talathibhausaheb.app")===0}catch(x){return false}};
  inApp();
  /* "tbaaple" फक्त नवीन ॲपला (१.१० पासून) समजते; जुने ॲप असल्यास तीच वेबसाईट आपोआप ब्राउझरमध्ये उघडते */
- const openAS=(u,k)=>{if(inApp()){location.href="intent://open?k="+(k||"reg")+"&u="+encodeURIComponent(u)+"#Intent;scheme=tbaaple;package=com.talathibhausaheb.app;S.browser_fallback_url="+encodeURIComponent(u)+";end";return}
+ const openAS=(u,k)=>{if(window.TB&&window.TB.asOpen){window.TB.asOpen(u);return}if(inApp()){location.href="intent://open?k="+(k||"reg")+"&u="+encodeURIComponent(u)+"#Intent;scheme=tbaaple;package=com.talathibhausaheb.app;S.browser_fallback_url="+encodeURIComponent(u)+";end";return}
   const w=window.open(u,"aaplesarkar");if(w){try{w.focus()}catch(x){}}else location.href=u};
  window.tbOpenAS=openAS;
+ /* ===== ॲप १.१४ : "तहसीलदार उत्पन्न दाखला" ॲपच्या स्वतःच्या खिडकीत (WV). कागदपत्रे फक्त याच फोनमध्ये ॲपला दिली जातात;
+    लॉग इन नंतर ॲप शासकीय फॉर्म भरते व तीच कागदपत्रे जोडते. वेबसाईटवर (ब्राउझरमध्ये) काही बदल नाही. ===== */
+ const WV=!!(window.TB&&window.TB.docPut);
+ if(WV)document.documentElement.classList.add("tbWV");
+ else document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest('a[href="#tahsil"]');if(!l||!inApp())return;e.preventDefault();e.stopPropagation();openAS(AS+"/mr","inc")},true);
+ const b64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=no;r.readAsDataURL(b)});
+ const give=async k=>{if(!WV)return;try{const o=[];for(const x of D[k]||[])o.push(x.pdf?{t:"application/pdf",b:await b64(x.pdf)}:{t:"image/jpeg",b:x.jpg.split(",")[1]});window.TB.docPut(k,JSON.stringify(o))}catch(e){}};
+ const NEED=[["adh","आधार कार्ड"],["pan","पॅन कार्ड"],["income","उत्पन्न अहवाल"]];
  const OTHER=[["🏠","वय, राष्ट्रीयत्व व अधिवास दाखला"],["🏡","रहिवासी दाखला (तात्पुरता)"],["📜","जातीचा दाखला"],["👴","ज्येष्ठ नागरिक दाखला"],["🌾","शेतकरी असल्याचा दाखला"],["🌱","अल्पभूधारक शेतकरी दाखला"],["🚫","भूमिहीन दाखला"],["💰","ऐपत (पत) दाखला"],["📄","सत्यप्रत (प्रमाणित प्रत)"],["✍️","सर्वसाधारण प्रतिज्ञापत्र"],["⛰️","डोंगरी भागातील रहिवासी दाखला"],["🎭","सांस्कृतिक कार्यक्रम परवानगी"],["👶","जन्म दाखला"],["🕯️","मृत्यू दाखला"],["💍","विवाह नोंदणी दाखला"],["🏷️","दारिद्र्य रेषेखालील (BPL) दाखला"],["🧾","ग्रामपंचायत थकबाकी नसल्याचा दाखला"],["🧓","निराधार वृद्धापकाळ दाखला"],["🏘️","कर आकारणी (असेसमेंट) दाखला"],["🍚","नवीन रेशन कार्ड"],["➕","रेशन कार्डमध्ये नाव वाढवणे"],["➖","रेशन कार्डमधून नाव कमी करणे"],["✏️","रेशन कार्डमधील नाव दुरुस्ती"],["📍","रेशन कार्डवरील पत्ता बदल"],["🗂️","दुय्यम (डुप्लिकेट) रेशन कार्ड"]];
  const SRC=`<p class="note" style="font-size:14px;margin:12px 0 0">ℹ️ हे दाखले <b>महाराष्ट्र शासनाच्या “आपले सरकार” वेबसाईटवरून</b> (<b>aaplesarkar.mahaonline.gov.in</b>) मिळतात — नोंदणी, अर्ज, शुल्क व दाखला सर्व याच शासकीय वेबसाईटवर होतात. तलाठी भाऊसाहेब हे खासगी ॲप आहे, शासकीय नाही; ते फक्त ही शासकीय वेबसाईट सोप्या पद्धतीने उघडून देते. दाखला शासकीय अधिकाऱ्यांच्या डिजिटल स्वाक्षरीनेच मिळतो.</p>`;
  /* नोंदणी व लॉग इन : फक्त क्रमांक व बटण (सूचना काढल्या — २२ डिसें. २०२६) */
@@ -1677,7 +1685,7 @@ window.newProc=(()=>{
  const pdfPages=async(f,max)=>{try{await loadLib(PJ+"pdf.min.js");pdfjsLib.GlobalWorkerOptions.workerSrc=PJ+"pdf.worker.min.js"}catch(e){throw 3}
   let doc;try{doc=await pdfjsLib.getDocument({data:await f.arrayBuffer(),cMapUrl:"https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/",cMapPacked:true}).promise}catch(e){throw e&&e.name==="PasswordException"?4:0}
   const out=[];try{for(let i=1;i<=Math.min(max,doc.numPages);i++){const pg=await doc.getPage(i),v=pg.getViewport({scale:1}),vp=pg.getViewport({scale:2000/Math.max(v.width,v.height)}),c=document.createElement("canvas");c.width=Math.round(vp.width);c.height=Math.round(vp.height);await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;out.push({jpg:docFit(c)})}}finally{doc.destroy()}return out};
- const load=async()=>{for(const d of FLAT){try{const v=await DB.run("readonly",st=>st.get(d.k));if(v&&v.length&&!D[d.k]){D[d.k]=v;let ch=false;for(const x of v)if(x.jpg&&!inR(jb(x.jpg),d.k==="selfie"?SELF:DOC)){const im=await imgOf(x.jpg);x.jpg=d.k==="selfie"?selfieFit(im):docFit(im);ch=true}if(ch)await keep(d.k)}}catch(e){}}loaded=true};
+ const load=async()=>{for(const d of FLAT){try{const v=await DB.run("readonly",st=>st.get(d.k));if(v&&v.length&&!D[d.k]){D[d.k]=v;let ch=false;for(const x of v)if(x.jpg&&!inR(jb(x.jpg),d.k==="selfie"?SELF:DOC)){const im=await imgOf(x.jpg);x.jpg=d.k==="selfie"?selfieFit(im):docFit(im);ch=true}if(ch)await keep(d.k)}}catch(e){}}loaded=true;if(WV)for(const d of FLAT)await give(d.k)};
  const keep=k=>DB.run("readwrite",st=>D[k]&&D[k].length?st.put(D[k],k):st.delete(k));
  window.asDocs=()=>D;
  const CAM=`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg>`;
@@ -1690,10 +1698,10 @@ window.newProc=(()=>{
    const add=[];try{for(const f of fs){if(!d.img&&(f.type==="application/pdf"||/\.pdf$/i.test(f.name))){if(f.size>20e6)throw 1;if(inR(f.size,DOC)&&!(await f.text()).includes("/Encrypt"))add.push({pdf:f.slice(0,f.size,"application/pdf"),name:f.name});else add.push(...await pdfPages(f,d.one?1:d.max||10))}
      else{const j=await fitFile(f,k);if(!okImg(j))throw 0;add.push({jpg:j})}}
     const old=D[k];D[k]=d.one?add.slice(0,1):(old||[]).concat(add);if(d.max&&D[k].length>d.max){D[k]=D[k].slice(0,d.max);errs[k]="दोन्ही बाजू झाल्या आहेत — बदलण्यासाठी ✕ दाबा"}
-    try{await keep(k)}catch(e){D[k]=old;throw 2}}
+    try{await keep(k)}catch(e){D[k]=old;throw 2}await give(k)}
    catch(e){errs[k]=e===1?"फाईल २० MB पेक्षा मोठी आहे":e===3?"इंटरनेट तपासा":e===4?"PDF ला पासवर्ड आहे — फोटो काढा":e===2?"मोबाईलमध्ये जतन झाले नाही":"फाईल उघडता आली नाही"}
    render(p)});
-  box.querySelectorAll("[data-asx]").forEach(b=>b.onclick=async()=>{const[k,i]=b.dataset.asx.split("|");D[k].splice(+i,1);try{await keep(k)}catch(e){}render(p)});
+  box.querySelectorAll("[data-asx]").forEach(b=>b.onclick=async()=>{const[k,i]=b.dataset.asx.split("|");D[k].splice(+i,1);try{await keep(k)}catch(e){}await give(k);render(p)});
   box.querySelectorAll("[data-asv]").forEach(b=>b.onclick=()=>{const[k,i]=b.dataset.asv.split("|"),x=D[k][+i];
    if(x.pdf){const u=URL.createObjectURL(x.pdf),a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener";a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);return}
    const o=document.createElement("div");o.className="asZ";o.innerHTML=`<img src="${x.jpg}" alt=""><button type="button" class="btn y">बंद करा</button>`;o.onclick=()=>o.remove();document.body.appendChild(o)})};
@@ -1710,7 +1718,7 @@ window.newProc=(()=>{
   box.firstElementChild.innerHTML=html(p);
   if(p!=="rahiwasi"){bindDocs2(box,p);if(!loaded)load().then(()=>render(p))}
   box.querySelectorAll("[data-asreg]").forEach(b=>b.onclick=()=>openAS(REG,"reg"));
-  box.querySelectorAll("[data-aslogin]").forEach(b=>b.onclick=()=>openAS(AS+"/mr","login"));
+  box.querySelectorAll("[data-aslogin]").forEach(b=>b.onclick=()=>{if(WV&&p==="tahsil"){const m=NEED.filter(x=>!(D[x[0]]&&D[x[0]].length)).map(x=>x[1]);if(m.length&&!confirm("अजून अपलोड केले नाही : "+m.join(", ")+".\n\nही कागदपत्रे नसल्यास फॉर्म आपोआप भरणार नाही. तरीही पुढे जायचे?"))return}openAS(AS+"/mr","login")});
   box.querySelectorAll("[data-oth]").forEach(b=>b.onclick=()=>{const i=+b.dataset.oth;open=open===i?-1:i;render(p)})};
  return render})();
 /* ===== 🛒 शेतकरी बाजार ===== */
