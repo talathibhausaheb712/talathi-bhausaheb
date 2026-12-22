@@ -358,7 +358,7 @@ function formHTML(){
   <h3 style="margin-top:26px">सही किंवा अंगठा अपलोड करा <small style="font:700 15px Mukta;color:var(--r)">* आवश्यक</small></h3>
   <div class="drow"><span class="dn">खातेदाराची सही / अंगठा<br><small style="color:var(--r);font-weight:700">कोऱ्या कागदावर सही किंवा अंगठा करून फोटो काढा</small></span><span class="ds" id="fsgS"></span><span class="ups"><label class="btn o sm"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="margin-right:4px"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg>कॅमेरा<input type="file" accept="image/*" capture="environment" id="fsgC" hidden></label><span class="or2">किंवा</span><label class="btn o sm">अपलोड करा<input type="file" accept="image/*" id="fsgU" hidden></label><button type="button" class="btn o sm" id="fsgX" hidden>काढा</button></span></div>
   <p style="font-size:14px;color:var(--r);margin:6px 0 0;font-weight:700">खातेदाराची सही किंवा अंगठ्याचा फोटो टाकल्याशिवाय अर्ज पुढे जाणार नाही.</p><p style="font-size:14px;color:var(--mute);margin:4px 0 0">सही / अंगठ्याच्या फोटोची पार्श्वभूमी आपोआप पांढरी होते. ही सही स्वयंघोषणापत्रावर छापली जाते.</p>
-  ${role==="farmer"?`<h3 style="margin-top:26px">कागदपत्रे अपलोड करा</h3><div id="fdocs"></div>`:""}
+  ${role==="farmer"?`<h3 style="margin-top:26px">कागदपत्रे अपलोड करा <small class="asN">(कागदपत्रे अपलोड केल्याशिवाय अर्ज करता येणार नाही)</small></h3><div id="fdocs"></div>`:""}
   <label style="font-weight:400;display:flex;gap:10px;align-items:flex-start"><input type="checkbox" id="dec" style="width:22px;min-height:22px;margin-top:4px"> वरील माहिती खरी असून ती खोटी आढळल्यास कायदेशीर कारवाईस मी पात्र राहीन.</label>
   <div class="err" id="aErr"></div>
   <button class="btn g" style="width:100%">${role==="farmer"?"अर्ज सादर करा":isOther()?"दाखला तयार करा":"अर्ज नोंदवा"}</button>
@@ -503,16 +503,53 @@ function docBlob(a,mode){const body=certBody(a,mode,true);
  const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>@page WordSection1{size:595.3pt 841.9pt;margin:36pt;border:double windowtext 4.5pt;padding:18pt;mso-page-border-surround-header:no;mso-page-border-surround-footer:no}div.WordSection1{page:WordSection1}body{font-family:Kokila,Mangal,"Nirmala UI",serif;font-size:16pt;line-height:1.35}table{font-size:15pt}</style></head><body><div class="WordSection1">${body}</div></body></html>`;
  return new Blob(["﻿"+html],{type:"application/msword"})}
 const libs={};function loadLib(src){return libs[src]||(libs[src]=new Promise((ok,no)=>{const t=document.createElement("script");t.src=src;t.onload=ok;t.onerror=()=>{delete libs[src];no()};document.body.appendChild(t)}))}
+/* उत्पन्न दाखल्याची PDF नेहमी ८०–१०० KB : या मर्यादेत बसणारी सर्वात स्पष्ट प्रत आपोआप निवडली जाते */
+const PDFKB=[84*1024,98*1000];
+function pdfFit(c,build){const mk=(s,q)=>{let k=c;if(s<1){k=document.createElement("canvas");k.width=Math.round(c.width*s);k.height=Math.round(c.height*s);const x=k.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(c,0,0,k.width,k.height)}return build(k.toDataURL("image/jpeg",q))};
+ let small=null;
+ for(const[s,qm]of[[1,.4],[.88,.38],[.8,.34],[.72,.3],[.64,.2],[.56,.1],[.45,.05]]){let lo=qm,hi=.95,best=null,b=mk(s,lo);if(b.size>PDFKB[1])continue;best=b;
+  for(let i=0;i<7;i++){const q=(lo+hi)/2;b=mk(s,q);if(b.size<=PDFKB[1]){best=b;lo=q}else hi=q}
+  small=best;break}
+ if(!small)small=mk(.4,.05);
+ /* किमान ८० KB : कमी पडल्यास PDF च्या शेवटी टिप्पणी (मजकूर बदलत नाही) */
+ return small.size<PDFKB[0]?new Blob([small,"\n%"+" ".repeat(PDFKB[0]-small.size)+"\n%%EOF\n"],{type:"application/pdf"}):small}
+/* स्पष्ट प्रत : मूळ रिझोल्यूशन, मोजक्या छटा (करड्या + सही-शिक्क्याचे रंग) — JPEG पेक्षा अक्षरे जास्त ठळक */
+async function pdfSharp(c,title){
+ if(typeof CompressionStream==="undefined")return null;
+ const zip=async u=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer());
+ const hex=t=>"FEFF"+[...Array(t.length).keys()].map(i=>t.charCodeAt(i).toString(16).padStart(4,"0")).join("").toUpperCase();
+ const one=async(k,lv)=>{const W=k.width,H=k.height,d=k.getContext("2d").getImageData(0,0,W,H).data,sat=i=>Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2])>36;
+  /* रंगीत भागाचे (सही-शिक्का) मुख्य रंग शोधणे */
+  let S=[];for(let i=0;i<d.length;i+=4)if(sat(i))S.push(i);const col=[],nc=S.length>40?Math.min(6,16-lv):0;
+  if(nc){const st=Math.max(1,Math.floor(S.length/4000)),P=S.filter((_,i)=>i%st===0).map(i=>[d[i],d[i+1],d[i+2]]).sort((a,b)=>a[0]+a[1]+a[2]-b[0]-b[1]-b[2]);
+   for(let j=0;j<nc;j++)col.push(P[Math.floor((j+.5)*P.length/nc)].slice());
+   for(let t=0;t<6;t++){const A=col.map(()=>[0,0,0,0]);for(const q of P){let b=0,bd=1e9;col.forEach((m,j)=>{const e=(q[0]-m[0])**2+(q[1]-m[1])**2+(q[2]-m[2])**2;if(e<bd){bd=e;b=j}});const x=A[b];x[0]+=q[0];x[1]+=q[1];x[2]+=q[2];x[3]++}
+    A.forEach((x,j)=>{if(x[3])col[j]=[x[0]/x[3],x[1]/x[3],x[2]/x[3]]})}}
+  const pal=[];for(let j=0;j<lv;j++){const v=Math.round(j*255/(lv-1));pal.push([v,v,v])}col.forEach(m=>pal.push(m.map(Math.round)));
+  const rb=Math.ceil(W/2),o=new Uint8Array(rb*H);
+  for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i+=4){let n;if(nc&&sat(i)){let bd=1e9;col.forEach((m,j)=>{const e=(d[i]-m[0])**2+(d[i+1]-m[1])**2+(d[i+2]-m[2])**2;if(e<bd){bd=e;n=lv+j}})}else n=Math.round((d[i]*.299+d[i+1]*.587+d[i+2]*.114)/255*(lv-1));
+   o[y*rb+(x>>1)]|=x&1?n:n<<4}
+  const z=await zip(o),en=new TextEncoder(),parts=[],off=[];let len=0;const add=v=>{const b=typeof v==="string"?en.encode(v):v;parts.push(b);len+=b.length},obj=(n,v)=>{off[n]=len;add(n+" 0 obj\n"+v)};
+  const cs="q 595.28 0 0 841.89 0 0 cm /I Do Q";
+  add("%PDF-1.4\n");obj(1,"<</Type/Catalog/Pages 2 0 R>>\nendobj\n");obj(2,"<</Type/Pages/Kids[3 0 R]/Count 1>>\nendobj\n");
+  obj(3,"<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.28 841.89]/Resources<</XObject<</I 5 0 R>>>>/Contents 4 0 R>>\nendobj\n");obj(4,`<</Length ${cs.length}>>\nstream\n${cs}\nendstream\nendobj\n`);
+  obj(5,`<</Type/XObject/Subtype/Image/Width ${W}/Height ${H}/BitsPerComponent 4/ColorSpace[/Indexed/DeviceRGB ${pal.length-1}<${pal.flat().map(v=>v.toString(16).padStart(2,"0")).join("")}>]/Filter/FlateDecode/Length ${z.length}>>\nstream\n`);add(z);add("\nendstream\nendobj\n");
+  obj(6,`<</Title<${hex(title)}>>>\nendobj\n`);
+  if(len<PDFKB[0])add("%"+" ".repeat(PDFKB[0]-len)+"\n");
+  const xr=len;add("xref\n0 7\n0000000000 65535 f \n"+[1,2,3,4,5,6].map(n=>String(off[n]).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<</Size 7/Root 1 0 R/Info 6 0 R>>\nstartxref\n${xr}\n%%EOF\n`);
+  return new Blob(parts,{type:"application/pdf"})};
+ for(const[sc,lv]of[[1,6],[1,5],[1,4],[.92,4],[.84,4],[.76,4]]){let k=c;if(sc<1){k=document.createElement("canvas");k.width=Math.round(c.width*sc);k.height=Math.round(c.height*sc);const x=k.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(c,0,0,k.width,k.height)}
+  const b=await one(k,lv);if(b.size<=PDFKB[1])return b}
+ return null}
 async function pdfBlob(a,mode){
  await loadLib("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
  await loadLib("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
  const host=document.createElement("div");host.style.cssText="position:fixed;left:-12000px;top:0";host.innerHTML=pageHTML(a,mode);document.body.appendChild(host);
  try{const pg=host.firstElementChild;await fitA4(pg);
   const c=await html2canvas(pg,{scale:2,backgroundColor:"#ffffff",logging:false,width:794,height:1123});
-  const pdf=new window.jspdf.jsPDF({unit:"pt",format:"a4"});
-  pdf.addImage(c.toDataURL("image/jpeg",0.93),"JPEG",0,0,595.28,841.89);
-  pdf.setProperties({title:`उत्पन्नाचा अहवाल ${a.no}`});
-  return pdf.output("blob")}
+  let sh=null;try{sh=await pdfSharp(c,`उत्पन्नाचा अहवाल ${a.no}`)}catch(e){}if(sh)return sh;
+  return pdfFit(c,u=>{const pdf=new window.jspdf.jsPDF({unit:"pt",format:"a4"});
+   pdf.addImage(u,"JPEG",0,0,595.28,841.89);pdf.setProperties({title:`उत्पन्नाचा अहवाल ${a.no}`});return pdf.output("blob")})}
  finally{host.remove()}}
 async function saveFile(blob,fn){if(DL===null){try{DL=window.claude?await claude.use("downloads"):"plain"}catch(e){DL="plain"}}
  if(!DL)throw new Error("no downloads");
@@ -1045,7 +1082,7 @@ function bindForm(){if(!document.getElementById("fApp"))return;
    try{const u=await window.procImg(f,"sg");if(!okImg(u))throw 0;FSG=u;S.style.color="var(--g)";S.innerHTML=`✓ <img src="${u}" alt="सही" style="height:40px;background:#fff">`;X.hidden=false}
    catch(e){FSG="";S.style.color="var(--r)";S.textContent="फोटो उघडता आला नाही — JPG किंवा PNG फोटो द्या";X.hidden=true}};
   if(S){$("fsgC").onchange=e=>put(e.target);$("fsgU").onchange=e=>put(e.target);X.onclick=()=>{FSG="";S.textContent="";X.hidden=true}}}
- const FD={};if(window.docsHTML&&$("fdocs")){$("fdocs").innerHTML=docsHTML(FDOCS,"फोटो (JPG/PNG) किंवा PDF चालेल. कागदपत्रे मूळ रंगात तलाठी भाऊसाहेबांना पडताळणीसाठी दिसतात.");bindDocs($("fdocs"),FD)}
+ const FD={};if(window.docsHTML&&$("fdocs")){$("fdocs").innerHTML=docsRows(FDOCS,"फोटो (JPG/PNG) किंवा PDF चालेल. कागदपत्रे मूळ रंगात तलाठी भाऊसाहेबांना पडताळणीसाठी दिसतात.");bindRows($("fdocs"),FD)}
  if(pick&&role==="farmer"&&!$("fyBox"))pick.insertAdjacentHTML("afterend",`<div id="fyBox"></div>`);
  const fyChk=()=>{const b=$("fyBox");if(!b||role!=="farmer")return;const a=fyCert(sess.farmer,{nm:$("nm").value,fid:$("fid").value});
   if(!a){b.innerHTML="";return}b.innerHTML=fyBlockHTML(a);$("fySee").onclick=()=>{view={k:"see",a,fy:1};render()};b.scrollIntoView({behavior:"smooth",block:"center"})};
@@ -1111,6 +1148,9 @@ function bindForm(){if(!document.getElementById("fApp"))return;
   if(!inc[2].amt)return er.textContent=`सन ${inc[2].y} चे उत्पन्न टाका.`;
   if(!isOther()&&+inc[2].amt<F.min)return er.textContent=`चालू वर्षाचे (सन ${inc[2].y}) उत्पन्न किमान ${rs(F.min)} असावे.`;
   if(!FSG){er.textContent="खातेदाराची सही किंवा अंगठा टाकल्याशिवाय अर्ज पुढे जाणार नाही. कोऱ्या कागदावर सही किंवा अंगठा करून त्याचा फोटो काढा.";const z=document.getElementById("fsgS");if(z)z.scrollIntoView({block:"center",behavior:"smooth"});return}
+  /* आधार व रेशन कार्ड — प्रत्येकाची किमान एक बाजू / PDF असल्याशिवाय शेतकऱ्याचा अर्ज जात नाही */
+  if(role==="farmer"&&$("fdocs")&&window.FDOCS){const g=[...new Set(FDOCS.map(x=>x.g))].filter(n=>!FDOCS.some((x,i)=>x.g===n&&FD[i]&&FD[i].items&&FD[i].items.length));
+   if(g.length){er.textContent=g.join(" व ")+" अपलोड केल्याशिवाय अर्ज करता येणार नाही.";$("fdocs").scrollIntoView({block:"center",behavior:"smooth"});return}}
   if(!document.getElementById("dec").checked)return er.textContent="स्वयंघोषणेवर खूण करा.";
   if(!fbOn())return er.textContent="सर्व्हरशी जोडणी नाही — इंटरनेट तपासा व पुन्हा लॉग इन करा.";
   const rec={v:vil,...(()=>{const t=role==="farmer"?FLOC:(myTS()||{});return t.ji&&t.ta?{ji:norm(t.ji),ta:norm(t.ta)}:{}})(),nm:g("nm"),fid:g("fid"),gat:g("gat"),rc:g("rc"),rct:g("rct"),fm:en(g("fm")),fam:g("fam"),land:g("land"),inc,mode:readMode(),rah:readRah(),by:role==="farmer"?sess.farmer:en(g("fm")),st:"p",ad:stamp(),sg:FSG,ay:jawakYear()};rec.mob=rec.by;
@@ -1366,6 +1406,14 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
   if(x.mjOf!=null){const j=it.findIndex(y=>y.jpg);if(j>=0)it.splice(j,1)}
   if(x.mj){if(x.mk===2)it=it.filter(y=>!y.jpg);else{const j=it.findIndex(y=>y.jpg);if(j>=0)it.splice(j,1)}it.unshift({i:+k,jpg:x.mj,m:x.mk})}
   return it});
+ /* शेतकरी उत्पन्न अर्ज : आधार / रेशन कार्डला एकच ओळ — पहिला फोटो पुढील बाजू, दुसरा मागील बाजू (आतील नोंदी पूर्वीसारख्याच) */
+ window.docsRows=(list,note)=>{const cam=`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg>`;
+  const G=new Map();list.forEach((o,i)=>{if(!G.has(o.g))G.set(o.g,[]);G.get(o.g).push(i)});
+  return[...G].map(([g,I])=>`<div class="asR" data-pair="${I.join(",")}"><b class="asL">${g} पुढील बाजू, त्यानंतर मागील बाजूचा फोटो काढा</b><span class="asU"><label class="btn g">${cam}कॅमेरा<input type="file" accept="image/*" capture="environment" data-pf aria-label="${g} — कॅमेरा"></label><label class="btn o">अपलोड<input type="file" accept="image/*,application/pdf" multiple data-pf aria-label="${g} — अपलोड"></label></span>${I.map(i=>`<span class="asP"><small>${list[i].s}</small><span class="ds asF" data-ds="${i}" data-g="${esc(g)}"></span><button type="button" class="btn o sm asC" data-clr="${i}" hidden>काढा</button><input type="file" data-di="${i}" hidden></span>`).join("")}<span class="asE" data-pe hidden></span></div>`).join("")+(note?`<p style="font-size:14px;color:var(--mute);margin:6px 0 0">${note}</p>`:"")};
+ window.bindRows=(root,st)=>{bindDocs(root,st);root.querySelectorAll("[data-pair]").forEach(R=>{const I=R.dataset.pair.split(","),er=R.querySelector("[data-pe]");
+  R.querySelectorAll("[data-pf]").forEach(inp=>inp.onchange=async()=>{const fs=[...inp.files];inp.value="";er.hidden=true;
+   for(const f of fs){const i=I.find(k=>!(st[k]&&st[k].items&&st[k].items.length));if(i==null){er.textContent="दोन्ही बाजू झाल्या आहेत — बदलण्यासाठी “काढा” दाबा";er.hidden=false;break}
+    await R.querySelector(`[data-di="${i}"]`).onchange.call(null,f)}})})};
  window.docsHTML=(list,note)=>{let gn=0,lastG="";const NO=list.map(x=>{const o=typeof x==="string"?{t:x}:x;if(o.g){if(o.g!==lastG){gn++;lastG=o.g}}else{gn++;lastG=""}return gn});return `<div>${list.map((x,i)=>{const o=typeof x==="string"?{t:x}:x;const gh=o.g&&(i===0||(typeof list[i-1]==="string"||list[i-1].g!==o.g))?`<div class="dgh" style="font-weight:700;padding:10px 0 0">${mr(NO[i])}. ${o.g} <small style="font-weight:400;color:var(--mute)">(दोन्ही बाजू)</small></div>`:"";
   const up=`<span class="ups" data-ups="${i}" ${o.opt?"hidden":""}><label class="btn o sm"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="margin-right:4px"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg>कॅमेरा<input type="file" accept="image/*" capture="environment" data-di="${i}" data-add="1" hidden></label><span class="or2">किंवा</span><label class="btn o sm">अपलोड करा<input type="file" accept="image/*,application/pdf" multiple data-di="${i}" hidden></label><button type="button" class="btn o sm" data-clr="${i}" hidden>काढा</button></span>`;
   return gh+`<div class="drow"${o.g?' style="padding-left:18px"':""}><span class="dn">${o.g?"↳ "+o.s:mr(NO[i])+". "+o.t}</span><span class="ds" data-ds="${i}" data-g="${o.g?esc(o.g):""}"></span>${o.imp?`<button type="button" class="btn g sm" data-imp="${i}">तलाठी उत्पन्न अहवाल कन्फर्म करा</button>`:o.opt?`<span class="avl"><button type="button" class="btn o sm" data-av="1" data-i="${i}">उपलब्ध आहे</button><button type="button" class="btn o sm" data-av="0" data-i="${i}">उपलब्ध नाही</button></span>${up}`:up}</div>`}).join("")}</div><p style="font-size:14px;color:var(--mute);margin:8px 0 0">${note||"“कॅमेरा” दाबून थेट फोटो काढा किंवा फोटो (JPG/PNG) / PDF अपलोड करा. एका कागदपत्राचे अनेक पान / फाईल्स देता येतात. कागदपत्रे मूळ रंगातच राहतात व अर्जाच्या PDF मध्ये पुढील पानांवर जोडली जातात."}</p>`};
@@ -1378,7 +1426,7 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
   return `<div class="card"><h4 style="margin:0 0 6px">शेतकऱ्याने अपलोड केलेली कागदपत्रे</h4>${D.map((x,j)=>`<details style="padding:6px 0;border-bottom:1px dashed var(--line)"><summary style="cursor:pointer;font-weight:700">${esc(docName(x.i,x.m))}${x.pdf?" (PDF)":""}</summary>${x.jpg&&okImg(x.jpg)?`<img src="${x.jpg}" alt="" style="max-width:100%;margin-top:8px;border:1px solid var(--line)">`:x.pdf?`<button type="button" class="btn o sm" data-dpdf="${j}" style="margin-top:8px">PDF डाऊनलोड करा</button>`:""}</details>`).join("")}</div>`};
  window.bindDocs=(root,st,imp)=>{const show=i=>{const s=root.querySelector(`[data-ds="${i}"]`),it=st[i]&&st[i].items,c=root.querySelector(`[data-clr="${i}"]`);if(c)c.hidden=!(it&&it.length);if(!it)return;s.style.color="var(--g)";
    s.innerHTML=`✓ ${it.length>1?mr(it.length)+" फाईल्स ":""}`+it.map(x=>x.jpg?`<img src="${x.jpg}" alt="">`:"PDF ").join("")+(st[i].mj?` <small style="font-weight:400">(${st[i].mk===1?"दोन्ही बाजू":"२ फोटो"} एकत्र — ${mr(Math.round(dBytes(st[i].mj)/1024))} KB)</small>`:st[i].mjOf!=null?` <small style="font-weight:400">(पुढील बाजूसोबत एकत्र केले)</small>`:"")};
-  root.querySelectorAll("[data-di]").forEach(inp=>inp.onchange=async()=>{const i=inp.dataset.di,fs=[...inp.files],s=root.querySelector(`[data-ds="${i}"]`);if(!fs.length)return;s.style.color="var(--mute)";s.textContent="वाचत आहे…";
+  root.querySelectorAll("[data-di]").forEach(inp=>inp.onchange=async one=>{const i=inp.dataset.di,fs=one instanceof File?[one]:[...inp.files],s=root.querySelector(`[data-ds="${i}"]`);if(!fs.length)return;s.style.color="var(--mute)";s.textContent="वाचत आहे…";
   try{const got=[];for(const f of fs){if(f.type==="application/pdf"||/\.pdf$/i.test(f.name)){if(f.size>15e6)throw 1;got.push({pdf:await f.arrayBuffer()})}else{const j=await docImg(f);if(!okImg(j))throw 0;got.push({jpg:j})}}
    const prev=st[i]&&st[i].items&&inp.dataset.add?st[i].items:[];st[i]={items:prev.concat(got)};inp.value="";
    s.textContent="फोटो लहान व एकत्र करत आहे…";await packDocs(root,st);root.querySelectorAll("[data-ds]").forEach(e=>show(+e.dataset.ds))}
@@ -1599,26 +1647,68 @@ window.newProc=(()=>{
  window.tbOpenAS=openAS;
  const OTHER=[["🏠","वय, राष्ट्रीयत्व व अधिवास दाखला"],["🏡","रहिवासी दाखला (तात्पुरता)"],["📜","जातीचा दाखला"],["👴","ज्येष्ठ नागरिक दाखला"],["🌾","शेतकरी असल्याचा दाखला"],["🌱","अल्पभूधारक शेतकरी दाखला"],["🚫","भूमिहीन दाखला"],["💰","ऐपत (पत) दाखला"],["📄","सत्यप्रत (प्रमाणित प्रत)"],["✍️","सर्वसाधारण प्रतिज्ञापत्र"],["⛰️","डोंगरी भागातील रहिवासी दाखला"],["🎭","सांस्कृतिक कार्यक्रम परवानगी"],["👶","जन्म दाखला"],["🕯️","मृत्यू दाखला"],["💍","विवाह नोंदणी दाखला"],["🏷️","दारिद्र्य रेषेखालील (BPL) दाखला"],["🧾","ग्रामपंचायत थकबाकी नसल्याचा दाखला"],["🧓","निराधार वृद्धापकाळ दाखला"],["🏘️","कर आकारणी (असेसमेंट) दाखला"],["🍚","नवीन रेशन कार्ड"],["➕","रेशन कार्डमध्ये नाव वाढवणे"],["➖","रेशन कार्डमधून नाव कमी करणे"],["✏️","रेशन कार्डमधील नाव दुरुस्ती"],["📍","रेशन कार्डवरील पत्ता बदल"],["🗂️","दुय्यम (डुप्लिकेट) रेशन कार्ड"]];
  const SRC=`<p class="note" style="font-size:14px;margin:12px 0 0">ℹ️ हे दाखले <b>महाराष्ट्र शासनाच्या “आपले सरकार” वेबसाईटवरून</b> (<b>aaplesarkar.mahaonline.gov.in</b>) मिळतात — नोंदणी, अर्ज, शुल्क व दाखला सर्व याच शासकीय वेबसाईटवर होतात. तलाठी भाऊसाहेब हे खासगी ॲप आहे, शासकीय नाही; ते फक्त ही शासकीय वेबसाईट सोप्या पद्धतीने उघडून देते. दाखला शासकीय अधिकाऱ्यांच्या डिजिटल स्वाक्षरीनेच मिळतो.</p>`;
- const STEP1=`<div class="card" style="border:2px solid #ffd166;margin:0 0 12px"><h3 style="margin:0 0 6px"><span class="step">१</span>आपले सरकार वर नवीन नोंदणी (नवीन युजर)</h3>
-  <p style="font-size:15px;margin:0 0 10px;color:var(--mute)">पहिल्यांदा अर्ज करत असाल तर आधी नोंदणी करा — फक्त <b>जिल्हा, मोबाईल नंबर व OTP</b>; मग युजर नेम व पासवर्ड. एकदा नोंदणी केली की सर्व दाखल्यांसाठी तेच लॉग इन चालते.</p>
-  <button type="button" class="btn g" data-asreg style="width:100%;min-height:52px;font-size:18px">📝 नवीन नोंदणी करा (OTP द्वारे)</button>
-  <p style="font-size:13px;margin:8px 0 0;color:var(--mute)">OTP आपल्या मोबाईलवर येईल — तो कोणालाही सांगू नका. पासवर्ड स्वतःच ठेवा.</p></div>`;
- /* ज्यांच्याकडे आपले सरकारचा युजरनेम-पासवर्ड आधीच आहे : शासकीय लॉग इन पान (सर्व दाखल्यांसाठी एकच) */
- const STEP2=()=>`<div class="card" style="border:2px solid #5fb236;margin:0 0 12px"><h3 style="margin:0 0 6px"><span class="step">२</span>आधीच नोंदणी केली आहे? लॉग इन करा</h3>
-  <p style="font-size:15px;margin:0 0 10px;color:var(--mute)">आपले सरकारचा <b>युजरनेम व पासवर्ड</b> आधीच असेल तर पुन्हा नोंदणी करू नका. त्याच लॉग इनने आपले सरकारवरील <b>सर्व सेवांसाठी</b> अर्ज करता येतो.</p>
-  <button type="button" class="btn g" data-aslogin style="width:100%;min-height:52px;font-size:18px">🔑 लॉग इन करा (युजरनेम व पासवर्ड)</button>
-  <p style="font-size:13px;margin:8px 0 0;color:var(--mute)">${inApp()?"":"उघडलेल्या शासकीय पानावर “नोंदणी केलेली आहे ? येथे लॉग इन करा.” हा हिरवा भाग पहा. "}पासवर्ड किंवा युजरनेम विसरला असल्यास त्याच पानावरील “पासवर्ड विसरलात?” / “युजरनेम विसरलात?” दाबा.</p></div>`;
+ /* नोंदणी व लॉग इन : फक्त क्रमांक व बटण (सूचना काढल्या — २२ डिसें. २०२६) */
+ const STEP=(n,at,t)=>`<div class="card asS"><span class="step">${n}</span><button type="button" class="btn g" ${at}>${t}</button></div>`;
+ const STEPS=(a,b)=>STEP(a,"data-asreg","📝 नवीन नोंदणी करा (OTP द्वारे)")+STEP(b,"data-aslogin","🔑 आधीच नोंदणी केली आहे? लॉग इन करा");
+ /* १. कागदपत्रे अपलोड करा : फक्त याच मोबाईलमध्ये (IndexedDB) जतन — सर्व्हरवर जात नाहीत. दोन्ही दाखल्यांसाठी एकदाच. */
+ const DOCS=[{k:"selfie",t:"स्वतःचा सेल्फी",cam:"user",one:1,img:1},{k:"income",t:"तलाठी उत्पन्न अहवाल किंवा स्वयंघोषणापत्र"},{k:"adh",t:"आधार कार्ड",s:"पुढील बाजू, त्यानंतर मागील बाजूचा फोटो काढा",max:2},{k:"pan",t:"पॅन कार्ड",one:1},{k:"ration",t:"रेशन कार्ड किंवा ७/१२",s:"पुढील बाजू, त्यानंतर मागील बाजूचा फोटो काढा"},{k:"caste",t:"जातीचा दाखला किंवा शाळा सोडल्याचा दाखला",only:"ncl"}];
+ const FLAT=DOCS;
+ const DB={open:()=>new Promise((ok,no)=>{try{const q=indexedDB.open("tb-asdocs",1);q.onupgradeneeded=()=>q.result.createObjectStore("d");q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}catch(e){no(e)}}),
+  run:async(m,fn)=>{const db=await DB.open();try{return await new Promise((ok,no)=>{const t=db.transaction("d",m),r=fn(t.objectStore("d"));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error)})}finally{db.close()}}};
+ let D={},loaded=false,errs={};
+ /* ===== ऑटोमॅटिक रिसायझर : सेल्फी १६०×२०० पिक्सेल, ६–१९ KB; कागदपत्रांचे फोटो ८०–४९० KB (JPEG) ===== */
+ const KB=1024,SELF=[6*KB,19*KB],DOC=[80*KB,490*KB],jb=u=>{const b=u.length-u.indexOf(",")-1;return b*3/4-(u.endsWith("==")?2:u.endsWith("=")?1:0)};
+ const inR=(n,R)=>n>=R[0]&&n<=R[1];
+ const draw=(src,w,h,sx,sy,sw,sh)=>{const c=document.createElement("canvas");c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality="high";x.drawImage(src,sx,sy,sw,sh,0,0,c.width,c.height);return c};
+ /* फोटो साधा असल्याने किमान KB पेक्षा लहान राहिला तर JPEG मधील टिप्पणी-भागात रिकामी जागा भरणे (चित्र बदलत नाही) */
+ const pad=(u,min)=>{let n=min-jb(u);if(n<=0)return u;const b=atob(u.slice(u.indexOf(",")+1));let seg="";n+=16;while(n>0){const k=Math.min(n,60000);seg+="\xff\xfe"+String.fromCharCode((k+2)>>8,(k+2)&255)+" ".repeat(k);n-=k+4}return "data:image/jpeg;base64,"+btoa(b.slice(0,2)+seg+b.slice(2))};
+ /* मोठा फोटो टप्प्याटप्प्याने लहान केला की चेहरा स्पष्ट राहतो */
+ const selfieFit=im=>{const W=im.width,H=im.height,a=160/200;let sw=W,sh=W/a;if(sh>H){sh=H;sw=H*a}let c=draw(im,Math.min(sw,1280),Math.min(sw,1280)/a,(W-sw)/2,(H-sh)*.35,sw,sh);
+  while(c.width>320)c=draw(c,c.width/2,c.height/2,0,0,c.width,c.height);c=draw(c,160,200,0,0,c.width,c.height);
+  let u="";for(const q of [.97,.94,.9,.85,.8,.7,.6,.5,.4,.3,.2]){u=c.toDataURL("image/jpeg",q);if(jb(u)<=SELF[1])break}return pad(u,SELF[0])};
+ const docFit=im=>{const W=im.width,H=im.height,M=Math.max(W,H);let side=Math.min(M,2200),u="";
+  for(let t=0;t<12;t++){const c=draw(im,W*side/M,H*side/M,0,0,W,H);for(const q of [.92,.85,.78,.7,.62,.55]){u=c.toDataURL("image/jpeg",q);if(jb(u)<=DOC[1])break}if(jb(u)<=DOC[1])break;side*=.85}
+  for(let t=0;t<4&&jb(u)<DOC[0]&&side<2000;t++){side=Math.min(2000,side*1.35);const v=draw(im,W*side/M,H*side/M,0,0,W,H).toDataURL("image/jpeg",.95);if(jb(v)>DOC[1])break;u=v}
+  return pad(u,DOC[0])};
+ const imgOf=u=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src=u});
+ const fitFile=async(f,k)=>{const u=URL.createObjectURL(f);try{const im=await imgOf(u);return k==="selfie"?selfieFit(im):docFit(im)}finally{URL.revokeObjectURL(u)}};
+ /* PDF ८०–४९० KB बाहेर असल्यास त्याच्या पानांचे फोटो करून त्याच साईजमध्ये आणणे */
+ const PJ="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+ const pdfPages=async(f,max)=>{try{await loadLib(PJ+"pdf.min.js");pdfjsLib.GlobalWorkerOptions.workerSrc=PJ+"pdf.worker.min.js"}catch(e){throw 3}
+  let doc;try{doc=await pdfjsLib.getDocument({data:await f.arrayBuffer(),cMapUrl:"https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/",cMapPacked:true}).promise}catch(e){throw e&&e.name==="PasswordException"?4:0}
+  const out=[];try{for(let i=1;i<=Math.min(max,doc.numPages);i++){const pg=await doc.getPage(i),v=pg.getViewport({scale:1}),vp=pg.getViewport({scale:2000/Math.max(v.width,v.height)}),c=document.createElement("canvas");c.width=Math.round(vp.width);c.height=Math.round(vp.height);await pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;out.push({jpg:docFit(c)})}}finally{doc.destroy()}return out};
+ const load=async()=>{for(const d of FLAT){try{const v=await DB.run("readonly",st=>st.get(d.k));if(v&&v.length&&!D[d.k]){D[d.k]=v;let ch=false;for(const x of v)if(x.jpg&&!inR(jb(x.jpg),d.k==="selfie"?SELF:DOC)){const im=await imgOf(x.jpg);x.jpg=d.k==="selfie"?selfieFit(im):docFit(im);ch=true}if(ch)await keep(d.k)}}catch(e){}}loaded=true};
+ const keep=k=>DB.run("readwrite",st=>D[k]&&D[k].length?st.put(D[k],k):st.delete(k));
+ window.asDocs=()=>D;
+ const CAM=`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg>`;
+ const ups=d=>`<span class="asU"><label class="btn g">${CAM}कॅमेरा<input type="file" accept="image/*" capture="${d.cam||"environment"}" data-asf="${d.k}" aria-label="${d.t} — कॅमेरा"></label><label class="btn o">अपलोड<input type="file" accept="image/*${d.img?"":",application/pdf"}" ${d.one?"":"multiple"} data-asf="${d.k}" aria-label="${d.t} — अपलोड"></label></span>`;
+ const got=d=>{const L=D[d.k]||[];return (L.length?`<span class="asG">${L.map((x,i)=>`<span class="asT"><button type="button" class="v" data-asv="${d.k}|${i}" aria-label="${d.t} पहा">${x.pdf?"PDF":`<img src="${x.jpg}" alt="">`}</button><button type="button" class="x" data-asx="${d.k}|${i}" aria-label="${d.t} काढा">✕</button><small>${mr(Math.round((x.pdf?x.pdf.size:jb(x.jpg))/KB))} KB</small></span>`).join("")}</span>`:"")+(errs[d.k]?`<span class="asE">${errs[d.k]}</span>`:"")};
+ const ok=d=>D[d.k]&&D[d.k].length?" asOk":"";
+ const docsCard=p=>`<div class="card asD"><h3><span class="step">१</span>कागदपत्रे अपलोड करा <small class="asN">(कागदपत्रे अपलोड केल्याशिवाय अर्ज करता येणार नाही)</small></h3>${DOCS.filter(d=>!d.only||d.only===p).map(d=>`<div class="asR${ok(d)}"><b${d.s?` class="asL"`:""}>${d.t}${d.s?" "+d.s:""}</b>${ups(d)}${got(d)}</div>`).join("")}</div>`;
+ const bindDocs2=(box,p)=>{
+  box.querySelectorAll("[data-asf]").forEach(inp=>inp.onchange=async()=>{const k=inp.dataset.asf,d=FLAT.find(x=>x.k===k),fs=[...inp.files];if(!fs.length)return;delete errs[k];inp.closest("label").style.opacity=.5;
+   const add=[];try{for(const f of fs){if(!d.img&&(f.type==="application/pdf"||/\.pdf$/i.test(f.name))){if(f.size>20e6)throw 1;if(inR(f.size,DOC)&&!(await f.text()).includes("/Encrypt"))add.push({pdf:f.slice(0,f.size,"application/pdf"),name:f.name});else add.push(...await pdfPages(f,d.one?1:d.max||10))}
+     else{const j=await fitFile(f,k);if(!okImg(j))throw 0;add.push({jpg:j})}}
+    const old=D[k];D[k]=d.one?add.slice(0,1):(old||[]).concat(add);if(d.max&&D[k].length>d.max){D[k]=D[k].slice(0,d.max);errs[k]="दोन्ही बाजू झाल्या आहेत — बदलण्यासाठी ✕ दाबा"}
+    try{await keep(k)}catch(e){D[k]=old;throw 2}}
+   catch(e){errs[k]=e===1?"फाईल २० MB पेक्षा मोठी आहे":e===3?"इंटरनेट तपासा":e===4?"PDF ला पासवर्ड आहे — फोटो काढा":e===2?"मोबाईलमध्ये जतन झाले नाही":"फाईल उघडता आली नाही"}
+   render(p)});
+  box.querySelectorAll("[data-asx]").forEach(b=>b.onclick=async()=>{const[k,i]=b.dataset.asx.split("|");D[k].splice(+i,1);try{await keep(k)}catch(e){}render(p)});
+  box.querySelectorAll("[data-asv]").forEach(b=>b.onclick=()=>{const[k,i]=b.dataset.asv.split("|"),x=D[k][+i];
+   if(x.pdf){const u=URL.createObjectURL(x.pdf),a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener";a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);return}
+   const o=document.createElement("div");o.className="asZ";o.innerHTML=`<img src="${x.jpg}" alt=""><button type="button" class="btn y">बंद करा</button>`;o.onclick=()=>o.remove();document.body.appendChild(o)})};
  const SOON=t=>`<div class="card" style="border:2px dashed var(--p);margin:0 0 12px;text-align:center;padding:18px 12px"><div style="font-size:40px">🛠️</div><p style="font-size:18px;font-weight:800;margin:6px 0 4px">${t||"लवकरच सुरू होईल"}</p><p style="font-size:14px;color:var(--mute);margin:0">ही सेवा लवकरच याच ठिकाणी सुरू होईल.</p></div>`;
  const T={tahsil:"तहसीलदार उत्पन्न दाखला",ncl:"नॉन क्रीमी लेयर दाखला",rahiwasi:"इतर दाखले"};
  let open=-1;
  const html=p=>{const head=`<h1 style="color:#fff;margin-bottom:10px">${T[p]}</h1>`;
-  if(p!=="rahiwasi")return head+STEP1+STEP2()+`<div class="card" style="margin:0 0 12px"><h3 style="margin:0 0 6px"><span class="step">३</span>लॉग इन केल्यावर ${T[p]}साठी अर्ज</h3>${SOON("पुढील पायरी लवकरच सुरू होईल")}</div>`+SRC;
-  return head+STEP1+STEP2()+
+  if(p!=="rahiwasi")return head+docsCard(p)+STEPS("२","३")+SRC;
+  return head+STEPS("१","२")+
    `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px">${OTHER.map((x,i)=>`<div class="card" style="margin:0;padding:0;overflow:hidden"><button type="button" data-oth="${i}" style="all:unset;box-sizing:border-box;width:100%;display:flex;gap:10px;align-items:center;padding:14px;cursor:pointer;font-size:17px;font-weight:700"><span style="font-size:28px">📁</span><span style="flex:1">${x[0]} ${x[1]}</span><span style="color:var(--mute)">${open===i?"▴":"▾"}</span></button>${open===i?`<div style="padding:0 12px 12px">${SOON()}</div>`:""}</div>`).join("")}</div><p style="color:#fff;margin:12px 0 0;font-size:15px">वरील प्रत्येक दाखला महाराष्ट्र शासनाच्या आपले सरकार वेबसाईटवरून मिळेल. सर्व दाखल्यांसाठी एकच नोंदणी पुरते.</p>`+SRC};
  const render=p=>{const sec=document.getElementById("p-"+p);if(!sec)return;
   [...sec.children].forEach(x=>{if(x.id!=="np-"+p)x.hidden=true});
   let box=document.getElementById("np-"+p);if(!box){sec.insertAdjacentHTML("afterbegin",`<div id="np-${p}" class="band"><div class="wrap" style="max-width:900px"></div></div>`);box=document.getElementById("np-"+p)}
   box.firstElementChild.innerHTML=html(p);
+  if(p!=="rahiwasi"){bindDocs2(box,p);if(!loaded)load().then(()=>render(p))}
   box.querySelectorAll("[data-asreg]").forEach(b=>b.onclick=()=>openAS(REG,"reg"));
   box.querySelectorAll("[data-aslogin]").forEach(b=>b.onclick=()=>openAS(AS+"/mr","login"));
   box.querySelectorAll("[data-oth]").forEach(b=>b.onclick=()=>{const i=+b.dataset.oth;open=open===i?-1:i;render(p)})};
