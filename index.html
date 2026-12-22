@@ -521,7 +521,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="app.js?v=as20261222j" defer></script>
+<script src="app.js?v=as20261222m" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -673,6 +673,8 @@ try{
   createApp(rec){rec=clean(rec);const ay=rec.ay,cr=d("ctr","app-"+ay);
    return Fs.runTransaction(db,async t=>{const s=await t.get(cr),n=s.exists()?(+s.data().n)+1:1;t.set(cr,{n});
     const id=n+"-"+ay,data={...rec,an:n,no:n+"/"+ay};t.set(d("apps",id),data);return{id,no:data.no,an:n}})},
+  /* शेतकरी : तलाठींनी उत्पन्न बदललेल्या दाखल्यावर फक्त नवीन सही */
+  signApp(id,sg,at){return Fs.updateDoc(d("apps",id),{sg,sgAt:at,rs:2})},
   saveApp(id,data){return Fs.setDoc(d("apps",id),clean(data))},
   async addDocs(id,mob,no,L){let ok=true;for(let j=0;j<L.length;j++){const x=L[j];if(x.img.length>=950000||x.pdf.length>=950000){ok=false;continue}
     try{await Fs.setDoc(d("appDocs",id+"_"+j),{mob,app:id,no,i:+x.i||0,m:+x.m||0,img:x.img,pdf:x.pdf})}catch(e){ok=false}}return ok},

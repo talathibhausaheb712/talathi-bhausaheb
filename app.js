@@ -291,13 +291,13 @@ function incRows(a,other){const far=role==="farmer"&&!a,mode=a?.mode||1,rah=a&&a
  return `<div id="incBox" data-mode="${mode}" data-rah="${rah}"${far?' data-far="1"':""}><div class="tabs" role="tablist" style="margin:18px 0 4px"><button type="button" class="tab ${mode===1?"on":""}" data-ym="1">१ वर्षाचा उत्पन्नाचा दाखला</button><button type="button" class="tab ${mode===3?"on":""}" data-ym="3">३ वर्षांचा उत्पन्नाचा दाखला</button></div>`+
  /* अहवालाचा प्रकार : रहिवासी अहवालासह उत्पन्न अहवाल (दोन सही-शिक्के) किंवा फक्त उत्पन्न अहवाल (एक सही-शिक्का) */
  `<div style="font-weight:700;font-size:15px;margin:12px 0 4px">अहवालाचा प्रकार</div><div class="tabs" role="tablist" style="margin:0 0 4px"><button type="button" class="tab ${rah?"on":""}" data-rh="1">🏠 रहिवासी अहवालासह उत्पन्न अहवाल</button><button type="button" class="tab ${rah?"":"on"}" data-rh="0">📄 फक्त उत्पन्न अहवाल (रहिवासी अहवालाशिवाय)</button></div>`+
- (far?`<p class="note" style="margin:10px 0 0;font-size:15px">आपले उत्पन्न तलाठी भाऊसाहेब ७/१२ व स्थानिक चौकशीनुसार ठरवतील आणि ते दाखल्यात येईल. येथे फक्त १ वर्षाचा की ३ वर्षांचा दाखला हवा ते निवडा.</p><p id="rule" hidden></p>`:other?`<p class="note" style="margin:10px 0 0;font-size:15px">इतर कामासाठीचा दाखला: उत्पन्न आपोआप भरत नाही, किमान मर्यादाही नाही — तुम्हाला द्यायचे ते उत्पन्न लिहा.</p>`:`<p id="rule" class="note" style="margin:10px 0 0;font-size:15px"></p>`)+
- years().map((y,i)=>`<div class="row3 incUp${i<2?" prev":""}" ${far||(i<2&&mode===1)?"hidden":""}><div><label for="i${i}">सन ${y} — उत्पन्न ₹ ${i===2?(other?"<small>(चालू वर्ष)</small>":`<small>(चालू वर्ष, किमान ${rs(F.min)})</small>`):`<small>(मागील वर्ष${other?"":`, ${mr(F.dec)}% कमी`})</small>`}</label><input id="i${i}" inputmode="numeric" placeholder="${other?"उत्पन्न लिहा":""}" value="${esc(a?.inc?.[i]?.amt)}" data-auto="${far?1:(other||a?.inc?.[i]?.amt?0:1)}" ${far?'readonly style="background:var(--g2);cursor:not-allowed"':""}></div>
+ (far?`<p class="note" style="margin:10px 0 0;font-size:15px">खालील उत्पन्न आपल्या जमिनीवरून आपोआप आले आहे व ते आपल्या सहीच्या <b>स्वयंघोषणापत्रात छापले जाईल</b>. आपले खरे उत्पन्न वेगळे असल्यास रक्कम बदला. तलाठी भाऊसाहेब पडताळणी करून अंतिम उत्पन्न ठरवतील.</p><p id="rule" hidden></p>`:other?`<p class="note" style="margin:10px 0 0;font-size:15px">इतर कामासाठीचा दाखला: उत्पन्न आपोआप भरत नाही, किमान मर्यादाही नाही — तुम्हाला द्यायचे ते उत्पन्न लिहा.</p>`:`<p id="rule" class="note" style="margin:10px 0 0;font-size:15px"></p>`)+
+ years().map((y,i)=>`<div class="row3 incUp${i<2?" prev":""}" ${i<2&&mode===1?"hidden":""}><div><label for="i${i}">सन ${y} — उत्पन्न ₹ ${i===2?(other||far?"<small>(चालू वर्ष)</small>":`<small>(चालू वर्ष, किमान ${rs(F.min)})</small>`):`<small>(मागील वर्ष${other?"":`, ${mr(F.dec)}% कमी`})</small>`}</label><input id="i${i}" inputmode="numeric" placeholder="${other?"उत्पन्न लिहा":""}" value="${esc(a?.inc?.[i]?.amt)}" data-auto="${far?1:(other||a?.inc?.[i]?.amt?0:1)}" ></div>
  <div><label for="s${i}">उत्पन्न स्रोत</label><input id="s${i}" value="${esc(a?.inc?.[i]?.src??"शेती")}"></div><div><label>अक्षरी</label><p id="w${i}" style="margin:12px 0 0;font-size:15px;color:var(--mute)"></p></div></div>`).join("")+(a&&!far&&!other?ovrHTML(a,mode):"")+`</div>`}
 /* तलाठी पडताळणी : सूत्राऐवजी वेगळे उत्पन्न (इतर कामासाठीच्या दाखल्यासारखे) — येथे टाकले की वरचे आपोआप आलेले उत्पन्न लपते व हेच दाखल्यावर येते */
 function ovrHTML(a,mode){const on=!!a.ovr;return `<details id="ovrBox" class="card" style="margin:16px 0 4px;border:2px dashed var(--p);padding:10px 12px" ${on?"open":""}>
  <summary style="cursor:pointer;font-weight:800;font-size:16px;list-style:none;display:flex;gap:8px;align-items:flex-start"><span style="font-size:24px;line-height:1">📁</span><span>किंवा आपण ठरवलेल्या उत्पन्नापेक्षा वेगळे उत्पन्न — इतर कामासाठीच्या उत्पन्न दाखल्यासाठीचे उत्पन्न टाका</span></summary>
- <p class="note" style="font-size:14px;margin:10px 0 6px">येथे टाकलेल्या उत्पन्नाला <b>कोणतेही सूत्र लागू होत नाही</b> (किमान मर्यादा, एकरानुसार वाढ, मागील वर्षे १०% कमी — काहीही नाही). येथे रक्कम टाकताच वरचे आपोआप आलेले उत्पन्न लपते आणि <b>अंतिम दाखल्यावर हेच उत्पन्न येते</b>. येथील रक्कम पुसली की वरचे उत्पन्न परत येते.</p>
+ <p class="note" style="font-size:14px;margin:10px 0 6px">येथे टाकलेल्या उत्पन्नाला <b>कोणतेही सूत्र लागू होत नाही</b> (किमान मर्यादा, एकरानुसार वाढ, मागील वर्षे १०% कमी — काहीही नाही). येथे रक्कम टाकताच वरचे आपोआप आलेले उत्पन्न लपते आणि <b>अंतिम दाखल्यावर व स्वयंघोषणापत्रात हेच उत्पन्न येते</b>. अर्जदाराची जुनी सही निघते; त्याने “माझे दाखले” मध्ये नवीन सही केल्यावरच त्याला दाखला मिळतो. येथील रक्कम पुसली की वरचे उत्पन्न परत येते.</p>
  ${years().map((y,i)=>`<div class="row3${i<2?" prev":""}" ${i<2&&mode===1?"hidden":""}><div><label for="o${i}">सन ${y} — उत्पन्न ₹</label><input id="o${i}" inputmode="numeric" placeholder="उत्पन्न लिहा" value="${on?esc(a.inc?.[i]?.amt):""}"></div>
  <div><label for="os${i}">उत्पन्न स्रोत</label><input id="os${i}" value="${esc((on&&a.inc?.[i]?.src)||"शेती")}"></div><div><label>अक्षरी</label><p id="ow${i}" style="margin:12px 0 0;font-size:15px;color:var(--mute)"></p></div></div>`).join("")}</details>`}
 function ovrOn(){const b=document.getElementById("ovrBox");if(!b)return false;return [0,1,2].some(i=>{const o=document.getElementById("o"+i);return o&&!o.closest("[hidden]")&&en(o.value).trim()})}
@@ -306,7 +306,7 @@ const readMode=()=>+(document.getElementById("incBox")?.dataset.mode||1);
 const readRah=()=>(document.getElementById("incBox")?.dataset.rah||"1")!=="0";
 function bindWords(){if(!document.getElementById("i0"))return;
  const ib=document.getElementById("incBox");ib.querySelectorAll("[data-ym]").forEach(b=>b.onclick=()=>{ib.dataset.mode=b.dataset.ym;
-  ib.querySelectorAll("[data-ym]").forEach(x=>x.classList.toggle("on",x===b));ib.querySelectorAll(".prev").forEach(r=>r.hidden=ib.dataset.far==="1"||b.dataset.ym==="1")});
+  ib.querySelectorAll("[data-ym]").forEach(x=>x.classList.toggle("on",x===b));ib.querySelectorAll(".prev").forEach(r=>r.hidden=b.dataset.ym==="1")});
  [0,1,2].forEach(i=>{const f=document.getElementById("i"+i),o=document.getElementById("w"+i);const u=()=>o.textContent=en(f.value)?words(en(f.value)):"";f.oninput=()=>{f.dataset.auto="0";u()};f._u=u;u()});
  if(document.getElementById("ovrBox"))[0,1,2].forEach(i=>{const f=document.getElementById("o"+i),o=document.getElementById("ow"+i);const u=()=>{o.textContent=en(f.value)?words(en(f.value)):"";ovrSync()};f.oninput=u;u()});
  ib.querySelectorAll("[data-ym]").forEach(b=>b.addEventListener("click",ovrSync));
@@ -388,18 +388,25 @@ function purgeOld(){if(!window.FB||!FBU||FBU.kind!=="staff"||!FB.delApp)return;
  apps.filter(a=>a._id&&isGone(a)&&!PURGED.has(a._id)).forEach(a=>{PURGED.add(a._id);const e=recExp(a);FB.delApp(a._id,e?e.getTime():0).catch(x=>console.warn("purge",a._id,x&&x.code))})}
 /* अर्जदाराचे मूळ स्वयंघोषणापत्र — पडताळणीत तलाठींनी केलेल्या दुरुस्तीपूर्वीची माहिती */
 const declRec=a=>({...a,...(a.d0||{})});
+/* तलाठींनी उत्पन्न बदलल्यास : स्वयंघोषणापत्रातही नवीन रक्कम, जुनी सही रिकामी. rs=1 → अर्जदाराची नवीन सही बाकी, rs=2 → नवीन सही झाली */
+const incDiff=(x,y,mode)=>{const f=L=>(L||[]).slice(mode===1?2:0).map(r=>(+en(String(r.amt||""))||0)+"|"+norm(String(r.src||""))).join("~");return f(x)!==f(y)};
+const askSign=a=>{if(a.d0&&a.d0.sg===undefined)a.d0.sg=a.sg||"";a.sg="";a.sgAt="";a.rs=1};
+/* साठवलेले स्वयंघोषणापत्र : सध्याचे (नवीन रक्कम) किंवा अर्जाच्या वेळचे मूळ */
+const declNow=a=>a.rs?{...a,ad:a.rs===2&&a.sgAt?a.sgAt:" "}:declRec(a),declOrig=a=>({...declRec(a),rs:0});
+const needSig=a=>a.st==="d"&&a.rs===1;
+const oldDiff=a=>a.st==="d"&&!a.other&&!!a.d0&&!a.rs&&incDiff(a.d0.inc,a.inc,a.mode||1);
 function declFoldHTML(L){L=L.filter(a=>!a.other);const soon=L.filter(isSoon).length;
  return `<details id="declFold" class="card" style="margin:10px 0 6px;border:2px solid var(--p)" ${window._declFoldOpen?"open":""}><summary style="cursor:pointer;font-weight:800;font-size:18px;list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-size:26px">📄</span>शेतकऱ्यांची स्वयंघोषणापत्रे <span class="pill p" style="font-size:14px">एकूण ${mr(L.length)}</span>${soon?`<span class="pill" style="font-size:14px;background:#fecaca;color:#991b1b">लवकरच हटणार ${mr(soon)}</span>`:""}<small style="font-weight:400;color:var(--mute);margin-left:auto">${window._declFoldOpen?"▲ बंद करा":"▼ उघडा"}</small></summary>
  <div style="margin-top:10px"><p class="note" style="font-size:14px;margin:0 0 8px">अर्जदाराने ऑनलाईन भरलेल्या माहितीवरून आपोआप तयार झालेली स्वयंघोषणापत्रे. कोणत्या स्वयंघोषणापत्रावरून कोणता दाखला (जावक क्रमांक) दिला ते येथे दिसते. ही सुद्धा ${mr(KEEPM)} महिने ठेवली जातात.</p>${soonBanner(L,"स्वयंघोषणापत्रे")}
  ${L.length?`<div class="scroll"><table class="stack"><thead><tr><th>अर्ज क्र.</th><th>नाव</th><th>गाव</th><th>अर्जाचा दिनांक</th><th>दाखला</th><th></th></tr></thead><tbody>${L.slice().reverse().map(a=>`<tr><td>${esc(a.no)}</td><td>${esc(a.nm)}</td><td>${esc(a.v)}</td><td>${esc(String(a.ad||"").split(" ")[0])}</td>
  <td>${a.st==="d"?`<span class="pill d">दाखला दिला</span>${a.jk?`<br><small>जावक क्र. ${mr(a.jk)} / ${mr(a.jy)}<br>दि. ${esc(a.dt||"")}</small>`:""}`:a.st==="r"?'<span class="pill" style="background:#fef3c7;color:#92400e">↩ माघारी पाठवला</span>':'<span class="pill p">पडताळणी प्रलंबित</span>'}${soonNote(a)}</td>
- <td><button type="button" class="btn o sm" data-dcl="${esc(a.no)}">स्वयंघोषणापत्र PDF</button></td></tr>`).join("")}</tbody></table></div>`:`<p style="color:var(--mute)">अजून एकही स्वयंघोषणापत्र नाही.</p>`}<div class="err" id="dclE"></div></div></details>`}
+ <td><button type="button" class="btn o sm" data-dcv="${esc(a.no)}">👁 स्वयंघोषणापत्र पहा</button></td></tr>`).join("")}</tbody></table></div>`:`<p style="color:var(--mute)">अजून एकही स्वयंघोषणापत्र नाही.</p>`}<div class="err" id="dclE"></div></div></details>`}
 function rowsHTML(list,talathi){
  list=list.filter(a=>!isGone(a));
  if(!list.length)return `<p style="color:var(--mute)">अजून एकही अर्ज नाही.</p>`;
  return `${soonBanner(list,"दाखले / अर्ज")}<div class="scroll"><table class="stack"><thead><tr><th>अर्ज क्र.</th><th>नाव</th><th>गाव</th><th>फार्मर आय.डी. / गट</th><th>स्थिती</th><th></th></tr></thead><tbody>${
  list.map(a=>`<tr><td>${esc(a.no)}${a.other?'<br><span class="tag y" style="margin:0">इतर काम</span>':""}</td><td>${esc(a.nm)}</td><td>${esc(a.v)}</td><td>${esc(a.fid||("गट "+a.gat))}</td>
- <td>${isCert(a)?'<span class="pill d">✓ प्रमाणित (डिजिटल सही)</span>':a.st==="d"?'<span class="pill p">दाखला तयार — सहीशिवाय</span>':a.st==="r"?`<span class="pill" style="background:#fef3c7;color:#92400e">↩ माघारी पाठवला</span>${a.rr?`<br><small>कारण : ${esc(a.rr)}${a.rd?` (दि. ${esc(a.rd)})`:""}</small>`:""}`:'<span class="pill p">पडताळणी प्रलंबित</span>'}${soonNote(a)}</td>
+ <td>${needSig(a)?`<span class="pill" style="background:#fef3c7;color:#92400e">✍️ ${role==="farmer"?"आपली":"अर्जदाराची"} नवीन सही बाकी</span>`:isCert(a)?'<span class="pill d">✓ प्रमाणित (डिजिटल सही)</span>':a.st==="d"?'<span class="pill p">दाखला तयार — सहीशिवाय</span>':a.st==="r"?`<span class="pill" style="background:#fef3c7;color:#92400e">↩ माघारी पाठवला</span>${a.rr?`<br><small>कारण : ${esc(a.rr)}${a.rd?` (दि. ${esc(a.rd)})`:""}</small>`:""}`:'<span class="pill p">पडताळणी प्रलंबित</span>'}${soonNote(a)}</td>
  <td>${a.st==="d"?`<button class="btn o sm" data-see="${esc(a.no)}">दाखला पहा</button>`:(talathi?`<button class="btn g sm" data-ok="${esc(a.no)}">पडताळणी करा</button>`:"")}</td></tr>`).join("")}</tbody></table></div>`;
 }
 /* नावाचा "उच्चार सांगाडा" : स्वर काढून फक्त व्यंजने — मराठी व इंग्रजी दोन्हीसाठी सारखा */
@@ -448,10 +455,10 @@ function certBody(a,mode,noSign){const rows=mode===1?a.inc.slice(2):a.inc,n=rows
 /* रेशन कार्ड क्रमांक / कुटुंबातील व्यक्ती दिल्या नसल्यास दाखल्यात हाताने लिहिण्यासाठी कंसातील मोकळी जागा */
 const blankBox=w=>`<span style="white-space:nowrap">(<span style="display:inline-block;width:${w}em"></span>)</span>`;
 /* अंतिम दाखल्याच्या वर — अर्जदाराचे स्वयं घोषणापत्र (तलाठी कार्यालयाच्या छापील नमुन्याप्रमाणे) + अर्जदाराची सही / अंगठा */
-function certDecl(a,mode){const d=declRec(a),S=a.saja||saja,rows=(d.inc||a.inc||[]).slice(mode===1?2:0);
+function certDecl(a,mode){const d=a.rs?a:declRec(a),S=a.saja||saja,rows=(d.inc||a.inc||[]).slice(mode===1?2:0);
  const B="border:1px solid #333;padding:.12em .4em;vertical-align:middle",TH=B+";background:#f3f3f3;font-weight:700;text-align:center",C=B+";text-align:center";
  const srcs=[...new Set(rows.filter(r=>r.amt&&r.src).flatMap(r=>String(r.src).split(/\s*(?:[\/,]|\sव\s|\sआणि\s)\s*/)).map(x=>x.trim()).filter(Boolean))].join("/")||"शेती";
- const dt=a.ad?String(a.ad).split(" ")[0]:(a.dt||"");
+ const dt=a.rs===1?"":a.rs===2&&a.sgAt?String(a.sgAt).split(" ")[0]:a.ad?String(a.ad).split(" ")[0]:(a.dt||"");
  const sg=a.sg&&okImg(a.sg)?`<img src="${a.sg}" alt="अर्जदाराची सही / अंगठा" style="height:3.2em;max-width:11em;object-fit:contain;display:block;margin:0 auto">`:`<div style="height:2.4em"></div>`;
  return `<div class="dcl" style="border-bottom:1.5px solid #222;padding-bottom:.35em;margin-bottom:.45em">
  <p style="text-align:center;margin:0"><b style="font-size:1.15em">स्वयं घोषणापत्र</b></p>
@@ -482,7 +489,8 @@ const isSigned=a=>a.useSign!==false&&!!a.sign&&okImg(a.sign);
 const isCert=a=>a.st==="d"&&!!(a.cert||a.inst)&&isSigned(a);
 const stamp=()=>{const d=new Date(),p2=x=>String(x).padStart(2,"0");return mr(`${p2(d.getDate())}/${p2(d.getMonth()+1)}/${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}`)};
 function certHTML(a,mode){
- return `<div class="tabs noprint" role="tablist" style="margin:4px 0 10px"><button class="tab ${mode===1?"on":""}" data-m="1">१ वर्षाचा उत्पन्न दाखला</button><button class="tab ${mode===3?"on":""}" data-m="3">३ वर्षांचा उत्पन्न दाखला</button></div>
+ return (role==="talathi"?needSig(a)?`<div class="note noprint" style="margin:0 0 10px;border:2px solid #f59e0b"><b>✍️ अर्जदाराची नवीन सही बाकी आहे.</b> आपण उत्पन्न बदलल्याने स्वयंघोषणापत्रातही नवीन रक्कम घेतली व जुनी सही काढली. शेतकऱ्याने “माझे दाखले” मध्ये सही केल्यावरच त्याला दाखला मिळेल. (शेतकरी समोर असल्यास प्रिंट काढून त्यावर हाताने सही / अंगठा घेता येईल.)</div>`
+  :oldDiff(a)?`<div class="note noprint" style="margin:0 0 10px;border:2px solid #f59e0b"><b>स्वयंघोषणापत्र व अहवालातील उत्पन्न वेगळे आहे.</b> स्वयंघोषणापत्रातही अहवालाचे उत्पन्न घ्यायचे असल्यास अर्जदाराची नवीन सही लागेल.<br><button type="button" class="btn g sm" id="rsAsk" style="margin-top:8px">नवीन रक्कम घ्या व अर्जदाराची सही मागवा</button></div>`:"":"")+`<div class="tabs noprint" role="tablist" style="margin:4px 0 10px"><button class="tab ${mode===1?"on":""}" data-m="1">१ वर्षाचा उत्पन्न दाखला</button><button class="tab ${mode===3?"on":""}" data-m="3">३ वर्षांचा उत्पन्न दाखला</button></div>
  <p class="noprint" style="margin:0 0 8px;font-size:14px;color:var(--mute)">${mode===1?`फक्त चालू वर्ष (${esc(a.inc[2].y)}) चे उत्पन्न`:`चालू वर्ष व मागील २ वर्षे (${esc(a.inc[0].y)} ते ${esc(a.inc[2].y)})`}</p>
  ${isCert(a)?`<div class="ok noprint" style="margin:6px 0 0"><b>✓ हा दाखला प्रमाणित आहे</b> — तलाठींनी डिजिटल सही-शिक्क्याने प्रमाणित केला (${esc(a.certAt||a.dt)}). ${role==="farmer"?"खालील बटणाने PDF डाऊनलोड करता येईल.":"शेतकऱ्याला तो त्याच्या लॉग इनमध्ये लगेच दिसेल."}</div>`:a.st==="d"&&role==="farmer"?`<div class="note noprint" style="margin:6px 0 0">हा दाखला डिजिटल सहीने प्रमाणित केलेला नाही — प्रत तलाठी कार्यालयातून सही-शिक्का करून घ्या.</div>`:""}
  ${role==="talathi"?`<div class="tabs noprint" role="tablist" style="margin:0 0 10px"><button type="button" class="tab ${a.rah!==false?"on":""}" data-rh2="1">🏠 रहिवासी अहवालासह (२ सही-शिक्के)</button><button type="button" class="tab ${a.rah===false?"on":""}" data-rh2="0">📄 फक्त उत्पन्न अहवाल (१ सही-शिक्का)</button></div>`:""}
@@ -499,6 +507,28 @@ function certHTML(a,mode){
    <button class="btn o" id="back">← मागे</button></div>
   <div class="err" id="dErr"></div>`;
 }
+/* ===== ✍️ शेतकरी : तलाठींनी ठरवलेले उत्पन्न पाहून नवीन सही → मगच दाखला ===== */
+const RSG={};
+function resignHTML(a){const m=a.mode||1,sl=L=>(L||[]).slice(m===1?2:0),N=sl(a.inc),O=sl(a.d0&&a.d0.inc),t=RSG[a.no]||{};
+ const cam=`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="margin-right:4px"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg>`;
+ return `<details class="card" data-rsf="${esc(a.no)}" open style="margin:0 0 12px;border:3px solid #f59e0b"><summary style="cursor:pointer;font-weight:800;font-size:18px;list-style:none;display:flex;align-items:center;gap:10px"><span style="font-size:28px">📁</span><span style="flex:1">✍️ सही करा व दाखला मिळवा<br><small style="font-weight:400">अर्ज क्र. ${esc(mr(a.no))} — ${esc(a.nm)}</small></span></summary>
+ <p style="margin:12px 0 6px;font-size:16px">तलाठी भाऊसाहेबांनी आपल्या दाखल्यातील उत्पन्न बदलले आहे. स्वयंघोषणापत्रात आता हे उत्पन्न येईल :</p>
+ ${N.map((r,i)=>`<div style="border:2px solid var(--p);border-radius:12px;padding:10px 12px;margin:0 0 8px"><small>सन ${esc(r.y)} · ${esc(r.src||"")}</small><div style="font-size:26px;font-weight:800">${rs(+en(String(r.amt||0))||0)}</div><div style="font-size:15px">${esc(r.w||"")}</div>${O[i]&&O[i].amt&&O[i].amt!==r.amt?`<small style="color:var(--mute)">अर्जातील आधीचे उत्पन्न : ${rs(+en(String(O[i].amt))||0)}</small>`:""}</div>`).join("")}
+ <p style="margin:0 0 4px;font-size:15px;color:var(--r);font-weight:700">हे उत्पन्न बरोबर नसल्यास सही करू नका — तलाठी कार्यालयाशी संपर्क साधा.</p>
+ <div class="drow"><span class="dn">खातेदाराची सही / अंगठा<br><small>कोऱ्या कागदावर सही किंवा अंगठा करून फोटो काढा</small></span><span class="ds">${t.img?`✓ <img src="${t.img}" alt="सही" style="background:#fff">`:""}</span><span class="ups"><label class="btn o sm">${cam}कॅमेरा<input type="file" accept="image/*" capture="environment" data-rsi hidden></label><span class="or2">किंवा</span><label class="btn o sm">अपलोड करा<input type="file" accept="image/*" data-rsi hidden></label></span></div>
+ <label style="font-weight:400;display:flex;gap:10px;align-items:flex-start;margin-top:12px"><input type="checkbox" data-rsc ${t.ok?"checked":""} style="width:22px;min-height:22px;margin-top:4px;flex:none"> वरील उत्पन्न मी वाचले असून ते खरे आहे. ते खोटे आढळल्यास कायदेशीर कारवाईस मी पात्र राहीन.</label>
+ <div class="err" data-rse>${esc(t.er||"")}</div>
+ <button type="button" class="btn g" data-rsk style="width:100%" ${t.busy?"disabled":""}>${t.busy?"सही पाठवत आहे…":"सही सादर करा व दाखला मिळवा"}</button></details>`}
+function resignBind(root,again){root.querySelectorAll("[data-rsf]").forEach(f=>{const no=f.dataset.rsf,t=RSG[no]=RSG[no]||{},e=x=>{t.er=x;again()};
+ f.querySelectorAll("[data-rsi]").forEach(i=>i.onchange=async()=>{const x=i.files[0];i.value="";if(!x)return;f.querySelector(".ds").textContent="वाचत आहे…";
+  try{const u=await window.procImg(x,"sg");if(!okImg(u))throw 0;t.img=u;t.er="";again()}catch(z){t.img="";e("फोटो उघडता आला नाही — JPG किंवा PNG फोटो द्या.")}});
+ const c=f.querySelector("[data-rsc]");c.onchange=()=>{t.ok=c.checked};
+ f.querySelector("[data-rsk]").onclick=async()=>{const a=apps.find(y=>y.no===no);if(!a||t.busy)return;
+  if(!t.img)return e("आधी सही किंवा अंगठ्याचा फोटो टाका.");if(!t.ok)return e("“वरील उत्पन्न मी वाचले” यावर खूण करा.");
+  if(!fbOn()||!a._id||!FB.signApp)return e("सर्व्हरशी जोडणी नाही — इंटरनेट तपासा व पुन्हा प्रयत्न करा.");
+  t.busy=1;t.er="";again();const at=stamp(),img=t.img;
+  try{await FB.signApp(a._id,img,at);const b=apps.find(y=>y.no===no)||a;Object.assign(b,{sg:img,sgAt:at,rs:2});delete RSG[no];role="farmer";view={k:"see",a:b};if(location.hash!=="#income")location.hash="income";render();scrollTo(0,0)}
+  catch(z){console.error(z);t.busy=0;e("सही सर्व्हरवर जतन झाली नाही — "+fbErr(z&&z.code||"net"))}}})}
 function docBlob(a,mode){const body=certBody(a,mode,true);
  const html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>@page WordSection1{size:595.3pt 841.9pt;margin:36pt;border:double windowtext 4.5pt;padding:18pt;mso-page-border-surround-header:no;mso-page-border-surround-footer:no}div.WordSection1{page:WordSection1}body{font-family:Kokila,Mangal,"Nirmala UI",serif;font-size:16pt;line-height:1.35}table{font-size:15pt}</style></head><body><div class="WordSection1">${body}</div></body></html>`;
  return new Blob(["﻿"+html],{type:"application/msword"})}
@@ -542,6 +572,7 @@ async function pdfSharp(c,title){
   const b=await one(k,lv);if(b.size<=PDFKB[1])return b}
  return null}
 async function pdfBlob(a,mode){
+ if(role==="farmer"&&needSig(a))throw new Error("sign");
  await loadLib("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
  await loadLib("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
  const host=document.createElement("div");host.style.cssText="position:fixed;left:-12000px;top:0";host.innerHTML=pageHTML(a,mode);document.body.appendChild(host);
@@ -571,7 +602,7 @@ async function bindDl(a,mode){
 function declBody(a){const S=a.saja||saja,loc=`ता. ${esc(S.ta)} जि. ${esc(S.ji)}`,mode=a.mode||1,rows=(a.inc||[]).slice(mode===1?2:0);
  const B="border:1px solid #333;padding:.3em .45em;vertical-align:middle",TH=B+";background:#f3f3f3;font-weight:700;text-align:center",C=B+";text-align:center";
  const dt=a.ad?String(a.ad).split(" ")[0]:(a.dt||"");
- return `<div style="display:flex;flex-direction:column;flex:1;min-height:0">
+ return `<div class="cb" style="display:flex;flex-direction:column;flex:1;min-height:0">
  <p style="text-align:right;margin:0 0 2px">अर्ज क्र. : <b>${esc(mr(a.no))}</b>${a.fid?`<br>फार्मर आयडी : <b>${esc(a.fid)}</b>`:""}</p>
  <p style="text-align:center;margin:0"><b style="font-size:1.45em">-: स्वयंघोषणापत्र :-</b></p>
  <p style="text-align:center;margin:0 0 .8em"><b>(उत्पन्नाचा दाखला मिळण्यासाठी)</b></p>
@@ -590,7 +621,7 @@ function declBody(a){const S=a.saja||saja,loc=`ता. ${esc(S.ta)} जि. ${es
  <p style="text-align:justify;margin:0 0 .6em">वरील सर्व माहिती माझ्या माहितीप्रमाणे खरी व बरोबर आहे. ही माहिती खोटी आढळून आल्यास भारतीय न्याय संहिता, २०२३ चे कलम २३६ व २३७ अन्वये संबंधित कायद्यानुसार माझ्यावर खटला भरला जाईल व कलम २२९(२) नुसार मी शिक्षेस पात्र राहीन, याची मला पूर्ण जाणीव आहे. या स्वयंघोषणापत्रातील माहितीबाबत सर्वस्वी जबाबदारी माझी राहील.</p>
  <table style="width:100%;margin-top:auto;padding-top:1.2em;border:0;border-collapse:collapse"><tr><td style="border:0;vertical-align:bottom;padding:0">ठिकाण :- ${esc(a.v)}<br>दिनांक :- ${esc(dt)}${a.fm?`<br>मोबाईल :- ${esc(mr(a.fm))}`:""}</td>
  <td style="border:0;text-align:center;vertical-align:bottom;padding:0;width:45%">${a.sg&&okImg(a.sg)?`<img src="${a.sg}" alt="सही" style="height:3.6em;max-width:13em;object-fit:contain;display:block;margin:0 auto">`:"<br><br>"}(अर्जदाराची सही / अंगठा)<br><b>${esc(a.nm)}</b></td></tr></table>
- <p style="font-size:.8em;color:#555;margin:.8em 0 0;text-align:center">हे स्वयंघोषणापत्र अर्जदाराने ऑनलाईन अर्जात भरलेल्या माहितीवरून आपोआप तयार केले आहे${a.by?` — अर्ज मोबाईल ${esc(mr(a.by))} वरून सादर`:""}.</p></div>`}
+ <p style="font-size:.8em;color:#555;margin:.8em 0 0;text-align:center">${a.rs?`तलाठी पडताळणीत बदललेले उत्पन्न दाखवून अर्जदाराची नवीन सही ${a.rs===2?"घेतली आहे":"मागवली आहे"}`:"हे स्वयंघोषणापत्र अर्जदाराने ऑनलाईन अर्जात भरलेल्या माहितीवरून आपोआप तयार केले आहे"}${a.by?` — अर्ज मोबाईल ${esc(mr(a.by))} वरून सादर`:""}.</p></div>`}
 async function declPdf(a){await loadLib("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
  await loadLib("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
  const host=document.createElement("div");host.style.cssText="position:fixed;left:-12000px;top:0";host.innerHTML=`<div class="a4"><div class="a4in">${declBody(a)}</div></div>`;document.body.appendChild(host);
@@ -1020,7 +1051,20 @@ function render(){vdSync();refreshV();window._dirty=0;
  if(role==="farmer"&&!view&&window._fWant&&fOK(me)){view={k:"mine"};window._fWant=""}
  if(role==="farmer"&&view&&(view.k==="see"||view.k==="mine")&&!fOK(me)){box.innerHTML=`<div class="who"><span>📱 मोबाईल : ${esc(me)}</span><button class="btn o sm" id="gback">← मागे</button></div>`+(view.k==="see"&&view.fy?fyNote(view.a):"")+fGateHTML("fg",me);
   document.getElementById("gback").onclick=()=>{window._fWant="";window._fWantNo="";view=null;render()};window._fWantNo=view.k==="see"&&view.fy?view.a.no:"";fGateBind("fg",me,()=>render());return}
- if(view&&view.k==="see"){const m=view.mode||view.a.mode||1;box.innerHTML=certHTML(view.a,m);if(view.fy&&role==="farmer")box.insertAdjacentHTML("afterbegin",fyNote(view.a));scaleA4();fitA4(box.querySelector(".a4")).then(scaleA4);document.getElementById("back").onclick=()=>{window._fWant="";window._fWantNo="";view=null;render()};
+ if(view&&view.k==="dcl"){const a=view.a,D=view.old?declOrig(a):declNow(a);
+  box.innerHTML=`<div class="who"><span>📄 स्वयंघोषणापत्र — ${esc(a.nm)}</span><button class="btn o sm" id="back">← मागे</button></div>
+   ${a.rs?`<div class="tabs" role="tablist" style="margin:0 0 10px"><button type="button" class="tab ${view.old?"":"on"}" data-dv="0">${a.rs===2?"नवीन सहीचे":"नवीन (सही बाकी)"}</button><button type="button" class="tab ${view.old?"on":""}" data-dv="1">अर्जाच्या वेळचे मूळ</button></div>`:""}
+   <div class="a4wrap" id="doc"><div class="a4"><div class="a4in">${declBody(D)}</div></div></div>
+   <button type="button" class="btn g" id="dvPdf" style="width:100%;margin-top:12px">PDF डाउनलोड करा</button><div class="err" id="dvE"></div>`;
+  scaleA4();fitA4(box.querySelector(".a4")).then(scaleA4);
+  document.getElementById("back").onclick=()=>{view=null;window._declFoldOpen=true;render();const f=document.getElementById("declFold");if(f)f.scrollIntoView({block:"start"})};
+  box.querySelectorAll("[data-dv]").forEach(b=>b.onclick=()=>{view.old=b.dataset.dv==="1";render()});
+  document.getElementById("dvPdf").onclick=async e=>{const b=e.currentTarget,t=b.textContent;b.disabled=true;b.textContent="तयार होत आहे…";
+   try{await saveFile(await declPdf(D),`स्वयंघोषणापत्र_${String(a.nm).replace(/\s+/g,"_")}_${fnNo(a.no)}.pdf`)}catch(x){console.error(x);const q=document.getElementById("dvE");if(q)q.textContent="PDF तयार झाली नाही. इंटरनेट चालू आहे का ते तपासा."}
+   b.disabled=false;b.textContent=t};return}
+ if(view&&view.k==="see"&&role==="farmer"&&needSig(view.a)){box.innerHTML=`<div class="who"><span>✍️ दाखला मिळण्यासाठी सही करा</span><button class="btn o sm" id="back">← मागे</button></div>${resignHTML(view.a)}`;
+  document.getElementById("back").onclick=()=>{window._fWant="";window._fWantNo="";view=null;render()};resignBind(box,()=>render());return}
+ if(view&&view.k==="see"){const m=view.mode||view.a.mode||1;box.innerHTML=certHTML(view.a,m);{const q=document.getElementById("rsAsk");if(q)q.onclick=()=>{askSign(view.a);save();render()}}if(view.fy&&role==="farmer")box.insertAdjacentHTML("afterbegin",fyNote(view.a));scaleA4();fitA4(box.querySelector(".a4")).then(scaleA4);document.getElementById("back").onclick=()=>{window._fWant="";window._fWantNo="";view=null;render()};
   box.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{view.mode=+b.dataset.m;render()});
    box.querySelectorAll("[data-rh2]").forEach(b=>b.onclick=()=>{const v=b.dataset.rh2==="1";if((view.a.rah!==false)===v)return;view.a.rah=v;save();render()});
   box.querySelectorAll("[data-ds]").forEach(b=>b.onclick=()=>{const a=view.a;
@@ -1058,9 +1102,7 @@ function render(){vdSync();refreshV();window._dirty=0;
  document.getElementById("out").onclick=()=>{if(role==="farmer")fOkSet("");sess[role]=null;otp=null;otpMob="";render()};
  {const af=document.getElementById("appFold");if(af)af.addEventListener("toggle",()=>{window._appFoldOpen=af.open;if(af.open&&BADGE>0)badgeClear();const sm=af.querySelector("summary small");if(sm)sm.textContent=af.open?"▲ बंद करा":"▼ उघडा"})}
  {const df=document.getElementById("declFold");if(df)df.addEventListener("toggle",()=>{window._declFoldOpen=df.open;const sm=df.querySelector("summary small");if(sm)sm.textContent=df.open?"▲ बंद करा":"▼ उघडा"})}
- box.querySelectorAll("[data-dcl]").forEach(b=>b.onclick=async()=>{const a=apps.find(x=>x.no===b.dataset.dcl);if(!a)return;const t=b.textContent;b.disabled=true;b.textContent="तयार होत आहे…";
-  try{await saveFile(await declPdf(declRec(a)),`स्वयंघोषणापत्र_${String(a.nm).replace(/\s+/g,"_")}_${fnNo(a.no)}.pdf`)}catch(x){const e=document.getElementById("dclE");if(e)e.textContent="PDF तयार झाली नाही. इंटरनेट चालू आहे का ते तपासा."}
-  b.disabled=false;b.textContent=t});
+ box.querySelectorAll("[data-dcv]").forEach(b=>b.onclick=()=>{const a=apps.find(x=>x.no===b.dataset.dcv);if(!a)return;view={k:"dcl",a};render();scrollTo(0,Math.max(0,box.getBoundingClientRect().top+scrollY-90))});
  box.querySelectorAll("[data-fm]").forEach(b=>b.onclick=()=>{fmode=b.dataset.fm;render()});bindJob();fvBind();
  const mb=document.getElementById("mine");if(mb)mb.onclick=()=>{view={k:"mine"};render()};
  const tse=document.getElementById("tsEdit");if(tse)tse.onclick=()=>{view={k:"tsEdit"};tsDraft=null;render()};
@@ -1146,7 +1188,7 @@ function bindForm(){if(!document.getElementById("fApp"))return;
   if(g("fam")&&!/^\d{1,2}$/.test(en(g("fam"))))return er.textContent="कुटुंबातील व्यक्तींची संख्या आकड्यात (१ ते २ अंकी) लिहा, किंवा रिकामे ठेवा.";
   if(!g("land"))return er.textContent="एकूण जमीन (हे. आर.) टाका.";
   if(!inc[2].amt)return er.textContent=`सन ${inc[2].y} चे उत्पन्न टाका.`;
-  if(!isOther()&&+inc[2].amt<F.min)return er.textContent=`चालू वर्षाचे (सन ${inc[2].y}) उत्पन्न किमान ${rs(F.min)} असावे.`;
+  if(role!=="farmer"&&!isOther()&&+inc[2].amt<F.min)return er.textContent=`चालू वर्षाचे (सन ${inc[2].y}) उत्पन्न किमान ${rs(F.min)} असावे.`;
   if(!FSG){er.textContent="खातेदाराची सही किंवा अंगठा टाकल्याशिवाय अर्ज पुढे जाणार नाही. कोऱ्या कागदावर सही किंवा अंगठा करून त्याचा फोटो काढा.";const z=document.getElementById("fsgS");if(z)z.scrollIntoView({block:"center",behavior:"smooth"});return}
   /* आधार व रेशन कार्ड — प्रत्येकाची किमान एक बाजू / PDF असल्याशिवाय शेतकऱ्याचा अर्ज जात नाही */
   if(role==="farmer"&&$("fdocs")&&window.FDOCS){const g=[...new Set(FDOCS.map(x=>x.g))].filter(n=>!FDOCS.some((x,i)=>x.g===n&&FD[i]&&FD[i].items&&FD[i].items.length));
@@ -1188,10 +1230,11 @@ function bindVer(a){
   const inc=readInc(),fam=document.getElementById("fam").value.trim(),land=document.getElementById("land").value.trim();
   /* कुटुंबातील व्यक्ती ऐच्छिक — नसल्यास दाखल्यात कंसातील मोकळी जागा राहते */
   if(!inc[2].amt){document.getElementById("vErr").textContent="चालू वर्षाचे उत्पन्न आवश्यक आहे.";return}
-  const ovr=ovrOn();if(!ovr&&+inc[2].amt<F.min){document.getElementById("vErr").textContent=`चालू वर्षाचे उत्पन्न किमान ${rs(F.min)} असावे.`;return}
+  const ovr=ovrOn(),decl=+en(String(a.inc&&a.inc[2]&&a.inc[2].amt||""))||0;if(!ovr&&+inc[2].amt<F.min&&+inc[2].amt!==decl){document.getElementById("vErr").textContent=`चालू वर्षाचे उत्पन्न किमान ${rs(F.min)} असावे.`;return}
   const d=new Date(),p=x=>String(x).padStart(2,"0");
-  if(!a.d0)a.d0=JSON.parse(JSON.stringify({inc:a.inc||[],fam:a.fam||"",land:a.land||"",mode:a.mode||1,fid:a.fid||"",gat:a.gat||""}));
-  Object.assign(a,{ovr:ovr,st:"d",...nextJawak(),exp:expExp(),sign:SG.img||"",useSign:false,cert:0,inc,fam,land,mode:readMode(),rah:readRah(),fid:document.getElementById("vfid").value.trim(),gat:document.getElementById("vgat").value.trim(),saja:{...saja},dt:mr(`${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}`)});save();view={k:"see",a};render()};
+  if(!a.d0)a.d0=JSON.parse(JSON.stringify({inc:a.inc||[],fam:a.fam||"",land:a.land||"",mode:a.mode||1,fid:a.fid||"",gat:a.gat||"",sg:a.sg||""}));
+  const chg=incDiff(a.d0.inc,inc,readMode());
+  Object.assign(a,{ovr:ovr,st:"d",...nextJawak(),exp:expExp(),sign:SG.img||"",useSign:false,cert:0,inc,fam,land,mode:readMode(),rah:readRah(),fid:document.getElementById("vfid").value.trim(),gat:document.getElementById("vgat").value.trim(),saja:{...saja},dt:mr(`${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}`)});if(chg)askSign(a);save();view={k:"see",a};render()};
 }
 document.querySelectorAll(".tab[data-r]").forEach(t=>t.onclick=()=>{role=t.dataset.r;view=null;otp=null;otpMob="";render()});
 
@@ -1653,7 +1696,7 @@ window.newProc=(()=>{
  const b64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=no;r.readAsDataURL(b)});
  const give=async k=>{if(!WV)return;try{const o=[];for(const x of D[k]||[])o.push(x.pdf?{t:"application/pdf",b:await b64(x.pdf)}:{t:"image/jpeg",b:x.jpg.split(",")[1]});window.TB.docPut(k,JSON.stringify(o))}catch(e){}};
  const NEED=[["adh","आधार कार्ड"],["pan","पॅन कार्ड"],["income","उत्पन्न अहवाल"]];
- const OTHER=[["🏠","वय, राष्ट्रीयत्व व अधिवास दाखला"],["🏡","रहिवासी दाखला (तात्पुरता)"],["📜","जातीचा दाखला"],["👴","ज्येष्ठ नागरिक दाखला"],["🌾","शेतकरी असल्याचा दाखला"],["🌱","अल्पभूधारक शेतकरी दाखला"],["🚫","भूमिहीन दाखला"],["💰","ऐपत (पत) दाखला"],["📄","सत्यप्रत (प्रमाणित प्रत)"],["✍️","सर्वसाधारण प्रतिज्ञापत्र"],["⛰️","डोंगरी भागातील रहिवासी दाखला"],["🎭","सांस्कृतिक कार्यक्रम परवानगी"],["👶","जन्म दाखला"],["🕯️","मृत्यू दाखला"],["💍","विवाह नोंदणी दाखला"],["🏷️","दारिद्र्य रेषेखालील (BPL) दाखला"],["🧾","ग्रामपंचायत थकबाकी नसल्याचा दाखला"],["🧓","निराधार वृद्धापकाळ दाखला"],["🏘️","कर आकारणी (असेसमेंट) दाखला"],["🍚","नवीन रेशन कार्ड"],["➕","रेशन कार्डमध्ये नाव वाढवणे"],["➖","रेशन कार्डमधून नाव कमी करणे"],["✏️","रेशन कार्डमधील नाव दुरुस्ती"],["📍","रेशन कार्डवरील पत्ता बदल"],["🗂️","दुय्यम (डुप्लिकेट) रेशन कार्ड"]];
+ const OTHER=[["🏠","वय, राष्ट्रीयत्व व अधिवास दाखला"],["🏡","रहिवासी दाखला (तात्पुरता)"],["📜","जातीचा दाखला"],["🍚","नवीन रेशन कार्ड"],["➕","रेशन कार्डमध्ये नाव वाढवणे"],["➖","रेशन कार्डमधून नाव कमी करणे"],["✏️","रेशन कार्डमधील नाव दुरुस्ती"],["📍","रेशन कार्डवरील पत्ता बदल"],["🗂️","दुय्यम (डुप्लिकेट) रेशन कार्ड"],["👴","ज्येष्ठ नागरिक दाखला"],["🌾","शेतकरी असल्याचा दाखला"],["🌱","अल्पभूधारक शेतकरी दाखला"],["🚫","भूमिहीन दाखला"],["💰","ऐपत (पत) दाखला"],["📄","सत्यप्रत (प्रमाणित प्रत)"],["✍️","सर्वसाधारण प्रतिज्ञापत्र"],["⛰️","डोंगरी भागातील रहिवासी दाखला"],["🎭","सांस्कृतिक कार्यक्रम परवानगी"],["👶","जन्म दाखला"],["🕯️","मृत्यू दाखला"],["💍","विवाह नोंदणी दाखला"],["🏷️","दारिद्र्य रेषेखालील (BPL) दाखला"],["🧾","ग्रामपंचायत थकबाकी नसल्याचा दाखला"],["🧓","निराधार वृद्धापकाळ दाखला"],["🏘️","कर आकारणी (असेसमेंट) दाखला"]];
  const SRC=`<p class="note" style="font-size:14px;margin:12px 0 0">ℹ️ हे दाखले <b>महाराष्ट्र शासनाच्या “आपले सरकार” वेबसाईटवरून</b> (<b>aaplesarkar.mahaonline.gov.in</b>) मिळतात — नोंदणी, अर्ज, शुल्क व दाखला सर्व याच शासकीय वेबसाईटवर होतात. तलाठी भाऊसाहेब हे खासगी ॲप आहे, शासकीय नाही; ते फक्त ही शासकीय वेबसाईट सोप्या पद्धतीने उघडून देते. दाखला शासकीय अधिकाऱ्यांच्या डिजिटल स्वाक्षरीनेच मिळतो.</p>`;
  /* नोंदणी व लॉग इन : फक्त क्रमांक व बटण (सूचना काढल्या — २२ डिसें. २०२६) */
  const STEP=(n,at,t)=>`<div class="card asS"><span class="step">${n}</span><button type="button" class="btn g" ${at}>${t}</button></div>`;
@@ -2081,7 +2124,7 @@ window.newProc=(()=>{
   if(!fOK(sess.farmer)){b.innerHTML=fGateHTML("mg",sess.farmer);fGateBind("mg",sess.farmer,()=>mcRender());return}
   const me=sess.farmer,A=apps.filter(a=>a.by===me),D=A.filter(a=>a.st==="d"),R=A.filter(a=>a.st==="r"),P=A.filter(a=>a.st!=="d"&&a.st!=="r"),O=myOth(me);
   const tah=O.filter(r=>r.k==="tahsil"),ncl=O.filter(r=>r.k==="ncl"),rah=O.filter(r=>r.k==="rahiwasi");
-  const incHTML=(D.length?`<div class="scroll"><table class="stack"><thead><tr><th>अर्ज क्र.</th><th>नाव</th><th>गाव</th><th>कालावधी</th><th>स्थिती</th><th></th></tr></thead><tbody>${D.slice().reverse().map(a=>`<tr><td>${esc(mr(a.no))}</td><td>${esc(a.nm)}</td><td>${esc(a.v)}</td><td>${a.mode===3?"३ वर्षे":"१ वर्ष"}</td><td>${isCert(a)?`<span style="color:var(--g);font-weight:700">✅ डिजिटल सहीने प्रमाणित</span>`:"✅ मंजूर"}</td><td><button type="button" class="btn g sm" data-mcs="${esc(a.no)}">दाखला पहा / PDF</button></td></tr>`).join("")}</tbody></table></div>`:none("अजून एकही उत्पन्नाचा दाखला मिळालेला नाही."))
+  const incHTML=D.filter(needSig).map(resignHTML).join("")+(D.length?`<div class="scroll"><table class="stack"><thead><tr><th>अर्ज क्र.</th><th>नाव</th><th>गाव</th><th>कालावधी</th><th>स्थिती</th><th></th></tr></thead><tbody>${D.slice().reverse().map(a=>`<tr><td>${esc(mr(a.no))}</td><td>${esc(a.nm)}</td><td>${esc(a.v)}</td><td>${a.mode===3?"३ वर्षे":"१ वर्ष"}</td><td>${needSig(a)?`<span style="color:#b45309;font-weight:700">✍️ आपली सही बाकी</span>`:isCert(a)?`<span style="color:var(--g);font-weight:700">✅ डिजिटल सहीने प्रमाणित</span>`:"✅ मंजूर"}</td><td><button type="button" class="btn g sm" data-mcs="${esc(a.no)}">${needSig(a)?"✍️ सही करा":"दाखला पहा / PDF"}</button></td></tr>`).join("")}</tbody></table></div>`:none("अजून एकही उत्पन्नाचा दाखला मिळालेला नाही."))
    +(R.length?`<div class="card" style="margin:10px 0 0;border:2px solid #f59e0b;background:#fffbeb;padding:10px 12px"><b style="color:#92400e">↩ तलाठी भाऊसाहेबांनी माघारी पाठवलेले अर्ज</b>${R.slice().reverse().map(a=>`<p style="margin:6px 0 0;font-size:15px">अर्ज क्र. ${esc(mr(a.no))} — ${esc(a.nm)}${a.rd?` (दि. ${esc(a.rd)})`:""}<br><b>कारण :</b> ${esc(a.rr||"—")}</p>`).join("")}<p style="margin:8px 0 0;font-size:14px;color:var(--mute)">दिलेल्या कारणानुसार दुरुस्ती करून नवीन अर्ज करा.</p></div>`:"")
    +(P.length?`<p class="note" style="font-size:14px;margin:10px 0 0">⏳ प्रक्रियेत असलेले अर्ज : ${P.map(a=>`क्र. ${esc(mr(a.no))}`).join(", ")} — तलाठी भाऊसाहेबांनी पडताळणी करून दाखला दिल्यावर तो येथे दिसेल.</p>`:"");
   const pend=(L,t)=>L.length?`<p class="note" style="font-size:14px;margin:10px 0 0">⏳ ${t} — ${L.map(r=>esc(r.d&&r.d.dt||"")).filter(Boolean).join(", ")||mr(L.length)+" अर्ज"}. दाखला मिळाल्यावर तो येथे दिसेल.</p>`:"";
@@ -2092,6 +2135,7 @@ window.newProc=(()=>{
    ${sec("🏠","रहिवासी दाखला",none("मंजूर झालेला रहिवासी दाखला येथे दिसेल.")+pend(rah,"तयार केलेले अर्ज"),0)}
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px"><a class="btn g" href="#income" style="text-decoration:none">+ नवीन उत्पन्न दाखल्यासाठी अर्ज</a><a class="btn o" href="#home" style="text-decoration:none">सर्व दाखले व सेवा</a></div>`;
   document.getElementById("mcOut").onclick=()=>{fOkSet("");sess.farmer=null;mcRender()};
+  resignBind(b,()=>mcRender());
   b.querySelectorAll("[data-mcs]").forEach(x=>x.onclick=()=>{const a=apps.find(y=>y.no===x.dataset.mcs);if(!a)return;role="farmer";view={k:"see",a};location.hash="income"})}}
 /* ===== 👤 मी तलाठी — राज्यातील तलाठी संघटना (संघटन रचना) ===== */
 {/* ===== मी तलाठी — संघटना (Firebase सर्व्हरवर) ===== */
