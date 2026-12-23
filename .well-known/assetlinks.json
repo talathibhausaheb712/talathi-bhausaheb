@@ -7,7 +7,10 @@
       "namespace": "android_app",
       "package_name": "com.talathibhausaheb.app",
       "sha256_cert_fingerprints": [
-        "53:23:C2:34:16:9B:FC:6C:A4:4A:D5:93:FD:75:2E:3B:B1:DF:4A:4A:06:26:0C:EA:DB:5F:AB:76:A9:3E:9F:57"
+        "53:23:C2:34:16:9B:FC:6C:A4:4A:D5:93:FD:75:2E:3B:B1:DF:4A:4A:06:26:0C:EA:DB:5F:AB:76:A9:3E:9F:57",
+        "43:2B:3D:88:88:D4:04:FA:73:66:66:E0:61:AE:5B:9C:3B:0E:2B:01:5B:43:11:20:38:9D:89:02:D2:03:D3:6E",
+        "1B:ED:40:7E:4E:75:64:98:67:4B:93:AB:E9:BC:5A:8B:FD:DD:9C:D1:67:35:16:ED:4D:4A:85:3C:2C:22:03:79",
+        "69:BD:F4:11:5E:2B:63:57:E9:9A:21:F0:7E:73:64:98:18:A5:61:FD:32:BB:EA:C8:4A:72:BA:00:29:55:CC:02"
       ]
     }
   }
