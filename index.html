@@ -531,7 +531,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="app.js?v=as20261223b" defer></script>
+<script src="app.js?v=as20261223c" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -646,29 +646,38 @@ try{
   if(app)mark();addEventListener("appinstalled",mark)})();
  const FB={user:null,kind:null,mob:null,role:null,ok:null,_pending:null,
   async pinVer(m){const s=await Fs.getDoc(d("pinver",m));return s.exists()?+s.data().v:null},
-  /* शेतकरी : मोबाईल + ४ अंकी PIN. पहिल्यांदा येणाऱ्याची नोंदणी होते. */
-  async farmerLogin(m,pin,isNew){const pw=fPw(m,pin),v=await FB.pinVer(m);
-   if(v===null){if(!isNew)return{need:"new"};
-    const job=(async()=>{try{await Au.createUserWithEmailAndPassword(auth,fEmail(m,0),pw);ST.inc("farmers")}catch(e){if(e.code!=="auth/email-already-in-use")throw e;
-      try{await Au.signInWithEmailAndPassword(auth,fEmail(m,0),pw)}catch(e2){throw{code:BADPW.includes(e2.code)?"pin":e2.code}}}
-     try{await Fs.setDoc(d("pinver",m),{v:0})}catch(e){}})();
-    FB._pending=job;try{await job;return{ok:1,fresh:1}}catch(e){return{err:e.code||"net"}}finally{FB._pending=null}}
-   try{await Au.signInWithEmailAndPassword(auth,fEmail(m,v),pw);return{ok:1}}catch(e){
-    if(!BADPW.includes(e.code))return{err:e.code||"net"};
-    /* तलाठींनी PIN रीसेट केला असल्यास : या नंबरचे नवीन खाते नसते — टाकलेला PIN हाच नवीन PIN होतो */
-    try{await Au.createUserWithEmailAndPassword(auth,fEmail(m,v),pw);return{ok:1,newpin:1}}catch(e2){return{err:e2.code==="auth/email-already-in-use"?"pin":(e2.code||"net")}}}},
-  /* PIN विसरल्यास : आधारचे पहिले ४ अंक सर्व्हरवर तपासले जातात */
-  async farmerReset(m,a4,pin){const v=await FB.pinVer(m);if(v===null)return{err:"nouser"};const n=v+1,b=Fs.writeBatch(db);
-   b.set(d("pinreset",m),{v:n,a4});b.set(d("pinver",m),{v:n});
-   try{await b.commit()}catch(e){return{err:e.code==="permission-denied"?"a4":(e.code||"net")}}
-   try{await Au.createUserWithEmailAndPassword(auth,fEmail(m,n),fPw(m,pin))}catch(e){return{err:e.code||"net"}}return{ok:1}},
+  /* शेतकरी : मोबाईल + स्वतःचा ४ अंकी PIN. सर्व्हर फक्त "स्वतःचा PIN" (pinown) असलेल्यालाच अर्ज / दाखले दाखवतो.
+     ownPin : false = जुना पासवर्ड (मोबाईलचे शेवटचे ४ अंक) — आता स्वतःचा PIN ठेवावा लागेल */
+  async ownPin(m){try{await Fs.getDocs(Fs.query(Fs.collection(db,"apps"),Fs.where("mob","==",m),Fs.limit(1)));return true}catch(e){if(e.code==="permission-denied")return false;return true}},
+  /* नवीन आवृत्तीचे खाते तयार करणे ; दुसऱ्या कोणी आधीच बनवले असल्यास पुढची आवृत्ती */
+  async _mk(m,v,pin){for(let n=v;n<v+15;n++){try{await Au.createUserWithEmailAndPassword(auth,fEmail(m,n),fPw(m,pin));return n}catch(e){if(e.code!=="auth/email-already-in-use")throw e}}throw{code:"net"}},
+  async _undo(){try{await Au.deleteUser(auth.currentUser)}catch(e){try{await Au.signOut(auth)}catch(x){}}},
+  async _job(f){const job=f();FB._pending=job.catch(()=>{});try{return await job}catch(e){return{err:e&&e.code||"net"}}finally{FB._pending=null}},
+  farmerLogin(m,pin,isNew){return FB._job(async()=>{const v=await FB.pinVer(m);
+   if(v===null){if(!isNew)return{need:"new"};const n=await FB._mk(m,0,pin),b=Fs.writeBatch(db);b.set(d("pinver",m),{v:n});b.set(d("pinown",m),{v:n});
+    try{await b.commit()}catch(e){await FB._undo();throw e}ST.inc("farmers");return{ok:1,fresh:1}}
+   try{await Au.signInWithEmailAndPassword(auth,fEmail(m,v),fPw(m,pin))}catch(e){throw{code:BADPW.includes(e.code)?"pin":e.code}}
+   if(!await FB.ownPin(m)){await Au.signOut(auth);return{err:"setpin"}}
+   return{ok:1}})},
+  /* स्वतः PIN रीसेट : आधारचे पहिले ४ अंक किंवा तलाठ्याने दिलेला ६ अंकी कोड सर्व्हरवर तपासला जातो (२४ तासांत ५ प्रयत्न) */
+  farmerReset(m,sec,pin){return FB._job(async()=>{const v=await FB.pinVer(m);if(v===null)return{err:"nouser"};
+   const n=await FB._mk(m,v+1,pin);
+   try{const T=d("pintry",m),s=await Fs.getDoc(T),o=s.exists()?s.data():null,at=o&&o.at?(o.at.toMillis?o.at.toMillis():+o.at):0,c=!o||Date.now()-at>864e5?1:o.n+1;if(c>5)throw{code:"tries"};
+    let b=Fs.writeBatch(db);b.set(T,{n:c,at:Fs.serverTimestamp()});b.set(d("pinreset",m),{v:n,a4:sec});await b.commit();
+    b=Fs.writeBatch(db);b.set(d("pinver",m),{v:n});b.set(d("pinown",m),{v:n});
+    try{await b.commit()}catch(e){throw{code:e.code==="permission-denied"?(c>=5?"tries":"a4"):e.code}}}
+   catch(e){await FB._undo();throw e}
+   return{ok:1}})},
   async staffLogin(m,pw){const job=(async()=>{try{await Au.signInWithEmailAndPassword(auth,sEmail(m),pw)}catch(e){throw{code:BADPW.includes(e.code)?"pw":e.code}}
     const r=d("staff",auth.currentUser.uid),s=await Fs.getDoc(r);if(!s.exists()){await Fs.setDoc(r,{role:"talathi",mob:m});return"talathi"}return s.data().role})();
    FB._pending=job;try{const role=await job;return{ok:1,role,mob:m}}catch(e){return{err:e.code||"net"}}finally{FB._pending=null}},
   async staffRegister(m,pw,nm){const job=(async()=>{try{await Au.createUserWithEmailAndPassword(auth,sEmail(m),pw)}catch(e){throw{code:e.code==="auth/email-already-in-use"?"exists":e.code}}
     await Fs.setDoc(d("staff",auth.currentUser.uid),{role:"talathi",mob:m,nm});ST.inc("talathi");return"talathi"})();
    FB._pending=job;try{const role=await job;return{ok:1,role,mob:m}}catch(e){return{err:e.code||"net"}}finally{FB._pending=null}},
-  async staffResetPin(m){const v=await FB.pinVer(m);if(v===null)return{err:"nouser"};await Fs.setDoc(d("pinver",m),{v:v+1});return{ok:1}},
+/* तलाठी (आपल्या तालुक्यातील शेतकरी) / मास्टर : ६ अंकी कोड — ४८ तास, एकदाच. शेतकरी तो टाकून स्वतःचा नवीन PIN ठेवतो */
+  async staffPinCode(m){const v=await FB.pinVer(m);if(v===null)return{err:"nouser"};const code=String(crypto.getRandomValues(new Uint32Array(1))[0]%900000+100000),b=Fs.writeBatch(db);
+   b.set(d("pincode",m),{h:await sha(m+":"+code+":tb"),v,at:Fs.serverTimestamp()});b.delete(d("pintry",m));
+   try{await b.commit()}catch(e){return{err:e.code==="permission-denied"?"pintal":(e.code||"net")}}return{ok:1,code}},
   /* लॉग आउट : फोनमध्ये जतन केलेले अर्ज पुसून पान पुन्हा उघडणे (दुसऱ्या व्यक्तीला मागचे अर्ज दिसू नयेत) */
   async out(){await Au.signOut(auth);try{await Fs.terminate(db);await Fs.clearIndexedDbPersistence(db)}catch(e){console.warn("fs clear",e)}try{location.reload()}catch(e){}},
   watchApps(cb,er,o){const c=Fs.collection(db,"apps"),M=s=>s.docs.map(x=>({id:x.id,data:x.data()}));
@@ -746,6 +755,7 @@ try{
   const adm=()=>!!(auth.currentUser&&["admin","master"].includes(FB.role));
   const mine=r=>!r.uid||(bAuth.currentUser&&r.uid===bAuth.currentUser.uid);
   window.BZS={
+   mine:r=>!!r.uid&&mine(r)||adm(),
    watch(c,cb,er){return Fs.onSnapshot(Fs.collection(bdb,c),s=>cb(s.docs.map(x=>({...x.data(),id:x.id}))),er)},
    async put(c,r){await bAuth.authStateReady();
     if(!mine(r)&&adm()){const o=clean(r);await Fs.setDoc(Fs.doc(db,c,r.id),o);return o}
@@ -789,8 +799,10 @@ try{
  window.tbStatsLoad&&tbStatsLoad();
  Au.onAuthStateChanged(mAuth,u=>{const m=u&&u.email&&u.email.match(/^([a-z0-9]{6,20})-\d+@mt\./);if(u&&!m){Au.signOut(mAuth);return}MT.sid=m?m[1].toUpperCase():null;MT._ready=1;window.mtAuthChanged&&mtAuthChanged()});
  Au.onAuthStateChanged(auth,async u=>{if(FB._pending){try{await FB._pending}catch(e){}}
+  /* मध्येच खाते बदलले / PIN चुकल्याने रद्द झाले असल्यास जुनी घटना सोडून देणे ; आधीही लॉग इन नव्हते तर पान पुन्हा काढू नये (फॉर्ममधील सूचना पुसली जाते) */
+  if(u!==auth.currentUser&&(u&&u.uid)!==(auth.currentUser&&auth.currentUser.uid))return;if(!u&&FB._ready&&!FB.user)return;
   FB.user=u;FB.kind=null;FB.mob=null;FB.role=null;FB.ok=null;
-  if(u&&u.email){let m=u.email.match(/^(\d{10})v\d+@farmer\./);if(m){FB.kind="farmer";FB.mob=m[1]}
+  if(u&&u.email){let m=u.email.match(/^(\d{10})v\d+@farmer\./);if(m){if(!await FB.ownPin(m[1])){window.FB_SETPIN=m[1];try{await Au.signOut(auth)}catch(e){}return}FB.kind="farmer";FB.mob=m[1]}
    else if(m=u.email.match(/^(\d{10})@staff\./)){FB.kind="staff";FB.mob=m[1];try{const s=await Fs.getDoc(d("staff",u.uid));FB.role=s.exists()?s.data().role:null;FB.ok=s.exists()?s.data().ok||null:null}catch(e){}}}
   if(u&&!FB.kind){try{await Au.signOut(auth)}catch(e){}return}
   FB._ready=1;window.fbAuth&&window.fbAuth(FB);
