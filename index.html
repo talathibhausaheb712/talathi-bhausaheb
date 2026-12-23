@@ -531,7 +531,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="app.js?v=as20261223a" defer></script>
+<script src="app.js?v=as20261223b" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -690,7 +690,7 @@ try{
     try{await Fs.setDoc(d("appDocs",id+"_"+j),{mob,app:id,no,i:+x.i||0,m:+x.m||0,img:x.img,pdf:x.pdf})}catch(e){ok=false}}return ok},
   /* मुदत संपलेला अर्ज : आधी त्याची कागदपत्रे, मग अर्ज हटवणे */
   async delApp(id,exp){try{await Fs.updateDoc(d("apps",id),{exp:+exp||0})}catch(e){}
-   const s=await Fs.getDocs(Fs.query(Fs.collection(db,"appDocs"),Fs.where("app","==",id)));for(const x of s.docs){try{await Fs.deleteDoc(x.ref)}catch(e){}}
+   for(const x of await FB.getDocs(id)){try{await Fs.deleteDoc(d("appDocs",id+"_"+x.k))}catch(e){}}
    await Fs.deleteDoc(d("apps",id))},
   /* तलाठी : कागदपत्रे एकेक करून (सर्व्हर प्रत्येक वेळी तालुका तपासतो); ॲडमिन / मास्टर : एकत्र */
   async getDocs(id){if(!["admin","master"].includes(FB.role)){const out=[];
@@ -825,7 +825,8 @@ try{
   $("apShare").onclick=function(){if(navigator.share){navigator.share({title:"तलाठी भाऊसाहेब ॲप",text:MSG.replace("\n👉 "+LINK,""),url:LINK}).catch(function(){})}else{location.href="https://wa.me/?text="+encodeURIComponent(MSG)}}}
  /* शेअर-लिंक (?app=1) ने आल्यास खिडकी उघडा व पत्त्यातून ?app=1 काढा */
  try{var q=new URLSearchParams(location.search);if(q.has("app")){history.replaceState(null,"",location.pathname+location.hash);if(!standalone)open()}}catch(e){}
- if(standalone)return;
+ /* Android ॲपच्या आत (Play Store) : इंस्टॉल सूचना दाखवू नये */
+ try{if(standalone||sessionStorage.getItem("tbApp")==="1"||/[?&]src=twa/.test(location.search)||/^android-app:/.test(document.referrer))return}catch(e){if(standalone)return}
  if(b)b.style.display="flex"; /* iPhone व इतरांनाही बटण दिसावे — दाबल्यावर सूचना येतात */
  window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();ev=e;if(b)b.style.display="flex";if(P&&shown(P))upd()});
  if(b)b.addEventListener("click",function(){if(ev)install();else open()});

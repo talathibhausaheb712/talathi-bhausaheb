@@ -2325,7 +2325,7 @@ window.newProc=(()=>{
  window.mcRender=()=>{const b=document.getElementById("mcBox");if(!b)return;
   if(!sess.farmer){b.innerHTML=`<div class="card"><p style="margin:0 0 8px;color:var(--mute)">आपले दाखले पाहण्यासाठी अर्ज करताना दिलेल्या मोबाईल नंबरने लॉग इन करा.</p>
     ${fbLoginHTML("farmer","mc")}</div>`;
-   fbBindLogin("mc","farmer",()=>{const g=id=>{const x=document.getElementById(id);return x&&!x.closest("[hidden]")?en(x.value):""};fOkSet(g("mcRM")||g("mcM"));mcRender()});return}
+   fbBindLogin("mc","farmer",()=>{const g=id=>{const x=document.getElementById(id);return x&&!x.closest("[hidden]")?en(x.value):""};fOkSet(g("mcRM")||g("mcM")||sess.farmer||"");mcRender()});return}
   if(!fOK(sess.farmer)){b.innerHTML=fGateHTML("mg",sess.farmer);fGateBind("mg",sess.farmer,()=>mcRender());return}
   const me=sess.farmer,A=apps.filter(a=>a.by===me),D=A.filter(a=>a.st==="d"),R=A.filter(a=>a.st==="r"),P=A.filter(a=>a.st!=="d"&&a.st!=="r"),O=myOth(me);
   const tah=O.filter(r=>r.k==="tahsil"),ncl=O.filter(r=>r.k==="ncl"),rah=O.filter(r=>r.k==="rahiwasi");
