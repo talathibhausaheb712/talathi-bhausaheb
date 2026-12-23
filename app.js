@@ -1080,14 +1080,14 @@ window.talHub=()=>{const b=document.getElementById("talBox");if(!b)return;
    ${card("📁","तलाठी फोल्डर",`शेतकऱ्यांची पूर्वीची माहिती — <b>${mr(PV.rows.length)}</b> शेतकरी, <b>${mr(PV.files.length)}</b> फाईल्स; व इतर माहिती (GR, आदेश, फोटो, PDF).`,"फोल्डर उघडा","fold")}
    ${card("📁","माझी कागदपत्रे","कामाच्या प्रकारानुसार आपल्याकडील कागदपत्रे (GR, आदेश, नमुने, फोटो, PDF) जतन करा व भविष्यात लगेच शोधा.","कागदपत्रे उघडा","docs")}
   </div>
-  <div class="card" style="margin:14px 0 0"><h3 style="margin:0 0 4px;font-size:19px"><span style="font-size:22px">🔑</span> शेतकऱ्याला PIN साठी कोड द्या</h3>
-   <p style="margin:0 0 8px;font-size:15px;color:var(--mute)">शेतकरी PIN विसरला आणि आधारच्या अंकांनीही उघडत नसेल, तर त्याचा मोबाईल नंबर टाका. ६ अंकी कोड तयार होईल. तो <b>त्याच नंबरच्या WhatsApp वर</b> पाठवा. शेतकरी तो कोड टाकून स्वतःचा नवीन PIN ठेवेल. कोड ४८ तास व एकदाच चालतो. फक्त आपल्या तालुक्यातील शेतकऱ्यांसाठी.</p>
+  <div class="card" style="margin:14px 0 0"><h3 style="margin:0 0 4px;font-size:19px"><span style="font-size:22px">🔑</span> शेतकऱ्याला पासवर्डसाठी कोड द्या</h3>
+   <p style="margin:0 0 8px;font-size:15px;color:var(--mute)">शेतकरी पासवर्ड विसरला आणि आधारच्या अंकांनीही उघडत नसेल, तर त्याचा मोबाईल नंबर टाका. ६ अंकी कोड तयार होईल. तो <b>त्याच नंबरच्या WhatsApp वर</b> पाठवा. शेतकरी तो कोड टाकून स्वतःचा नवीन पासवर्ड ठेवेल. कोड ४८ तास व एकदाच चालतो. फक्त आपल्या तालुक्यातील शेतकऱ्यांसाठी.</p>
    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="prM" type="tel" inputmode="numeric" maxlength="20" placeholder="शेतकऱ्याचा मोबाईल नंबर" style="flex:1;min-width:190px"><button type="button" class="btn g" id="prB">कोड तयार करा</button></div>
    <div id="prE" style="font-size:15px;margin-top:6px">${window._prMsg||""}</div></div>`;
  {const pb=document.getElementById("prB");if(pb)pb.onclick=async()=>{const m=en(document.getElementById("prM").value),E=document.getElementById("prE");E.style.color="var(--r)";
   if(!okMob(m))return E.textContent="योग्य १० अंकी मोबाईल नंबर टाका.";if(!fbOn())return E.textContent="सर्व्हरशी जोडणी नाही — पुन्हा लॉग इन करा.";
   pb.disabled=true;window._hubBusy=1;let h;
-  try{const r=await FB.staffPinCode(m);h=r.err?`<span style="color:var(--r)">${esc(fbErr(r.err))}</span>`:`<div class="ok" style="margin:6px 0 0">मोबाईल ${esc(m)} साठी कोड : <b style="font-size:26px;letter-spacing:3px">${r.code}</b><br>हा कोड दुसऱ्या कोणालाही देऊ नका.</div><a class="btn g" style="width:100%;margin-top:8px;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/91${m}?text=${encodeURIComponent(`तलाठी भाऊसाहेब ॲप : आपला PIN कोड ${r.code} आहे. ॲपमध्ये "PIN विसरलात?" दाबून हा कोड टाका व स्वतःचा नवीन ४ अंकी PIN ठेवा. कोड ४८ तास चालेल. हा कोड कोणालाही सांगू नका.`)}">💬 याच नंबरच्या WhatsApp वर पाठवा</a>`}
+  try{const r=await FB.staffPinCode(m);h=r.err?`<span style="color:var(--r)">${esc(fbErr(r.err))}</span>`:`<div class="ok" style="margin:6px 0 0">मोबाईल ${esc(m)} साठी कोड : <b style="font-size:26px;letter-spacing:3px">${r.code}</b><br>हा कोड दुसऱ्या कोणालाही देऊ नका.</div><a class="btn g" style="width:100%;margin-top:8px;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/91${m}?text=${encodeURIComponent(`तलाठी भाऊसाहेब ॲप : आपला पासवर्ड कोड ${r.code} आहे. ॲपमध्ये "पासवर्ड विसरलात?" दाबून हा कोड टाका व स्वतःचा नवीन ४ अंकी पासवर्ड ठेवा. कोड ४८ तास चालेल. हा कोड कोणालाही सांगू नका.`)}">💬 याच नंबरच्या WhatsApp वर पाठवा</a>`}
   catch(x){h=`<span style="color:var(--r)">${esc(fbErr(x&&x.code||"net"))}</span>`}
   window._hubBusy=0;const e2=document.getElementById("prE"),b2=document.getElementById("prB");window._prMsg=h;/* पान ताजे झाले तरी कोड दिसत राहावा */setTimeout(()=>{if(window._prMsg===h)window._prMsg=""},6e5);if(e2)e2.innerHTML=h;if(b2)b2.disabled=false;const m2=document.getElementById("prM");if(m2)m2.value=""}}
  document.getElementById("thOut").onclick=()=>{sess.talathi=null;window._hubView="";talHub()};
@@ -3220,38 +3220,38 @@ function fbOn(){return !!(window.FB&&FBU)}
 const canon=v=>Array.isArray(v)?"["+v.map(canon).join(",")+"]":v&&typeof v==="object"?"{"+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+":"+canon(v[k])).join(",")+"}":JSON.stringify(v===undefined?null:v);
 function fbToast(t){let el=document.getElementById("fbToast");if(!el){el=document.createElement("div");el.id="fbToast";el.setAttribute("role","alert");el.style.cssText="position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:999;max-width:92vw;background:#7f1d1d;color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;box-shadow:0 4px 18px rgba(0,0,0,.25)";document.body.appendChild(el)}
  el.textContent=t;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,7000)}
-function fbErr(c){return({pin:"PIN चुकीचा आहे. पुन्हा तपासा.",pw:"मोबाईल नंबर किंवा पासवर्ड चुकीचा आहे.",exists:"या मोबाईल नंबरची तलाठी नोंदणी आधीच झाली आहे — लॉग इन करा.",nouser:"या मोबाईल नंबरची नोंदणी झालेली नाही.",
+function fbErr(c){return({pin:"पासवर्ड चुकीचा आहे. पुन्हा तपासा.",pw:"मोबाईल नंबर किंवा पासवर्ड चुकीचा आहे.",exists:"या मोबाईल नंबरची तलाठी नोंदणी आधीच झाली आहे — लॉग इन करा.",nouser:"या मोबाईल नंबरची नोंदणी झालेली नाही.",
  a4:"हे अंक जुळले नाहीत. पुन्हा तपासा. अर्जात आधार कार्डचा फोटो दिलेला नसेल, तर तलाठी भाऊसाहेबांकडून ६ अंकी कोड घ्या.",
  tries:"५ वेळा प्रयत्न झाले. २४ तासांनी पुन्हा प्रयत्न करा, किंवा तलाठी भाऊसाहेबांकडून नवीन ६ अंकी कोड घ्या.",
  pintal:"हा शेतकरी आपल्या तालुक्यातील नाही (किंवा त्याने अजून तालुका निवडलेला नाही). मास्टर ॲडमिनशी संपर्क करा.",
  "auth/too-many-requests":"अनेक वेळा चुकीचा प्रयत्न झाला. १५–२० मिनिटांनी पुन्हा प्रयत्न करा.","auth/network-request-failed":"इंटरनेट जोडणी नाही. इंटरनेट तपासा.",
  "auth/operation-not-allowed":"Firebase मध्ये Email/Password लॉगिन चालू केलेले नाही (Authentication → Sign-in method).","auth/unauthorized-domain":"ही वेबसाईट Firebase च्या Authorized domains मध्ये जोडलेली नाही.",
  "permission-denied":"सर्व्हरने परवानगी नाकारली (Firestore Rules तपासा).",unavailable:"सर्व्हरशी जोडणी झाली नाही. इंटरनेट तपासा.",net:"सर्व्हरशी जोडणी झाली नाही. पुन्हा प्रयत्न करा."})[c]||"काहीतरी चुकले ("+c+"). पुन्हा प्रयत्न करा."}
-/* ===== शेतकरी : मोबाईल नंबर + स्वतः ठेवलेला ४ अंकी PIN =====
-   नवीन नंबर → PIN ठेवा (दोनदा) → अर्ज. आधीचा नंबर → PIN टाका.
-   जुना पासवर्ड (मोबाईलचे शेवटचे ४ अंक) आता चालत नाही : आधारचे पहिले ४ अंक किंवा तलाठ्याचा ६ अंकी कोड टाकून स्वतःचा PIN ठेवावा लागतो. */
+/* ===== शेतकरी : मोबाईल नंबर + स्वतः ठेवलेला ४ अंकी पासवर्ड =====
+   नवीन नंबर → पासवर्ड ठेवा (दोनदा) → अर्ज. आधीचा नंबर → पासवर्ड टाका.
+   जुना पासवर्ड (मोबाईलचे शेवटचे ४ अंक) आता चालत नाही : आधारचे पहिले ४ अंक किंवा तलाठ्याचा ६ अंकी कोड टाकून स्वतःचा पासवर्ड ठेवावा लागतो. */
 const FOKK="tb-fok-v1";
 try{localStorage.removeItem("tb-qpin-v1");localStorage.removeItem("tb-pins-v1")}catch(e){}/* फोनमध्ये आधी साठवलेले पासवर्ड पुसणे */
 const L4=m=>String(m||"").replace(/\D/g,"").slice(-4);
-/* सहज ओळखता येणारा PIN नको */
-const pinBad=(m,p,p2)=>!/^\d{4}$/.test(p)?"PIN ४ अंकी असावा.":p===L4(m)||p===String(m).slice(0,4)?"मोबाईल नंबरचे अंक PIN म्हणून चालणार नाहीत. वेगळे ४ अंक निवडा.":/^(\d)\1{3}$/.test(p)||["1234","4321","0123","3210"].includes(p)?"हा PIN सहज ओळखता येतो. वेगळे ४ अंक निवडा.":p2!==p?"दोन्ही PIN सारखे नाहीत.":"";
+/* सहज ओळखता येणारा पासवर्ड नको */
+const pinBad=(m,p,p2)=>!/^\d{4}$/.test(p)?"पासवर्ड ४ अंकी असावा.":p===L4(m)||p===String(m).slice(0,4)?"मोबाईल नंबरचे अंक पासवर्ड म्हणून चालणार नाहीत. वेगळे ४ अंक निवडा.":/^(\d)\1{3}$/.test(p)||["1234","4321","0123","3210"].includes(p)?"हा पासवर्ड सहज ओळखता येतो. वेगळे ४ अंक निवडा.":p2!==p?"दोन्ही पासवर्ड सारखे नाहीत.":"";
 const PINA='inputmode="numeric" maxlength="4" pattern="[0-9]*"';
-const pinNewHTML=p=>`<label for="${p}1">नवीन ४ अंकी PIN ठेवा</label><input id="${p}1" type="password" ${PINA} autocomplete="new-password">
-  <label for="${p}2">तोच PIN पुन्हा टाका</label><input id="${p}2" type="password" ${PINA} autocomplete="new-password">
-  <label style="font-weight:400;display:flex;gap:8px;align-items:center;font-size:15px;margin-top:6px"><input type="checkbox" id="${p}S" style="width:22px;min-height:22px;margin:0"> PIN दाखवा</label>`;
+const pinNewHTML=p=>`<label for="${p}1">४ अंकी पासवर्ड तयार करा</label><input id="${p}1" type="password" ${PINA} autocomplete="new-password" placeholder="४ अंकी पासवर्ड"><p style="font-size:15px;font-weight:700;color:var(--r);margin:4px 0 0">⚠ 1234 किंवा आपल्या मोबाईल नंबरचे शेवटचे ४ आकडे चालणार नाहीत.</p>
+  <label for="${p}2">तोच ४ अंकी पासवर्ड पुन्हा टाका</label><input id="${p}2" type="password" ${PINA} autocomplete="new-password" placeholder="४ अंकी पासवर्ड">
+  <label style="font-weight:400;display:flex;gap:8px;align-items:center;font-size:15px;margin-top:6px"><input type="checkbox" id="${p}S" style="width:22px;min-height:22px;margin:0"> पासवर्ड दाखवा</label>`;
 const pinShow=p=>{const g=i=>document.getElementById(p+i),x=g("S");if(x)x.onchange=()=>["1","2"].forEach(i=>g(i).type=x.checked?"text":"password")};
 const fbUp=E=>{if(window.FB)return true;E.textContent=window.FB_FAIL?"सर्व्हरशी जोडणी झाली नाही. इंटरनेट चालू करून पान पुन्हा उघडा.":"थोडे थांबा — सर्व्हरशी जोडणी होत आहे… पुन्हा दाबा.";return false};
 function fOK(m){if(!m)return false;try{return sessionStorage.getItem(FOKK)===m}catch(e){return window._fok===m}}
 function fOkSet(m){window._fok=m||"";try{if(m)sessionStorage.setItem(FOKK,m);else sessionStorage.removeItem(FOKK)}catch(e){}}
-const SETPIN_NOTE='<div class="note" style="font-size:16px;margin:0 0 10px">🔐 <b>सुरक्षेसाठी बदल :</b> मोबाईल नंबरचे शेवटचे ४ अंक हा पासवर्ड आता बंद केला आहे. एकदाच स्वतःचा नवीन PIN ठेवा. आपले जुने अर्ज व दाखले तसेच आहेत.</div>';
+const SETPIN_NOTE='<div class="note" style="font-size:16px;margin:0 0 10px">🔐 <b>सुरक्षेसाठी बदल :</b> मोबाईल नंबरचे शेवटचे ४ अंक हा पासवर्ड आता बंद केला आहे. एकदाच स्वतःचा नवीन पासवर्ड ठेवा. आपले जुने अर्ज व दाखले तसेच आहेत.</div>';
 function fqHTML(){const L=window.tbFloc?tbFloc():{ji:"",ta:""};
  return `<h3 style="margin-bottom:4px">उत्पन्नाच्या दाखल्यासाठी अर्ज</h3>
- <p class="note" style="font-size:15px;margin:0 0 10px">आपला मोबाईल नंबर, जिल्हा व तालुका निवडा. पुढे स्वतःचा <b>४ अंकी PIN</b> ठेवा — तयार झालेला दाखला <b>“🔒 माझे दाखले”</b> मध्ये याच PIN ने उघडतो.</p>
+ <p class="note" style="font-size:15px;margin:0 0 10px">आपला मोबाईल नंबर, जिल्हा व तालुका निवडा. पुढे <b>४ अंकी पासवर्ड</b> तयार करा — तयार झालेला दाखला <b>“🔒 माझे दाखले”</b> मध्ये याच पासवर्डने उघडतो.</p>
  <form id="fqF" novalidate>
   <label for="fqM" style="margin-top:0">अर्जदाराचा मोबाईल नंबर</label><input id="fqM" type="tel" inputmode="numeric" maxlength="20" placeholder="१० अंकी मोबाईल नंबर" value="${esc(window.FB_SETPIN||TEST_MOB)}" autocomplete="tel">
   <div class="row"><div><label for="fqD">जिल्हा</label><select id="fqD">${window.tbDistOpts?tbDistOpts(L.ji):""}</select></div><div><label for="fqT">तालुका</label><select id="fqT" ${L.ji?"":"disabled"}>${window.tbTalOpts?tbTalOpts(L.ji,L.ta):""}</select></div></div>
   <div class="err" id="fqE"></div>
-  <button class="btn g" style="width:100%" id="fqB">पुढे — अर्ज भरा</button>
+  <button class="btn g" style="width:100%" id="fqB">पुढे अर्ज करा</button>
   <p style="margin:12px 0 0;font-size:15px"><a href="#mycerts">आधी अर्ज केला आहे? 🔒 माझे दाखले पहा</a></p>
  </form><div id="fqOld" hidden></div>`}
 function fqBind(){const $=id=>document.getElementById(id),f=$("fqF");if(!f)return;
@@ -3266,25 +3266,25 @@ function fqBind(){const $=id=>document.getElementById(id),f=$("fqF");if(!f)retur
   B.disabled=false;B.textContent=t;const o=$("fqOld");if(!o)return;f.hidden=true;o.hidden=false;
   const back=()=>{o.hidden=true;o.innerHTML="";f.hidden=false};
   if(v!==null){o.innerHTML=fLoginHTML("lg",m);$("fqBack").onclick=ev=>{ev.preventDefault();back()};fLoginBind("lg",()=>fOkSet(m));$("lgP").focus();return}
-  /* नवीन नंबर : स्वतःचा PIN ठेवून नोंदणी */
-  o.innerHTML=`<form id="nwF" novalidate><h4 style="margin:0 0 4px">🔐 आपला PIN ठेवा</h4><p style="margin:0 0 6px;font-size:16px">मोबाईल : <b>${esc(m)}</b> · <a href="#" id="fqBack">नंबर बदला</a></p>
-   <p style="font-size:15px;color:var(--mute);margin:0 0 6px">हा PIN लक्षात ठेवा. तो कोणालाही सांगू नका. दाखला पाहताना हाच PIN लागेल.</p>${pinNewHTML("nw")}
-   <div class="err" id="nwE"></div><button class="btn g" style="width:100%" id="nwB">पुढे — अर्ज भरा</button></form>`;
+  /* नवीन नंबर : स्वतःचा पासवर्ड ठेवून नोंदणी */
+  o.innerHTML=`<form id="nwF" novalidate><h4 style="margin:0 0 4px">🔐 ४ अंकी पासवर्ड तयार करा</h4><p style="margin:0 0 6px;font-size:16px">मोबाईल : <b>${esc(m)}</b> · <a href="#" id="fqBack">नंबर बदला</a></p>
+   <p style="font-size:15px;color:var(--mute);margin:0 0 6px">हा पासवर्ड लक्षात ठेवा. तो कोणालाही सांगू नका. दाखला पाहताना हाच पासवर्ड लागेल.</p>${pinNewHTML("nw")}
+   <div class="err" id="nwE"></div><button class="btn g" style="width:100%" id="nwB">पुढे अर्ज करा</button></form>`;
   pinShow("nw");$("fqBack").onclick=ev=>{ev.preventDefault();back()};$("nw1").focus();
   $("nwF").onsubmit=async ev=>{ev.preventDefault();const E=$("nwE"),B=$("nwB"),p=en($("nw1").value),x=pinBad(m,p,en($("nw2").value));E.textContent=x;if(x)return;
    const t=B.textContent;B.disabled=true;B.textContent="थांबा…";
    const r=await FB.farmerLogin(m,p,true);if(r.ok){fOkSet(m);try{FB.fprofSave(m,tbFloc()).catch(()=>{})}catch(z){}return}
    B.disabled=false;B.textContent=t;E.textContent=fbErr(r.err||"net")}}}
-/* PIN रीसेट फॉर्म (शेतकरी स्वतः) */
+/* पासवर्ड रीसेट फॉर्म (शेतकरी स्वतः) */
 const fResetHTML=(p,m)=>`<form id="${p}R" novalidate hidden>
-  <h4 style="margin:0 0 4px">🔑 स्वतःचा नवीन PIN ठेवा</h4><div id="${p}RI"></div>
+  <h4 style="margin:0 0 4px">🔑 नवीन ४ अंकी पासवर्ड तयार करा</h4><div id="${p}RI"></div>
   <label for="${p}RM">मोबाईल नंबर</label><input id="${p}RM" type="tel" inputmode="numeric" maxlength="20" value="${esc(m||"")}" ${m?"readonly":""}>
   <label for="${p}RA">आधारचे पहिले ४ अंक <small>किंवा तलाठी भाऊसाहेबांनी दिलेला ६ अंकी कोड</small></label><input id="${p}RA" inputmode="numeric" maxlength="6" pattern="[0-9]*" autocomplete="off">
   <p style="font-size:14px;color:var(--mute);margin:4px 0 0">अर्जासोबत आधार कार्डचा फोटो दिला असेल तरच आधारचे अंक चालतात. नसेल तर तलाठी भाऊसाहेबांकडून WhatsApp वर ६ अंकी कोड मागवा.</p>
   ${pinNewHTML(p+"N")}
-  <div class="err" id="${p}RE"></div><button class="btn g" style="width:100%" id="${p}RB">नवीन PIN ठेवा व पुढे चला</button>
+  <div class="err" id="${p}RE"></div><button class="btn g" style="width:100%" id="${p}RB">पासवर्ड तयार करा व पुढे चला</button>
   <p style="margin:12px 0 0;font-size:15px"><a href="#" id="${p}Bk">← मागे</a></p></form>`;
-/* f = PIN चा फॉर्म ; परत मिळते : open(जुना पासवर्ड बंद झाल्याची सूचना दाखवायची का) */
+/* f = पासवर्ड चा फॉर्म ; परत मिळते : open(जुना पासवर्ड बंद झाल्याची सूचना दाखवायची का) */
 function fResetBind(p,f,mob,done){const $=i=>document.getElementById(p+i),R=$("R");pinShow(p+"N");
  $("Bk").onclick=e=>{e.preventDefault();R.hidden=true;f.hidden=false};
  R.onsubmit=async e=>{e.preventDefault();const E=$("RE"),B=$("RB"),m=en($("RM").value),a=en($("RA").value),pin=en($("N1").value);E.textContent="";
@@ -3294,19 +3294,19 @@ function fResetBind(p,f,mob,done){const $=i=>document.getElementById(p+i),R=$("R
   const t=B.textContent;B.disabled=true;B.textContent="तपासत आहे…";const r=await FB.farmerReset(m,a,pin);
   if(r.ok){window.FB_SETPIN="";return done(m)}B.disabled=false;B.textContent=t;E.textContent=fbErr(r.err||"net");if(!E.isConnected)fbToast(E.textContent)};
  return n=>{f.hidden=true;R.hidden=false;$("RI").innerHTML=n?SETPIN_NOTE:"";if(!$("RM").readOnly)$("RM").value=mob();$("RA").focus()}}
-/* "माझे दाखले" चे कुलूप : शेतकऱ्याचा स्वतःचा PIN */
+/* "माझे दाखले" चे कुलूप : शेतकऱ्याचा स्वतःचा पासवर्ड */
 function fGateHTML(p,m){
  return `<div class="card" style="border:2px solid var(--p)"><h3 style="margin:0 0 4px">🔒 माझे दाखले</h3>
- <form id="${p}F" novalidate><p style="font-size:16px;margin:0 0 8px">मोबाईल : <b>${esc(m)}</b></p><label for="${p}P" style="margin-top:0">आपला ४ अंकी PIN</label>
-  <div style="display:flex;gap:8px"><input id="${p}P" type="password" ${PINA} autocomplete="current-password" style="flex:1"><button type="button" class="btn o sm" id="${p}Sh" aria-label="PIN दाखवा">👁</button></div>
+ <form id="${p}F" novalidate><p style="font-size:16px;margin:0 0 8px">मोबाईल : <b>${esc(m)}</b></p><label for="${p}P" style="margin-top:0">आपला ४ अंकी पासवर्ड</label>
+  <div style="display:flex;gap:8px"><input id="${p}P" type="password" ${PINA} autocomplete="current-password" placeholder="४ अंकी पासवर्ड" style="flex:1"><button type="button" class="btn o sm" id="${p}Sh" aria-label="पासवर्ड दाखवा">👁</button></div>
   <div class="err" id="${p}E"></div><button class="btn g" style="width:100%" id="${p}B">दाखले उघडा</button>
-  <p style="margin:12px 0 0;font-size:16px"><a href="#" id="${p}Fg">PIN विसरलात?</a></p></form>${fResetHTML(p,m)}</div>`}
+  <p style="margin:12px 0 0;font-size:16px"><a href="#" id="${p}Fg">पासवर्ड विसरलात?</a></p></form>${fResetHTML(p,m)}</div>`}
 function fGateBind(p,m,done){const $=id=>document.getElementById(p+id);if(!$("F"))return;
  $("Sh").onclick=()=>{const P=$("P");P.type=P.type==="password"?"text":"password"};
- const ok=()=>{fOkSet(m);window._dirty=0;/* PIN नंतर सर्व्हर-लॉग इन बदलल्याने पान रिकामे झाले तरी "माझे दाखले" (व आधीचा दाखला) आपोआप उघडा */window._fWant="mine";setTimeout(()=>{window._fWant="";window._fWantNo=""},10000);done&&done()};
+ const ok=()=>{fOkSet(m);window._dirty=0;/* पासवर्ड नंतर सर्व्हर-लॉग इन बदलल्याने पान रिकामे झाले तरी "माझे दाखले" (व आधीचा दाखला) आपोआप उघडा */window._fWant="mine";setTimeout(()=>{window._fWant="";window._fWantNo=""},10000);done&&done()};
  const reset=fResetBind(p,$("F"),()=>m,ok);$("Fg").onclick=e=>{e.preventDefault();reset()};
  $("F").onsubmit=async e=>{e.preventDefault();const E=$("E"),B=$("B"),pin=en($("P").value);E.textContent="";
-  if(!/^\d{4}$/.test(pin))return E.textContent="PIN ४ अंकी असावा.";if(!fbUp(E))return;
+  if(!/^\d{4}$/.test(pin))return E.textContent="पासवर्ड ४ अंकी असावा.";if(!fbUp(E))return;
   const t=B.textContent;B.disabled=true;B.textContent="तपासत आहे…";const r=await FB.farmerLogin(m,pin,false);if(r.ok)return ok();
   B.disabled=false;B.textContent=t;if(r.err==="setpin")return reset(1);E.textContent=fbErr(r.need?"nouser":r.err||"net")}}
 /* शेतकरी लॉगिन. m दिल्यास नंबर ठरलेला (अर्जाच्या पानावरून) ; नसल्यास नंबर, जिल्हा, तालुका विचारतो */
@@ -3314,10 +3314,10 @@ function fLoginHTML(p,m){const L=window.tbFloc?tbFloc():{ji:"",ta:""};
  return `<form id="${p}F" novalidate>
   ${m?`<p style="margin:0 0 8px;font-size:16px">मोबाईल : <b>${esc(m)}</b> · <a href="#" id="fqBack">नंबर बदला</a></p><input id="${p}M" type="hidden" value="${esc(m)}">`:`<label for="${p}M" style="margin-top:0">मोबाईल नंबर</label><input id="${p}M" type="tel" inputmode="numeric" maxlength="20" placeholder="१० अंकी मोबाईल नंबर" value="${esc(window.FB_SETPIN||TEST_MOB)}" autocomplete="username">
   <div class="row"><div><label for="${p}D">जिल्हा</label><select id="${p}D">${window.tbDistOpts?tbDistOpts(L.ji):""}</select></div><div><label for="${p}T">तालुका</label><select id="${p}T" ${L.ji?"":"disabled"}>${window.tbTalOpts?tbTalOpts(L.ji,L.ta):""}</select></div></div>`}
-  <label for="${p}P">आपला ४ अंकी PIN</label><div style="display:flex;gap:8px;align-items:stretch"><input id="${p}P" type="password" ${PINA} autocomplete="current-password" style="flex:1"><button type="button" class="btn o sm" id="${p}Sh" style="white-space:nowrap" aria-label="PIN दाखवा">👁 पहा</button></div>
+  <label for="${p}P">आपला ४ अंकी पासवर्ड</label><div style="display:flex;gap:8px;align-items:stretch"><input id="${p}P" type="password" ${PINA} autocomplete="current-password" placeholder="४ अंकी पासवर्ड" style="flex:1"><button type="button" class="btn o sm" id="${p}Sh" style="white-space:nowrap" aria-label="पासवर्ड दाखवा">👁 पहा</button></div>
   <div class="err" id="${p}E"></div>
-  <button class="btn g" style="width:100%" id="${p}B">${m?"पुढे — अर्ज भरा":"लॉग इन करा"}</button>
-  <p style="margin:12px 0 0;font-size:16px"><a href="#" id="${p}Fg">PIN विसरलात / अजून स्वतःचा PIN ठेवला नाही?</a></p>
+  <button class="btn g" style="width:100%" id="${p}B">${m?"पुढे अर्ज करा":"लॉग इन करा"}</button>
+  <p style="margin:12px 0 0;font-size:16px"><a href="#" id="${p}Fg">पासवर्ड विसरलात / अजून तयार केला नाही?</a></p>
  </form>${fResetHTML(p,m)}`}
 function fLoginBind(p,done){const $=id=>document.getElementById(p+id),f=$("F");if(!f)return;
  $("Sh").onclick=()=>{const P=$("P");P.type=P.type==="password"?"text":"password"};
@@ -3328,7 +3328,7 @@ function fLoginBind(p,done){const $=id=>document.getElementById(p+id),f=$("F");i
  f.onsubmit=async e=>{e.preventDefault();const E=$("E"),B=$("B"),m=en($("M").value),pin=en($("P").value);E.textContent="";
   if(!okMob(m))return E.textContent="कृपया योग्य १० अंकी मोबाईल नंबर टाका.";
   if($("D")&&!$("D").value)return E.textContent="आपला जिल्हा निवडा.";if($("T")&&!$("T").value)return E.textContent="आपला तालुका निवडा.";
-  if(!/^\d{4}$/.test(pin))return E.textContent="PIN ४ अंकी असावा.";if(!fbUp(E))return;
+  if(!/^\d{4}$/.test(pin))return E.textContent="पासवर्ड ४ अंकी असावा.";if(!fbUp(E))return;
   if($("D")&&window.tbSetFloc){const L=tbFloc();if(L.ji!==$("D").value||L.ta!==$("T").value)tbSetFloc({ji:$("D").value,ta:$("T").value})}
   const t=B.textContent;B.disabled=true;B.textContent="थांबा…";const r=await FB.farmerLogin(m,pin,false);if(r.ok)return fin(m);
   B.disabled=false;B.textContent=t;if(r.err==="setpin")return reset(1);
