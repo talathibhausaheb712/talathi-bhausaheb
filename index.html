@@ -194,14 +194,15 @@ main{min-height:100vh} /* वेगासाठी : पान तयार ह�
     <div class="hTop" style="display:flex;gap:14px;align-items:flex-start;justify-content:space-between">
      <div class="hTxt" style="flex:1;min-width:0"><h1 style="margin:0">गावातील दाखले आता मोबाईलवरून मिळणार</h1>
       <a class="btn hBtn" href="#income"><span>तलाठी उत्पन्नाचा दाखला</span> <span>अर्ज करा →</span></a>
-      <a class="apkBox apkM" href="talathi-bhausaheb.apk" download="talathi-bhausaheb.apk"><span class="apkI" aria-hidden="true">📲</span><span><b>आमचे अँड्रॉइड ॲप डाउनलोड करा</b><small data-apkn hidden></small></span></a></div>
+      <a class="apkBox apkM" href="talathi-bhausaheb.apk" download="talathi-bhausaheb.apk"><span class="apkI" aria-hidden="true">📲</span><span><b><i>इथे क्लिक करा आणि</i>आमचे अँड्रॉइड ॲप डाउनलोड करा</b><small data-apkn hidden></small></span></a></div>
      <div class="hTiles" style="flex:0 0 auto;display:flex;flex-direction:column;gap:10px">
       <a href="#mitalathi" aria-label="तलाठी संघटना" style="width:124px;min-height:124px;border:3px solid #ffd166;box-sizing:border-box;padding:8px 4px;border-radius:18px;background:#fff;color:#8B2990;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 8px 22px rgba(0,0,0,.25);text-align:center;line-height:1.15"><span style="font-size:33px;line-height:1">👤</span><b style="font-size:19px">तलाठी<br>संघटना</b></a>
       <a href="#bazar" aria-label="शेतकरी उत्पादने" style="width:124px;min-height:124px;border:3px solid #ffd166;box-sizing:border-box;padding:8px 4px;border-radius:18px;background:#e8f5e9;color:#1b5e20;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 8px 22px rgba(0,0,0,.25);text-align:center;line-height:1.15"><span style="font-size:33px;line-height:1">🌾</span><b style="font-size:19px">शेतकरी</b><b style="font-size:17px;color:#2e7d32;margin-top:1px">उत्पादने</b></a>
+      <a class="apkBox apkD" href="talathi-bhausaheb.apk" download="talathi-bhausaheb.apk"><span class="apkI" aria-hidden="true">📲</span><span><b><i>इथे क्लिक करा आणि</i>आमचे अँड्रॉइड ॲप डाउनलोड करा</b><small data-apkn hidden></small></span></a>
      </div>
     </div>
   </div>
-  <div class="fig"><a class="apkBox apkD" href="talathi-bhausaheb.apk" download="talathi-bhausaheb.apk"><span class="apkI" aria-hidden="true">📲</span><span><b>आमचे अँड्रॉइड ॲप डाउनलोड करा</b><small data-apkn hidden></small></span></a><svg aria-hidden="true" viewBox="0 0 600 340" preserveAspectRatio="xMidYMid slice">
+  <div class="fig" aria-hidden="true"><svg viewBox="0 0 600 340" preserveAspectRatio="xMidYMid slice">
     <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a6e48"/><stop offset="1" stop-color="#3f8a5c"/></linearGradient>
     <linearGradient id="f1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9cc46a"/><stop offset="1" stop-color="#6f9e45"/></linearGradient></defs>
     
@@ -1056,17 +1057,21 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
  #p-home .hero+.band h2{margin-top:0;margin-bottom:8px}
 }
 @media(max-width:345px){#p-home .hero .fig{display:none}}
-/* ===== 📲 अँड्रॉइड ॲप डाउनलोड बॉक्स : मोबाईलवर अर्जाच्या बटणाखाली, कॉम्प्युटरवर चित्रावर ===== */
+/* ===== 📲 अँड्रॉइड ॲप डाउनलोड बॉक्स : मोबाईलवर अर्जाच्या बटणाखाली, कॉम्प्युटरवर बटणाशेजारील मोकळ्या जागेत ===== */
 .apkBox{display:flex;align-items:center;gap:10px;box-sizing:border-box;background:#ffd166;color:#4a148c;border:3px solid #fff;border-radius:16px;padding:9px 14px;text-decoration:none;box-shadow:0 8px 22px rgba(0,0,0,.28);line-height:1.25}
-.apkBox:hover{background:#ffdc85;color:#4a148c}.apkBox .apkI{font-size:28px;line-height:1;flex:none}.apkBox b{font-size:18px;display:block}.apkBox small{display:block;font-size:14px;font-weight:600;color:#2b0b52;margin-top:4px}.apkBox [hidden]{display:none}
+.apkBox:hover{background:#ffdc85;color:#4a148c}.apkBox .apkI{font-size:28px;line-height:1;flex:none}.apkBox b{font-size:18px;display:block}.apkBox i{display:block;font-style:normal;color:#a3123f}.apkBox small{display:block;font-size:14px;font-weight:600;color:#2b0b52;margin-top:4px}.apkBox [hidden]{display:none}
 #p-home .hero .apkM{margin-top:14px;width:fit-content;max-width:100%}#p-home .hero .apkD{display:none}
-@media(min-width:761px){#p-home .hero .apkM{display:none}#p-home .hero .apkD{display:flex;position:absolute;z-index:2;left:50%;bottom:16px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px)}#p-home .hero .apkD b{font-size:20px}}
+@media(min-width:1180px){#p-home .hero .apkM{display:none}#p-home .hero .hTiles{align-items:flex-end}
+ #p-home .hero .hTiles>a.apkD{display:flex;flex-direction:column;justify-content:center;gap:8px;text-align:center;flex:1 1 0;width:auto!important;min-width:180px;max-width:270px;min-height:162px!important;margin:-60px 0 0 8px;padding:8px 12px;gap:4px}#p-home .hero .hTiles>a.apkD.on>.apkI{display:none}
+ #p-home .hero .hTiles>a.apkD>span:first-child{font-size:40px!important}#p-home .hero .hTiles>a.apkD b{font-size:22px!important}}
+@media(max-width:480px){#p-home .hero .apkM{gap:6px;padding:9px 8px}.apkM .apkI{font-size:23px}.apkM i{font-size:15.5px;white-space:nowrap}}
+@media(min-width:1180px) and (max-width:1300px){.apkD i{font-size:19px;white-space:nowrap}}
 .apkOff .apkBox{display:none!important}
 </style>
 <script>
 /* 📲 ॲप डाउनलोड बॉक्स : ॲपमध्ये व आयफोनवर दिसत नाही; दाबल्यावर पुढची पायरी सांगतो */
 (function(){try{var ua=navigator.userAgent||"";if(sessionStorage.getItem("tbApp")==="1"||/[?&](src=twa|app=android)/.test(location.search)||/^android-app:\/\/com\.talathibhausaheb/.test(document.referrer)||/iPhone|iPad|iPod/.test(ua))document.documentElement.classList.add("apkOff")}catch(e){}
- document.querySelectorAll(".apkBox").forEach(function(a){a.addEventListener("click",function(){var n=a.querySelector("[data-apkn]");n.textContent=/Android/i.test(navigator.userAgent)?"डाउनलोड झाल्यावर फाईल उघडा व “Install” दाबा. परवानगी विचारल्यास “Allow” द्या.":"फाईल डाउनलोड होत आहे. ती अँड्रॉइड मोबाईलवर पाठवून तेथे उघडा.";n.hidden=false})})})();
+ document.querySelectorAll(".apkBox").forEach(function(a){a.addEventListener("click",function(){var n=a.querySelector("[data-apkn]");n.textContent=/Android/i.test(navigator.userAgent)?"डाउनलोड झाल्यावर फाईल उघडा व “Install” दाबा. परवानगी विचारल्यास “Allow” द्या.":"फाईल डाउनलोड होत आहे. ती अँड्रॉइड मोबाईलवर पाठवून तेथे उघडा.";n.hidden=false;a.classList.add("on")})})})();
 </script>
 </body>
 </html>
