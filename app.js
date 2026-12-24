@@ -607,6 +607,13 @@ function scaleA4(){const w=document.querySelector(".a4wrap");if(!w)return;const 
 addEventListener("resize",scaleA4);
 const isSigned=a=>a.useSign!==false&&!!a.sign&&okImg(a.sign);
 const isCert=a=>a.st==="d"&&!!(a.cert||a.inst)&&isSigned(a);
+/* जुन्या दाखल्यावरील सही-शिक्का नवीन करणे : फक्त तलाठी, फक्त स्वतःच्या सजाचा दाखला; बदलाची नोंद (sgLog) दाखल्यासोबत राहते */
+const sgMine=a=>!a.saja||a.saja.saja===saja.saja||a.saja.mouje===saja.mouje;
+const sgSwapHTML=a=>{const L=Array.isArray(a.sgLog)?a.sgLog:[],log=L.length?`<p style="margin:8px 0 0;font-size:14px;color:var(--mute)">सही-शिक्का बदलला : ${esc(L[L.length-1].at)}</p>`:"";
+ if(!isSigned(a)||!okImg(SG.img)||SG.img===a.sign)return log;
+ const im=(u,t)=>`<div style="text-align:center"><img src="${u}" alt="${t}" style="height:84px;max-width:100%;object-fit:contain;background:#fff;border:1px solid #ccc;border-radius:8px;padding:4px"><div style="font-size:14px">${t}</div></div>`;
+ return `<div style="margin-top:12px;border-top:1px dashed #ccc;padding-top:10px"><b>या दाखल्यावर जुना सही-शिक्का आहे</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0">${im(a.sign,"दाखल्यावरील जुना")}${im(SG.img,"अपलोड केलेला नवीन")}</div>
+  <button type="button" class="btn g" id="sgSwap">🔄 या दाखल्यावर नवीन सही-शिक्का लावा</button></div>${log}`};
 const stamp=()=>{const d=new Date(),p2=x=>String(x).padStart(2,"0");return mr(`${p2(d.getDate())}/${p2(d.getMonth()+1)}/${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}`)};
 function certHTML(a,mode){
  return (role==="talathi"?needSig(a)?`<div class="note noprint" style="margin:0 0 10px;border:2px solid #f59e0b"><b>✍️ अर्जदाराची नवीन सही बाकी आहे.</b> आपण उत्पन्न बदलल्याने स्वयंघोषणापत्रातही नवीन रक्कम घेतली व जुनी सही काढली. शेतकऱ्याने “माझे दाखले” मध्ये सही केल्यावरच त्याला दाखला मिळेल. (शेतकरी समोर असल्यास प्रिंट काढून त्यावर हाताने सही / अंगठा घेता येईल.)</div>`
@@ -618,6 +625,7 @@ function certHTML(a,mode){
   ${role==="talathi"?`<div class="card noprint" style="margin:16px 0 0"><h4 style="margin:0 0 4px">डिजिटल सहीचा दाखला द्यायचा आहे का?</h4><p style="margin:0 0 8px;font-size:14px;color:var(--mute)">“होय” दाबताच दाखला प्रमाणित होतो${a.jb?"":" (१ व ३ वर्षांचे दोन्ही)"}. डाऊनलोड करणे आवश्यक नाही.</p>
    <div class="tabs" role="radiogroup" style="margin:0"><button type="button" class="tab ${isSigned(a)?"on":""}" data-ds="1" role="radio" aria-checked="${isSigned(a)}">होय — सही-शिक्क्यासह</button><button type="button" class="tab ${isSigned(a)?"":"on"}" data-ds="0" role="radio" aria-checked="${!isSigned(a)}">नाही — सहीशिवाय</button></div>
    <p style="margin:8px 0 0;font-size:14px;color:var(--mute)">${isCert(a)?`<b style="color:var(--g)">✓ प्रमाणित — ${esc(a.certAt||a.dt)}</b>. दाखल्यावर डिजिटल सही-शिक्का आहे.`:"दाखल्यावर “(सही व शिक्का) ग्रा.म.अधिकारी…” अशी जागा राहील — प्रिंट काढून हाताने सही-शिक्का करा."}</p>
+   ${sgSwapHTML(a)}
    <div class="err" id="dsErr"></div></div>`:""}
   <div class="noprint" style="margin-top:16px;font-weight:700">डाऊनलोड / प्रिंट <span style="font-weight:400;color:var(--mute);font-size:14px">(ऐच्छिक)</span></div>
   <div class="noprint" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
@@ -1196,8 +1204,13 @@ function render(){vdSync();refreshV();window._dirty=0;kindRender();
  if(view&&view.k==="see"){const m=view.a.jb?3:view.mode||view.a.mode||1;box.innerHTML=certHTML(view.a,m);{const q=document.getElementById("rsAsk");if(q)q.onclick=()=>{askSign(view.a);save();render()}}if(view.fy&&role==="farmer")box.insertAdjacentHTML("afterbegin",fyNote(view.a));scaleA4();fitA4(box.querySelector(".a4")).then(scaleA4);document.getElementById("back").onclick=()=>{window._fWant="";window._fWantNo="";view=null;render()};
   box.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{view.mode=+b.dataset.m;render()});
    box.querySelectorAll("[data-rh2]").forEach(b=>b.onclick=()=>{const v=b.dataset.rh2==="1";if((view.a.rah!==false)===v)return;view.a.rah=v;save();render()});
+  {const q=document.getElementById("sgSwap");if(q)q.onclick=()=>{const a=view.a,E=document.getElementById("dsErr");
+   if(!sgMine(a)){E.textContent=`हा दाखला सजा “${a.saja.saja}” चा आहे. फक्त त्याच सजाच्या तलाठींना त्यावरील सही-शिक्का बदलता येतो.`;return}
+   if(!confirm(`अर्ज क्र. ${a.no} — ${a.nm}\n\nया दाखल्यावरील सही-शिक्का नवीन करायचा?\n\nउत्पन्न, जावक क्रमांक व दिनांक बदलणार नाहीत. शेतकऱ्याने आधी डाऊनलोड केलेली PDF जुन्या शिक्क्याचीच राहील.`))return;
+   a.sgLog=(Array.isArray(a.sgLog)?a.sgLog:[]).concat({at:stamp(),by:String(sess.talathi||"")}).slice(-10);a.sign=SG.img;save();render();
+   box.insertAdjacentHTML("afterbegin",`<div class="ok noprint"><b>✓ नवीन सही-शिक्का लावला</b> (अर्ज क्र. ${esc(a.no)}). शेतकऱ्याने पुन्हा डाऊनलोड केल्यास नवीन शिक्क्याचा दाखला मिळेल.</div>`);scrollTo(0,0)}}
   box.querySelectorAll("[data-ds]").forEach(b=>b.onclick=()=>{const a=view.a;
-   if(b.dataset.ds==="1"){const img=okImg(a.sign)?a.sign:SG.img;if(!okImg(img)){document.getElementById("dsErr").textContent="आधी “सही-शिक्का अपलोड” टॅबमध्ये सही-शिक्का अपलोड करा.";return}a.sign=img;a.useSign=true;a.cert=1;a.certAt=stamp()}
+   if(b.dataset.ds==="1"){const img=okImg(SG.img)&&!isSigned(a)&&sgMine(a)?SG.img:okImg(a.sign)?a.sign:SG.img;if(!okImg(img)){document.getElementById("dsErr").textContent="आधी “सही-शिक्का अपलोड” टॅबमध्ये सही-शिक्का अपलोड करा.";return}a.sign=img;a.useSign=true;a.cert=1;a.certAt=stamp()}
    else{a.useSign=false;a.cert=0;a.certAt=""}save();render();
    box.insertAdjacentHTML("afterbegin",b.dataset.ds==="1"?`<div class="ok noprint"><b>✓ दाखला प्रमाणित झाला</b> (अर्ज क्र. ${esc(a.no)}). शेतकऱ्याला तो त्याच्या लॉग इनमध्ये मिळेल — PDF / वर्ड डाऊनलोड ऐच्छिक आहे.</div>`:`<div class="note noprint">डिजिटल सही काढली — दाखला आता सहीशिवाय आहे (प्रमाणित नाही).</div>`)});bindDl(view.a,m);return}
  if(view&&view.k==="mine"&&window._fWantNo){const a=apps.find(x=>x.no===window._fWantNo);if(a){window._fWantNo="";view={k:"see",a,fy:1};return render()}}
