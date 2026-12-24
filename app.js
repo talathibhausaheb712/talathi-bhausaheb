@@ -53,20 +53,63 @@ async function vdVillages(ji,ta,fresh){ji=norm(ji);ta=norm(ta);const k=ji+"|"+ta
  L.sort((a,b)=>String(a.vil).localeCompare(String(b.vil),"mr"));if(!VD.err&&window.FB&&FBU)VD.lists[k]=L;return L}
 async function vdEntryRows(e){const k=e.src+"|"+(e.id||e.vil)+"|"+(e.at||"");if(VD.rows[k])return VD.rows[k];
  const R=e.src==="s"?vdUnpack(e.vil,await FB.vdRows(e.id,e.parts)):(await builtReady,builtin.filter(r=>r.v===e.vil));return VD.rows[k]=R}
+/* ===== शेतकऱ्यासाठी सुरक्षित शोध (Firebase : vs) =====
+   शेतकऱ्याच्या फोनवर गावाची पूर्ण यादी किंवा पूर्ण फार्मर आयडी कधीही पाठवला जात नाही.
+   यादी पहिल्या नावाच्या उच्चारानुसार छोट्या भागांत असते; शेतकरी नाव टाकतो तेव्हा फक्त तो भाग येतो (आयडीचे शेवटचे ४ अंक).
+   पूर्ण आयडी तलाठ्याच्या पडताळणीत आपोआप भरला जातो. */
+let VQ={on:0};
+const fidMask=f=>{f=String(f||"");return f.length>4?"X".repeat(f.length-4)+f.slice(-4):f};
+const fidMk=f=>/^X+.{4}$/.test(String(f||""));
+const fidEq=(a,b)=>{a=String(a||"");b=String(b||"");return a===b||((fidMk(a)||fidMk(b))&&a.length===b.length&&a.slice(-4)===b.slice(-4))};
+const vqWord=n=>norm(n).replace(/^(श्रीमती|श्री|सौ|कै|चि|कु|डॉ|shri|smt|mr|mrs)(\.\s*|\s+)/i,"").split(/[\s.]+/)[0]||"";
+const vqDev=w=>devSk(String(w).replace(/[ंँ़]/g,"").replace(/[ङञणनम]्(?=[क-यर-ह])(?!य)/g,"")).slice(0,2)||"0";
+function vqKeys(w){if(!/[a-z]/i.test(w))return[vqDev(w)];
+ const l=String(w).toLowerCase().replace(/[^a-z]/g,"").replace(/^hr/,"r"),K=[latSk(l).slice(0,2),latSk(l.replace(/[nm](?=[bcdfghjklmnpqrstvwxz])/g,"")).slice(0,2)];
+ try{if(window.toMr)K.push(vqDev(toMr(l)))}catch(e){}
+ return[...new Set(K.map(k=>k||"0"))]}
+/* packed rows → {भागाचे नाव : [[नाव, इंग्रजी नाव, आयडीचे शेवटचे ४ अंक (झाकलेला), गट, क्षेत्र, जुळणी]]} */
+window.vqShards=rows=>{const G=new Map();vdUnpack("",rows).forEach(r=>{const k=r.nm+"|"+r.fid;let g=G.get(k);if(!g)G.set(k,g={nm:r.nm,en:r.en!==r.nm?r.en:"",fid:r.fid,q:r.q,gat:[],ar:[]});if(r.gat&&!g.gat.includes(r.gat))g.gat.push(r.gat);if(norm(r.area))g.ar.push(r.area)});
+ const S={};G.forEach(g=>{const N=g.ar.map(x=>parseFloat(en(x))),area=N.length&&N.every(x=>!isNaN(x))?String(+N.reduce((a,b)=>a+b,0).toFixed(4)):g.ar.join(" + "),row=[g.nm,g.en,fidMask(g.fid),g.gat.join(", "),area,g.q];
+  new Set([g.nm,g.en].filter(Boolean).flatMap(n=>{const w=vqWord(n);return /[a-z]/i.test(w)?vqKeys(w).slice(0,2):vqKeys(w)})).forEach(k=>(S[k]=S[k]||[]).push(row))});return S};
+/* शोधासाठी लागणारा भाग आणणे. परत : दाखवायचा संदेश (अजून तयार नाही) किंवा "" (master तयार आहे) */
+function vqAsk(raw,cb){const Q=VQ;if(!Q.on)return"";raw=norm(raw);const t=en(raw);
+ if(/\d/.test(t))return"सुरक्षेसाठी येथे फार्मर आयडी किंवा गट क्रमांकाने शोध होत नाही — आपले <b>पहिले नाव</b> टाका (उदा. रामेश्वर).";
+ const w=vqWord(raw),K=vqKeys(w);if(w.length<2)return"आपल्या पहिल्या नावाची किमान २–३ अक्षरे टाका.";
+ const need=K.filter(k=>Q.sk.has(k)&&Q.got[k]!==1);if(!need.length)return"";
+ if(need.some(k=>Q.got[k]==="x")){need.forEach(k=>{if(Q.got[k]==="x")delete Q.got[k]});return"यादी आली नाही — इंटरनेट तपासून पुन्हा टाइप करा."}
+ Promise.all(need.map(k=>Q.got[k]||(Q.got[k]=FB.vqGet(Q.id,k).then(R=>{if(VQ!==Q)return;Q.got[k]=1;
+   const have=new Set(master.map(r=>r.nm+"|"+r.fid)),add=R.map(r=>({v:Q.vil,nm:String(r[0]||""),en:String(r[1]||r[0]||""),fid:String(r[2]||""),gat:String(r[3]||""),area:String(r[4]||""),q:r[5]??2,khate:"",joint:false,noid:r[2]?0:1})).filter(r=>!have.has(r.nm+"|"+r.fid));if(add.length)master=master.concat(add)})
+   .catch(e=>{console.warn("vq",e);Q.got[k]="x"})))).then(()=>{if(VQ===Q&&cb)cb()});
+ return"⏳ शोधत आहे…"}
+/* शेतकऱ्याच्या गावाची नोंद : थेट एकच नोंद वाचणे (पूर्वी तालुक्यातील सर्व गावांच्या नोंदी वाचल्या जात) */
+async function vdOne(ji,ta,v){if(!window.FB||!FBU)return null;VD.err="";try{const x=await FB.vdOne(ji,ta,v);if(x)return{...x,src:"s"}}catch(e){VD.err=e&&e.code||"net";return null}
+ const L=await vdVillages(ji,ta),k=MATCH.devSkel(norm(v));let b=null,bs=0;L.forEach(x=>{const s=norm(x.vil)===norm(v)?2:MATCH.sim(k,MATCH.devSkel(norm(x.vil)));if(s>bs){bs=s;b=x}});return bs>=0.85?b:null}
+/* जुन्या याद्या एकदाच नवीन पद्धतीत बदलणे (अपलोड करणारे तलाठी लॉग इन करतील तेव्हा आपोआप) */
+const VQC=new Set();
+async function vqUp(E){for(const e of E){if(!e.id||!FBU||e.by!==FBU.uid||typeof e.sk==="string"||VQC.has(e.id))continue;VQC.add(e.id);
+ try{await FB.vqPut(e.id,vqShards(vdPack(await vdEntryRows(e))),"")}catch(x){console.warn("vqUp",e.vil,x&&x.code)}}}
+/* तलाठी पडताळणी : झाकलेल्या आयडीवरून यादीतील पूर्ण आयडी (नाव व शेवटचे ४ अंक जुळले तरच) */
+function fidFull(a){const f=String(a&&a.fid||"");if(!fidMk(f))return f;
+ const C=master.filter(r=>r.fid&&!fidMk(r.fid)&&fidEq(r.fid,f)),n=norm(a.nm).toLowerCase(),u=L=>[...new Set(L.map(r=>r.fid))];
+ const e=u(C.filter(r=>[r.nm,r.en].some(x=>norm(x).toLowerCase()===n)));if(e.length===1)return e[0];
+ const w=u(C.filter(r=>norm(r.v)===norm(a.v)&&vqDev(vqWord(r.nm))===vqDev(vqWord(a.nm))));return w.length===1&&!e.length?w[0]:f}
 /* आत्ताच्या लॉग इननुसार यादी कोणती हवी */
 function ctxNow(){const ts=typeof myTS==="function"?myTS():null;
  if(sess.talathi)return{k:"t",key:"t|"+sess.talathi+"|"+(FBU&&FBU.uid||"")+"|"+(ts?[ts.ji,ts.ta,ts.vils.join(",")].join("|"):"")};
  if(sess.farmer)return{k:"f",key:"f|"+(FLOC.v&&FLOC.v!=="__o"?vk(FLOC.ji,FLOC.ta,FLOC.v):"")};return{k:"",key:""}}
 let CTX="",CTXW="",VDT={vils:[],mine:[]};
-async function vdLoad(c){if(c.k==="f"){if(!FLOC.v||FLOC.v==="__o")return[];const L=await vdVillages(FLOC.ji,FLOC.ta),e=L.find(x=>norm(x.vil)===norm(FLOC.v));return e?await vdEntryRows(e):[]}
+async function vdLoad(c){if(c.k==="f"){if(!FLOC.v||FLOC.v==="__o")return[];const e=await vdOne(FLOC.ji,FLOC.ta,FLOC.v);if(!e||!e.n)return[];
+  if(typeof e.sk==="string"&&FB.vqGet){const R=[];R.vq={on:1,id:e.id,vil:e.vil,n:e.n,sk:new Set(e.sk.split(",").filter(Boolean)),got:{}};return R}
+  /* अजून न बदललेली जुनी यादी : नवीन सर्व्हर-नियम लागू होईपर्यंतच चालते; स्क्रीनवर आयडी झाकलेला */
+  {const R=(await vdEntryRows(e)).map(r=>({...r,fid:fidMask(r.fid)}));R.vq={on:0,vil:e.vil};return R}}
  if(c.k==="t"){const ts=myTS();let mine=[];if(window.FB&&FBU&&FBU.kind==="staff"){try{mine=(await FB.vdMine()).map(x=>({...x,src:"s"}))}catch(e){VD.err=e&&e.code||"net"}}
   let E=mine.slice();if(ts){const L=await vdVillages(ts.ji,ts.ta,true),vs=ts.vils.map(norm),sk=vs.map(v=>MATCH.devSkel(v)),same=v=>vs.includes(norm(v))||sk.some(k=>MATCH.sim(k,MATCH.devSkel(norm(v)))>=0.9);L.forEach(x=>{if(same(x.vil)&&!E.some(y=>(y.id&&y.id===x.id)||(norm(y.vil)===norm(x.vil)&&norm(y.dist||ts.ji)===norm(x.dist||ts.ji))))E.push(x)})}
-  VDT.mine=mine;VDT.vils=E;const R=await Promise.all(E.map(e=>vdEntryRows(e).catch(()=>[])));return R.flat()}
+  VDT.mine=mine;VDT.vils=E;const R=await Promise.all(E.map(e=>vdEntryRows(e).catch(()=>[])));setTimeout(()=>vqUp(mine),3000);return R.flat()}
  return[]}
 /* संदर्भ बदलला असेल तर यादी पुन्हा आणणे; आल्यावर पान ताजे करणे */
 function vdSync(force){const c=ctxNow();if(!force&&(c.key===CTX||c.key===CTXW))return;if(force){Object.keys(VD.rows).forEach(k=>{if(k.startsWith("s|"))delete VD.rows[k]});VD.lists={};if(typeof FV!=="undefined")FV.key=""}
- CTXW=c.key;if(c.key!==CTX){master=[];VDT={vils:[],mine:[]}}
- vdLoad(c).then(R=>{if(CTXW!==c.key)return;CTX=c.key;CTXW="";master=R;vdAfter()}).catch(e=>{console.error(e);if(CTXW!==c.key)return;CTX=c.key;CTXW="";master=[];vdAfter()})}
+ CTXW=c.key;if(c.key!==CTX){master=[];VQ={on:0};VDT={vils:[],mine:[]}}
+ vdLoad(c).then(R=>{if(CTXW!==c.key)return;CTX=c.key;CTXW="";master=R;VQ=R.vq||{on:0};vdAfter()}).catch(e=>{console.error(e);if(CTXW!==c.key)return;CTX=c.key;CTXW="";master=[];VQ={on:0};vdAfter()})}
 window.vdSync=vdSync;
 function vdAfter(){const pg=(location.hash||"#home").slice(1);
  if(pg==="income"){if(!window._dirty)render();else{const dl=document.getElementById("dlN");if(dl)dl.innerHTML=nameOpts();vdPick()}}
@@ -138,8 +181,8 @@ function fvMerge(U,G){const out=[],used=new Set(),us=U.map(u=>MATCH.devSkel(norm
  return out.sort((a,b)=>String(a.label).localeCompare(String(b.label),"mr"))}
 function fvEnsure(){const k=norm(FLOC.ji)+"|"+norm(FLOC.ta);if(!FLOC.ji||!FLOC.ta){FV={key:"",list:[],loading:0,err:""};return}
  if(FV.key===k&&(FV.loading||FV.list.length||FV.done))return;FV={key:k,list:[],loading:1,err:""};
- Promise.all([vdVillages(FLOC.ji,FLOC.ta),lgdVils(FLOC.ji,FLOC.ta).catch(()=>[])]).then(([L,G])=>{if(FV.key!==k)return;
-  FV.list=fvMerge(L.filter(x=>!(x.src==="s"&&!x.n)),G);FV.loading=0;FV.done=1;FV.err=VD.err;refreshV();vdPick()}).catch(()=>{if(FV.key!==k)return;FV.loading=0;FV.done=1;vdPick()})}
+ lgdVils(FLOC.ji,FLOC.ta).catch(()=>[]).then(async G=>[G.length?[]:await vdVillages(FLOC.ji,FLOC.ta),G]).then(([L,G])=>{if(FV.key!==k)return;
+  FV.list=fvMerge(L.filter(x=>!(x.src==="s"&&!x.n)),G);if(FLOC.v&&FLOC.v!=="__o"&&!FV.list.some(x=>norm(x.vil)===norm(FLOC.v)))FV.list.unshift({vil:FLOC.v,label:FLOC.v,src:"l",n:0});FV.loading=0;FV.done=1;FV.err=VD.err;refreshV();vdPick()}).catch(()=>{if(FV.key!==k)return;FV.loading=0;FV.done=1;vdPick()})}
 const FV_O="इतर (यादीत नाही — स्वतः लिहा)";
 function fvHTML(){fvEnsure();const has=FLOC.ji&&FLOC.ta,L=FV.list,cur=FLOC.v==="__o"?FV_O:FLOC.v;
  const inList=cur&&L.some(x=>norm(x.vil)===norm(cur));
@@ -147,7 +190,7 @@ function fvHTML(){fvEnsure();const has=FLOC.ji&&FLOC.ta,L=FV.list,cur=FLOC.v==="
   :!L.length?`<p class="note" style="font-size:14px;margin:8px 0 0">ता. ${esc(FLOC.ta)} मधील गावांची यादी उपलब्ध नाही. “${FV_O}” निवडून गावाचे नाव लिहा व माहिती स्वतः भरा.</p>`
   :!cur||cur===FV_O?""
   :vdLoading()?`<p style="font-size:14px;color:var(--mute);margin:4px 0 0">⏳</p>`
-  :master.length?`<p style="font-size:15px;color:var(--g);margin:4px 0 0;font-weight:700">✓ यादी उपलब्ध</p>`:"";
+  :master.length||VQ.on?`<p style="font-size:15px;color:var(--g);margin:4px 0 0;font-weight:700">✓ यादी उपलब्ध</p>`:"";
  return `<div class="card" id="fvCard" style="border:2px solid var(--p);margin:8px 0 6px;padding:8px 12px 10px">
   <h4 style="margin:0 0 2px"><span class="step">१</span>गाव निवडा</h4>
   ${has?`<p style="font-size:15px;margin:0 0 4px">जिल्हा : <b>${esc(FLOC.ji)}</b> · तालुका : <b>${esc(FLOC.ta)}</b> <button type="button" class="btn o sm" id="fvCh" style="margin-left:6px;min-height:32px;padding:0 12px">बदला</button></p>`:""}
@@ -457,7 +500,7 @@ function formHTML(){
   ${role==="farmer"?"":`<label for="v">तलाठी सजेचे गाव (मौजे)</label>
   <select id="v">${VILLAGES.map(v=>`<option>${esc(v)}</option>`).join("")}</select>
   <input id="vOther" placeholder="गावाचे नाव लिहा" hidden style="margin-top:8px">`}
-  <label for="nm">${isJob()?"अर्जदाराचे":"शेतकऱ्याचे"} पूर्ण नाव <small>${master.length?"(नाव टाइप करा — यादीतून निवडा)":""}</small></label><input id="nm" list="dlN" autocomplete="off" placeholder="उदा. रामेश्वर भागवत गोरे">
+  <label for="nm">${isJob()?"अर्जदाराचे":"शेतकऱ्याचे"} पूर्ण नाव <small>${master.length||VQ.on?"(नाव टाइप करा — यादीतून निवडा)":""}</small></label><input id="nm" list="dlN" autocomplete="off" placeholder="उदा. रामेश्वर भागवत गोरे">
   <datalist id="dlN">${nameOpts()}</datalist>
   <div id="pick"></div>
   <div class="row">
@@ -493,7 +536,7 @@ function recLeft(a){const e=recExp(a);return e?Math.ceil((e-Date.now())/864e5):n
 /* एका आर्थिक वर्षात (१ एप्रिल ते ३१ मार्च) शेतकऱ्याला एकच उत्पन्नाचा दाखला */
 const fyOf=d=>d.getMonth()>=3?d.getFullYear():d.getFullYear()-1,fyLbl=y=>mr(`${y}-${String(y+1).slice(-2)}`);
 const fyId=x=>en(String(x||"")).replace(/\s+/g,"").toLowerCase(),fyNm=x=>norm(String(x||"")).replace(/\s+/g,"").toLowerCase();
-function fySame(a,w){if(!!a.jb!==!!w.jb)return false;const f1=fyId(a.fid),f2=fyId(w.fid);if(f1&&f2)return f1===f2;const n=fyNm(w.nm);return !!n&&fyNm(a.nm)===n}
+function fySame(a,w){if(!!a.jb!==!!w.jb)return false;const f1=fyId(a.fid),f2=fyId(w.fid);if(f1&&f2&&!/^x+.{4}$/.test(f1)&&!/^x+.{4}$/.test(f2))return f1===f2;const n=fyNm(w.nm);if(f1&&f2)return f1.slice(-4)===f2.slice(-4)&&(fyNm(a.nm)===n||vqDev(vqWord(a.nm))===vqDev(vqWord(w.nm)));return !!n&&fyNm(a.nm)===n}
 function fyCert(me,w){if(!me||!w||(!fyId(w.fid)&&!fyNm(w.nm)))return null;const cur=fyOf(new Date());
  return apps.filter(a=>(a.by===me||a.mob===me)&&a.st==="d"&&!a.other&&fySame(a,w)).map(a=>({a,b:recBase(a)})).filter(x=>x.b&&fyOf(x.b)===cur).sort((x,y)=>y.b-x.b).map(x=>x.a)[0]||null}
 function fyNote(a){const y=fyOf(new Date());return `<div class="ok noprint" style="margin:0 0 10px"><b>✓ शेतकरी ${esc(a.nm||"")} यांना चालू आर्थिक वर्षात (${fyLbl(y)}) उत्पन्नाचा दाखला${a.inc&&a.inc[2]&&a.inc[2].y?` (सन ${esc(String(a.inc[2].y).replace("/","-"))} चे उत्पन्न)`:""} आधीच मिळाला आहे.</b><br>अर्ज क्र. ${esc(a.no||"")}${a.dt?`, दाखला दिनांक ${esc(a.dt)}`:""}. एका आर्थिक वर्षात एकच दाखला मिळतो — त्यामुळे नवीन अर्ज करता येणार नाही. या शेतकऱ्याचा पुढचा अर्ज <b>१ एप्रिल ${mr(y+1)}</b> पासून करता येईल.</div>`}
@@ -786,7 +829,7 @@ function verifyHTML(a){
  <div id="docsV">${window.docsView?docsView(a.no):""}</div>
  ${declSection(a)}
  <form id="fVer" novalidate>
-  <div class="row"><div><label for="vfid">फार्मर आय.डी.</label><input id="vfid" value="${esc(a.fid)}"></div><div><label for="vgat">गट क्र.</label><input id="vgat" value="${esc(a.gat)}"></div></div>
+  <div class="row"><div><label for="vfid">फार्मर आय.डी.</label><input id="vfid" value="${esc(fidFull(a))}">${fidMk(fidFull(a))?`<small style="color:var(--r)">पूर्ण आयडी यादीत सापडला नाही — तपासून लिहा</small>`:""}</div><div><label for="vgat">गट क्र.</label><input id="vgat" value="${esc(a.gat)}"></div></div>
   <div class="row"><div><label for="fam">कुटुंबातील व्यक्ती</label><input id="fam" value="${esc(a.fam)}"></div>
   <div><label for="land">एकूण जमीन (हे. आर.)</label><input id="land" value="${esc(a.land)}"></div></div>
   ${a.jb?jobFields(a.jb):incRows(a)}
@@ -1246,8 +1289,8 @@ function render(){vdSync();refreshV();window._dirty=0;kindRender();
  box.innerHTML=`<div class="who"><span>${role==="farmer"?"📱 मोबाईल : "+esc(me):"लॉग इन : तलाठी — "+esc(me)}</span><span style="display:flex;gap:8px;flex-wrap:wrap">${role==="farmer"?`<button class="btn g sm" id="mine">${fOK(me)?"":"🔒 "}माझे दाखले</button>`:""}<button class="btn o sm" id="out">लॉग आउट</button></span></div>
   ${role==="farmer"?fvHTML():""}
   <div class="srch" ${(role==="talathi"&&["formula","data","sign","pn"].includes(tmode))?"hidden":""}><label for="q" style="margin-top:0">${role==="farmer"?`<span class="step" style="width:26px;height:26px;font-size:13px;display:inline-grid;margin-right:6px">२</span>`:""}शेतकरी शोधा${role==="talathi"&&sess.talathi&&myTS()?` <small style="font-weight:400;color:var(--mute)">(फक्त आपल्या सजातील गावे — ${esc(myTS().vils.join(", "))})</small>`:""}</label>
-   <input id="q" type="search" autocomplete="off" placeholder="नाव, फार्मर आयडी किंवा गट क्रमांक टाका">
-   <div id="qinfo" style="font-size:14px;color:var(--mute);margin-top:6px;${role==="talathi"?"display:none":""}">उदा. “दरेकर”, “Shantilal”, “4619” (फार्मर आयडीचा भाग) किंवा “235” (गट क्र.)</div>
+   <input id="q" type="search" autocomplete="off" placeholder="${role==="farmer"?"आपले पहिले नाव टाका (उदा. रामेश्वर)":"नाव, फार्मर आयडी किंवा गट क्रमांक टाका"}">
+   <div id="qinfo" style="font-size:14px;color:var(--mute);margin-top:6px;${role==="talathi"?"display:none":""}">${role==="farmer"?"आधी पहिले नाव, मग वडिलांचे नाव / आडनाव टाका — उदा. “शांतीलाल दरेकर” किंवा “Shantilal”":"उदा. “दरेकर”, “Shantilal”, “4619” (फार्मर आयडीचा भाग) किंवा “235” (गट क्र.)"}</div>
    <div class="res" id="qres"></div></div>
   <div id="msg"></div>
   ${role==="talathi"?`<div class="tabs many" role="tablist" style="margin:14px 0 6px">${[["reg","उत्पन्नाचा दाखला"],["formula","उत्पन्नाचे सूत्र"],["data","📁 तलाठी फोल्डर"],["sign","सही-शिक्का अपलोड"]].map(([k,t])=>`<button type="button" class="tab ${tmode===k?"on":""}" data-tm="${k}">${t}</button>`).join("")}</div>`:""}
@@ -1293,33 +1336,36 @@ function bindForm(){if(!document.getElementById("fApp"))return;
   $("nm").value=g.nm;$("fid").value=g.fid;$("gat").value=g.gat;$("land").value=g.land;autoInc();
   const msg=g.q===0?`फार्मर आय.डी. ${esc(g.fid)} मिळाला, पण ७/१२ यादीत हे नाव सापडले नाही — गट क्र. व क्षेत्र हाताने भरा.`
    :`यादीतून माहिती घेतली — फार्मर आय.डी. ${esc(g.fid||"-")}, गट ${esc(g.gat||"-")}, क्षेत्र ${esc(g.land||"-")} हे.आर.${g.q===1?" (तुम्ही खात्री केलेली)":""}`;
-  pick.innerHTML=`<div class="${g.q===2?"ok":"note"}" style="margin:8px 0 0;font-size:15px">${msg}</div>`};
+  pick.innerHTML=`<div class="${g.q===2?"ok":"note"}" style="margin:8px 0 0;font-size:15px">${msg}${fidMk(g.fid)?`<br><small>सुरक्षेसाठी फार्मर आयडीचे फक्त शेवटचे ४ अंक दिसतात — ${isSelf()?"हवे असल्यास आपला पूर्ण आयडी स्वतः लिहा":"पूर्ण आयडी तलाठी पडताळणीत आपोआप भरला जाईल"}.</small>`:""}</div>`};
  const fill=(g,sure)=>{fill0(g,sure);fyChk()};
  ["nm","fid"].forEach(k=>{const x=$(k);if(x)x.addEventListener("change",()=>setTimeout(fyChk,50))});
- const look=(key,val)=>{if(!master.length||!norm(val))return;const gs=groupsBy(key,val);
+ const look=(key,val)=>{if(!norm(val))return;if(VQ.on){if(key!=="nm"||/\d/.test(en(val)))return;if(vqAsk(val,()=>{const x=$("nm");if(x&&x.value===val)look(key,val)}))return}else if(!master.length)return;const gs=groupsBy(key,val);
   if(gs.length===1)fill(gs[0]);
   else if(gs.length>1){pick.innerHTML=`<div class="note" style="margin:8px 0 0">या नावाचे ${mr(gs.length)} शेतकरी यादीत आहेत — योग्य निवडा:<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${gs.map((g,i)=>`<button type="button" class="btn o sm" data-g="${i}">${esc(g.v||"")} · ${esc(g.fid||"आय.डी. नाही")} · गट ${esc(g.gat||"-")}</button>`).join("")}</div></div>`;
    pick.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>fill(gs[+b.dataset.g]))}
   else if(key==="nm")pick.innerHTML=`<p style="font-size:14px;color:var(--mute);margin:6px 0 0">हे नाव एक्सेल यादीत सापडले नाही — माहिती हाताने भरा.</p>`};
  $("nm").addEventListener("change",()=>look("nm",$("nm").value));
+ {let t0=0;$("nm").addEventListener("input",()=>{if(!VQ.on)return;clearTimeout(t0);t0=setTimeout(()=>{const f=()=>{const dl=document.getElementById("dlN");if(dl)dl.innerHTML=nameOpts()};if(!vqAsk($("nm")?$("nm").value:"",f))f()},250)})}
  const q=$("q"),qres=$("qres"),qinfo=$("qinfo");let tm=0,found=[];
  const SKC={},skMatch=(k,r)=>{if(!k||k.length<2)return false;let L=SKC[r.nm];if(!L)L=SKC[r.nm]=String(r.nm).split(/\s+/).map(devSk);
   return L.some(x=>x.startsWith(k)||(k.length>=4&&x.length>=4&&lev1(x.slice(0,k.length+1),k)))};
  const hl=(txt,w)=>{let h=esc(txt);w.forEach(x=>{if(x)h=h.replace(new RegExp(esc(x).replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi"),m=>`<mark>${m}</mark>`)});return h};
  function search(){const raw=norm(q.value);if(!raw){qres.innerHTML="";qinfo.hidden=false;return}qinfo.hidden=true;
-  if(!master.length){qres.innerHTML=`<p style="margin:0">${noListMsg()}</p>`;return}
+  {const w=vqAsk(raw,()=>{if(norm(q.value)===raw)search()});if(w){qres.innerHTML=`<p style="margin:0">${w}</p>`;return}}
+  if(!master.length&&!VQ.on){qres.innerHTML=`<p style="margin:0">${noListMsg()}</p>`;return}
   const t=en(raw).toLowerCase(),num=/\d/.test(t)&&/^[0-9\/\-अबकड]+$/.test(t),words=raw.toLowerCase().split(" ");
   /* इंग्रजी शब्द : मराठी रूप (toMr) + उच्चाराचा सांगाडा (व्यंजने) — उदा. Garade → ग-र-ड → गराडे */
+  const RK=VQ.on?vqKeys(vqWord(raw)):[];
   const LW=words.map(w=>/[a-z]/.test(w)?{m:window.toMr?String(toMr(w)).toLowerCase():"",k:latSk(w)}:null);
   const rows=master.filter(r=>{
    if(num){const toks=String(r.gat||"").split(",").map(x=>en(x).toLowerCase());
     return toks.some(k=>k===t||k.startsWith(t+"/"))||(t.length>=4&&String(r.fid).includes(t))}
-   const hay=r._hay&&r._hay[0]===r.nm?r._hay[1]:(r._hay=[r.nm,(r.nm+" "+(r.en||"")).toLowerCase()])[1];return words.every((w,i)=>hay.includes(w)||(LW[i]&&LW[i].m&&hay.includes(LW[i].m))||(LW[i]&&skMatch(LW[i].k,r)))});
+   const hay=r._hay&&r._hay[0]===r.nm?r._hay[1]:(r._hay=[r.nm,(r.nm+" "+(r.en||"")).toLowerCase()])[1];if(VQ.on&&!RK.includes(vqDev(vqWord(r.nm)))&&!vqKeys(vqWord(r.en)).some(k=>RK.includes(k)))return false;return words.every((w,i)=>hay.includes(w)||(LW[i]&&LW[i].m&&hay.includes(LW[i].m))||(LW[i]&&skMatch(LW[i].k,r)))});
   const g={};rows.forEach(r=>{const k=r.nm+"|"+r.fid;(g[k]=g[k]||[]).push(r)});
   /* वेग : एकूण संख्या सर्व गटांची, पण तपशील (गट क्र., क्षेत्र) फक्त दाखवायच्या पहिल्या ४० चा */
   const GL=Object.values(g),total=GL.length;
   found=GL.slice(0,40).map(list=>groupsBy("fid",list[0].fid).find(x=>x.nm===list[0].nm)||groupsBy("nm",list[0].nm)[0]).filter(Boolean);
-  if(!found.length){qres.innerHTML=`<p style="margin:0">“${esc(raw)}” साठी शेतकरी सापडला नाही.</p>`;return}
+  if(!found.length){qres.innerHTML=`<p style="margin:0">“${esc(raw)}” साठी शेतकरी सापडला नाही.${VQ.on?" आडनावाने नव्हे, <b>पहिल्या नावाने</b> शोधा (उदा. गणपत दरेकर). तरीही न सापडल्यास माहिती खाली स्वतः भरा.":""}</p>`;return}
   const show=found.slice(0,40),mk=num?[t]:words;
   qres.innerHTML=`<p style="margin:0;font-size:14px;color:var(--mute)">${mr(total)} शेतकरी सापडले${total>40?" — पहिले ४० दाखवले, शोध अधिक नेमका करा":""}</p>`+
    show.map((x,i)=>`<div class="hit"><div><b>${hl(x.nm,mk)}</b>${x.q===1?'<span class="tag y">नाव तपासा</span>':x.q===0?'<span class="tag r">७/१२ मध्ये नाही</span>':""}${x.en&&x.en!==x.nm?` <small>${hl(x.en,mk)}</small>`:""}</div>
@@ -1338,6 +1384,8 @@ function bindForm(){if(!document.getElementById("fApp"))return;
   let vil=norm(!voE||voE.hidden?(vE?vE.value:""):voE.value);
   if(vil===FV_O)vil="";
   if(!vil&&role==="farmer"&&FLOC.v&&FLOC.v!=="__o")vil=FLOC.v;
+  /* गावाचे नाव तलाठींच्या यादीत थोडे वेगळे लिहिले असल्यास अर्जात तलाठींचेच नाव (अर्ज त्यांच्याकडे पोहोचावा) */
+  if(role==="farmer"&&VQ.vil&&norm(vil)===norm(FLOC.v))vil=VQ.vil;
   const jb=isJob()?jobRead(g("nm")):null,inc=jb?jobIncOf(jb,years()):readInc();
   if(!vil){if(role==="farmer"){er.textContent="आधी वर “१ गाव निवडा” मध्ये आपले गाव निवडा.";const c=document.getElementById("fvCard");if(c)c.scrollIntoView({behavior:"smooth",block:"center"});return}return er.textContent="सजेचे गाव लिहा."}
   if(!g("nm"))return er.textContent=(jb?"अर्जदाराचे":"शेतकऱ्याचे")+" नाव टाका.";
@@ -1782,10 +1830,10 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","idca
   (a.inc||[]).forEach((r,i)=>{$t("ti"+i).value=r.amt||"";upW(i)});if(a.inc&&a.inc[2])$t("tsrc").value=a.inc[2].src||"शेती"};
  /* शेतकरी शोध */
  {const q=$t("tq"),out=$t("tres");let tm=0;
-  q.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{const raw=norm(q.value);if(!raw){out.innerHTML="";return}
+  q.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{const raw=norm(q.value);if(!raw){out.innerHTML="";return}{const w=vqAsk(raw,()=>{if(norm(q.value)===raw)q.oninput()});if(w){out.innerHTML=`<p style="margin:8px 0 0">${w}</p>`;return}}
    const t=en(raw).toLowerCase(),num=/\d/.test(t)&&/^[0-9\/\-अबकड]+$/.test(t),w=raw.toLowerCase().split(" ");
    const r=master.filter(x=>num?(String(x.gat||"").split(",").some(k=>{k=en(k).toLowerCase();return k===t||k.startsWith(t+"/")})||(t.length>=4&&String(x.fid).includes(t))):w.every(y=>(x.nm+" "+(x.en||"")).toLowerCase().includes(y))).slice(0,20);
-   out.innerHTML=r.length?r.map((x,i)=>`<div class="hit"><div><b>${esc(x.nm)}</b></div><div class="m">${esc(x.v||"")} · गट ${esc(x.gat||"-")} · क्षेत्र ${esc(x.area||"-")} हे.आर.</div><button type="button" class="btn g sm" data-ts="${i}">निवडा</button></div>`).join(""):`<p style="margin:8px 0 0">${master.length?"सापडले नाही.":noListMsg()}</p>`;
+   out.innerHTML=r.length?r.map((x,i)=>`<div class="hit"><div><b>${esc(x.nm)}</b></div><div class="m">${esc(x.v||"")} · गट ${esc(x.gat||"-")} · क्षेत्र ${esc(x.area||"-")} हे.आर.</div><button type="button" class="btn g sm" data-ts="${i}">निवडा</button></div>`).join(""):`<p style="margin:8px 0 0">${master.length||VQ.on?"सापडले नाही.":noListMsg()}</p>`;
    out.querySelectorAll("[data-ts]").forEach(b=>b.onclick=()=>{const x=r[+b.dataset.ts],gs=groupsBy("nm",x.nm).find(g=>g.fid===x.fid)||{land:x.area};
     $t("tnm").value=x.nm;$t("tv").value=x.v||"";$t("tland").value=gs.land||x.area||"";tno="";$t("trep").value="";q.value="";
     out.innerHTML=`<div class="ok" style="margin:8px 0 0">निवडले: <b>${esc(x.nm)}</b> — ${esc(x.v||"")}, क्षेत्र ${esc(gs.land||x.area||"-")} हे.आर.</div>`})},200)}}
@@ -1852,7 +1900,7 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","idca
  const pick=x=>{cur=x;document.getElementById("sv").textContent=x.v||"हिरडगाव / घोडेगाव";document.getElementById("sg").textContent=x.gat||"—";document.getElementById("sgc").hidden=!x.gat;
   out.innerHTML=`<div class="ok" style="margin:8px 0 0">निवडले: <b>${esc(x.nm)}</b> — ${esc(x.v||"")}, गट ${esc(x.gat||"-")}</div>`};
  document.getElementById("sgc").onclick=async e=>{try{await navigator.clipboard.writeText(cur.gat.split(",")[0].trim());e.target.textContent="कॉपी झाले ✓"}catch(err){e.target.textContent="कॉपी झाले नाही"}};
- q.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{const raw=norm(q.value);if(!raw){out.innerHTML="";return}
+ q.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{const raw=norm(q.value);if(!raw){out.innerHTML="";return}{const w=vqAsk(raw,()=>{if(norm(q.value)===raw)q.oninput()});if(w){out.innerHTML=`<p style="margin:8px 0 0">${w}</p>`;return}}
   const t=en(raw).toLowerCase(),num=/\d/.test(t)&&/^[0-9\/\-अबकड]+$/.test(t),w=raw.toLowerCase().split(" ");
   const r=master.filter(x=>num?(String(x.gat||"").split(",").some(k=>{k=en(k).toLowerCase();return k===t||k.startsWith(t+"/")})||(t.length>=4&&String(x.fid).includes(t))):w.every(y=>(x.nm+" "+(x.en||"")).toLowerCase().includes(y))).slice(0,20);
   out.innerHTML=r.length?r.map((x,i)=>`<div class="hit"><div><b>${esc(x.nm)}</b></div><div class="m">${esc(x.v||"")} · गट ${esc(x.gat||"-")} · क्षेत्र ${esc(x.area||"-")} हे.आर.</div><button type="button" class="btn g sm" data-s="${i}">निवडा</button></div>`).join(""):`<p style="margin:8px 0 0">सापडले नाही.</p>`;
@@ -1990,7 +2038,7 @@ window.newProc=(()=>{
   ["majur","👷","शेतमजूर / कामे",["काढणी","खुरपणी","फवारणी","ऊसतोड","कांदा लागवड","पेरणी","सर्व शेतीकामे","इतर"],["दिवस","एकर","तास"],["मजूर उपलब्ध","मजूर हवे"]]];
  const C=k=>CAT.find(c=>c[0]===k)||CAT[0];
  let st={pick:false,all:false,cat:"",tab:"sell",item:"",q:"",vil:"",sort:"new",sold:false,mine:"",form:null,vform:null,open:""};
- const verified=r=>!!(r.fid&&typeof master!=="undefined"&&master.some(x=>String(x.fid||"")===String(r.fid)));
+ const verified=r=>!!(r.fid&&typeof master!=="undefined"&&master.some(x=>x.fid&&(String(x.fid)===String(r.fid)||(fidMk(x.fid)&&fidEq(x.fid,r.fid)&&norm(x.nm)===norm(r.nm)))));
  const rs=n=>"₹"+mr(Number(n).toLocaleString("en-IN"));
  const shrinkTo=(f,m,q)=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);{const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height)};URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",q))};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u});
  const shrink=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const m=960,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);{const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height)};URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.6))};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u});
@@ -3127,14 +3175,14 @@ function route(){const h=location.hash.slice(1),p=PAGES.includes(h)?h:"home";if(
   return (bad.length?`<div class="note" style="margin:10px 0 0"><b>तपासा :</b> एकच आधार क्रमांक वेगवेगळ्या नावांसाठी भरला आहे — ${bad.map(([a,s])=>`XXXX ${esc(a.slice(-4))} : ${[...s].map(esc).join(", ")}`).join("; ")}. ही नावे वेगवेगळ्या नोंदी म्हणून धरली आहेत.</div>`:"")+
   `<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">शेतकरीनिहाय यादी येथे पहा (${mr(R.length)} शेतकरी)</summary><div class="scroll"><table><thead><tr><th>Sr</th><th>शेतकरी</th><th>गट</th><th>पिके</th><th>क्षेत्र (हे.)</th><th>अनुदान ₹</th><th>नोंदी</th></tr></thead><tbody>${R.map(r=>`<tr><td>${mr(r.sr)}</td><td>${esc(r.nm)}</td><td>${esc(r.gat)}</td><td>${esc(r.crop)}</td><td>${esc(mr(r.area))}</td><td>${esc(mr(r.amt))}</td><td>${mr(r.n)}</td></tr>`).join("")}</tbody></table></div></details>`};
  {const q=document.getElementById("pnq"),out=document.getElementById("pnres");let tm=0;
-  q.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{const raw=norm(q.value);if(!raw){out.innerHTML="";return}
+  q.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{const raw=norm(q.value);if(!raw){out.innerHTML="";return}{const w=vqAsk(raw,()=>{if(norm(q.value)===raw)q.oninput()});if(w){out.innerHTML=`<p style="margin:8px 0 0">${w}</p>`;return}}
    const t=en(raw).toLowerCase(),num=/\d/.test(t)&&/^[0-9\/\-अबकड]+$/.test(t),w=raw.toLowerCase().split(" ");
    const r=master.filter(x=>num?(String(x.gat||"").split(",").some(k=>{k=en(k).toLowerCase();return k===t||k.startsWith(t+"/")})||(t.length>=4&&String(x.fid).includes(t))):w.every(y=>(x.nm+" "+(x.en||"")).toLowerCase().includes(y))).slice(0,20);
    const pv=window.pnPrevSearch?pnPrevSearch(raw):[];
-   out.innerHTML=(r.length?r.map((x,i)=>`<div class="hit"><div><b>${esc(x.nm)}</b></div><div class="m">${esc(x.v||"")} · गट ${esc(x.gat||"-")} · क्षेत्र ${esc(x.area||"-")} हे.आर.</div><button type="button" class="btn g sm" data-pq="${i}">निवडा</button></div>`).join(""):pv.length?"":`<p style="margin:8px 0 0">${master.length?"सापडले नाही.":noListMsg()}</p>`)+
+   out.innerHTML=(r.length?r.map((x,i)=>`<div class="hit"><div><b>${esc(x.nm)}</b></div><div class="m">${esc(x.v||"")} · गट ${esc(x.gat||"-")} · क्षेत्र ${esc(x.area||"-")} हे.आर.</div><button type="button" class="btn g sm" data-pq="${i}">निवडा</button></div>`).join(""):pv.length?"":`<p style="margin:8px 0 0">${master.length||VQ.on?"सापडले नाही.":noListMsg()}</p>`)+
     (pv.length?`<p style="margin:10px 0 2px;font-weight:700;color:var(--p)">📁 तलाठी फोल्डरमधील पूर्वीची माहिती</p>`+pv.map((x,i)=>`<div class="hit"><div><b>${esc(x.nm)}</b></div><div class="m">${esc(x.vil||"")}${x.gat?` · गट ${esc(x.gat)}`:""}${x.bank?` · ${esc(x.bank)}`:""}${x.adh?` · आधार ${esc(mask(x.adh))}`:""}</div><button type="button" class="btn g sm" data-pvx="${i}">निवडा</button></div>`).join(""):"");
    out.querySelectorAll("[data-pvx]").forEach(b=>b.onclick=()=>{const x=pv[+b.dataset.pvx];pnFillPrev(x);if(x.gat&&!String(E("gat").value).trim())E("gat").value=x.gat;q.value="";out.innerHTML=`<div class="ok" style="margin:8px 0 0">निवडले: <b>${esc(x.nm)}</b> — बँक व इतर माहिती पूर्वीच्या माहितीतून भरली. गट, क्षेत्र व नुकसान तपासा.</div>`});
-   out.querySelectorAll("[data-pq]").forEach(b=>b.onclick=()=>{const x=r[+b.dataset.pq];E("nm").value=x.en||pnEn.nameEn(x.nm);if(x.v)E("vil").value=x.v;E("gat").value=x.gat||"";E("fid").value=x.fid||"";q.value="";
+   out.querySelectorAll("[data-pq]").forEach(b=>b.onclick=()=>{const x=r[+b.dataset.pq];E("nm").value=x.en||pnEn.nameEn(x.nm);if(x.v)E("vil").value=x.v;E("gat").value=x.gat||"";E("fid").value=fidMk(x.fid)?"":x.fid||"";q.value="";
     out.innerHTML=`<div class="ok" style="margin:8px 0 0">निवडले: <b>${esc(x.nm)}</b> — गट ${esc(x.gat||"-")}. बाधित क्षेत्र, नुकसान व बँक माहिती भरा.</div>`;if(window.pnPrevHint)pnPrevHint()})},200)}}
  window.pnPrep=()=>{refreshV();document.getElementById("pnV").innerHTML=VILLAGES.slice(0,-1).map(v=>`<option value="${esc(v)}">`).join("");if(!E("id").value)document.getElementById("pnSr").value=mr(srNext())};
  document.querySelectorAll("[data-ct]").forEach(b=>b.onclick=()=>setCat(b.dataset.ct));f.querySelectorAll("[data-pm]").forEach(b=>b.onclick=()=>setPM(b.dataset.pm));f.querySelector("[data-addrow]").onclick=()=>addRow();E("crop").onchange=()=>{E("cropo").hidden=E("crop").value!=="__o"};
@@ -3434,7 +3482,7 @@ window.fbAuth=fb=>{const u=fb&&fb.user;const was=FBU?FBU.kind+"|"+FBU.mob:"";FBU
  apps.splice(0);Object.keys(SYNC).forEach(k=>delete SYNC[k]);Object.keys(RDOCS).forEach(k=>delete RDOCS[k]);view=null;
  /* नवीन लॉग इन (किंवा पान उघडताच आधीचे लॉग इन) : नेहमी मुख्य पानावर, सर्वात वर — मागील टॅब / उघडलेली यादी / स्क्रोल नाही */
  const now=FBU?FBU.kind+"|"+FBU.mob:"";if(now!==was){window._prMsg="";tmode="reg";if(!FBU||FBU.kind!=="farmer")fmode="";window._appFoldOpen=false;window._dirty=0;window._hubView="";UP={vil:"",land:null,ids:null,lbook:null,ibook:null,lsh:"",ish:"",res:null};
-  setTimeout(()=>{if(now)scrollTo(0,0)},0);CTX="";CTXW="";master=[];
+  setTimeout(()=>{if(now)scrollTo(0,0)},0);CTX="";CTXW="";master=[];VQ={on:0};
   /* प्रत्येक लॉग इनला गावाचा बॉक्स रिकामा ("गाव निवडा") — आधीच्या शेतकऱ्याचे / आधीच्या भेटीचे गाव आपोआप दिसू नये */
   if(FLOC.v){FLOC.v="";saveFLOC()}vdSync(true)}
  /* संघटना पान : फक्त मास्टर लॉगिन बदलले तरच माहिती पुन्हा आणा (नाहीतर तीच माहिती दोनदा येत होती) */

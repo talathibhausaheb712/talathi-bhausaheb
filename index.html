@@ -586,7 +586,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="app.js?v=as20261224f" defer></script>
+<script src="app.js?v=vq20261224g" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -766,6 +766,17 @@ try{
   /* ===== गावनिहाय शेतकरी यादी : तलाठी अपलोड करतात, त्या गावाचे शेतकरी (व तलाठी) पाहतात ===== */
   async vdKey(ji,ta,v){return(await sha([ji,ta,v].map(x=>String(x||"").replace(/\s+/g," ").trim()).join("|"))).slice(0,32)},
   async vdList(ji,ta){const s=await Fs.getDocs(Fs.query(Fs.collection(db,"vlist"),Fs.where("dist","==",ji),Fs.where("tal","==",ta)));return s.docs.map(x=>({id:x.id,...x.data()}))},
+  /* शेतकऱ्यासाठी : फक्त निवडलेल्या गावाची एक नोंद, आणि यादीचा फक्त लागणारा भाग (vs) */
+  async vdOne(ji,ta,v){const s=await Fs.getDoc(d("vlist",await FB.vdKey(ji,ta,v)));return s.exists()?{id:s.id,...s.data()}:null},
+  async vqGet(id,k){const s=await Fs.getDoc(d("vs",id+"_"+k));return s.exists()?JSON.parse(s.data().rows):[]},
+  async vqPut(id,S,old){const K=Object.keys(S),run=async(L,f)=>{for(let i=0;i<L.length;i+=20)await Promise.all(L.slice(i,i+20).map(f))};
+   await run(K,k=>Fs.setDoc(d("vs",id+"_"+k),{key:id,c:k,rows:JSON.stringify(S[k])}));
+   await Fs.updateDoc(d("vlist",id),{sk:K.sort().join(",")});
+   await run(String(old||"").split(",").filter(k=>k&&!S[k]),k=>Fs.deleteDoc(d("vs",id+"_"+k)).catch(()=>{}));return K.length},
+  /* master / तहसीलदार लॉग इन : सर्व जुन्या याद्या एकदाच नवीन पद्धतीत */
+  async vqAll(){if(!window.vqShards||!["master","admin"].includes(FB.role))return;try{if(localStorage.getItem("tb-vq-all"))return}catch(e){}
+   let bad=0,n=0;const s=await Fs.getDocs(Fs.collection(db,"vlist"));for(const x of s.docs){const v=x.data();if(typeof v.sk==="string")continue;try{await FB.vqPut(x.id,vqShards(await FB.vdRows(x.id,v.parts)),"");n++}catch(e){bad++;console.warn("vqAll",v.vil,e&&e.code)}}
+   if(!bad)try{localStorage.setItem("tb-vq-all","1")}catch(e){}return{n,bad}},
   async vdMine(){if(!auth.currentUser)return[];const s=await Fs.getDocs(Fs.query(Fs.collection(db,"vlist"),Fs.where("by","==",auth.currentUser.uid)));return s.docs.map(x=>({id:x.id,...x.data()}))},
   async vdRows(id,parts){const L=await Promise.all(Array.from({length:Math.max(1,+parts||1)},(_,i)=>Fs.getDoc(d("vdata",id+"_"+i))));
    const out=[];L.forEach(x=>{if(!x.exists())return;try{JSON.parse(x.data().rows).forEach(r=>out.push(r))}catch(e){}});return out},
@@ -776,8 +787,11 @@ try{
    await Fs.setDoc(ref,{dist:ji,tal:ta,vil:v,n:rows.length,parts:parts.length,by:u.uid,mob:FB.mob||"",at:Date.now()});
    for(let i=0;i<parts.length;i++)await Fs.setDoc(d("vdata",id+"_"+i),{key:id,i,rows:JSON.stringify(parts[i])});
    const was=old.exists()?+old.data().parts||0:0;for(let i=parts.length;i<was;i++){try{await Fs.deleteDoc(d("vdata",id+"_"+i))}catch(e){}}
-   return{id,parts:parts.length}},
+   /* शेतकऱ्यांच्या शोधासाठीचे छोटे भाग ; नवीन नियम अजून लावले नसतील तरी मुख्य यादी जतन राहते */
+   let vq=0;try{vq=await FB.vqPut(id,window.vqShards(rows),old.exists()?old.data().sk:"")}catch(e){console.warn("vqPut",e&&e.code)}
+   return{id,parts:parts.length,vq}},
   async vdDel(ji,ta,v){const id=await FB.vdKey(ji,ta,v),ref=d("vlist",id),o=await Fs.getDoc(ref);if(!o.exists())return;const n=+o.data().parts||1;
+   for(const k of String(o.data().sk||"").split(",").filter(Boolean)){try{await Fs.deleteDoc(d("vs",id+"_"+k))}catch(e){}}
    for(let i=0;i<n;i++){try{await Fs.deleteDoc(d("vdata",id+"_"+i))}catch(e){}}await Fs.deleteDoc(ref)},
   /* गावांच्या नावांची दुरुस्ती (LGD कोडनुसार) */
   async vnList(ji,ta){const s=await Fs.getDocs(Fs.query(Fs.collection(db,"vname"),Fs.where("dist","==",ji),Fs.where("tal","==",ta)));return s.docs.map(x=>({id:x.id,...x.data()}))},
@@ -861,7 +875,7 @@ try{
    else if(m=u.email.match(/^(\d{10})@staff\./)){FB.kind="staff";FB.mob=m[1];try{const s=await Fs.getDoc(d("staff",u.uid));FB.role=s.exists()?s.data().role:null;FB.ok=s.exists()?s.data().ok||null:null}catch(e){}}}
   if(u&&!FB.kind){try{await Au.signOut(auth)}catch(e){}return}
   FB._ready=1;window.fbAuth&&window.fbAuth(FB);
-  if(FB.kind==="staff"&&["master","admin"].includes(FB.role)){let last=0;try{last=+localStorage.getItem("tb-stsync-v1")||0}catch(e){}
+  if(FB.kind==="staff"&&["master","admin"].includes(FB.role)){setTimeout(()=>FB.vqAll().catch(()=>{}),6000);let last=0;try{last=+localStorage.getItem("tb-stsync-v1")||0}catch(e){}
    if(Date.now()-last>3*3600e3)ST.recount().then(o=>{try{localStorage.setItem("tb-stsync-v1",String(Date.now()))}catch(e){}window.tbStatsLoad&&tbStatsLoad()}).catch(e=>console.warn("recount",e))}});
 }catch(e){console.error(e);window.FB_FAIL=1;window.fbAuth&&window.fbAuth(null);window.mtRender&&mtRender()}
 </script>
