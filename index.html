@@ -382,7 +382,7 @@ main{min-height:100vh} /* वेगासाठी : पान तयार ह�
   var w=window.open(U,"aaplichawdi");if(w){try{w.focus()}catch(x){}}else location.href=U}})})();</script>
 
 <!-- फार्मर आयडी / आयुष्मान कार्ड / आभा कार्ड : फक्त अधिकृत शासकीय वेबसाईट उघडते; येथे कोणतीही माहिती घेतली किंवा साठवली जात नाही -->
-<section class="page" id="p-idcard"><style>#p-idcard .idG{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:6px}#p-idcard .idB{justify-content:center;flex-direction:column;gap:4px;white-space:normal;line-height:1.25;text-align:center;font-size:15px;min-height:84px}#p-idcard .idB>span:first-child{font-size:22px}#p-idcard .idP{font-size:14px;margin:8px 0 0;color:var(--mute)}#p-idcard summary{font-weight:700;cursor:pointer}#p-idcard ol{font-size:15px;margin:8px 0 0;padding-left:22px;line-height:1.55}</style>
+<section class="page" id="p-idcard"><style>#p-idcard .idG{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:6px}#p-idcard .idB{justify-content:center;flex-direction:column;gap:4px;white-space:normal;line-height:1.25;text-align:center;font-size:15px;min-height:84px;height:auto;padding:10px 6px}#p-idcard .idB>span:first-child{font-size:22px}#p-idcard .idP{font-size:14px;margin:8px 0 0;color:var(--mute)}#p-idcard summary{font-weight:700;cursor:pointer}#p-idcard ol{font-size:15px;margin:8px 0 0;padding-left:22px;line-height:1.55}</style>
 <div class="band"><div class="wrap" style="max-width:760px">
   <h1>फार्मर आयडी</h1>
   <div class="card"><h4>काय करायचे आहे ते निवडा</h4>
@@ -397,20 +397,22 @@ main{min-height:100vh} /* वेगासाठी : पान तयार ह�
     <li><b>माहिती / प्रिंट :</b> आधार क्रमांक टाका → <b>OTP</b> → माहिती पहा व प्रिंट काढा.</li>
     <li><b>लॉग इन / नोंदणी :</b> शासकीय पानावर <b>“Farmer”</b> निवडा व आधार क्रमांक टाका.</li>
     <li>नवीन नोंदणी मोबाईलवरून न झाल्यास आधार कार्ड, आधारला जोडलेला मोबाईल व ७/१२ घेऊन <b>सेतू / CSC केंद्र</b> किंवा <b>तलाठी कार्यालयात</b> जा.</li>
+    <li><b>पान फार लहान दिसल्यास :</b> वर उजवीकडील <b>⋮</b> दाबा व <b>“Desktop site”</b> समोरची खूण काढा.</li>
    </ol></details></div>
   <h1 style="margin-top:22px">आयुष्मान कार्ड</h1>
   <div class="card"><h4>५ लाख रुपयांपर्यंत मोफत उपचारासाठी</h4>
    <div class="idG">
-    <button type="button" class="btn g idB" data-gov="https://beneficiary.nha.gov.in/"><span>🏥</span><span>पात्रता तपासा व कार्ड काढा</span></button>
-    <button type="button" class="btn g idB" data-gov="https://play.google.com/store/apps/details?id=com.beneficiaryapp"><span>📲</span><span>शासनाचे Ayushman ॲप</span></button>
+    <button type="button" class="btn g idB" data-gov="https://beneficiary.nha.gov.in/"><span>🆕</span><span>नवीन नोंदणी करा</span></button>
+    <button type="button" class="btn g idB" data-gov="https://beneficiary.nha.gov.in/"><span>⬇️</span><span>यापूर्वीच कार्ड असल्यास लॉग इन करा</span></button>
    </div>
    <p class="idP">पात्र कुटुंबांना दरवर्षी ५ लाख रुपयांपर्यंत उपचार मोफत. मदत : <a href="tel:14555">१४५५५</a></p>
    <details style="margin-top:10px"><summary>कसे करायचे?</summary><ol>
+    <li>शासकीय पान उघडल्यावर थोडे खाली जा व <b>“Login as”</b> च्या पांढऱ्या चौकटीत या.</li>
     <li><b>“Beneficiary”</b> निवडा, कॅप्चा व मोबाईल नंबर टाका → <b>VERIFY</b> → OTP टाकून <b>LOGIN</b> करा.</li>
     <li>राज्य <b>Maharashtra</b>, योजना <b>PMJAY</b> व जिल्हा निवडा; आधार किंवा रेशन कार्डवरून नाव शोधा.</li>
-    <li>नावासमोर <b>e-KYC</b> पूर्ण करा.</li>
-    <li>मंजुरीनंतर <b>Download Card</b> दाबा.</li>
-    <li>आधारला मोबाईल जोडलेला नसल्यास <b>Ayushman ॲप</b> वापरा — त्यात चेहरा दाखवून e-KYC करता येते.</li>
+    <li><b>नवीन नोंदणी :</b> नावासमोर <b>e-KYC</b> पूर्ण करा. मंजुरीनंतर कार्ड डाऊनलोड करता येते.</li>
+    <li><b>यापूर्वीच कार्ड असल्यास :</b> नावासमोर <b>Download Card</b> दाबा.</li>
+    <li>आधारला मोबाईल जोडलेला नसल्यास <b>CSC केंद्र</b> किंवा <b>योजनेतील रुग्णालयात</b> जा.</li>
    </ol></details></div>
   <h1 style="margin-top:22px">आभा कार्ड (ABHA)</h1>
   <div class="card"><h4>आरोग्य नोंदी एकत्र ठेवण्यासाठी</h4>
