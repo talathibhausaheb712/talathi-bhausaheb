@@ -428,10 +428,11 @@ main{min-height:100vh} /* वेगासाठी : पान तयार ह�
   <p class="note"><b>लक्षात ठेवा :</b> आभा कार्ड व आयुष्मान कार्ड वेगळे आहेत. <b>आयुष्मान कार्डवर</b> पात्र कुटुंबांना मोफत उपचार मिळतात. <b>आभा कार्ड</b> फक्त आरोग्य नोंदी ठेवण्यासाठी आहे, त्यावर मोफत उपचार मिळत नाहीत.</p>
   <p class="note">ही सर्व कामे <b>महाराष्ट्र शासन व भारत सरकारच्या अधिकृत वेबसाईटवर मोफत</b> होतात : mhfr.agristack.gov.in, beneficiary.nha.gov.in, abha.abdm.gov.in. तलाठी भाऊसाहेब हे खासगी ॲप आहे, शासकीय नाही; ते फक्त ही पाने उघडून देते. तुमचा आधार क्रमांक, OTP किंवा आरोग्याची माहिती आम्ही घेत नाही व साठवत नाही. OTP कोणालाही सांगू नका.</p>
 </div></div></section>
-<script>/* शासकीय वेबसाईट उघडणे : ॲपमध्ये त्याच खिडकीत वर (✕ किंवा Back ने परत येथेच), कॉम्प्युटरवर नवीन टॅबमध्ये */
+<script>/* शासकीय वेबसाईट उघडणे : ॲप १.२१ पासून ॲपच्या आतच मोबाईल व्ह्यूमध्ये (tbgov); जुन्या ॲपमध्ये तीच वेबसाईट आपोआप ब्राउझरमध्ये, कॉम्प्युटरवर नवीन टॅबमध्ये */
 (function(){function inApp(){try{return sessionStorage.getItem("tbApp")==="1"||/[?&]src=twa/.test(location.search)||document.referrer.indexOf("android-app://com.talathibhausaheb.app")===0}catch(x){return false}}
  document.querySelectorAll("[data-gov]").forEach(function(b){b.onclick=function(){var u=b.getAttribute("data-gov");
-  if(inApp()){location.href=u;return}
+  if(window.TB){location.href=u;return}
+  if(inApp()){window.tbHome&&tbHome();location.href="intent://open?u="+encodeURIComponent(u)+"#Intent;scheme=tbgov;package=com.talathibhausaheb.app;S.browser_fallback_url="+encodeURIComponent(u)+";end";return}
   var w=window.open(u,"_blank");if(w){try{w.opener=null}catch(x){}}else location.href=u}})})();</script>
 
 <!-- तहसीलदार उत्पन्नाचा दाखला -->
