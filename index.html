@@ -586,7 +586,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="app.js?v=vq20261224h" defer></script>
+<script src="app.js?v=vq20261224j" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -613,20 +613,25 @@ document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInp
    const r=await fetch("https://inputtools.google.com/request?text="+encodeURIComponent(k)+"&itc=mr-t-i0-und&num=6&cp=0&cs=1&ie=utf-8&oe=utf-8",{signal:ac.signal});clearTimeout(t);
    const j=await r.json(),L=j&&j[0]==="SUCCESS"&&j[1]&&j[1][0]&&j[1][0][1];if(Array.isArray(L)&&L.length)return cache[k]=L.filter(x=>/^[ऀ-ॿ‌‍]+$/.test(x))}catch(e){}return null}
  const close=()=>{if(box)box.remove();box=null;cur=null};
- function show(el,wd,list){if(!box){box=document.createElement("div");box.id="imeBox";box.setAttribute("role","listbox");document.body.appendChild(box);
+ function show(el,wd,list,gg){if(!box){box=document.createElement("div");box.id="imeBox";box.setAttribute("role","listbox");document.body.appendChild(box);
    box.addEventListener("mousedown",e=>e.preventDefault());box.addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(b&&cur){cur.i=+b.dataset.i;pick()}})}
-  cur={el,wd,list,i:0};paint();const r=el.getBoundingClientRect(),h=box.offsetHeight;let top=r.bottom+4;if(top+h>innerHeight-8&&r.top-h-4>0)top=r.top-h-4;
+  cur={el,wd,list,i:0,g:!!gg};paint();const r=el.getBoundingClientRect(),h=box.offsetHeight;let top=r.bottom+4;if(top+h>innerHeight-8&&r.top-h-4>0)top=r.top-h-4;
   box.style.top=top+"px";box.style.left=Math.max(6,Math.min(r.left,innerWidth-box.offsetWidth-6))+"px"}
  function paint(){if(!box||!cur)return;const all=cur.list.concat([cur.wd.w]);
   box.innerHTML=`<div class="h">“${cur.wd.w}” — योग्य शब्द निवडा</div>`+all.map((x,i)=>`<button type="button" data-i="${i}" class="${i===cur.i?"on":""}${i===all.length-1?" en":""}"><small>${i+1}</small>${i===all.length-1?"(इंग्रजीच ठेवा) "+x:x}</button>`).join("")}
  function pick(sep){if(!cur)return false;const {el,wd,list,i}=cur,all=list.concat([wd.w]),t=all[i]??wd.w;
   if(el.value.slice(wd.s,wd.e)!==wd.w){close();return false}
   el.value=el.value.slice(0,wd.s)+t+(sep||"")+el.value.slice(wd.e);const np=wd.s+t.length+(sep||"").length;try{el.setSelectionRange(np,np)}catch(e){}
-  close();el.dispatchEvent(new Event("input",{bubbles:true}));return true}
+  /* भरभर टाइप केल्यास Google चा पर्याय येण्यापूर्वीच शब्द बसतो — तो आल्यावर तेवढाच शब्द बरोबर करणे */
+  const late=!cur.g&&i===0&&t!==wd.w;note(el,wd.w,t);close();el.dispatchEvent(new Event("input",{bubbles:true}));
+  if(late)google(wd.w).then(L=>{const n=L&&L[0];if(!n||n===t||el.value.slice(wd.s,wd.s+t.length)!==t)return;const nx=el.value[wd.s+t.length];if(nx&&/[\u0900-\u097f]/.test(nx))return;
+   const c=el.selectionStart,on=document.activeElement===el;el.value=el.value.slice(0,wd.s)+n+el.value.slice(wd.s+t.length);note(el,wd.w,n,t);if(on&&c!=null)try{const k=c>=wd.s+t.length?c+n.length-t.length:c;el.setSelectionRange(k,k)}catch(e){}
+   if(cur&&cur.el===el&&cur.wd.s>wd.s){cur.wd.s+=n.length-t.length;cur.wd.e+=n.length-t.length}
+   el.dispatchEvent(new Event("input",{bubbles:true}));if(!on)el.dispatchEvent(new Event("change",{bubbles:true}))});return true}
  function update(el){clearTimeout(tm);const wd=wordAt(el);if(!wd){close();return}
   const my=++seq,loc=local(wd.w);show(el,wd,loc.length?loc:[]);
   tm=setTimeout(async()=>{const g=await google(wd.w);if(my!==seq||!cur||cur.el!==el)return;const w2=wordAt(el);if(!w2||w2.w!==wd.w)return;
-   const L=[...new Set((g||[]).concat(loc))].slice(0,6);if(L.length)show(el,w2,L)},180)}
+   const L=[...new Set((g||[]).concat(loc))].slice(0,6);if(L.length)show(el,w2,L,g&&g.length)},180)}
  document.addEventListener("input",e=>{const el=e.target;if(!isIme(el)||e.isTrusted===false)return;update(el)},true);
  document.addEventListener("keydown",e=>{if(!cur||e.target!==cur.el)return;const n=cur.list.length+1;
   if(e.key==="ArrowDown"){e.preventDefault();cur.i=(cur.i+1)%n;paint()}
@@ -638,7 +643,35 @@ document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInp
  /* बॉक्समधून बाहेर गेल्यास निवडलेला (निळा) पर्याय लागू करा — इतर कोडच्या change आधी */
  document.addEventListener("change",e=>{if(cur&&e.target===cur.el)pick()},true);
  document.addEventListener("focusout",e=>{if(cur&&e.target===cur.el)pick()},true);
- addEventListener("scroll",()=>{if(cur)show(cur.el,cur.wd,cur.list)},true);addEventListener("resize",close);
+ addEventListener("scroll",()=>{if(cur)show(cur.el,cur.wd,cur.list,cur.g)},true);addEventListener("resize",close);
+ /* ===== नावाचे मराठी पर्याय : प्रत्येक शब्दाखाली काना / मात्रा / वेलांटी / उकाराचे पर्याय (KATKADE → काटकडे / कटकडे / …) =====
+    पहिला पर्याय फक्त सुचवलेला असतो ; दुसरा पर्याय दाबून किंवा हाताने टाइप करून केव्हाही बदलता येतो.
+    इंटरनेट / सेवा नसल्यास तो शब्द इंग्रजीतच राहतो (चुकीचे नाव बनवत नाही). */
+ const variants=(l,G)=>{l=l.toLowerCase();const o=[...G],add=x=>{if(x&&!o.includes(x))o.push(x)},na=(l.match(/a/g)||[]).length;
+  if(/e$/.test(l))G.slice(0,2).forEach(g=>{if(/[क-ह]$/.test(g))add(g+"े")});if(/(i|ee|y)$/.test(l))G.slice(0,2).forEach(g=>{if(/[क-ह]$/.test(g))add(g+"ी")});
+  G.slice(0,1).forEach(g=>{const C=[...g];C.forEach((ch,i)=>{const sw=x=>add(C.slice(0,i).join("")+x+C.slice(i+1).join(""));
+    if(ch==="ा")sw("");else if(ch==="ि")sw("ी");else if(ch==="ी")sw("ि");else if(ch==="ु")sw("ू");else if(ch==="ू")sw("ु");
+    else if(/[क-ह]/.test(ch)&&i<C.length-1&&/[क-हं]/.test(C[i+1])&&(g.match(/ा/g)||[]).length<na)sw(ch+"ा")})});
+  return o.slice(0,12)};
+ const opts=async l=>{const g=await google(l);return g&&g.length?variants(l,g):[]};
+ /* → [{l:इंग्रजी शब्द, c:मराठी शब्द}] व पूर्ण नाव */
+ window.mrWords=async t=>{t=String(t||"").replace(/\s+/g," ").trim();const W=[],P=t.split(/([A-Za-z]+)/);for(let i=1;i<P.length;i+=2){const o=await opts(P[i]);if(o.length){W.push({l:P[i],c:o[0]});P[i]=o[0]}}return{t:P.join("").replace(/\s+/g," ").trim(),W}};
+ const css2=document.createElement("style");css2.textContent=`.mrp{margin:6px 0 2px;font-size:15px}.mrp .r{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:5px 0}.mrp .l{color:#666;font-size:13px;min-width:74px}
+ .mrp button{font:inherit;border:1.5px solid #8B2990;background:#fff;color:#4a1550;border-radius:18px;padding:4px 13px;min-height:36px;cursor:pointer}.mrp button.on{background:#8B2990;color:#fff}`;document.head.appendChild(css2);
+ const rowsOf=el=>{const T=el.value.trim().split(/\s+/).filter(Boolean),W=el._w||[],used=new Set();return T.map((t,i)=>{let k=W.findIndex((w,j)=>!used.has(j)&&w.c===t);if(k<0&&T.length===W.length&&!used.has(i))k=i;if(k<0)return null;used.add(k);return{w:W[k],i,t}}).filter(Boolean)};
+ const panel=async el=>{const my=el._pn=(el._pn||0)+1;let b=el._pb;if(!b){b=el._pb=document.createElement("div");b.className="mrp";(el._pa||el).insertAdjacentElement("afterend",b);
+    b.addEventListener("mousedown",e=>e.preventDefault());b.addEventListener("click",e=>{const x=e.target.closest("button");if(!x)return;const R=b._R[+x.dataset.r];if(!R)return;
+     if(x.dataset.o===undefined){el._op=el._op===R.i?-1:R.i;panel(el);return}
+     const T=el.value.trim().split(/\s+/);T[R.i]=x.dataset.o;R.w.c=x.dataset.o;el.value=T.join(" ");el._op=-1;el.dispatchEvent(new Event("input",{bubbles:true}));panel(el)})}
+  const R=rowsOf(el);for(const r of R)r.o=await opts(r.w.l);if(my!==el._pn)return;b._R=R;const e=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+  const oo=(r,k)=>[...new Set(r.o.concat(r.t))].map(x=>`<button type="button" class="${x===r.t?"on":""}" data-r="${k}" data-o="${e(x)}">${e(x)}</button>`).join("");
+  b.innerHTML=!R.length?"":el._cl?`<div class="r"><span class="l">शब्द बदला :</span>${R.map((r,k)=>`<button type="button" data-r="${k}" aria-expanded="${el._op===r.i}">${e(r.t)} ▾</button>`).join("")}</div>${R.map((r,k)=>el._op===r.i?`<div class="r"><span class="l">${e(r.w.l)}</span>${oo(r,k)}</div>`:"").join("")}`
+   :`<div style="font-weight:700">योग्य शब्द निवडा <small style="font-weight:400;color:#666">(काना, मात्रा, वेलांटी, उकार तपासा — हवे ते नसल्यास वरच्या रकान्यात स्वतः बदला)</small></div>${R.map((r,k)=>`<div class="r"><span class="l">${e(r.w.l)}</span>${oo(r,k)}</div>`).join("")}`};
+ const note=(el,l,c,old)=>{if(!el._w||!/[A-Za-z]/.test(l)||/[A-Za-z]/.test(c))return;const w=old!==undefined&&el._w.find(x=>x.c===old&&x.l===l);if(w)w.c=c;else el._w.push({l,c});panel(el)};
+ /* रकान्याला पर्यायांची यादी जोडणे ; W = आधीचे शब्द, cl = फक्त शब्द दाबल्यावर पर्याय उघडणे */
+ window.mrPick=(el,W,cl)=>{if(!el)return;el._w=W||[];el._cl=!!cl;let t0=0;el.addEventListener("input",()=>{clearTimeout(t0);t0=setTimeout(()=>panel(el),150)});if(el._w.length)panel(el)};
+ /* पेस्ट / ऑटोफिल झालेले इंग्रजी शब्द बदलून त्यांचे पर्याय दाखवणे */
+ window.mrInto=async(el,n=4)=>{const v=el.value;if(!n||!/[A-Za-z]/.test(v))return;const r=await mrWords(v);if(el.value!==v)return mrInto(el,n-1);if(r.t!==v){el.value=r.t;el._w=(el._w||[]).concat(r.W)}await panel(el)};
  window.mrIME=(...els)=>els.forEach(el=>{if(el){el.dataset.ime="1";el.setAttribute("autocomplete","off");el.setAttribute("autocorrect","off");el.setAttribute("spellcheck","false")}});
 })();
 </script>
@@ -813,6 +846,7 @@ try{
   /* ===== मंजुरी (२३ डिसें. २०२६) : मास्टरने मंजूर केलेल्या तालुक्याचेच अर्ज तलाठ्याला दिसतात ===== */
   async okGet(){const u=auth.currentUser;if(!u)return null;const s=await Fs.getDocFromServer(d("staff",u.uid));FB.ok=s.exists()?s.data().ok||null:null;return FB.ok},
   async staffAll(){const s=await Fs.getDocs(Fs.collection(db,"staff"));return s.docs.map(x=>({id:x.id,...x.data()}))},
+  staffNm(uid,nm){return Fs.updateDoc(d("staff",uid),{nm})},
   staffOk(uid,o){return Fs.updateDoc(d("staff",uid),{ok:o?clean(o):null})},
   fprofSave(m,o){return Fs.setDoc(d("fprof",m),{dist:o.ji||"",tal:o.ta||"",vil:o.v||"",at:Date.now()})},
   /* ===== 🔔 नोटिफिकेशन : तलाठीच्या फोनची नोंद (push/{uid}) ===== */

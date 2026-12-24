@@ -2901,22 +2901,33 @@ window.newProc=(()=>{
  /* तलाठी मंजुरी (फक्त मास्टर) */
  let AP=null,apErr="",apBusy=0;
  const apReg=x=>x.ts&&Array.isArray(x.ts.vils)&&x.ts.vils.length&&x.ts.ji&&x.ts.ta,apOk=x=>!!(x.ok&&apReg(x)&&norm(x.ok.ji)===norm(x.ts.ji)&&norm(x.ok.ta)===norm(x.ts.ta));
- const apRow=(x,ok)=>`<div style="border-bottom:1px solid var(--line);padding:9px 0"><b>${esc(x.nm||"नाव दिलेले नाही")}</b> · <a href="tel:+91${esc(x.mob||"")}">📞 ${esc(mr(x.mob||""))}</a>
+ const apLat=x=>/[A-Za-z]/.test(x.nm||"");
+ /* इंग्रजीत नोंदलेली नावे : मराठी पर्याय आपोआप सुचवला जातो ; मास्टरने तपासून जतन केल्यावरच बदलतो */
+ const apNm=x=>x._ed||apLat(x)?`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:4px"><input data-apv="${esc(x.id)}" value="${esc(x._mr!==undefined?x._mr:x.nm||"")}" aria-label="मराठी नाव" style="flex:1 1 220px;min-width:0"><button type="button" class="btn g sm" data-aps="${esc(x.id)}">नाव जतन करा</button></div>${apLat(x)?`<small style="color:var(--mute)">नोंदणीतील नाव : ${esc(x.nm)}</small><br>`:""}`:`<b>${esc(x.nm||"नाव दिलेले नाही")}</b> <button type="button" class="btn o sm" data-ape="${esc(x.id)}" aria-label="नाव दुरुस्त करा" title="नाव दुरुस्त करा" style="min-height:30px;padding:0 9px">✏️</button> · `;
+ const apSug=async()=>{if(!AP||!window.mrWords)return;let ch=0;for(const x of AP){if(apLat(x)&&x._mr===undefined){const r=await mrWords(x.nm);if(x._mr===undefined){x._mr=r.t;x._w=r.W;ch=1}}}if(ch)apPaint()};
+ const apKeep=()=>document.querySelectorAll("[data-apv]").forEach(i=>{const y=AP&&AP.find(z=>z.id===i.dataset.apv);if(y){if(i.value!==i.defaultValue)y._mr=i.value;if(i._w&&i._w.length)y._w=i._w}});
+ const apSave=async y=>{const v=norm(y._mr!==undefined?y._mr:y.nm);if(!v||v.length>100)return 0;await FB.staffNm(y.id,v);y.nm=v;delete y._mr;delete y._ed;delete y._w;return 1};
+ const apRow=(x,ok)=>`<div style="border-bottom:1px solid var(--line);padding:9px 0">${apNm(x)}<a href="tel:+91${esc(x.mob||"")}">📞 ${esc(mr(x.mob||""))}</a>
    <div style="font-size:14px;color:var(--mute)">${apReg(x)?`सजा : ${esc(x.ts.saja||"-")} · ता. ${esc(x.ts.ta)}, जि. ${esc(x.ts.ji)}<br>गावे : ${x.ts.vils.map(esc).join(", ")}`:"अजून सजा निवडलेला नाही"}${x.ok&&!ok?`<br><span style="color:#92400e">आधी मंजूर : ता. ${esc(x.ok.ta)}, जि. ${esc(x.ok.ji)} — आता तालुका बदलला आहे</span>`:""}</div>
    <div style="display:flex;gap:8px;margin-top:6px">${!ok&&apReg(x)?`<button type="button" class="btn g sm" data-apy="${esc(x.id)}">✓ मंजूर करा</button>`:""}${x.ok?`<button type="button" class="btn o sm" data-apn="${esc(x.id)}">मंजुरी रद्द करा</button>`:""}</div></div>`;
  const apIn=()=>{if(apErr)return `<p class="err">${esc(apErr)}</p><button type="button" class="btn o sm" data-apr>पुन्हा प्रयत्न करा</button>`;if(!AP)return `<p style="color:var(--mute)">⏳ यादी सर्व्हरवरून येत आहे…</p>`;
   const T=AP.filter(x=>x.role==="talathi"),Y=T.filter(apOk),P=T.filter(x=>!apOk(x)).sort((a,b)=>(apReg(b)?1:0)-(apReg(a)?1:0));
   return `<p class="note" style="font-size:14px;margin:0 0 8px">मंजुरी दिल्यावर त्या तालुक्यातील शेतकऱ्यांचे अर्ज, सही व आधार त्या व्यक्तीला दिसतात. <b>फोन करून ओळख पटवल्याशिवाय मंजूर करू नका.</b></p>
+   ${T.some(apLat)?`<div class="note" style="font-size:14px;margin:0 0 8px">${mr(T.filter(apLat).length)} नावे इंग्रजीत नोंदलेली आहेत. खाली मराठी नाव सुचवले आहे — शब्दावर दाबल्यास <b>काना, मात्रा, उकाराचे दुसरे पर्याय</b> दिसतील ; रकान्यात स्वतःही बदलता येते.<br><button type="button" class="btn g sm" data-apall style="margin-top:6px">सर्व नावे मराठीत जतन करा</button></div>`:""}
    <h4 style="margin:0">⏳ मंजुरी बाकी (${mr(P.length)})</h4>${P.map(x=>apRow(x,0)).join("")||`<p style="color:var(--mute)">कोणीही बाकी नाही.</p>`}
    <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">✅ मंजूर तलाठी (${mr(Y.length)})</summary>${Y.map(x=>apRow(x,1)).join("")}</details>
    <p style="margin:12px 0 0"><a class="btn o sm" href="#mitalathi" style="text-decoration:none">तलाठी संघटनेच्या सदस्यांना मंजुरी →</a></p>`};
  const apHTML=()=>`<details id="apF" class="card" style="margin:14px 0 6px;border:2px solid #d97706" ${window._apOpen?"open":""}><summary style="cursor:pointer;font-weight:800;font-size:18px">🛡️ तलाठी मंजुरी</summary><div id="apB" style="margin-top:10px">${apIn()}</div></details>`;
- const apPaint=()=>{const x=document.getElementById("apB");if(!x)return;x.innerHTML=apIn();
+ const apPaint=()=>{const x=document.getElementById("apB");if(!x)return;apKeep();const op=x.querySelector("details");const was=op&&op.open;x.innerHTML=apIn();if(was){const d2=x.querySelector("details");if(d2)d2.open=true}
+  const by=id=>AP.find(z=>z.id===id);if(window.mrIME)x.querySelectorAll("[data-apv]").forEach(i=>{const y=by(i.dataset.apv);mrIME(i);i._pa=i.parentElement;mrPick(i,y&&y._w||[],1)});
+  x.querySelectorAll("[data-ape]").forEach(b=>b.onclick=()=>{const y=by(b.dataset.ape);if(y){y._ed=1;y._mr=y.nm||"";apPaint();const i=x.querySelector(`[data-apv="${y.id}"]`);if(i)i.focus()}});
+  x.querySelectorAll("[data-aps]").forEach(b=>b.onclick=async()=>{const y=by(b.dataset.aps),i=x.querySelector(`[data-apv="${b.dataset.aps}"]`);if(!y||!i)return;if(window.mrInto)await mrInto(i);y._mr=i.value;b.disabled=true;try{await apSave(y);apPaint()}catch(e){b.disabled=false;alert(fbErr(e&&e.code||"net"))}});
+  {const b=x.querySelector("[data-apall]");if(b)b.onclick=async()=>{apKeep();const L=AP.filter(z=>z.role==="talathi"&&apLat(z)&&z._mr&&!/[A-Za-z]/.test(z._mr));if(!L.length)return alert("मराठी पर्याय अजून तयार नाहीत — इंटरनेट तपासून थोड्या वेळाने पुन्हा दाबा.");if(!confirm(`${L.length} नावे मराठीत जतन करायची?\n\n${L.slice(0,20).map(z=>z.nm+" → "+z._mr).join("\n")}`))return;b.disabled=true;let bad=0;for(const y of L){try{await apSave(y)}catch(e){bad++}}apPaint();if(bad)alert(`${bad} नावे जतन झाली नाहीत — पुन्हा प्रयत्न करा.`)}}
   x.querySelectorAll("[data-apr]").forEach(b=>b.onclick=()=>{apErr="";apLoad()});
   const set=async(b,o,q)=>{if(!confirm(q))return;const id=b.dataset.apy||b.dataset.apn;b.disabled=true;try{await FB.staffOk(id,o);const y=AP.find(z=>z.id===id);if(y)y.ok=o;apPaint()}catch(e){b.disabled=false;alert(fbErr(e&&e.code||"net"))}};
   x.querySelectorAll("[data-apy]").forEach(b=>b.onclick=()=>{const y=AP.find(z=>z.id===b.dataset.apy);if(y)set(b,{ji:norm(y.ts.ji),ta:norm(y.ts.ta),vils:[...new Set(y.ts.vils.concat(y.ts.vils.map(norm)))].slice(0,60),at:Date.now()},`${y.nm||y.mob} (${y.mob}) यांना ता. ${y.ts.ta}, जि. ${y.ts.ji} साठी मंजुरी द्यायची?\nत्यांना या तालुक्यातील अर्ज व आधार कागदपत्रे दिसतील.`)});
   x.querySelectorAll("[data-apn]").forEach(b=>b.onclick=()=>{const y=AP.find(z=>z.id===b.dataset.apn);if(y)set(b,null,`${y.nm||y.mob} यांची मंजुरी रद्द करायची? त्यांना अर्ज दिसणे बंद होईल.`)})};
- const apLoad=async()=>{if(apBusy||!window.FB||!FB.staffAll)return;apBusy=1;AP=null;apPaint();try{AP=await FB.staffAll();apErr=""}catch(e){apErr=fbErr(e&&e.code||"net")}apBusy=0;apPaint()};
+ const apLoad=async()=>{if(apBusy||!window.FB||!FB.staffAll)return;apBusy=1;AP=null;apPaint();try{AP=await FB.staffAll();apErr="";setTimeout(apSug,50)}catch(e){apErr=fbErr(e&&e.code||"net")}apBusy=0;apPaint()};
  const apBind=()=>{const f=document.getElementById("apF");if(!f)return;f.addEventListener("toggle",()=>{window._apOpen=f.open;if(f.open&&!AP&&!apErr)apLoad()});apPaint();if(f.open&&!AP&&!apErr)apLoad()};
  /* ===== 📚 सर्व गावांच्या शेतकरी याद्या एकदम अपलोड (फक्त मास्टर) =====
     ZIP, अनेक एक्सेल किंवा एकत्रित एक्सेल (गावाच्या कॉलमसह). गाव LGD कोड / इंग्रजी नाव / मराठी नावावरून ओळखले जाते.
@@ -3503,7 +3514,7 @@ function fLoginBind(p,done){const $=id=>document.getElementById(p+id),f=$("F");i
 function fbLoginHTML(kind,p){
  return `<form id="${p}F" novalidate>
   <label for="${p}M" style="margin-top:0">मोबाईल नंबर</label><input id="${p}M" type="tel" inputmode="numeric" maxlength="20" placeholder="१० अंकी मोबाईल नंबर" value="${esc(TEST_MOB)}" autocomplete="username">
-  <div id="${p}Nm" hidden><label for="${p}N">पूर्ण नाव</label><input id="${p}N" autocomplete="name" placeholder="उदा. रामेश्वर भागवत गोरे"></div>
+  <div id="${p}Nm" hidden><label for="${p}N">पूर्ण नाव <small>(मराठीत किंवा इंग्रजीत लिहा — मराठी पर्याय निवडता येतील)</small></label><input id="${p}N" autocomplete="off" placeholder="उदा. रामेश्वर भागवत गोरे"></div>
   <label for="${p}P">पासवर्ड <small>(किमान ६ अक्षरे)</small></label><input id="${p}P" type="password" minlength="6" autocomplete="current-password">
   <div id="${p}C" hidden><label for="${p}P2">पासवर्ड पुन्हा टाका</label><input id="${p}P2" type="password" minlength="6" autocomplete="new-password"></div>
   <div class="err" id="${p}E"></div>
@@ -3511,12 +3522,15 @@ function fbLoginHTML(kind,p){
   <p style="margin:12px 0 0;font-size:15px"><a href="#" id="${p}Rg">नवीन तलाठी नोंदणी</a></p>
  </form>`}
 function fbBindLogin(p,kind,done){const $=id=>document.getElementById(p+id),f=$("F");if(!f)return;let mode="in";
+ /* नाव नेहमी मराठीत : टाइप करताना पर्याय ; पेस्ट / ऑटोफिल झालेले इंग्रजी नाव रकान्याबाहेर जाताच बदलते */
+ const N=$("N");if(N&&window.mrIME){mrIME(N);mrPick(N);N.addEventListener("blur",()=>setTimeout(()=>{if(document.activeElement!==N)mrInto(N)},60))}let nOk="";
  const setMode=m=>{mode=m;$("C").hidden=$("Nm").hidden=m!=="new";$("B").textContent=m==="new"?"तलाठी नोंदणी करा":"लॉग इन करा";
   $("Rg").textContent=m==="new"?"आधीच नोंदणी केली आहे? लॉग इन करा":"नवीन तलाठी नोंदणी";$("E").textContent=""};
  f.onsubmit=async e=>{e.preventDefault();const E=$("E"),B=$("B"),m=en($("M").value),pw=$("P").value;E.textContent="";
   if(!okMob(m))return E.textContent="कृपया योग्य १० अंकी मोबाईल नंबर टाका.";
   if(pw.length<6)return E.textContent="पासवर्ड किमान ६ अक्षरी असावा.";
-  if(mode==="new"){if($("P2").value!==pw)return E.textContent="दोन्ही पासवर्ड सारखे नाहीत.";if(!norm($("N").value))return E.textContent="पूर्ण नाव लिहा."}
+  if(mode==="new"){if($("P2").value!==pw)return E.textContent="दोन्ही पासवर्ड सारखे नाहीत.";if(!norm($("N").value))return E.textContent="पूर्ण नाव लिहा.";
+   if(window.mrInto){await mrInto(N);const v=norm(N.value);if(N._w&&N._w.length&&nOk!==v){nOk=v;E.textContent=`आपले नाव असे नोंदले जाईल : “${v}”. काना, मात्रा, उकार तपासा. बरोबर असल्यास बटण पुन्हा दाबा ; नसल्यास वर दुसरा पर्याय निवडा.`;N.scrollIntoView({block:"center",behavior:"smooth"});return}}}
   if(!fbUp(E))return;const t=B.textContent;B.disabled=true;B.textContent="थांबा…";
   try{const r=mode==="new"?await FB.staffRegister(m,pw,norm($("N").value)):await FB.staffLogin(m,pw);
    B.disabled=false;B.textContent=t;if(r.err)return E.textContent=fbErr(r.err);done&&done(r)}catch(x){B.disabled=false;B.textContent=t;E.textContent=fbErr(x&&x.code||"net")}};
