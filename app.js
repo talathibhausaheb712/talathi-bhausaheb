@@ -408,8 +408,8 @@ function jobCertBody(a,noSign){const j=a.jb,S=a.saja||saja,loc=`ता. ${esc(S.
   ${G.map((t,g)=>`<tr><td style="${C}">${mr(g+1)}</td><td style="${B}">${t}</td>${[0,1,2].map(y=>`<td style="${C}">${jobAmt(jobGrp(j,g,y))}</td>`).join("")}</tr>`).join("")}
   <tr><td style="${C}"></td><td style="${B}"><b>एकूण</b></td>${[0,1,2].map(y=>`<td style="${C}"><b>${jobAmt(+a.inc[y].amt)}</b></td>`).join("")}</tr></table>
  <p style="text-align:justify;margin:0 0 .3em">सदर उत्पन्नाचा दाखला / अहवाल नॉन क्रिमिलेअर प्रमाणपत्राच्या प्रयोजनासाठी देण्यात येत आहे.</p>
- <table style="width:100%;margin-top:auto;padding-top:.4em;border:0;border-collapse:collapse;font-size:1em"><tr><td style="border:0;vertical-align:bottom;padding:0">दिनांक : ${esc(a.dt||"")}<br>ठिकाण : ${mz}<br>अर्ज क्र. : ${esc(mr(a.no))}</td>
- <td style="border:0;text-align:center;vertical-align:bottom;padding:0;width:45%">${signed?`<img src="${a.sign}" alt="सही-शिक्का" style="height:5.4em;max-width:16em;object-fit:contain;display:block;margin:0 auto">`:`<br><br>तलाठी<br>(नाव, स्वाक्षरी व शिक्का)`}</td></tr></table></div>`}
+ <table style="width:100%;margin:.6em 0 0;border:0;border-collapse:collapse;font-size:1em"><tr><td style="border:0;vertical-align:bottom;padding:0">दिनांक : ${esc(a.dt||"")}<br>ठिकाण : ${mz}<br>अर्ज क्र. : ${esc(mr(a.no))}</td>
+ <td style="border:0;text-align:center;vertical-align:bottom;padding:0;width:45%">${signed?`<img src="${a.sign}" alt="सही-शिक्का" style="height:5.4em;max-width:16em;object-fit:contain;display:block;margin:0 auto">`:`<br><br>तलाठी<br>(नाव, स्वाक्षरी व शिक्का)`}</td></tr></table><div style="margin-top:auto">${certNote}</div></div>`}
 /* अर्ज : परिशिष्ट-ब फॉर्म क-१ (२ पाने) — अर्जाच्या वेळची मूळ माहिती व सही */
 function jobAppPages(a0){const a=declOrig(a0),j=a.jb,S=a.saja||{ta:a.ta||saja.ta,ji:a.ji||saja.ji},Y=a.inc.map(r=>esc(r.y)),slf=j.who==="self",own=slf?"माझ्या आई-वडिलांच्या":"आम्हा आई-वडिलांच्या";
  const B="border:1px solid #333;padding:.3em .45em;vertical-align:middle",TH=B+";background:#f3f3f3;font-weight:700;text-align:center",C=B+";text-align:center",T='style="width:100%;border-collapse:collapse;margin:0 0 .7em;font-size:.95em;line-height:1.35" border="1" cellpadding="3"';
@@ -543,6 +543,8 @@ function jawakYear(d=new Date()){const y=d.getFullYear(),s=d.getMonth()>=3?y:y-1
 function nextAppNo(){const ay=jawakYear();const mx=apps.reduce((m,x)=>x.ay===ay&&+x.an>m?+x.an:m,0);return{an:mx+1,ay}}
 const fnNo=n=>String(n).replace(/[\/\\]/g,"-");
 function nextJawak(){const jy=jawakYear();const mx=apps.reduce((m,x)=>x.jy===jy&&+x.jk>m?+x.jk:m,0);return{jk:mx+1,jy}}
+/* सर्व उत्पन्न अहवालांच्या (नवीन व पूर्वीच्या) सर्वात खाली येणारी सूचना */
+const certNote=`<p style="border:1.5px solid #333;padding:.3em .55em;margin:.4em 0 0;font-size:.86em;line-height:1.4;text-align:justify"><b>महत्त्वाची सूचना :</b> हा उत्पन्न अहवाल देण्याचा अधिकार फक्त संबंधित ग्राम महसूल अधिकारी (तलाठी) यांना आहे. बनावट सही किंवा शिक्का वापरून खोटा अहवाल तयार करणे, या अहवालातील मजकुरात बदल करणे किंवा असा अहवाल खरा म्हणून वापरणे हा गंभीर गुन्हा आहे. असे करणाऱ्याविरुद्ध भारतीय न्याय संहिता, २०२३ चे कलम ३३६(२), ३३६(३), ३३७, ३४०(२) व ३४१ अन्वये गुन्हा दाखल करण्यात येईल.</p>`;
 function certBody(a,mode,noSign){if(a.jb)return jobCertBody(a,noSign);const rows=mode===1?a.inc.slice(2):a.inc,n=rows.length;
  const S=a.saja,mz=esc(S.mouje),loc=`ता. ${esc(S.ta)} जि. ${esc(S.ji)}`,signed=!noSign&&a.useSign!==false&&a.sign&&okImg(a.sign);
  /* रहिवासी अहवाल : जुन्या दाखल्यांत असायचाच — म्हणून rah:false असेल तरच वगळला जातो */
@@ -569,8 +571,8 @@ function certBody(a,mode,noSign){if(a.jb)return jobCertBody(a,noSign);const rows
  <div style="border-top:1.5px dashed #555;margin:.15em 0 .2em"></div>
  <p style="text-align:center;margin:.2em 0 .1em"><b style="font-size:1.15em">रहिवाशी चौकशी अहवाल</b></p>
  <p style="text-align:justify;margin:0">ग्राम महसूल अधिकारी सजा - ${esc(S.saja)} ${loc} यांचे कडून स्थानिक चौकशी अहवाल देण्यात येतो कि, <b>${esc(a.nm)}</b> हे मौजे ${esc(a.v)} ${loc} येथिल रहिवासी आहेत. हा रहिवासी अहवाल स्थानिक चौकशी व ${a.rc?`<b>${esc(a.rct)}</b> शिधा पत्रिका क्र. <b>${esc(a.rc)}</b>`:`<span style="white-space:nowrap">शिधा पत्रिका क्र. ${blankBox(10)}</span>`} वरुन दिला असे.</p>`:""}
- <table style="width:100%;margin-top:auto;padding-top:.4em;border:0;border-collapse:collapse"><tr><td style="border:0;vertical-align:bottom;padding:0">ठिकाण :- ${mz}<br>दिनांक :- ${esc(a.dt)}<br>अर्ज क्र. :- ${esc(mr(a.no))}${a.fm?`<br>मोबाईल :- ${esc(mr(a.fm))}`:""}</td>
- <td style="border:0;text-align:center;vertical-align:bottom;padding:0;width:45%">${sgn(rah?4.6:6)}</td></tr></table></div>`;
+ <table style="width:100%;margin:0;border:0;border-collapse:collapse"><tr><td style="border:0;vertical-align:top;padding:.25em 0 0">ठिकाण :- ${mz}<br>दिनांक :- ${esc(a.dt)}<br>अर्ज क्र. :- ${esc(mr(a.no))}${a.fm?`<br>मोबाईल :- ${esc(mr(a.fm))}`:""}</td>
+ <td style="border:0;text-align:center;vertical-align:top;padding:.1em 0 0;width:45%">${sgn(rah?4.6:6)}</td></tr></table><div style="margin-top:auto">${certNote}</div></div>`;
 }
 /* रेशन कार्ड क्रमांक / कुटुंबातील व्यक्ती दिल्या नसल्यास दाखल्यात हाताने लिहिण्यासाठी कंसातील मोकळी जागा */
 const blankBox=w=>`<span style="white-space:nowrap">(<span style="display:inline-block;width:${w}em"></span>)</span>`;
