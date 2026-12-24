@@ -324,7 +324,7 @@ main{min-height:100vh} /* वेगासाठी : पान तयार ह�
  function inApp(){try{return sessionStorage.getItem("tbApp")==="1"||document.referrer.indexOf("android-app://com.talathibhausaheb.app")===0}catch(x){return false}}
  function op(e){var u=KC==="ds"?"https://digitalsatbara.mahabhumi.gov.in/dslr":"https://bhulekh.mahabhumi.gov.in/",win=null;
   if(inApp()){if(e)e.preventDefault();var gc=document.getElementById("sgc"),gat=gc&&!gc.hidden?document.getElementById("sg").textContent.trim():"",vil=(document.getElementById("sv").textContent||"").trim();
-   location.href="intent://open?k="+KC+"&v="+encodeURIComponent(vil)+"&g="+encodeURIComponent(gat)+"#Intent;scheme=tbbhulekh;package=com.talathibhausaheb.app;S.browser_fallback_url="+encodeURIComponent(u)+";end";return}
+   if(KC==="ds"&&window.tbHome)tbHome();location.href="intent://open?k="+KC+"&v="+encodeURIComponent(vil)+"&g="+encodeURIComponent(gat)+"#Intent;scheme=tbbhulekh;package=com.talathibhausaheb.app;S.browser_fallback_url="+encodeURIComponent(u)+";end";return}
   if(innerWidth>=900&&window.screen){var w=Math.min(1100,Math.round(screen.availWidth*0.58)),h=screen.availHeight-40,l=screen.availWidth-w;
    win=window.open(u,"bhulekh","popup=yes,width="+w+",height="+h+",left="+l+",top=0")}
   else win=window.open(u,"bhulekh");
@@ -341,7 +341,7 @@ main{min-height:100vh} /* वेगासाठी : पान तयार ह�
  var ER="https://digitalsatbara.mahabhumi.gov.in/DSLR/eRecords/eRecords?class=navbar-brand";
  document.querySelectorAll("[data-er]").forEach(function(b){b.onclick=function(e){
   document.querySelectorAll("[data-er]").forEach(function(x){x.className="btn "+(x===b?"g":"o")});
-  if(inApp()){if(e)e.preventDefault();location.href="intent://open?k=er&t="+b.dataset.er+"#Intent;scheme=tbbhulekh;package=com.talathibhausaheb.app;S.browser_fallback_url="+encodeURIComponent(ER)+";end";return}
+  if(inApp()){if(e)e.preventDefault();window.tbHome&&tbHome();location.href="intent://open?k=er&t="+b.dataset.er+"#Intent;scheme=tbbhulekh;package=com.talathibhausaheb.app;S.browser_fallback_url="+encodeURIComponent(ER)+";end";return}
   var w=window.open(ER,"digitalsatbara");if(w){try{w.focus()}catch(x){}}}})})();</script>
 
 <!-- नमुना अर्ज: नॉन क्रीमी लेयर व रहिवासी (JS ने भरले जातात) -->
@@ -378,7 +378,7 @@ main{min-height:100vh} /* वेगासाठी : पान तयार ह�
  function inApp(){try{return sessionStorage.getItem("tbApp")==="1"||/[?&]src=twa/.test(location.search)||document.referrer.indexOf("android-app://com.talathibhausaheb.app")===0}catch(x){return false}}
  document.querySelectorAll("[data-fnt]").forEach(function(b){b.onclick=function(){var CT=b.getAttribute("data-fnt"),m=document.getElementById("chMsg");
   if(m){m.hidden=false;m.innerHTML="✓ <b>"+N[CT]+"</b> : शासकीय “आपली चावडी” पान उघडत आहे. जिल्हा, तालुका, गाव निवडून कॅप्चा भरा व “आपली चावडी पहा” दाबा."}
-  if(inApp()){location.href="intent://open?k=ch&t="+CT+"#Intent;scheme=tbbhulekh;package=com.talathibhausaheb.app;S.browser_fallback_url="+encodeURIComponent(U)+";end";return}
+  if(inApp()){window.tbHome&&tbHome();location.href="intent://open?k=ch&t="+CT+"#Intent;scheme=tbbhulekh;package=com.talathibhausaheb.app;S.browser_fallback_url="+encodeURIComponent(U)+";end";return}
   var w=window.open(U,"aaplichawdi");if(w){try{w.focus()}catch(x){}}else location.href=U}})})();</script>
 
 <!-- तहसीलदार उत्पन्नाचा दाखला -->
@@ -531,7 +531,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="app.js?v=as20261223f" defer></script>
+<script src="app.js?v=as20261224a" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;

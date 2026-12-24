@@ -1830,7 +1830,9 @@ window.newProc=(()=>{
  const inApp=()=>{try{if(/[?&](src=twa|app=android)/.test(location.search))sessionStorage.setItem("tbApp","1");return sessionStorage.getItem("tbApp")==="1"||document.referrer.indexOf("android-app://com.talathibhausaheb.app")===0}catch(x){return false}};
  inApp();
  /* "tbaaple" फक्त नवीन ॲपला (१.१० पासून) समजते; जुने ॲप असल्यास तीच वेबसाईट आपोआप ब्राउझरमध्ये उघडते */
- const openAS=(u,k)=>{if(window.TB&&window.TB.asOpen){window.TB.asOpen(u);return}if(inApp()){location.href="intent://open?k="+(k||"reg")+"&u="+encodeURIComponent(u)+"#Intent;scheme=tbaaple;package=com.talathibhausaheb.app;S.browser_fallback_url="+encodeURIComponent(u)+";end";return}
+ /* ॲपमधील शासकीय पानातून "बाहेर पडा" / Back ने परत आल्यावर थेट मुख्य पान */
+ window.tbHome=()=>{let gone=0;const f=()=>{if(document.hidden){gone=1;return}if(!gone)return;document.removeEventListener("visibilitychange",f);location.hash="#home";scrollTo(0,0)};document.addEventListener("visibilitychange",f);setTimeout(()=>{if(!gone)document.removeEventListener("visibilitychange",f)},8000)};
+ const openAS=(u,k)=>{if(window.TB&&window.TB.asOpen){window.TB.asOpen(u);return}if(inApp()){window.tbHome&&tbHome();location.href="intent://open?k="+(k||"reg")+"&u="+encodeURIComponent(u)+"#Intent;scheme=tbaaple;package=com.talathibhausaheb.app;S.browser_fallback_url="+encodeURIComponent(u)+";end";return}
   const w=window.open(u,"aaplesarkar");if(w){try{w.focus()}catch(x){}}else location.href=u};
  window.tbOpenAS=openAS;
  /* ===== ॲप १.१४ : "तहसीलदार उत्पन्न दाखला" ॲपच्या स्वतःच्या खिडकीत (WV). कागदपत्रे फक्त याच फोनमध्ये ॲपला दिली जातात;
