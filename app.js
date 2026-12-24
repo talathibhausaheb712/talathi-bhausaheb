@@ -48,7 +48,7 @@ const vdUnpack=(v,R)=>R.map(r=>({v,fid:String(r[0]||""),nm:String(r[1]||""),en:S
 const vdPack=L=>L.filter(r=>norm(r.nm)).map(r=>[norm(r.fid),norm(r.nm),r.en&&norm(r.en)!==norm(r.nm)?norm(r.en):"",norm(r.gat),norm(r.area),r.q??2,norm(r.khate),r.joint?1:0,!norm(r.fid)?1:0]);
 const isBuiltLoc=(ji,ta)=>norm(ji)===BUILT_LOC.ji&&norm(ta)===BUILT_LOC.ta;
 async function vdVillages(ji,ta,fresh){ji=norm(ji);ta=norm(ta);const k=ji+"|"+ta;if(!ji||!ta)return[];if(VD.lists[k]&&!fresh)return VD.lists[k];
- let L=[];VD.err="";if(window.FB&&FBU){try{L=(await FB.vdList(ji,ta)).map(x=>({...x,src:"s"}))}catch(e){VD.err=e&&e.code||"net";console.error(e)}}
+ let L=[];VD.err="";if(window.FB&&FBU){try{L=(await FB.vdList(ji,ta)).map(x=>({...x,src:"s",m0:x.src}))}catch(e){VD.err=e&&e.code||"net";console.error(e)}}
  if(isBuiltLoc(ji,ta)){await builtReady;[...new Set(builtin.map(r=>r.v).filter(Boolean))].forEach(v=>{if(!L.some(x=>norm(x.vil)===v))L.push({vil:v,n:builtin.filter(r=>r.v===v).length,src:"b"})})}
  L.sort((a,b)=>String(a.vil).localeCompare(String(b.vil),"mr"));if(!VD.err&&window.FB&&FBU)VD.lists[k]=L;return L}
 async function vdEntryRows(e){const k=e.src+"|"+(e.id||e.vil)+"|"+(e.at||"");if(VD.rows[k])return VD.rows[k];
@@ -102,8 +102,8 @@ async function vdLoad(c){if(c.k==="f"){if(!FLOC.v||FLOC.v==="__o")return[];const
   if(typeof e.sk==="string"&&FB.vqGet){const R=[];R.vq={on:1,id:e.id,vil:e.vil,n:e.n,sk:new Set(e.sk.split(",").filter(Boolean)),got:{}};return R}
   /* अजून न बदललेली जुनी यादी : नवीन सर्व्हर-नियम लागू होईपर्यंतच चालते; स्क्रीनवर आयडी झाकलेला */
   {const R=(await vdEntryRows(e)).map(r=>({...r,fid:fidMask(r.fid)}));R.vq={on:0,vil:e.vil};return R}}
- if(c.k==="t"){const ts=myTS();let mine=[];if(window.FB&&FBU&&FBU.kind==="staff"){try{mine=(await FB.vdMine()).map(x=>({...x,src:"s"}))}catch(e){VD.err=e&&e.code||"net"}}
-  let E=mine.slice();if(ts){const L=await vdVillages(ts.ji,ts.ta,true),vs=ts.vils.map(norm),sk=vs.map(v=>MATCH.devSkel(v)),same=v=>vs.includes(norm(v))||sk.some(k=>MATCH.sim(k,MATCH.devSkel(norm(v)))>=0.9);L.forEach(x=>{if(same(x.vil)&&!E.some(y=>(y.id&&y.id===x.id)||(norm(y.vil)===norm(x.vil)&&norm(y.dist||ts.ji)===norm(x.dist||ts.ji))))E.push(x)})}
+ if(c.k==="t"){const ts=myTS();let mine=[];if(window.FB&&FBU&&FBU.kind==="staff"){try{mine=(await FB.vdMine()).filter(x=>x.src!=="m").map(x=>({...x,src:"s",m0:x.src}))}catch(e){VD.err=e&&e.code||"net"}}
+  let E=mine.slice();if(ts){const L=await vdVillages(ts.ji,ts.ta,true);if(!VD.err&&FBU&&FBU.kind==="staff"&&FB.vxFix)setTimeout(()=>FB.vxFix(ts.ji,ts.ta,L.filter(x=>x.id)).catch(e=>console.warn("vxFix",e&&e.code)),4000);const vs=ts.vils.map(norm),sk=vs.map(v=>MATCH.devSkel(v)),same=v=>vs.includes(norm(v))||sk.some(k=>MATCH.sim(k,MATCH.devSkel(norm(v)))>=0.9);L.forEach(x=>{if(same(x.vil)&&!E.some(y=>(y.id&&y.id===x.id)||(norm(y.vil)===norm(x.vil)&&norm(y.dist||ts.ji)===norm(x.dist||ts.ji))))E.push(x)})}
   VDT.mine=mine;VDT.vils=E;const R=await Promise.all(E.map(e=>vdEntryRows(e).catch(()=>[])));setTimeout(()=>vqUp(mine),3000);return R.flat()}
  return[]}
 /* संदर्भ बदलला असेल तर यादी पुन्हा आणणे; आल्यावर पान ताजे करणे */
@@ -173,7 +173,9 @@ async function lgdVils(ji,ta){const[D,C]=await Promise.all([lgdLoad(ji),vnFetch(
  return t.split(";").map(x=>{const[c,mr,en]=x.split("|");return{code:+c,mr:C[c]||mr||"",en:en||""}})}
 /* तलाठींनी अपलोड केलेली गावे (U) + LGD ची सर्व गावे (G) एकत्र : एकाच गावाची दोन नावे असल्यास एकच नोंद (तलाठींचे नाव) */
 function fvMerge(U,G){const out=[],used=new Set(),us=U.map(u=>MATCH.devSkel(norm(u.vil)));
- G.forEach(g=>{const ks=[g.mr?MATCH.devSkel(g.mr):"",g.en?MATCH.engSkel(g.en):""].filter(Boolean);let bi=-1,bs=0;
+ /* आधी तंतोतंत नाव ; उच्चारानुसार जुळणी फक्त उरलेल्यांसाठी (सारख्या नावांच्या गावांची अदलाबदल होऊ नये) */
+ const ex=new Map();G.forEach(g=>{const i=U.findIndex((u,i)=>!used.has(i)&&norm(u.vil)===norm(g.mr));if(i>=0){used.add(i);ex.set(g,i)}});
+ G.forEach(g=>{if(ex.has(g)){const u=U[ex.get(g)];out.push({...u,label:`${u.vil}${g.en?` (${g.en})`:""}`,code:g.code});return}const ks=[g.mr?MATCH.devSkel(g.mr):"",g.en?MATCH.engSkel(g.en):""].filter(Boolean);let bi=-1,bs=0;
   us.forEach((x,i)=>{if(used.has(i))return;ks.forEach(k=>{const sc=MATCH.sim(k,x);if(sc>bs){bs=sc;bi=i}})});
   if(bi>=0&&bs>=0.85){used.add(bi);out.push({...U[bi],label:`${U[bi].vil}${g.en?` (${g.en})`:""}`,code:g.code})}
   else out.push({vil:g.mr||g.en,label:g.mr&&g.en?`${g.mr} (${g.en})`:(g.mr||g.en),src:"l",n:0,code:g.code})});
@@ -181,7 +183,8 @@ function fvMerge(U,G){const out=[],used=new Set(),us=U.map(u=>MATCH.devSkel(norm
  return out.sort((a,b)=>String(a.label).localeCompare(String(b.label),"mr"))}
 function fvEnsure(){const k=norm(FLOC.ji)+"|"+norm(FLOC.ta);if(!FLOC.ji||!FLOC.ta){FV={key:"",list:[],loading:0,err:""};return}
  if(FV.key===k&&(FV.loading||FV.list.length||FV.done))return;FV={key:k,list:[],loading:1,err:""};
- lgdVils(FLOC.ji,FLOC.ta).catch(()=>[]).then(async G=>[G.length?[]:await vdVillages(FLOC.ji,FLOC.ta),G]).then(([L,G])=>{if(FV.key!==k)return;
+ lgdVils(FLOC.ji,FLOC.ta).catch(()=>[]).then(async G=>{let X=null;if(window.FB&&FBU&&FB.vxGet)try{X=await FB.vxGet(FLOC.ji,FLOC.ta)}catch(e){console.warn("vx",e&&e.code)}
+  return[X?X.filter(x=>x.n).map(x=>({...x,src:"s"})):await vdVillages(FLOC.ji,FLOC.ta),G]}).then(([L,G])=>{if(FV.key!==k)return;
   FV.list=fvMerge(L.filter(x=>!(x.src==="s"&&!x.n)),G);if(FLOC.v&&FLOC.v!=="__o"&&!FV.list.some(x=>norm(x.vil)===norm(FLOC.v)))FV.list.unshift({vil:FLOC.v,label:FLOC.v,src:"l",n:0});FV.loading=0;FV.done=1;FV.err=VD.err;refreshV();vdPick()}).catch(()=>{if(FV.key!==k)return;FV.loading=0;FV.done=1;vdPick()})}
 const FV_O="इतर (यादीत नाही — स्वतः लिहा)";
 function fvHTML(){fvEnsure();const has=FLOC.ji&&FLOC.ta,L=FV.list,cur=FLOC.v==="__o"?FV_O:FLOC.v;
@@ -2915,6 +2918,59 @@ window.newProc=(()=>{
   x.querySelectorAll("[data-apn]").forEach(b=>b.onclick=()=>{const y=AP.find(z=>z.id===b.dataset.apn);if(y)set(b,null,`${y.nm||y.mob} यांची मंजुरी रद्द करायची? त्यांना अर्ज दिसणे बंद होईल.`)})};
  const apLoad=async()=>{if(apBusy||!window.FB||!FB.staffAll)return;apBusy=1;AP=null;apPaint();try{AP=await FB.staffAll();apErr=""}catch(e){apErr=fbErr(e&&e.code||"net")}apBusy=0;apPaint()};
  const apBind=()=>{const f=document.getElementById("apF");if(!f)return;f.addEventListener("toggle",()=>{window._apOpen=f.open;if(f.open&&!AP&&!apErr)apLoad()});apPaint();if(f.open&&!AP&&!apErr)apLoad()};
+ /* ===== 📚 सर्व गावांच्या शेतकरी याद्या एकदम अपलोड (फक्त मास्टर) =====
+    ZIP, अनेक एक्सेल किंवा एकत्रित एक्सेल (गावाच्या कॉलमसह). गाव LGD कोड / इंग्रजी नाव / मराठी नावावरून ओळखले जाते.
+    ज्या गावाची यादी तलाठ्यांनी आधीच टाकली आहे ती कधीही बदलली जात नाही. */
+ const MU={ji:BUILT_LOC.ji,ta:BUILT_LOC.ta,G:null,msg:"",err:[],busy:0,stop:0,open:false};
+ const muTick=()=>new Promise(r=>setTimeout(r,0));
+ const muSay=t=>{MU.msg=t;const e=document.getElementById("muM");if(e)e.innerHTML=t};
+ function muTable(){if(!MU.G)return"";const L=MU.G,todo=L.filter(x=>x.st==="new"||x.st==="err").length,T={new:"⏺ अपलोड करायची",keep:"🔒 तलाठींची यादी आधीच आहे — तशीच ठेवली",done:"✓ अपलोड झाली",run:"⏳ चालू आहे…",err:"✗ झाली नाही"};
+  return `<p style="margin:10px 0 6px;font-weight:700">एकूण गावे : ${mr(L.length)} · अपलोड करायची : ${mr(todo)} · आधीपासून आहेत : ${mr(L.filter(x=>x.st==="keep"||x.st==="done").length)}</p>
+   ${MU.busy?`<button type="button" class="btn o" id="muStop">थांबवा</button>`:todo?`<button type="button" class="btn g" id="muGo">${mr(todo)} गावांच्या याद्या अपलोड करा</button>`:""}
+   <div class="scroll" style="max-height:340px;overflow:auto;margin-top:8px"><table><thead><tr><th>गाव</th><th>नोंदी</th><th>स्थिती</th></tr></thead><tbody>${L.map((x,i)=>`<tr><td>${esc(x.v)}</td><td>${mr(x.R.length)}</td><td data-mu="${i}">${T[x.st]}${x.e?` — ${esc(x.e)}`:""}</td></tr>`).join("")}</tbody></table></div>`}
+ function muIn(){return `<p style="font-size:15px;margin:8px 0">पोर्टलवरील गावनिहाय एक्सेल फाईलींची <b>ZIP</b>, एकाच वेळी अनेक <b>एक्सेल</b>, किंवा सर्व गावांची <b>एकत्रित एक्सेल</b> (गाव, शेतकऱ्याचे नाव, फार्मर आयडी, सर्व्हे नं., क्षेत्र) निवडा.</p>
+   <p class="note" style="font-size:14px">ज्या गावाची यादी तलाठींनी आधीच टाकली आहे ती बदलली जात नाही. येथून टाकलेली यादी त्या गावाचे मंजूर तलाठी नंतर स्वतःच्या यादीने बदलू शकतात.</p>
+   <div class="row"><div><label for="muD">जिल्हा</label><select id="muD" ${MU.busy?"disabled":""}>${distOpts(MU.ji)}</select></div><div><label for="muT">तालुका</label><select id="muT" ${MU.busy?"disabled":""}>${talOpts(MU.ji,MU.ta)}</select></div></div>
+   <label for="muF">फाईल निवडा (ZIP / एक्सेल)</label><input type="file" id="muF" accept=".zip,.xlsx,.xls" multiple ${MU.busy?"disabled":""}>
+   <div id="muM" style="margin-top:8px;font-size:15px">${MU.msg}</div>
+   ${MU.err.length?`<div class="err" style="margin-top:6px">${MU.err.map(esc).join("<br>")}</div>`:""}${muTable()}`}
+ const muHTML=()=>`<details class="card" id="muC" ${MU.open?"open":""} style="margin:14px 0 0"><summary style="cursor:pointer;font-size:18px;font-weight:800">📚 सर्व गावांच्या शेतकरी याद्या अपलोड करा</summary><div id="muB">${muIn()}</div></details>`;
+ const muPaint=()=>{const b=document.getElementById("muB");if(b){b.innerHTML=muIn();muBind()}};
+ async function muRead(files){MU.err=[];MU.G=null;MU.busy=1;MU.msg="⏳ तयारी चालू आहे…";muPaint();
+  try{await loadXLSX();const LG=await lgdVils(MU.ji,MU.ta);if(!LG.length)throw"गावांची यादी आली नाही — जिल्हा / तालुका व इंटरनेट तपासा.";
+   const key=x=>norm(x).toLowerCase(),byC=new Map(LG.map(g=>[String(g.code),g])),byN=new Map();LG.forEach(g=>{if(g.en)byN.set(key(g.en),g);byN.set(key(g.mr),g)});
+   const Q=[];for(const f of files){const u=new Uint8Array(await f.arrayBuffer());
+    if(/\.zip$/i.test(f.name)){const z=XLSX.CFB.read(u,{type:"array"});z.FullPaths.forEach((p,i)=>{if(/\.xlsx?$/i.test(p)&&!/__MACOSX|\/~\$/.test(p))Q.push([p.split("/").pop(),new Uint8Array(z.FileIndex[i].content)])})}else Q.push([f.name,u])}
+   if(!Q.length)throw"फाईलमध्ये एक्सेल सापडली नाही.";
+   const M=new Map(),bad=new Map();let i=0;
+   for(const[nm,u]of Q){i++;muSay(`⏳ फाईल वाचत आहे : ${mr(i)} / ${mr(Q.length)}`);await muTick();
+    try{const wb=XLSX.read(u,{type:"array"});let hit=0;const F=new Map();
+     for(const sn of wb.SheetNames){const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,defval:""});if(!rows.length)continue;
+      const h=rows[0].map(c=>key(c)),iv=h.findIndex(c=>/^(village|village name|गाव|गावाचे नाव)$/.test(c)),il=h.findIndex(c=>/lgd/.test(c));if(iv<0&&il<0)continue;hit=1;
+      const g=new Map();rows.slice(1).forEach(r=>{const c=il>=0?norm(r[il]):"",n=iv>=0?norm(r[iv]):"",V=byC.get(c)||(!c&&byN.get(key(n)));if(!V){if(n||c)bad.set(n||c,(bad.get(n||c)||0)+1);return}let a=g.get(V);if(!a)g.set(V,a=[rows[0]]);a.push(r)});
+      g.forEach((a,V)=>{const R=parseSheet4(a,V.mr||V.en);if(R.length)F.set(V,(F.get(V)||[]).concat(R))})}
+     if(!hit)MU.err.push(`${nm} : या फाईलमध्ये गावाचा कॉलम नाही, त्यामुळे शेतकरी कोणत्या गावाचा ते कळत नाही.`);
+     F.forEach((R,V)=>{const o=M.get(V);if(!o)M.set(V,R);else if(JSON.stringify(o)!==JSON.stringify(R))MU.err.push(`${V.mr} : दोन फाईलींमध्ये वेगळी माहिती — पहिली घेतली, “${nm}” सोडली.`)})}
+    catch(e){console.error(nm,e);MU.err.push(`${nm} : फाईल वाचता आली नाही.`)}}
+   bad.forEach((n,k)=>MU.err.push(`“${k}” हे गाव ता. ${MU.ta} च्या यादीत सापडले नाही (${mr(n)} नोंदी सोडल्या).`));
+   const L=await FB.vdList(norm(MU.ji),norm(MU.ta)),me=FB.user&&FB.user.uid,fm=new Map(fvMerge(L.filter(x=>x.n),LG).filter(x=>x.id).map(x=>[String(x.code),x]));
+   MU.G=[...M].map(([V,R])=>{const o=fm.get(String(V.code)),v=o?o.vil:V.mr||V.en;return{v,R,st:!o?"new":!(o.src==="m"&&o.by===me)?"keep":(o.n===R.length&&typeof o.sk==="string")?"done":"new"}}).sort((a,b)=>a.v.localeCompare(b.v,"mr"));
+   if(!MU.G.length)MU.G=null;
+   MU.msg=MU.G?"✓ फाईल वाचून झाली. खालील यादी तपासा व अपलोड करा.":""}
+  catch(e){console.error(e);MU.msg="";MU.err.push(typeof e==="string"?e:"फाईल वाचता आली नाही — "+fbErr(e&&e.code||"net"))}
+  MU.busy=0;muPaint()}
+ async function muRun(){const T=MU.G.filter(x=>x.st==="new"||x.st==="err");MU.busy=1;MU.stop=0;let n=0,f=0;const t0=Date.now();muPaint();
+  for(const x of T){if(MU.stop)break;x.st="run";x.e="";const c=document.querySelector(`[data-mu="${MU.G.indexOf(x)}"]`);if(c)c.textContent="⏳ चालू आहे…";
+   muSay(`⏳ ${mr(n+f+1)} / ${mr(T.length)} : <b>${esc(x.v)}</b> अपलोड होत आहे… हे पान बंद करू नका.`);
+   try{const r=await FB.vdSave(norm(MU.ji),norm(MU.ta),norm(x.v),vdPack(x.R),{src:"m"});if(!r.vq)throw{code:"permission-denied"};x.st="done";n++}catch(e){x.st="err";f++;x.e=e&&e.code==="permission-denied"?"सर्व्हरने परवानगी नाकारली (Firebase Rules आवृत्ती १७ लावा)":fbErr(e&&e.code||"net")}
+   const c2=document.querySelector(`[data-mu="${MU.G.indexOf(x)}"]`);if(c2)c2.textContent=x.st==="done"?"✓ अपलोड झाली":"✗ झाली नाही — "+x.e;
+   if(f>=3&&!n)break}
+  VD.lists={};MU.busy=0;MU.msg=`<div class="${f?"err":"ok"}">✓ ${mr(n)} गावांच्या याद्या अपलोड झाल्या.${f?` ${mr(f)} झाल्या नाहीत — पुन्हा बटण दाबा.`:""}${MU.stop?" मध्येच थांबवले — पुन्हा बटण दाबल्यास उरलेली गावे अपलोड होतील.":""}</div>`;muPaint()}
+ function muBind(){const $=i=>document.getElementById(i),c=$("muC");if(c)c.ontoggle=()=>{MU.open=c.open};
+  if($("muD"))$("muD").onchange=e=>{MU.ji=e.target.value;MU.ta="";MU.G=null;MU.msg="";MU.err=[];muPaint()};if($("muT"))$("muT").onchange=e=>{MU.ta=e.target.value;MU.G=null;MU.msg="";MU.err=[];muPaint()};
+  if($("muF"))$("muF").onchange=e=>{const f=[...e.target.files];if(!f.length)return;if(!MU.ji||!MU.ta){MU.err=["आधी जिल्हा व तालुका निवडा."];return muPaint()}muRead(f)};
+  if($("muGo"))$("muGo").onclick=()=>{if(confirm(`${MU.G.filter(x=>x.st==="new"||x.st==="err").length} गावांच्या याद्या अपलोड करायच्या? यास काही मिनिटे लागतील.`))muRun()};if($("muStop"))$("muStop").onclick=()=>{MU.stop=1;muSay("थांबवत आहे…")}}
+ addEventListener("beforeunload",e=>{if(MU.busy&&MU.G)e.preventDefault()});
  window.mstRender=()=>{const b=document.getElementById("mstBox");if(!b)return;const reg=getM();
   if(!sess.mst&&FBU&&FBU.kind==="staff"&&FBU.role==="master"){window._fbSync=1;sess.mst=FBU.mob;window._fbSync=0}
   if(!sess.mst){b.innerHTML=`<div class="card"><p style="margin:0 0 8px;color:var(--mute)">मास्टर लॉगिनमधून ॲडमिन, तलाठी व शेतकरी — सर्व लॉगिन, सर्व फोल्डर व सर्व माहिती एकाच ठिकाणी पाहता येते.</p>
@@ -2925,6 +2981,7 @@ window.newProc=(()=>{
    ${window.subFoldHTML?subFoldHTML():""}
    <p class="note" style="font-size:14px">“अर्ज + कागदपत्रे PDF” मध्ये अर्ज, स्वयंघोषणापत्र, तलाठींचा प्रमाणित उत्पन्न अहवाल व शेतकऱ्याने अपलोड केलेली सर्व कागदपत्रे एकाच PDF मध्ये येतात.</p>
    ${apHTML()}
+   ${muHTML()}
    ${window.pnVilHTML?pnVilHTML():""}
    ${window.bzMasterHTML?bzMasterHTML():""}
    ${window.mtMasterHTML?mtMasterHTML():""}
@@ -2948,7 +3005,7 @@ window.newProc=(()=>{
    <details class="card" style="margin:16px 0 0"><summary style="cursor:pointer;font-weight:700">⚙️ मास्टर नंबर बदला</summary>
     <label for="mstN">नवीन मास्टर मोबाईल नंबर</label><input id="mstN" type="tel" inputmode="numeric" maxlength="20"><div class="err" id="mstNE"></div>
     <button class="btn g" id="mstNB" style="margin-top:8px">नंबर बदला</button></details>`;
-  document.getElementById("mstOut").onclick=()=>{sess.mst=null;mstRender()};apBind();if(window.bindSubFold)bindSubFold();if(window.bindPnVil)bindPnVil();if(window.bindBzMaster)bindBzMaster();if(window.bindMtMaster)bindMtMaster();
+  document.getElementById("mstOut").onclick=()=>{sess.mst=null;mstRender()};apBind();muBind();if(window.bindSubFold)bindSubFold();if(window.bindPnVil)bindPnVil();if(window.bindBzMaster)bindBzMaster();if(window.bindMtMaster)bindMtMaster();
   b.querySelectorAll("[data-go]").forEach(x=>x.onclick=()=>{const g=x.dataset.go;
    if(g==="admin"){if(!sess.admin)sess.admin=me;location.hash="admin"}
    else if(g==="talathi"){if(!sess.talathi)sess.talathi=me;location.hash="talathi"}
