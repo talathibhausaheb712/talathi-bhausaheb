@@ -3663,7 +3663,7 @@ return{merge,SP,mm,em,tk,holders,khate,read1,read2,read3,build,write,sameVil,mat
  const fin=()=>{const all=ST.every(s=>s&&s.ok),O=OUT,un=O?O.res.filter(d=>!d.f).length:0;
   return `<div class="dmS4" style="border:2px solid var(--p);border-radius:12px;padding:12px;margin:0 0 12px;background:var(--g2)"><h4 style="margin:0 0 4px">⚙️ ${mr(4)}. अंतिम एक्सेल शीट तयार करा</h4>${warn()}
    <p style="${SM}">${all?"तिन्ही फाईली मिळाल्या. खालील बटण दाबा.":"वरील तिन्ही एक्सेल शीट अपलोड केल्यावर हे बटण चालू होईल."}</p>
-   ${all?`<label style="display:flex;gap:10px;align-items:flex-start;margin:10px 0 0;padding:12px;border:2px solid var(--p);border-radius:10px;background:var(--card,#fff);font-size:16px;font-weight:600;cursor:pointer"><input type="checkbox" id="dmC" ${CON?"checked":""} ${busy?"disabled":""} style="width:26px;height:26px;min-height:26px;flex:0 0 26px;margin:0"><span>माझी संमती आहे : अंतिम यादी उत्पन्न दाखल्यासाठी शेतकऱ्यांना उपलब्ध होईल.<small style="display:block;font-weight:400;color:var(--mute);font-size:14px;margin-top:4px">उपलब्ध करायची नसेल तर ही खूण काढा. एक्सेल शीट तरीही तयार होईल.</small></span></label>
+   ${all?`<label style="display:flex;gap:10px;align-items:flex-start;margin:10px 0 0;padding:12px;border:2px solid var(--p);border-radius:10px;background:var(--card,#fff);font-size:16px;font-weight:600;cursor:pointer"><input type="checkbox" id="dmC" ${CON?"checked":""} ${busy?"disabled":""} style="width:26px;height:26px;min-height:26px;flex:0 0 26px;margin:0"><span>अंतिम यादी उत्पन्न दाखल्यासाठी शेतकऱ्यांना उपलब्ध होईल करिता संमती आहे.<small style="display:block;font-weight:400;color:var(--mute);font-size:14px;margin-top:4px">उपलब्ध करायची नसेल तर ही खूण काढा. एक्सेल शीट तरीही तयार होईल.</small></span></label>
     ${CON&&!sess.talathi?`<p class="note" style="margin:8px 0 0;font-size:15px">यादी शेतकऱ्यांना उपलब्ध करण्यासाठी तलाठी लॉग इन आवश्यक आहे. शीट आधी तयार करता येईल व लॉग इन केल्यावर उपलब्ध करता येईल.</p>`:""}`:""}
    <button type="button" class="btn g" id="dmGo" ${all&&!busy?"":"disabled"} style="width:100%;margin-top:10px">${O?"अंतिम एक्सेल शीट पुन्हा तयार करा":"अंतिम एक्सेल शीट तयार करा"}</button><div class="err" id="dmE" role="alert"></div>
    ${O?`<div class="ok" id="dmOk" role="status" style="margin:10px 0"><b>✅ अंतिम एक्सेल शीट डाउनलोडसाठी तयार झाली आहे.</b><br>खालील ५ क्रमांकाच्या “अंतिम एक्सेल शीट” फोल्डरमध्ये ती ठेवली आहे.</div>
@@ -3684,7 +3684,7 @@ return{merge,SP,mm,em,tk,holders,khate,read1,read2,read3,build,write,sameVil,mat
   el.querySelectorAll("[data-dmd]").forEach(b=>b.onclick=()=>down(b.dataset.dmd));el.querySelectorAll("[data-dmx]").forEach(b=>b.onclick=()=>del(b.dataset.dmx));
   el.querySelectorAll("[data-dmp]").forEach(b=>b.onclick=()=>{const x=FL.find(y=>y.name===b.dataset.dmp);if(!x)return;const s=el.querySelector("[data-dmv]");
    if(s&&s.dataset.dmv===x.name&&!s.value){s.focus();return}
-   if(!x.con&&!confirm("माझी संमती आहे : अंतिम यादी उत्पन्न दाखल्यासाठी शेतकऱ्यांना उपलब्ध होईल."))return;x.con=1;pub(x,s&&s.dataset.dmv===x.name?s.value:"")})});
+   if(!x.con&&!confirm("अंतिम यादी उत्पन्न दाखल्यासाठी शेतकऱ्यांना उपलब्ध होईल करिता संमती आहे."))return;x.con=1;pub(x,s&&s.dataset.dmv===x.name?s.value:"")})});
  window.dmFolds=folds;
  /* संमतीनंतर : यादी सर्व्हरवर गावाच्या फोल्डरमध्ये (उत्पन्नाचा दाखला → तलाठी फोल्डर → १. गावाची माहिती) */
  async function pub(x,pick){const say=(t,o)=>{MS[x.name]={t,...o};folds()};if(PB)return;const keepF=()=>db("readwrite",s=>s.put(x)).catch(()=>{});
@@ -3704,7 +3704,7 @@ return{merge,SP,mm,em,tk,holders,khate,read1,read2,read3,build,write,sameVil,mat
  const now=()=>{const d=new Date(),p=n=>String(n).padStart(2,"0");return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}, ${p(d.getHours())}:${p(d.getMinutes())}`};
  const vname=()=>{const v=(ST[0]&&ST[0].ok&&ST[0].d.vil||"").replace(/[^A-Za-z0-9]+/g,"_");return v||"gav"};
  const draw=()=>{const o=box.querySelector("details"),op=o?o.open:false;
-  box.innerHTML=`<details class="card" style="margin:12px 0 16px;border:2px solid #f2c200" ${op?"open":""}><summary style="cursor:pointer;font-weight:800;font-size:20px;min-height:44px;display:flex;align-items:center;gap:10px;list-style:none"><span aria-hidden="true">📁</span><span style="flex:1">दुष्काळ मदत 2026-27</span><span aria-hidden="true">▾</span></summary>
+  box.innerHTML=`<details class="card" style="margin:12px 0 16px;border:2px solid #f2c200" ${op?"open":""}><summary style="cursor:pointer;font-weight:800;font-size:20px;min-height:44px;display:flex;align-items:center;gap:10px;list-style:none"><span aria-hidden="true">📁</span><span style="flex:1">दुष्काळ मदत 2026-27 (एक्सेल शीट इथे तयार करून मिळेल)</span><span aria-hidden="true">▾</span></summary>
    <p style="font-size:15px;margin:8px 0 12px">खालील ३ एक्सेल शीट द्या व चौथे बटण दाबा. तयार झालेली शीट पाचव्या फोल्डरमध्ये मिळेल. या तीन फाईली याच मोबाईल / कॉम्प्युटरमध्ये वाचल्या जातात.</p>${[0,1,2].map(slot).join("")}${fin()}</details>`;
   box.querySelectorAll("[data-dm]").forEach(x=>x.onchange=()=>{const f=x.files[0];if(f)take(+x.dataset.dm,f)});
   box.querySelector("#dmGo").onclick=go;const k=box.querySelector("#dmC");if(k)k.onchange=()=>{CON=k.checked;draw()};folds()};
