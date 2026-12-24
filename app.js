@@ -6,6 +6,7 @@ const CERTS=[
  ["नॉन क्रीमी लेयर दाखला","आपले सरकार वेबसाईटवरून — नोंदणी व अर्ज",1,"#ncl","अर्ज करा →"],
  ["७/१२ उतारा व फेरफार नक्कल","७/१२, ८-अ, मालमत्ता पत्रक व डिजिटल फेरफार नक्कल — याच वेबसाईटवर पहा",1,"#satbara","७/१२ पहा →"],
  ["नवीन फेरफाराची नोटीस","७/१२, मालमत्ता पत्रक व मोजणीच्या नोटीसा — आपली चावडीवर",1,"#ferfar","नोटीस पहा →"],
+ ["फार्मर आयडी / आयुष्मान कार्ड (आभा कार्ड) काढा","शासनाच्या अधिकृत वेबसाईटवरून — मोफत",1,"#idcard","कार्ड काढा →"],
  ["पीक पाहणी पहा","गावातील पीक पाहणीची माहिती — आपली चावडीवर",1,"#pikpahani","पीक पाहणी पहा →"],
  ["पंचनामे","",1,"#panchname","माहिती भरा →"],
  ["इतर दाखले","अधिवास, रहिवासी, जात, जन्म-मृत्यू, रेशन कार्ड व इतर सेवा",1,"#rahiwasi","दाखले पहा →"],
@@ -1408,7 +1409,7 @@ function bindVer(a){
 }
 document.querySelectorAll(".tab[data-r]").forEach(t=>t.onclick=()=>{if(t.dataset.r==="farmer"){if(role==="farmer"&&!view)return;if(role!=="farmer")fmode=""}role=t.dataset.r;view=null;otp=null;otpMob="";render()});
 
-const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl","rahiwasi","panchname","admin","talathi","master","mycerts","bazar","mitalathi"];
+const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","idcard","ncl","rahiwasi","panchname","admin","talathi","master","mycerts","bazar","mitalathi"];
 /* ===== नमुना अर्ज: नॉन क्रीमी लेयर व रहिवासी दाखला ===== */
 {const Y=years(),S=()=>saja,LOC=()=>`ता. ${esc(S().ta)}, जि. ${esc(S().ji)}`;
  const today=()=>{const d=new Date(),p=x=>String(x).padStart(2,"0");return mr(`${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}`)};
