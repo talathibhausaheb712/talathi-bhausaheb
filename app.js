@@ -890,7 +890,7 @@ function curInfo(){const v={};master.forEach(r=>{v[r.v||"-"]=(v[r.v||"-"]||0)+1}
 /* ===== 📁 तलाठी फोल्डर (उत्पन्नाचा दाखला) : १. गावाची माहिती  २. पूर्वीची माहिती  ३. इतर माहिती ===== */
 function dataHTML(){return `<h3 style="margin-top:10px">📁 तलाठी फोल्डर</h3>
  <p style="font-size:15px;color:var(--mute);margin:0 0 4px">हेच तीन फोल्डर “पंचनामे → तलाठी लॉग इन” मध्येही आहेत — कुठेही अपलोड केले तरी दोन्हीकडे वापरले जाते.</p>
- <div data-vdfold></div><div data-pnfold></div>`}
+ <div data-dmfold="t"></div><div data-vdfold></div><div data-pnfold></div>`}
 const vdOwnerTxt=e=>e.src==="b"?"मूळ यादी (वेबसाईटसोबत)":e.by&&FBU&&e.by===FBU.uid?"आपण अपलोड केलेली":`तलाठी (मोबाईल ${esc(e.mob||"-")})`;
 const vdDt=t=>{if(!t)return"";const d=new Date(+t),z=n=>String(n).padStart(2,"0");return mr(`${z(d.getDate())}/${z(d.getMonth()+1)}/${d.getFullYear()}`)};
 /* यादी हटवण्याचे बटण : सर्व्हरवरील यादी (अपलोड करणारे / तहसीलदार / master) किंवा वेबसाईटसोबतची मूळ यादी */
@@ -1023,6 +1023,7 @@ function vdBind(root,rr){const $=id=>root.querySelector("#"+id);const msg=$("vdM
  const x4=$("xl");if(x4)x4.onchange=async()=>{const E=$("xlErr"),v=UP.vil,file=x4.files[0];x4.value="";if(!file)return;if(!v){E.textContent="आधी गाव निवडा.";return}E.textContent="वाचत आहे…";
   try{await loadXLSX();const wb=XLSX.read(await file.arrayBuffer(),{type:"array"}),bk={};
    wb.SheetNames.forEach(sn=>{const R=parseSheet4(XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,defval:""}),v);if(R.length)bk[sn]=R});
+   if(wb.SheetNames.includes("रेफरन्स शीट")&&wb.SheetNames.includes("रक्कम मिळाली नाही")){E.textContent="ही दुष्काळ मदतीची अंतिम एक्सेल शीट आहे. ती येथे अपलोड करू नका; वरच्या “📁 अंतिम एक्सेल शीट” फोल्डरमधील “शेतकऱ्यांना उपलब्ध करा” बटण वापरा.";return}
    if(!Object.keys(bk).length)throw 0;const sh=upPick(bk,v);
    if(!sh){E.textContent=`या फाईलमध्ये “${v}” नावाची शीट सापडली नाही (शीट : ${Object.keys(bk).join(", ")}). शीटचे नाव “${v}” ठेवा किंवा फक्त त्या गावाची एकच शीट असलेली फाईल द्या.`;return}
    E.textContent="";const r=await vdPush(bk[sh],msg);rr();const m2=root.querySelector("#vdMsg");if(m2)vdRes(r,m2)}
@@ -1034,7 +1035,7 @@ function vdBind(root,rr){const $=id=>root.querySelector("#"+id);const msg=$("vdM
 window.vdMount=el=>{if(!el)return;document.querySelectorAll("[data-vdfold]").forEach(x=>{if(x!==el)x.innerHTML=""});
  const ae=document.activeElement;if(ae&&el.contains(ae)&&ae.tagName==="SELECT")return;
  const op=[...el.querySelectorAll("details")].map(d=>d.open);el.innerHTML=vdFolderHTML();[...el.querySelectorAll("details")].forEach((d,i)=>{if(op[i])d.open=true});vdBind(el,()=>window.vdMount(el))};
-function bindData(){const a=box.querySelector("[data-vdfold]");if(a)vdMount(a);const b=box.querySelector("[data-pnfold]");if(b&&window.pnFoldersMount)pnFoldersMount(b)}
+function bindData(){if(window.dmFolds)dmFolds();const a=box.querySelector("[data-vdfold]");if(a)vdMount(a);const b=box.querySelector("[data-pnfold]");if(b&&window.pnFoldersMount)pnFoldersMount(b)}
 function signHTML(){return `<h3 style="margin-top:10px">सही-शिक्का अपलोड</h3>
  <p style="font-size:15px;color:var(--mute);margin:0 0 10px">कागदावर सही करून शिक्का मारा, त्याचा स्पष्ट फोटो काढा व येथे अपलोड करा. फोटोची पार्श्वभूमी (कागदाचा रंग, सावली, टेबल) कशीही असली तरी ती आपोआप पांढरी केली जाते व सही-शिक्क्याभोवतीची जास्तीची जागा कापली जाते.</p>
  <div class="signbox">${SG.img&&okImg(SG.img)?`<img src="${SG.img}" alt="सही-शिक्का">`:`<span style="color:#888">अजून सही-शिक्का अपलोड केलेला नाही</span>`}</div>
@@ -3204,7 +3205,14 @@ async function build(A,B,Cc,tick){const rr=A.rows,K=khate(B.rows);
   const nw=col?"Yes":"No";if(r.dmg&&r.dmg!==nw){T.push(`कॉलम 15 मूळ फाइलमध्ये ${r.dmg} होते`);c[nw==="No"?"y2n":"n2y"]++}
   x.note=T.join(". ").replace(/\.\./g,".");x.mob=D?uniq(D.map(d=>d.t.mob).filter(Boolean)).join(", "):"";return x});
  const zero=v=>v===0||SP(v)==="0",pend=s=>rows.filter(x=>x.r.adv===s&&zero(x.r.amt)),zr=pend("Pending").concat(pend("Approved"));
- await tick(.97);return{A,rows,res,c,zr,nP:pend("Pending").length,nA:pend("Approved").length}}
+ /* उत्पन्न दाखल्यासाठी गावाची यादी : आयडी, नाव, गट, क्षेत्र (सामाईक असेल तर हिस्सा). मोबाईल नंबर घेतला जात नाही */
+ const NC=new Map();rr.forEach(r=>{const m=NC.get(r.fid)||NC.set(r.fid,new Map()).get(r.fid);m.set(r.nm,(m.get(r.nm)||0)+1)});
+ const KG=new Map();rows.forEach((x,i)=>{const L=o8[i].L;x.kh=o8[i].st==="ok"&&L.length===1?L[0]:null;if(x.kh){const k=x.r.fid+"|"+x.kh.k;KG.set(k,(KG.get(k)||0)+x.r.ar)}});const seen=new Set(),list=[];
+ rows.forEach(x=>{const r=x.r;if(!r.fid||!r.nm)return;const k=[r.fid,r.gatT,r.ar].join("|");
+  /* तोच गट व तेच क्षेत्र दोनदा आले आणि बेरीज 8अ पेक्षा जास्त होत असेल, तर एकदाच मोजणे */
+  if(seen.has(k)&&x.kh&&KG.get(r.fid+"|"+x.kh.k)>x.kh.C+.03)return;seen.add(k);
+  const N=[...NC.get(r.fid)].sort((a,b)=>b[1]-a[1]).map(z=>z[0]);list.push({fid:r.fid,nm:N[0],en:N[1]||"",gat:r.gatT,area:R(x.share===null?r.ar:x.share),q:2,khate:x.kh?x.kh.k:"",joint:x.h>0})});
+ await tick(.97);return{A,rows,res,c,zr,list,nP:pend("Pending").length,nA:pend("Approved").length}}
 /* ----- अंतिम एक्सेल : मूळ फाईलचे XML तसेच ठेवून फक्त आवश्यक बदल ----- */
 const X=s=>String(s??"").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const colL=n=>{let s="";while(n>0){const m=(n-1)%26;s=String.fromCharCode(65+m)+s;n=(n-m-1)/26}return s},colN=s=>[...s].reduce((a,c)=>a*26+c.charCodeAt(0)-64,0);
@@ -3273,7 +3281,12 @@ async function write(zip,O){const get=p=>zip.file(p).async("string"),W="xl/workb
  zip.file(W,wb);zip.file("xl/_rels/workbook.xml.rels",rel);zip.file("[Content_Types].xml",ct);zip.file("xl/styles.xml",st);
  return zip}
 const sameVil=(a,b)=>{a=SP(a);b=SP(b);if(!a||!b)return true;const da=/[\u0900-\u097f]/.test(a),db=/[\u0900-\u097f]/.test(b);if(da&&db)return mt(a.replace(/\s/g,""),b.replace(/\s/g,""))>0;if(da)[a,b]=[b,a];a=a.replace(/\s/g,"");b=b.replace(/\s/g,"");return da||db?tk(a,b)[0]>0||sim(a,b)>.7:ratio(a.toLowerCase(),b.toLowerCase())>=.75};
-return{SP,mm,em,tk,holders,khate,read1,read2,read3,build,write,sameVil,match8,matchP}})();
+/* आधीची यादी + नवीन यादी : नवीन यादीत नसलेले (उदा. फार्मर आयडी नसलेले) शेतकरी तसेच राहतात */
+function merge(old,nw){const F=new Set(nw.map(r=>r.fid)),G=new Map(),EN=new Map();nw.forEach(r=>(G.get(r.gat)||G.set(r.gat,new Set()).get(r.gat)).add(r.nm));
+ old.forEach(r=>{const f=SP(r.fid);if(f&&F.has(f)&&r.en&&r.en!==r.nm&&!EN.has(f))EN.set(f,r.en)});
+ const keep=old.filter(r=>{const f=SP(r.fid);if(f)return !F.has(f);return !uniq(dgt(r.gat).split(/[,\s]+/).map(base).filter(Boolean)).some(g=>[...(G.get(g)||[])].some(n=>mm(n,SP(r.nm))===2))});
+ return{rows:nw.map(r=>r.en||!EN.has(r.fid)?r:{...r,en:EN.get(r.fid)}).concat(keep),keep:keep.length}}
+return{merge,SP,mm,em,tk,holders,khate,read1,read2,read3,build,write,sameVil,match8,matchP}})();
 /* ===== पंचनामे — १५ मुद्द्यांची माहिती ===== */
 {const KEYP="tb-panchname-v1",s=document.getElementById("p-panchname");let L=[];try{L=JSON.parse(localStorage.getItem(KEYP)||"[]")}catch(e){L=[]}
  const saveP=()=>{try{localStorage.setItem(KEYP,JSON.stringify(L));return true}catch(e){return false}};
@@ -3627,7 +3640,7 @@ return{SP,mm,em,tk,holders,khate,read1,read2,read3,build,write,sameVil,match8,ma
  clr();list();
 }
 /* पंचनामे → 📁 दुष्काळ मदत 2026-27 */
-{const box=document.getElementById("dmBox"),ST=[null,null,null];let OUT=null,busy=false,FL=[],GOT="";
+{const box=document.getElementById("dmBox"),ST=[null,null,null];let OUT=null,busy=false,FL=[],GOT="",CON=true,MS={},PB="";
  /* तयार झालेल्या अंतिम शीट : याच मोबाईल / कॉम्प्युटरमध्ये (IndexedDB); तशी सोय नसेल तर पान उघडे असेपर्यंत */
  const db=(mode,fn)=>new Promise((ok,no)=>{let q;try{q=indexedDB.open("tb-dushkal",1)}catch(e){return no(e)}q.onupgradeneeded=()=>q.result.createObjectStore("f",{keyPath:"name"});q.onerror=()=>no(q.error);
   q.onsuccess=()=>{const t=q.result.transaction("f",mode),r=fn(t.objectStore("f"));t.oncomplete=()=>{q.result.close();ok(r&&r.result)};t.onerror=t.onabort=()=>{q.result.close();no(t.error)}}});
@@ -3650,37 +3663,68 @@ return{SP,mm,em,tk,holders,khate,read1,read2,read3,build,write,sameVil,match8,ma
  const fin=()=>{const all=ST.every(s=>s&&s.ok),O=OUT,un=O?O.res.filter(d=>!d.f).length:0;
   return `<div class="dmS4" style="border:2px solid var(--p);border-radius:12px;padding:12px;margin:0 0 12px;background:var(--g2)"><h4 style="margin:0 0 4px">⚙️ ${mr(4)}. अंतिम एक्सेल शीट तयार करा</h4>${warn()}
    <p style="${SM}">${all?"तिन्ही फाईली मिळाल्या. खालील बटण दाबा.":"वरील तिन्ही एक्सेल शीट अपलोड केल्यावर हे बटण चालू होईल."}</p>
+   ${all?`<label style="display:flex;gap:10px;align-items:flex-start;margin:10px 0 0;padding:12px;border:2px solid var(--p);border-radius:10px;background:var(--card,#fff);font-size:16px;font-weight:600;cursor:pointer"><input type="checkbox" id="dmC" ${CON?"checked":""} ${busy?"disabled":""} style="width:26px;height:26px;min-height:26px;flex:0 0 26px;margin:0"><span>माझी संमती आहे : अंतिम यादी उत्पन्न दाखल्यासाठी शेतकऱ्यांना उपलब्ध होईल.<small style="display:block;font-weight:400;color:var(--mute);font-size:14px;margin-top:4px">उपलब्ध करायची नसेल तर ही खूण काढा. एक्सेल शीट तरीही तयार होईल.</small></span></label>
+    ${CON&&!sess.talathi?`<p class="note" style="margin:8px 0 0;font-size:15px">यादी शेतकऱ्यांना उपलब्ध करण्यासाठी तलाठी लॉग इन आवश्यक आहे. शीट आधी तयार करता येईल व लॉग इन केल्यावर उपलब्ध करता येईल.</p>`:""}`:""}
    <button type="button" class="btn g" id="dmGo" ${all&&!busy?"":"disabled"} style="width:100%;margin-top:10px">${O?"अंतिम एक्सेल शीट पुन्हा तयार करा":"अंतिम एक्सेल शीट तयार करा"}</button><div class="err" id="dmE" role="alert"></div>
    ${O?`<div class="ok" id="dmOk" role="status" style="margin:10px 0"><b>✅ अंतिम एक्सेल शीट डाउनलोडसाठी तयार झाली आहे.</b><br>खालील ५ क्रमांकाच्या “अंतिम एक्सेल शीट” फोल्डरमध्ये ती ठेवली आहे.</div>
     <div class="scroll" style="margin:12px 0"><table><thead><tr><th>माहिती</th><th style="text-align:right">संख्या</th></tr></thead><tbody>${row("Yes : नाव तंतोतंत जुळले (हिरवा), ओळी",O.c.g,"#92D050")}${row("Yes : नाव थोड्या फरकाने जुळले (फिकट हिरवा), ओळी",O.c.l,"#CCFFCC")}${row("No : पंचनामा यादीत जुळले नाही, ओळी",O.c.n)}${row("मूळ फाईलमध्ये Yes होते, आता No, ओळी",O.c.y2n)}${row("सामाईक खात्यात हिस्सा काढला, ओळी",O.c.sh)}${row("८-अ मध्ये नाव व गट सापडले नाही, ओळी",O.c.no8)}${row("रक्कम मिळाली नाही, ओळी",O.zr.length)}${row("पंचनाम्यातील जुळले नाहीत असे शेतकरी",un)}</tbody></table></div>
     <p style="margin:0;font-size:15px"><b>पोर्टलवर भरण्यापूर्वी तपासा :</b> अंतिम शीटच्या कॉलम 28 मध्ये “तपासा” शोधा. पोर्टलवर ही रंगीत शीट नाही, तहसीलची मूळ शीटच भरा.</p>`:""}</div>
-   <div class="dmS5" style="border:2px solid ${FL.length?"#138808":"#f2c200"};border-radius:12px;padding:12px;background:var(--card,#fff)"><h4 style="margin:0">📁 ${mr(5)}. अंतिम एक्सेल शीट</h4>
-   ${FL.length?FL.map(x=>`<div style="border:1px solid var(--p);border-radius:10px;padding:10px;margin:10px 0 0;background:var(--g2)"><p style="margin:0;font-size:16px;overflow-wrap:anywhere"><b>📗 ${esc(x.name)}</b><br>गाव : ${esc(x.vil||"—")} · ${mr(x.n)} ओळी<br>तयार केली : ${esc(mr(x.dt))}</p>
-     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn g" data-dmd="${esc(x.name)}" style="flex:1 1 170px">⬇️ डाउनलोड करा</button><button type="button" class="btn o" data-dmx="${esc(x.name)}">काढा</button></div>${GOT===x.name?`<div class="ok" role="status" style="margin:10px 0 0">फाईल डाउनलोड केली. ती मोबाईल / कॉम्प्युटरच्या “Downloads” (डाउनलोड) फोल्डरमध्ये <b style="overflow-wrap:anywhere">${esc(x.name)}</b> या नावाने पहा.</div>`:""}</div>`).join("")+`<p style="${SM};margin-top:10px">या फाईली फक्त याच मोबाईल / कॉम्प्युटरमध्ये राहतात. त्यात शेतकऱ्यांची माहिती आहे, म्हणून दुसऱ्याच्या मोबाईलवर काम केले असेल तर “काढा” दाबा.</p>`
-    :`<p style="${SM}">अजून अंतिम एक्सेल शीट तयार केलेली नाही. तयार झाल्यावर ती येथे दिसेल.</p>`}<div class="err" id="dmE5" role="alert"></div></div>`};
+   <div data-dmfold="5"></div>`};
+ /* 📁 अंतिम एक्सेल शीट : पंचनामे पानावर (५) व उत्पन्नाचा दाखला → तलाठी फोल्डरमध्ये, दोन्हीकडे तेच */
+ const item=x=>{const m=MS[x.name];return `<div style="border:1px solid var(--p);border-radius:10px;padding:10px;margin:10px 0 0;background:var(--g2)"><p style="margin:0;font-size:16px;overflow-wrap:anywhere"><b>📗 ${esc(x.name)}</b><br>गाव : ${esc(x.vil||"—")} · ${mr(x.n)} ओळी<br>तयार केली : ${esc(mr(x.dt))}</p>
+     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn g" data-dmd="${esc(x.name)}" style="flex:1 1 170px">⬇️ डाउनलोड करा</button><button type="button" class="btn o" data-dmx="${esc(x.name)}">काढा</button></div>${GOT===x.name?`<div class="ok" role="status" style="margin:10px 0 0">फाईल डाउनलोड केली. ती मोबाईल / कॉम्प्युटरच्या “Downloads” (डाउनलोड) फोल्डरमध्ये <b style="overflow-wrap:anywhere">${esc(x.name)}</b> या नावाने पहा.</div>`:""}
+     ${x.list?`<div style="border-top:1px solid var(--p);margin-top:10px;padding-top:10px;font-size:16px">${x.pub?`<b style="color:#138808">✅ उत्पन्न दाखल्यासाठी शेतकऱ्यांना उपलब्ध आहे</b><br><span style="font-size:15px">गाव ${esc(x.pub.v)} · ${esc(mr(x.pub.dt))}</span>`:`<b>उत्पन्न दाखल्यासाठी शेतकऱ्यांना अजून उपलब्ध नाही</b>${x.con?"":`<br><span style="font-size:15px">तलाठी यांची संमती दिलेली नाही.</span>`}`}
+      ${m&&m.ask?`<label style="margin-top:8px">ही यादी आपल्या कोणत्या गावाची आहे?</label><select data-dmv="${esc(x.name)}"><option value="">— गाव निवडा —</option>${m.ask.map(v=>`<option>${esc(v)}</option>`).join("")}</select>`:""}
+      ${m&&m.t?`<div class="${m.ok?"ok":m.wait?"note":"err"}" role="status" style="margin:8px 0 0">${m.t}</div>`:""}
+      ${m&&m.wait?"":`<button type="button" class="btn ${x.pub?"o":"g"}" data-dmp="${esc(x.name)}" style="width:100%;margin-top:10px">${x.pub?"यादी पुन्हा पाठवा":x.con?"शेतकऱ्यांना उपलब्ध करा":"संमती द्या व शेतकऱ्यांना उपलब्ध करा"}</button>`}</div>`:""}</div>`};
+ const folds=()=>document.querySelectorAll("[data-dmfold]").forEach(el=>{const t=el.dataset.dmfold==="t";
+  el.innerHTML=`<div class="dmS5${t?" card":""}" style="border:2px solid ${FL.length?"#138808":"#f2c200"};border-radius:12px;padding:12px;${t?"margin:16px 0 0;":""}background:var(--card,#fff)"><h4 style="margin:0">📁 ${t?"अंतिम एक्सेल शीट — दुष्काळ मदत 2026-27":mr(5)+". अंतिम एक्सेल शीट"}</h4>
+   ${FL.length?FL.map(item).join("")+`<p style="${SM};margin-top:10px">एक्सेल फाईल याच मोबाईल / कॉम्प्युटरमध्ये राहते. उपलब्ध केलेली यादी सर्व्हरवर असते व “१. गावाची माहिती” फोल्डरमध्ये कोणत्याही मोबाईलवर दिसते.</p>`
+    :`<p style="${SM}">${t?`अजून अंतिम एक्सेल शीट तयार केलेली नाही. <a href="#panchname">पंचनामे → दुष्काळ मदत 2026-27</a> मध्ये तयार करा, मग ती येथे दिसेल.`:"अजून अंतिम एक्सेल शीट तयार केलेली नाही. तयार झाल्यावर ती येथे दिसेल."}</p>`}<div class="err" data-dme role="alert"></div></div>`;
+  el.querySelectorAll("[data-dmd]").forEach(b=>b.onclick=()=>down(b.dataset.dmd));el.querySelectorAll("[data-dmx]").forEach(b=>b.onclick=()=>del(b.dataset.dmx));
+  el.querySelectorAll("[data-dmp]").forEach(b=>b.onclick=()=>{const x=FL.find(y=>y.name===b.dataset.dmp);if(!x)return;const s=el.querySelector("[data-dmv]");
+   if(s&&s.dataset.dmv===x.name&&!s.value){s.focus();return}
+   if(!x.con&&!confirm("माझी संमती आहे : अंतिम यादी उत्पन्न दाखल्यासाठी शेतकऱ्यांना उपलब्ध होईल."))return;x.con=1;pub(x,s&&s.dataset.dmv===x.name?s.value:"")})});
+ window.dmFolds=folds;
+ /* संमतीनंतर : यादी सर्व्हरवर गावाच्या फोल्डरमध्ये (उत्पन्नाचा दाखला → तलाठी फोल्डर → १. गावाची माहिती) */
+ async function pub(x,pick){const say=(t,o)=>{MS[x.name]={t,...o};folds()};if(PB)return;const keepF=()=>db("readwrite",s=>s.put(x)).catch(()=>{});
+  if(!sess.talathi){keepF();return say(`आधी तलाठी लॉग इन करा : <a href="#income">उत्पन्नाचा दाखला → तलाठी लॉग इन</a>. मग तेथील “तलाठी फोल्डर” मध्ये हेच बटण दाबा.`)}
+  const ts=myTS();if(!ts){keepF();return say(`आधी <a href="#income">उत्पन्नाचा दाखला → तलाठी लॉग इन</a> मध्ये आपला जिल्हा, तालुका, सजा व गावे निवडा.`)}
+  let v=pick;if(!v){const c=ts.vils.filter(g=>DMAD.sameVil(x.vil,g));if(x.vil&&c.length===1)v=c[0];else{keepF();return say(`फाईलमधील गाव “${esc(x.vil||"—")}” आपल्या सजातील गावांशी आपोआप जुळले नाही. खाली गाव निवडून पुन्हा दाबा.`,{ask:ts.vils.slice()})}}
+  PB=x.name;say(`⏳ “${esc(v)}” ची यादी पाठवत आहे… पान बंद करू नका.`,{wait:1});
+  try{const L=await vdVillages(ts.ji,ts.ta,true);if(VD.err)throw{code:VD.err};const sk=MATCH.devSkel(norm(v)),e=L.find(y=>norm(y.vil)===norm(v))||L.map(y=>[MATCH.sim(sk,MATCH.devSkel(norm(y.vil))),y]).filter(z=>z[0]>=.9&&DMAD.sameVil(v,z[1].vil)&&!ts.vils.some(g=>norm(g)===norm(z[1].vil))).sort((a,b)=>b[0]-a[0]).map(z=>z[1])[0];
+   /* त्याच गावाची यादी थोड्या वेगळ्या स्पेलिंगने असेल (हिरडगाव / हिराडगाव) तर तीच अद्ययावत करणे */
+   if(e)v=e.vil;
+   /* आधीची यादी वाचता आली नाही तर काहीही बदलायचे नाही */
+   const old=e&&e.n?await vdEntryRows(e):[];if(e&&e.n&&!old.length)throw{code:"net"};
+   const M=DMAD.merge(old,x.list),r=await vdPush(M.rows.map(y=>({...y,v})));PB="";
+   if(r.bad.length){folds();return say(r.bad.join("<br>"))}
+   x.pub={v,dt:now()};await keepF();say(`“${esc(v)}” गावाची यादी उपलब्ध झाली. एकूण ${mr(M.rows.length)} नोंदी${M.keep?`, त्यात आधीच्या यादीतील या शीटमध्ये नसलेल्या ${mr(M.keep)} नोंदी तशाच ठेवल्या`:""}.`,{ok:1})}
+  catch(e){console.error(e);PB="";say(esc(e&&e.code?fbErr(e.code):"यादी पाठवता आली नाही. इंटरनेट तपासून पुन्हा दाबा."))}}
+ const now=()=>{const d=new Date(),p=n=>String(n).padStart(2,"0");return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}, ${p(d.getHours())}:${p(d.getMinutes())}`};
  const vname=()=>{const v=(ST[0]&&ST[0].ok&&ST[0].d.vil||"").replace(/[^A-Za-z0-9]+/g,"_");return v||"gav"};
  const draw=()=>{const o=box.querySelector("details"),op=o?o.open:false;
   box.innerHTML=`<details class="card" style="margin:12px 0 16px;border:2px solid #f2c200" ${op?"open":""}><summary style="cursor:pointer;font-weight:800;font-size:20px;min-height:44px;display:flex;align-items:center;gap:10px;list-style:none"><span aria-hidden="true">📁</span><span style="flex:1">दुष्काळ मदत 2026-27</span><span aria-hidden="true">▾</span></summary>
-   <p style="font-size:15px;margin:8px 0 12px">खालील ३ एक्सेल शीट द्या व चौथे बटण दाबा. तयार झालेली शीट पाचव्या फोल्डरमध्ये मिळेल. फाईली याच मोबाईल / कॉम्प्युटरमध्ये वाचल्या जातात, सर्व्हरवर पाठवल्या जात नाहीत.</p>${[0,1,2].map(slot).join("")}${fin()}</details>`;
+   <p style="font-size:15px;margin:8px 0 12px">खालील ३ एक्सेल शीट द्या व चौथे बटण दाबा. तयार झालेली शीट पाचव्या फोल्डरमध्ये मिळेल. या तीन फाईली याच मोबाईल / कॉम्प्युटरमध्ये वाचल्या जातात.</p>${[0,1,2].map(slot).join("")}${fin()}</details>`;
   box.querySelectorAll("[data-dm]").forEach(x=>x.onchange=()=>{const f=x.files[0];if(f)take(+x.dataset.dm,f)});
-  const g=box.querySelector("#dmGo");g.onclick=go;box.querySelectorAll("[data-dmd]").forEach(b=>b.onclick=()=>down(b.dataset.dmd));box.querySelectorAll("[data-dmx]").forEach(b=>b.onclick=()=>del(b.dataset.dmx))};
- async function take(i,f){if(busy)return;OUT=null;ST[i]={name:f.name};draw();
+  box.querySelector("#dmGo").onclick=go;const k=box.querySelector("#dmC");if(k)k.onchange=()=>{CON=k.checked;draw()};folds()};
+ async function take(i,f){if(busy)return;if(OUT)CON=true;OUT=null;ST[i]={name:f.name};draw();
   try{await loadXLSX();const buf=await f.arrayBuffer(),u=new Uint8Array(buf);if(!i&&!(u[0]===80&&u[1]===75))throw{m:"ही जुन्या प्रकारची (.xls) किंवा पासवर्ड असलेली फाईल आहे. कॉम्प्युटरवर Excel मध्ये उघडून “Save As → Excel Workbook (.xlsx)” करून द्या."};
    const sh=sheets(u),d=[DMAD.read1,DMAD.read2,DMAD.read3][i](sh);
    if(!d){const o=[DMAD.read1,DMAD.read2,DMAD.read3].findIndex((g,k)=>{try{return k!==i&&g(sh)}catch(e){return false}});throw{m:o>=0?`ही “${NM[o][0]}” आहे. ती ${mr(o+1)} क्रमांकावर अपलोड करा.`:NM[i][2]}}
    ST[i]={name:f.name,ok:1,d,buf:i?null:u}}
   catch(e){ST[i]={name:f.name,err:e&&e.m||(window.XLSX?"एक्सेल वाचता आली नाही. फाईल तपासा.":"इंटरनेट जोडणी तपासा व पुन्हा प्रयत्न करा.")}}draw()}
- async function go(){if(busy||!ST.every(s=>s&&s.ok))return;busy=true;OUT=null;draw();const b=()=>box.querySelector("#dmGo");box.querySelectorAll("[data-dm]").forEach(x=>x.disabled=true);let last=0,er="";
+ async function go(){if(busy||!ST.every(s=>s&&s.ok))return;busy=true;OUT=null;draw();const b=()=>box.querySelector("#dmGo");box.querySelectorAll("[data-dm]").forEach(x=>x.disabled=true);let last=0,er="",NEW=null;
   const tick=async p=>{const n=performance.now();if(n-last<40)return;b().textContent=`तयार होत आहे… ${mr(Math.round(p*100))}%`;await new Promise(r=>setTimeout(r,0));last=performance.now()};
   try{b().textContent="तयार होत आहे…";await zipLib();const O=await DMAD.build(ST[0].d,ST[1].d,ST[2].d,tick);b().textContent="एक्सेल बनत आहे…";await new Promise(r=>setTimeout(r,20));
-   const z=await DMAD.write(await JSZip.loadAsync(ST[0].buf),O);const blob=await z.generateAsync({type:"blob",compression:"DEFLATE",mimeType:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),d=new Date(),p2=n=>String(n).padStart(2,"0"),
-    x={name:`Antim_Excel_Sheet_${vname()}_Dushkal_Madat_2026-27.xlsx`,vil:ST[0].d.vil,n:O.rows.length,at:+d,dt:`${p2(d.getDate())}/${p2(d.getMonth()+1)}/${d.getFullYear()}, ${p2(d.getHours())}:${p2(d.getMinutes())}`,blob};
-   GOT="";OUT=O;FL=FL.filter(y=>y.name!==x.name).concat(x);sortF();try{await db("readwrite",s=>s.put(x))}catch(e){console.warn(e)}}
+   const z=await DMAD.write(await JSZip.loadAsync(ST[0].buf),O);const blob=await z.generateAsync({type:"blob",compression:"DEFLATE",mimeType:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),
+    x={name:`Antim_Excel_Sheet_${vname()}_Dushkal_Madat_2026-27.xlsx`,vil:ST[0].d.vil,n:O.rows.length,at:Date.now(),dt:now(),con:CON?1:0,list:O.list,blob};
+   GOT="";delete MS[x.name];NEW=x;OUT=O;FL=FL.filter(y=>y.name!==x.name).concat(x);sortF();try{await db("readwrite",s=>s.put(x))}catch(e){console.warn(e)}}
   catch(e){console.error(e);er=e&&e.m||"अंतिम शीट तयार करताना अडचण आली. तिन्ही फाईली तपासून पुन्हा प्रयत्न करा."}
-  busy=false;draw();if(er)box.querySelector("#dmE").textContent=er;else box.querySelector("#dmOk").scrollIntoView({behavior:"smooth",block:"center"})}
- async function down(n){const x=FL.find(y=>y.name===n);if(!x)return;try{await saveFile(x.blob,x.name);GOT=n;draw()}catch(e){box.querySelector("#dmE5").textContent="डाउनलोड झाले नाही. बटण पुन्हा दाबा."}}
- async function del(n){if(!confirm("ही अंतिम एक्सेल शीट या फोल्डरमधून काढायची?"))return;try{await db("readwrite",s=>s.delete(n))}catch(e){}FL=FL.filter(y=>y.name!==n);draw()}
- if(box){draw();db("readonly",s=>s.getAll()).then(a=>{if(a&&a.length){FL=a.filter(x=>!FL.some(y=>y.name===x.name)).concat(FL);sortF();if(!busy)draw()}}).catch(()=>{})}}
+  busy=false;draw();if(er)box.querySelector("#dmE").textContent=er;else{box.querySelector("#dmOk").scrollIntoView({behavior:"smooth",block:"center"});if(NEW&&NEW.con)await pub(NEW,"")}}
+ async function down(n){const x=FL.find(y=>y.name===n);if(!x)return;try{await saveFile(x.blob,x.name);GOT=n;folds()}catch(e){document.querySelectorAll("[data-dme]").forEach(z=>z.textContent="डाउनलोड झाले नाही. बटण पुन्हा दाबा.")}}
+ async function del(n){if(!confirm("ही अंतिम एक्सेल शीट या फोल्डरमधून काढायची?\n\nशेतकऱ्यांना उपलब्ध केलेली यादी तशीच राहील."))return;try{await db("readwrite",s=>s.delete(n))}catch(e){}FL=FL.filter(y=>y.name!==n);delete MS[n];folds()}
+ if(box){draw();db("readonly",s=>s.getAll()).then(a=>{if(a&&a.length){FL=a.filter(x=>!FL.some(y=>y.name===x.name)).concat(FL);sortF();folds()}}).catch(()=>{})}}
 /* ===== Firebase : लॉगिन व अर्ज सर्व्हरवर ===== */
 var FBU=null,fbUnsub=null,SYNC={},RDOCS={};
 function fbOn(){return !!(window.FB&&FBU)}
