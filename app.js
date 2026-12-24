@@ -510,9 +510,9 @@ function purgeOld(){if(!window.FB||!FBU||FBU.kind!=="staff"||!FB.delApp)return;
 const declRec=a=>({...a,...(a.d0||{})});
 /* तलाठींनी उत्पन्न बदलल्यास : स्वयंघोषणापत्रातही नवीन रक्कम, जुनी सही रिकामी. rs=1 → अर्जदाराची नवीन सही बाकी, rs=2 → नवीन सही झाली */
 const incDiff=(x,y,mode)=>{const f=L=>(L||[]).slice(mode===1?2:0).map(r=>(+en(String(r.amt||""))||0)+"|"+norm(String(r.src||""))).join("~");return f(x)!==f(y)};
-const askSign=a=>{if(a.d0&&a.d0.sg===undefined)a.d0.sg=a.sg||"";a.sg="";a.sgAt="";a.rs=1};
+const askSign=a=>{if(a.d0&&a.d0.sg===undefined)a.d0.sg=a.sg||"";a.sg="";a.sgAt="";a.rs=1;a.sgC=0;a.sgBad=0};
 /* साठवलेले स्वयंघोषणापत्र : सध्याचे (नवीन रक्कम) किंवा अर्जाच्या वेळचे मूळ */
-const declNow=a=>a.rs?{...a,ad:a.rs===2&&a.sgAt?a.sgAt:" "}:declRec(a),declOrig=a=>({...declRec(a),rs:0});
+const declNow=a=>a.rs?{...a,ad:a.rs===2&&a.sgAt?a.sgAt:" "}:a.sgC?{...declRec(a),sg:a.sg}:declRec(a),declOrig=a=>({...declRec(a),rs:0});
 const needSig=a=>a.st==="d"&&a.rs===1;
 const oldDiff=a=>a.st==="d"&&!a.other&&!!a.d0&&!a.rs&&incDiff(a.d0.inc,a.inc,a.mode||1);
 function declFoldHTML(L){L=L.filter(a=>!a.other);const soon=L.filter(isSoon).length;
@@ -616,7 +616,7 @@ const sgSwapHTML=a=>{const L=Array.isArray(a.sgLog)?a.sgLog:[],log=L.length?`<p 
   <button type="button" class="btn g" id="sgSwap">🔄 या दाखल्यावर नवीन सही-शिक्का लावा</button></div>${log}`};
 const stamp=()=>{const d=new Date(),p2=x=>String(x).padStart(2,"0");return mr(`${p2(d.getDate())}/${p2(d.getMonth()+1)}/${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}`)};
 function certHTML(a,mode){
- return (role==="talathi"?needSig(a)?`<div class="note noprint" style="margin:0 0 10px;border:2px solid #f59e0b"><b>✍️ अर्जदाराची नवीन सही बाकी आहे.</b> आपण उत्पन्न बदलल्याने स्वयंघोषणापत्रातही नवीन रक्कम घेतली व जुनी सही काढली. शेतकऱ्याने “माझे दाखले” मध्ये सही केल्यावरच त्याला दाखला मिळेल. (शेतकरी समोर असल्यास प्रिंट काढून त्यावर हाताने सही / अंगठा घेता येईल.)</div>`
+ return (role==="talathi"?needSig(a)?`<div class="note noprint" style="margin:0 0 10px;border:2px solid #f59e0b"><b>✍️ अर्जदाराची नवीन सही बाकी आहे.</b> ${a.sgBad?"आधीची सही स्पष्ट नसल्याने आपण पुन्हा सही मागवली आहे.":"आपण उत्पन्न बदलल्याने स्वयंघोषणापत्रातही नवीन रक्कम घेतली व जुनी सही काढली."} शेतकऱ्याने “माझे दाखले” मध्ये सही केल्यावरच त्याला दाखला मिळेल. (शेतकरी समोर असल्यास प्रिंट काढून त्यावर हाताने सही / अंगठा घेता येईल.)</div>`
   :oldDiff(a)?`<div class="note noprint" style="margin:0 0 10px;border:2px solid #f59e0b"><b>स्वयंघोषणापत्र व अहवालातील उत्पन्न वेगळे आहे.</b> स्वयंघोषणापत्रातही अहवालाचे उत्पन्न घ्यायचे असल्यास अर्जदाराची नवीन सही लागेल.<br><button type="button" class="btn g sm" id="rsAsk" style="margin-top:8px">नवीन रक्कम घ्या व अर्जदाराची सही मागवा</button></div>`:"":"")+`<div class="tabs noprint" role="tablist" style="margin:4px 0 10px" ${a.jb?"hidden":""}><button class="tab ${mode===1?"on":""}" data-m="1">१ वर्षाचा उत्पन्न दाखला</button><button class="tab ${mode===3?"on":""}" data-m="3">३ वर्षांचा उत्पन्न दाखला</button></div>
  <p class="noprint" style="margin:0 0 8px;font-size:14px;color:var(--mute)">${mode===1?`फक्त चालू वर्ष (${esc(a.inc[2].y)}) चे उत्पन्न`:`चालू वर्ष व मागील २ वर्षे (${esc(a.inc[0].y)} ते ${esc(a.inc[2].y)})`}</p>
  ${isCert(a)?`<div class="ok noprint" style="margin:6px 0 0"><b>✓ हा दाखला प्रमाणित आहे</b> — तलाठींनी डिजिटल सही-शिक्क्याने प्रमाणित केला (${esc(a.certAt||a.dt)}). ${role==="farmer"?"खालील बटणाने PDF डाऊनलोड करता येईल.":"शेतकऱ्याला तो त्याच्या लॉग इनमध्ये लगेच दिसेल."}</div>`:a.st==="d"&&role==="farmer"?`<div class="note noprint" style="margin:6px 0 0">हा दाखला डिजिटल सहीने प्रमाणित केलेला नाही — प्रत तलाठी कार्यालयातून सही-शिक्का करून घ्या.</div>`:""}
@@ -635,21 +635,30 @@ function certHTML(a,mode){
    ${a.jb?jobAppBtn(a).replace("btn o sm","btn o"):""}<button class="btn o" id="back">← मागे</button></div>
   <div class="err" id="dErr"></div>`;
 }
+/* तलाठी : जुन्या अर्जातील सही अस्पष्ट असल्यास सूचना — फक्त सही कापून घ्या किंवा अर्जदारास पुन्हा सही मागा. मूळ सही a.d0.sg मध्ये राहते */
+const sigKeep=a=>{if(!a.d0)a.d0=JSON.parse(JSON.stringify({inc:a.inc||[],fam:a.fam||"",land:a.land||"",mode:a.mode||1,fid:a.fid||"",gat:a.gat||"",sg:a.sg||"",...(a.jb?{jb:a.jb}:{})}));else if(a.d0.sg===undefined)a.d0.sg=a.sg||""};
+async function sigAsk(a,root){if(role!=="talathi"||!a||a.other||a.self||a.st!=="d"||a.rs===1||!okImg(a.sg)||!window.sigOld||!sgMine(a))return;const u=a.sg,r=await sigOld(u);
+ if(!r.bad||!view||view.a!==a||a.sg!==u||document.getElementById("sigBad"))return;
+ root.insertAdjacentHTML("afterbegin",`<div class="note noprint" id="sigBad" style="margin:0 0 10px;border:2px solid #f59e0b"><b>⚠️ अर्जदाराची सही स्पष्ट दिसत नाही.</b><div style="display:flex;gap:10px;flex-wrap:wrap;margin:8px 0"><div><img src="${u}" alt="सध्याची सही" style="max-height:120px;max-width:140px;background:#fff;border:1px solid #ccc"><br><small>सध्याची</small></div>${r.cut?`<div><img src="${r.cut}" alt="कापलेली सही" style="max-height:120px;max-width:180px;background:#fff;border:2px solid var(--g)"><br><small>फक्त सही</small></div>`:""}</div>
+  ${r.cut?`<button type="button" class="btn g sm" id="sigCut" style="margin:0 6px 6px 0">✂️ फक्त सही घ्या</button>`:""}<button type="button" class="btn o sm" id="sigNew">✍️ अर्जदारास पुन्हा सही मागा</button></div>`);
+ const c=document.getElementById("sigCut");if(c)c.onclick=()=>{sigKeep(a);a.sg=r.cut;a.sgC=1;save();render()};
+ document.getElementById("sigNew").onclick=()=>{if(!confirm("अर्जदाराची आधीची सही काढून नवीन सही मागायची?\n\nअर्जदाराने “माझे दाखले” मध्ये पुन्हा सही करेपर्यंत त्याला हा दाखला डाऊनलोड करता येणार नाही."))return;sigKeep(a);askSign(a);a.sgBad=1;save();render()}}
 /* ===== ✍️ शेतकरी : तलाठींनी ठरवलेले उत्पन्न पाहून नवीन सही → मगच दाखला ===== */
 const RSG={};
+const sigOkHTML=u=>`<span style="display:block"><img src="${u}" alt="सही" style="display:block;height:auto;max-height:110px;width:auto;max-width:100%;background:#fff;border:2px solid var(--g);border-radius:8px;padding:4px"><b style="display:block;margin-top:4px;font-size:15px">✓ दाखल्यावर अशी सही येईल. स्पष्ट दिसत नसल्यास पुन्हा फोटो काढा.</b></span>`;
 function resignHTML(a){const m=a.mode||1,sl=L=>(L||[]).slice(m===1?2:0),N=sl(a.inc),O=sl(a.d0&&a.d0.inc),t=RSG[a.no]||{};
  const cam=`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="margin-right:4px"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg>`;
  return `<details class="card" data-rsf="${esc(a.no)}" open style="margin:0 0 12px;border:3px solid #f59e0b"><summary style="cursor:pointer;font-weight:800;font-size:18px;list-style:none;display:flex;align-items:center;gap:10px"><span style="font-size:28px">📁</span><span style="flex:1">✍️ सही करा व दाखला मिळवा<br><small style="font-weight:400">अर्ज क्र. ${esc(mr(a.no))} — ${esc(a.nm)}</small></span></summary>
- <p style="margin:12px 0 6px;font-size:16px">तलाठी भाऊसाहेबांनी आपल्या दाखल्यातील उत्पन्न बदलले आहे. स्वयंघोषणापत्रात आता हे उत्पन्न येईल :</p>
+ <p style="margin:12px 0 6px;font-size:16px">${a.sgBad?"आपली आधीची सही स्पष्ट दिसत नाही. कृपया पुन्हा सही करून जवळून स्पष्ट फोटो काढा. दाखल्यातील उत्पन्न :":"तलाठी भाऊसाहेबांनी आपल्या दाखल्यातील उत्पन्न बदलले आहे. स्वयंघोषणापत्रात आता हे उत्पन्न येईल :"}</p>
  ${N.map((r,i)=>`<div style="border:2px solid var(--p);border-radius:12px;padding:10px 12px;margin:0 0 8px"><small>सन ${esc(r.y)} · ${esc(r.src||"")}</small><div style="font-size:26px;font-weight:800">${rs(+en(String(r.amt||0))||0)}</div><div style="font-size:15px">${esc(r.w||"")}</div>${a.jb?`<div style="font-size:15px">शेती ${rs(jobGrp(a.jb,0,i))} · नोकरी ${rs(jobGrp(a.jb,1,i))} · इतर ${rs(jobGrp(a.jb,2,i))}</div>`:""}${O[i]&&O[i].amt&&O[i].amt!==r.amt?`<small style="color:var(--mute)">अर्जातील आधीचे उत्पन्न : ${rs(+en(String(O[i].amt))||0)}</small>`:""}</div>`).join("")}
  <p style="margin:0 0 4px;font-size:15px;color:var(--r);font-weight:700">हे उत्पन्न बरोबर नसल्यास सही करू नका — तलाठी कार्यालयाशी संपर्क साधा.</p>
- <div class="drow"><span class="dn">खातेदाराची सही / अंगठा<br><small>कोऱ्या कागदावर सही किंवा अंगठा करून फोटो काढा</small></span><span class="ds">${t.img?`✓ <img src="${t.img}" alt="सही" style="background:#fff">`:""}</span><span class="ups"><label class="btn o sm">${cam}कॅमेरा<input type="file" accept="image/*" capture="environment" data-rsi hidden></label><span class="or2">किंवा</span><label class="btn o sm">अपलोड करा<input type="file" accept="image/*" data-rsi hidden></label></span></div>
+ <div class="drow"><span class="dn">खातेदाराची सही / अंगठा<br><small>कोऱ्या कागदावर सही किंवा अंगठा करून फोटो काढा</small></span><span class="ds">${t.img?sigOkHTML(t.img):""}</span><span class="ups"><label class="btn o sm">${cam}कॅमेरा<input type="file" accept="image/*" capture="environment" data-rsi hidden></label><span class="or2">किंवा</span><label class="btn o sm">अपलोड करा<input type="file" accept="image/*" data-rsi hidden></label></span></div>
  <label style="font-weight:400;display:flex;gap:10px;align-items:flex-start;margin-top:12px"><input type="checkbox" data-rsc ${t.ok?"checked":""} style="width:22px;min-height:22px;margin-top:4px;flex:none"> वरील उत्पन्न मी वाचले असून ते खरे आहे. ते खोटे आढळल्यास कायदेशीर कारवाईस मी पात्र राहीन.</label>
  <div class="err" data-rse>${esc(t.er||"")}</div>
  <button type="button" class="btn g" data-rsk style="width:100%" ${t.busy?"disabled":""}>${t.busy?"सही पाठवत आहे…":"सही सादर करा व दाखला मिळवा"}</button></details>`}
 function resignBind(root,again){root.querySelectorAll("[data-rsf]").forEach(f=>{const no=f.dataset.rsf,t=RSG[no]=RSG[no]||{},e=x=>{t.er=x;again()};
  f.querySelectorAll("[data-rsi]").forEach(i=>i.onchange=async()=>{const x=i.files[0];i.value="";if(!x)return;f.querySelector(".ds").textContent="वाचत आहे…";
-  try{const u=await window.procImg(x,"sg");if(!okImg(u))throw 0;t.img=u;t.er="";again()}catch(z){t.img="";e("फोटो उघडता आला नाही — JPG किंवा PNG फोटो द्या.")}});
+  try{const u=await window.procImg(x,"sg");if(!okImg(u))throw 0;t.img=u;t.er="";again()}catch(z){t.img="";e(z&&z.m||"फोटो उघडता आला नाही — JPG किंवा PNG फोटो द्या.")}});
  const c=f.querySelector("[data-rsc]");c.onchange=()=>{t.ok=c.checked};
  f.querySelector("[data-rsk]").onclick=async()=>{const a=apps.find(y=>y.no===no);if(!a||t.busy)return;
   if(!t.img)return e("आधी सही किंवा अंगठ्याचा फोटो टाका.");if(!t.ok)return e("“वरील उत्पन्न मी वाचले” यावर खूण करा.");
@@ -1195,13 +1204,14 @@ function render(){vdSync();refreshV();window._dirty=0;kindRender();
    <button type="button" class="btn g" id="dvPdf" style="width:100%;margin-top:12px">PDF डाउनलोड करा</button><div class="err" id="dvE"></div>`;
   scaleA4();fitA4(box.querySelector(".a4")).then(scaleA4);
   document.getElementById("back").onclick=()=>{view=null;window._declFoldOpen=true;render();const f=document.getElementById("declFold");if(f)f.scrollIntoView({block:"start"})};
+  sigAsk(a,box);
   box.querySelectorAll("[data-dv]").forEach(b=>b.onclick=()=>{view.old=b.dataset.dv==="1";render()});
   document.getElementById("dvPdf").onclick=async e=>{const b=e.currentTarget,t=b.textContent;b.disabled=true;b.textContent="तयार होत आहे…";
    try{await saveFile(await declPdf(D),`स्वयंघोषणापत्र_${String(a.nm).replace(/\s+/g,"_")}_${fnNo(a.no)}.pdf`)}catch(x){console.error(x);const q=document.getElementById("dvE");if(q)q.textContent="PDF तयार झाली नाही. इंटरनेट चालू आहे का ते तपासा."}
    b.disabled=false;b.textContent=t};return}
  if(view&&view.k==="see"&&role==="farmer"&&needSig(view.a)){box.innerHTML=`<div class="who"><span>✍️ दाखला मिळण्यासाठी सही करा</span><button class="btn o sm" id="back">← मागे</button></div>${resignHTML(view.a)}`;
   document.getElementById("back").onclick=()=>{window._fWant="";window._fWantNo="";view=null;render()};resignBind(box,()=>render());return}
- if(view&&view.k==="see"){const m=view.a.jb?3:view.mode||view.a.mode||1;box.innerHTML=certHTML(view.a,m);{const q=document.getElementById("rsAsk");if(q)q.onclick=()=>{askSign(view.a);save();render()}}if(view.fy&&role==="farmer")box.insertAdjacentHTML("afterbegin",fyNote(view.a));scaleA4();fitA4(box.querySelector(".a4")).then(scaleA4);document.getElementById("back").onclick=()=>{window._fWant="";window._fWantNo="";view=null;render()};
+ if(view&&view.k==="see"){const m=view.a.jb?3:view.mode||view.a.mode||1;box.innerHTML=certHTML(view.a,m);{const q=document.getElementById("rsAsk");if(q)q.onclick=()=>{askSign(view.a);save();render()}}sigAsk(view.a,box);if(view.fy&&role==="farmer")box.insertAdjacentHTML("afterbegin",fyNote(view.a));scaleA4();fitA4(box.querySelector(".a4")).then(scaleA4);document.getElementById("back").onclick=()=>{window._fWant="";window._fWantNo="";view=null;render()};
   box.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{view.mode=+b.dataset.m;render()});
    box.querySelectorAll("[data-rh2]").forEach(b=>b.onclick=()=>{const v=b.dataset.rh2==="1";if((view.a.rah!==false)===v)return;view.a.rah=v;save();render()});
   {const q=document.getElementById("sgSwap");if(q)q.onclick=()=>{const a=view.a,E=document.getElementById("dsErr");
@@ -1263,8 +1273,8 @@ function bindForm(){if(!document.getElementById("fApp"))return;
  v.onchange=()=>{vo.hidden=v.value!==VILLAGES[VILLAGES.length-1]};
  const pick=document.getElementById("pick"),$=id=>document.getElementById(id);
  let FSG="";{const S=$("fsgS"),X=$("fsgX"),put=async inp=>{const f=inp.files[0];inp.value="";if(!f)return;S.style.color="var(--mute)";S.textContent="वाचत आहे…";
-   try{const u=await window.procImg(f,"sg");if(!okImg(u))throw 0;FSG=u;S.style.color="var(--g)";S.innerHTML=`✓ <img src="${u}" alt="सही" style="height:40px;background:#fff">`;X.hidden=false}
-   catch(e){FSG="";S.style.color="var(--r)";S.textContent="फोटो उघडता आला नाही — JPG किंवा PNG फोटो द्या";X.hidden=true}};
+   try{const u=await window.procImg(f,"sg");if(!okImg(u))throw 0;FSG=u;S.style.color="var(--g)";S.innerHTML=sigOkHTML(u);X.hidden=false}
+   catch(e){FSG="";S.style.color="var(--r)";S.textContent=e&&e.m||"फोटो उघडता आला नाही — JPG किंवा PNG फोटो द्या";X.hidden=true;S.scrollIntoView({block:"center",behavior:"smooth"})}};
   if(S){$("fsgC").onchange=e=>put(e.target);$("fsgU").onchange=e=>put(e.target);X.onclick=()=>{FSG="";S.textContent="";X.hidden=true}}}
  let FPH="";if($("phC")){const S=$("phS"),X=$("phX"),put=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;S.style.color="var(--mute)";S.textContent="वाचत आहे…";
    try{const u=await passFit(f);if(!okImg(u))throw 0;FPH=u;S.style.color="var(--g)";S.innerHTML=`✓ <img src="${u}" alt="पासपोर्ट फोटो">`;X.hidden=false}catch(z){FPH="";X.hidden=true;S.style.color="var(--r)";S.textContent="फोटो उघडता आला नाही — JPG किंवा PNG फोटो द्या"}};
@@ -1517,8 +1527,25 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
   cx.putImageData(img,0,0);if(x1<0)return src;
   const p=Math.round(r*.6);x0=Math.max(0,x0-p);y0=Math.max(0,y0-p);x1=Math.min(W-1,x1+p);y1=Math.min(H-1,y1+p);
   const o=document.createElement("canvas");o.width=x1-x0+1;o.height=y1-y0+1;const oc=o.getContext("2d");oc.fillStyle="#fff";oc.fillRect(0,0,o.width,o.height);oc.drawImage(src,x0,y0,o.width,o.height,0,0,o.width,o.height);return o};
+ /* सही वाचता येण्याजोगी आहे का : नसल्यास कारण (पुन्हा फोटो काढण्यासाठी) */
+ const SIGE={none:"फोटोत सही किंवा अंगठा सापडला नाही.",dark:"फोटो खूप अंधारात काढला आहे.",blur:"फोटो हलला किंवा अस्पष्ट आहे.",far:"सही खूप लांबून काढली आहे — मोबाईल सहीच्या जवळ न्या.",faint:"सही फिकट किंवा अस्पष्ट आहे — फोटो हलू देऊ नका व गडद निळ्या / काळ्या पेनने सही करा.",page:"हा सहीचा फोटो नाही — फोटोत बरेच लिखाण दिसते."};
+ const sigErr=k=>({k,m:"❌ "+SIGE[k]+" पुन्हा फोटो काढा : कोऱ्या पांढऱ्या कागदावर सही करा, उजेडात मोबाईल सहीच्या जवळ धरा व स्थिर ठेवा."});
+ const sigTest=c=>{/* c = कापलेली सही */const q=window.__sq||{},W=c.width,H=c.height,d=c.getContext("2d").getImageData(0,0,W,H).data,g=new Float32Array(W*H);
+  for(let i=0;i<g.length;i++){const j=i*4;g[i]=Math.min(d[j],d[j+1],d[j+2])}
+  const s=Float32Array.from(g).sort(),hi=s[Math.floor(s.length*.8)],lo=s[Math.floor(s.length*.01)],con=(hi-lo)/Math.max(1,hi);q.con=+con.toFixed(2);
+  /* कडा किती तीक्ष्ण : मूळ फोटोतील रेषेच्या कडेची जाडी (पिक्सेल) / सहीची रुंदी */
+  const gr=[];for(let y=2;y<H-2;y+=1)for(let x=2;x<W-2;x+=1){const a=Math.abs(g[y*W+x+2]-g[y*W+x-2]),b=Math.abs(g[(y+2)*W+x]-g[(y-2)*W+x]);const m=Math.max(a,b);if(m>6)gr.push(m)}
+  gr.sort((a,b)=>a-b);const ed=gr.length?4*(hi-lo)/Math.max(1,gr[Math.floor(gr.length*.97)]):99;q.edge=+(ed/Math.max(W,H)*100).toFixed(2);
+  let ink=0,rows=0,pr=0;const th=(hi+lo)/2;for(let y=0;y<H;y++){let n=0;for(let x=0;x<W;x++)if(g[y*W+x]<th){n++;ink++}const on=n>W*.08?1:0;if(on&&!pr)rows++;pr=on}q.ink=+(ink/(W*H)).toFixed(2);q.rows=rows;
+  if(q.light<60)return"dark";if(q.w<90&&q.h<90)return"far";if(con<.42)return"faint";if(q.edge>4)return"blur";if(rows>=8&&q.page>.2&&q.ink<.4)return"page";return""};
+ window.sigCheck=im=>{let r=findSign(im);const q=window.__sq||{};if(q.light<60)return{k:"dark"};
+  if(!r&&q.page>.8){/* सहीने जवळजवळ पूर्ण फोटो भरला आहे (जवळून काढलेला) */const IW=im.naturalWidth||im.width,IH=im.naturalHeight||im.height,z=Math.min(1,1200/Math.max(IW,IH));r=document.createElement("canvas");r.width=Math.round(IW*z);r.height=Math.round(IH*z);const x=r.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,r.width,r.height);x.drawImage(im,0,0,r.width,r.height)}
+  if(!r)return{k:"none"};const k=sigTest(r);return k?{k}:{c:r}};
+ /* आधी जतन झालेली सही तपासणे : bad = वाचता येत नाही; cut = संपूर्ण पानातून फक्त सही कापता येते */
+ window.sigOld=u=>new Promise(ok=>{const im=new Image();im.onerror=()=>ok({bad:1});im.onload=()=>{try{const r=sigCheck(im),q=window.__sq||{};const tiny=q.page!==undefined&&q.page<.3&&(q.w<im.width*.6);
+   if(r.k)return ok({bad:1,k:r.k==="far"&&q.w>=45?"far":r.k,cut:r.k==="far"&&q.w>=45?fitSign(cleanSign(findSign(im)),20*1024):""});ok(tiny?{bad:1,k:"far",cut:fitSign(cleanSign(r.c),20*1024)}:{bad:0})}catch(e){ok({bad:0})}};im.src=u});
  const procImg=(file,k)=>new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const W=Math.min(k==="ph"?360:600,im.width),H=Math.round(im.height*W/im.width),cv=document.createElement("canvas");cv.width=W;cv.height=H;const cx=cv.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,W,H);cx.drawImage(im,0,0,W,H);URL.revokeObjectURL(u);
-  if(k==="sg"){let r=null;try{r=findSign(im)}catch(e){console.warn("sign",e)}ok(fitSign(cleanSign(r||cv),20*1024))}else ok(fitJpg(cv,360,50*1024))};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u});
+  if(k==="sg"){let r;try{r=sigCheck(im)}catch(e){console.warn("sign",e);r={c:cv}}if(r.k)return no(sigErr(r.k));ok(fitSign(cleanSign(r.c),20*1024))}else ok(fitJpg(cv,360,50*1024))};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u});
  window.procImg=procImg;
  /* सही शोधणे : शेतकरी संपूर्ण पानाचा फोटो काढतो, सही त्यात छोटी असते.
     १) फोटो छोटा करून कागदाचा प्रकाश (सावली धरून) काढला जातो व शाईचे ठिपके शोधले जातात
@@ -1526,12 +1553,24 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
     ३) तोच भाग मूळ (पूर्ण दर्जाच्या) फोटोतून कापला जातो — त्यामुळे सही मोठी व स्पष्ट दिसते */
  window.findSign=im=>{const IW=im.naturalWidth||im.width,IH=im.naturalHeight||im.height;if(!IW||!IH)return null;
   const W=Math.min(800,IW),H=Math.round(IH*W/IW),c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,W,H);x.drawImage(im,0,0,W,H);
-  const d=x.getImageData(0,0,W,H).data,N=W*H,g=new Float32Array(N);for(let i=0;i<N;i++){const j=i*4;g[i]=Math.min(d[j],d[j+1],d[j+2])*.6+(d[j]+d[j+1]+d[j+2])/3*.4}
+  const info=window.__sq={};const d=x.getImageData(0,0,W,H).data,N=W*H,g=new Float32Array(N);for(let i=0;i<N;i++){const j=i*4;g[i]=Math.min(d[j],d[j+1],d[j+2])*.6+(d[j]+d[j+1]+d[j+2])/3*.4}
   /* कागदाचा स्थानिक प्रकाश : मोठ्या चौकटीची सरासरी (integral image) */
   const S=new Float64Array((W+1)*(H+1));for(let y=0;y<H;y++){let r=0;for(let xx=0;xx<W;xx++){r+=g[y*W+xx];S[(y+1)*(W+1)+xx+1]=S[y*(W+1)+xx+1]+r}}
   const R=Math.max(8,Math.round(Math.max(W,H)/25)),bgAt=(xx,y)=>{const x0=Math.max(0,xx-R),x1=Math.min(W,xx+R+1),y0=Math.max(0,y-R),y1=Math.min(H,y+R+1);return(S[y1*(W+1)+x1]-S[y0*(W+1)+x1]-S[y1*(W+1)+x0]+S[y0*(W+1)+x0])/((x1-x0)*(y1-y0))};
+  /* कागद शोधणे : उजळ चौकटींचा सर्वात मोठा गट = कागद; टेबल, हात, कडा यातील "शाई" मोजायची नाही */
+  const pb=Math.max(8,Math.round(W/50)),PW=Math.ceil(W/pb),PH=Math.ceil(H/pb),br=new Float32Array(PW*PH);
+  for(let y=0;y<PH;y++)for(let q=0;q<PW;q++){let m=0;for(let yy=y*pb;yy<Math.min(H,(y+1)*pb);yy+=2)for(let xx=q*pb;xx<Math.min(W,(q+1)*pb);xx+=2){const v=g[yy*W+xx];if(v>m)m=v}br[y*PW+q]=m}
+  const bs=Float32Array.from(br).sort(),top=bs[Math.floor(bs.length*.9)]||1;info.light=top;
+  const grow=lim=>{const L=new Int32Array(PW*PH).fill(-1);let best=null,id=0;for(let i=0;i<br.length;i++){if(L[i]>=0||br[i]<lim)continue;const st=[i];L[i]=id;let n=0;while(st.length){const k=st.pop(),q=k%PW,y=(k/PW)|0;n++;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const a=q+dx,b=y+dy;if(a<0||b<0||a>=PW||b>=PH)continue;const m=b*PW+a;if(L[m]<0&&br[m]>=lim&&Math.abs(br[m]-br[k])<top*.16){L[m]=id;st.push(m)}}}if(!best||n>best.n)best={n,id};id++}return best&&{L,...best}};
+  const G=grow(top*.4),onP=new Uint8Array(PW*PH);
+  if(G&&G.n>PW*PH*.1){/* आतील छिद्रे (सही / अंगठा) भरणे : ओळ व स्तंभ दोन्हींत कागदाच्या मध्ये असल्यास */
+   const rx=Array.from({length:PH},()=>[PW,-1]),cy=Array.from({length:PW},()=>[PH,-1]);
+   for(let i=0;i<G.L.length;i++)if(G.L[i]===G.id){const q=i%PW,y=(i/PW)|0;rx[y][0]=Math.min(rx[y][0],q);rx[y][1]=Math.max(rx[y][1],q);cy[q][0]=Math.min(cy[q][0],y);cy[q][1]=Math.max(cy[q][1],y)}
+   const isP=(q,y)=>q>=0&&y>=0&&q<PW&&y<PH?q>=rx[y][0]&&q<=rx[y][1]&&y>=cy[q][0]&&y<=cy[q][1]:true;
+   for(let y=0;y<PH;y++)for(let q=0;q<PW;q++)onP[y*PW+q]=isP(q,y)&&isP(q-1,y)&&isP(q+1,y)&&isP(q,y-1)&&isP(q,y+1)?1:0}
+  else onP.fill(1);
   const mX=Math.round(W*.035),mY=Math.round(H*.035),cs=Math.max(4,Math.round(W/110)),GW=Math.ceil(W/cs),GH=Math.ceil(H/cs),cnt=new Int32Array(GW*GH);
-  for(let y=mY;y<H-mY;y++)for(let xx=mX;xx<W-mX;xx++){const v=g[y*W+xx],b=bgAt(xx,y);if(v<b*.72&&b-v>28)cnt[((y/cs)|0)*GW+((xx/cs)|0)]++}
+  for(let y=mY;y<H-mY;y++)for(let xx=mX;xx<W-mX;xx++){if(!onP[((y/pb)|0)*PW+((xx/pb)|0)])continue;const v=g[y*W+xx],b=bgAt(xx,y);if(v<b*.72&&b-v>Math.max(12,Math.min(28,top*.16)))cnt[((y/cs)|0)*GW+((xx/cs)|0)]++}
   const ink=new Uint8Array(GW*GH),th=Math.max(2,Math.round(cs*cs*.04));for(let i=0;i<cnt.length;i++)ink[i]=cnt[i]>=th?1:0;
   /* जवळचे ठिपके जोडणे (सहीतील अक्षरांमधील अंतर) */
   const gap=2,lab=new Int32Array(GW*GH).fill(-1),comps=[];
@@ -1539,14 +1578,17 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
    while(st.length){const k=st.pop(),cx=k%GW,cy=(k/GW)|0;C.sum+=cnt[k];C.cells++;if(cx<C.x0)C.x0=cx;if(cx>C.x1)C.x1=cx;if(cy<C.y0)C.y0=cy;if(cy>C.y1)C.y1=cy;
     for(let dy=-gap;dy<=gap;dy++)for(let dx=-gap;dx<=gap;dx++){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const n=ny*GW+nx;if(ink[n]&&lab[n]<0){lab[n]=comps.length;st.push(n)}}}
    comps.push(C)}
+  /* पानाची चौकट : शाई फक्त कडेला, मध्ये काहीच नाही */
+  const mid=C=>{const id=comps.indexOf(C),qx=(C.x1-C.x0)/5,qy=(C.y1-C.y0)/5;let n=0;for(let y=Math.ceil(C.y0+qy);y<=C.y1-qy;y++)for(let q=Math.ceil(C.x0+qx);q<=C.x1-qx;q++)if(lab[y*GW+q]===id)n++;return n/Math.max(1,C.cells)};
   /* आडव्या रेषा (वहीच्या ओळी) / पानाच्या कडा वगळणे; सर्वात जास्त शाई असलेला गट निवडणे */
-  const ok=comps.filter(C=>{const w=C.x1-C.x0+1,h=C.y1-C.y0+1;if(C.cells<3)return false;if(w>GW*.85&&h<GH*.06)return false;if(h>GH*.85&&w<GW*.06)return false;return true}).sort((a,b)=>b.sum-a.sum);
+  const ok=comps.filter(C=>{const w=C.x1-C.x0+1,h=C.y1-C.y0+1;if(C.cells<3)return false;if(w>GW*.85&&h<GH*.06)return false;if(h>GH*.85&&w<GW*.06)return false;if(w>GW*.7&&h>GH*.6&&mid(C)<.04)return false;return true}).sort((a,b)=>b.sum-a.sum);
   if(!ok.length)return null;let B=ok[0];
   /* सहीचे तुकडे (उदा. आडनाव वेगळे) जवळ असल्यास तेही घेणे */
   const near=C=>C!==B&&C.sum>=B.sum*.15&&C.x0<=B.x1+8&&C.x1>=B.x0-8&&C.y0<=B.y1+5&&C.y1>=B.y0-5;let grew=true;B={...B};
   while(grew){grew=false;for(const C of ok)if(!C._in&&near(C)){C._in=1;B.x0=Math.min(B.x0,C.x0);B.x1=Math.max(B.x1,C.x1);B.y0=Math.min(B.y0,C.y0);B.y1=Math.max(B.y1,C.y1);B.sum+=C.sum;grew=true}}
   const f=IW/W;let x0=B.x0*cs*f,y0=B.y0*cs*f,x1=(B.x1+1)*cs*f,y1=(B.y1+1)*cs*f;const pw=(x1-x0)*.08+8*f,ph=(y1-y0)*.15+8*f;
   x0=Math.max(0,x0-pw);y0=Math.max(0,y0-ph);x1=Math.min(IW,x1+pw);y1=Math.min(IH,y1+ph);const cw=x1-x0,chh=y1-y0;
+  info.page=cw*chh/(IW*IH);info.w=Math.round((B.x1-B.x0+1)*cs*f);info.h=Math.round((B.y1-B.y0+1)*cs*f);
   if(cw*chh>IW*IH*.8)return null;/* जवळजवळ संपूर्ण पान — सही वेगळी सापडली नाही */
   const sc=Math.min(1200/Math.max(cw,chh),Math.max(1,500/Math.max(cw,chh))),o=document.createElement("canvas");o.width=Math.max(1,Math.round(cw*sc));o.height=Math.max(1,Math.round(chh*sc));
   const ox=o.getContext("2d");ox.imageSmoothingQuality="high";ox.fillStyle="#fff";ox.fillRect(0,0,o.width,o.height);ox.drawImage(im,x0,y0,cw,chh,0,0,o.width,o.height);return o};
@@ -1576,7 +1618,7 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","ncl"
   if(k==="both"){busy("ph");busy("sg");
    try{const r=await splitPS(file);if(!okImg(r.ph)||!okImg(r.sg))throw 0;st.ph=r.ph;st.sg=r.sg;show("ph");show("sg");if(msg)msg.textContent="फोटो व सही वेगळे केले — खाली तपासा. चुकीचे कापले गेले असल्यास दोन्ही वेगवेगळे अपलोड करा."}
    catch(e){show("ph");show("sg");if(msg){msg.style.color="var(--r)";msg.textContent="फोटो व सही वेगळे करता आले नाहीत. पांढऱ्या कागदावर वर फोटो व खाली सही स्पष्ट दिसेल असा फोटो द्या, किंवा दोन्ही वेगवेगळे अपलोड करा."}}return}
-  busy(k);try{const u=await procImg(file,k);if(!okImg(u))throw 0;st[k]=u;show(k)}catch(e){st[k]="";pv(k).innerHTML='<span style="color:#b00">फोटो उघडता आला नाही — JPG किंवा PNG फोटो द्या</span>'}});
+  busy(k);try{const u=await procImg(file,k);if(!okImg(u))throw 0;st[k]=u;show(k)}catch(e){st[k]="";pv(k).innerHTML='<span style="color:#b00">'+esc(e&&e.m||"फोटो उघडता आला नाही — JPG किंवा PNG फोटो द्या")+'</span>'}});
  window.phBox=d=>okImg(d.ph)?`<img src="${d.ph}" alt="फोटो" style="width:6.5em;height:8em;object-fit:cover;border:1px solid #333;flex:none">`:`<div style="width:6.5em;height:8em;border:1px solid #333;display:grid;place-items:center;font-size:.8em;text-align:center;flex:none">अर्जदाराचा<br>फोटो</div>`;
  window.sgImg=d=>okImg(d.sg)?`<img src="${d.sg}" alt="सही" style="height:3.2em;max-width:12em;object-fit:contain;display:block;margin:0 auto">`:"<br><br>";
  window.sgRight=d=>`<div style="display:flex;justify-content:flex-end;margin:-.2em 0 .5em"><div style="text-align:center;min-width:12em">${sgImg(d)}<span style="font-size:.9em">(अर्जदाराची सही)</span></div></div>`;
