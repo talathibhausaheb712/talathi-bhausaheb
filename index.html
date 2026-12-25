@@ -589,7 +589,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="app.js?v=vq20261225e" defer></script>
+<script src="app.js?v=vq20261225f" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -809,15 +809,15 @@ try{
   /* शेतकऱ्यासाठी : फक्त निवडलेल्या गावाची एक नोंद, आणि यादीचा फक्त लागणारा भाग (vs) */
   async vdOne(ji,ta,v){const s=await Fs.getDoc(d("vlist",await FB.vdKey(ji,ta,v)));return s.exists()?{id:s.id,...s.data()}:null},
   async vqGet(id,k){const s=await Fs.getDoc(d("vs",id+"_"+k));return s.exists()?JSON.parse(s.data().rows):[]},
-  async vqPut(id,S,old){const K=Object.keys(S),run=async(L,f)=>{for(let i=0;i<L.length;i+=20)await Promise.all(L.slice(i,i+20).map(f))};
-   await run(K,k=>Fs.setDoc(d("vs",id+"_"+k),{key:id,c:k,rows:JSON.stringify(S[k])}));
+  async vqPut(id,S,old,add){const K=Object.keys(S),was=new Set(add?String(old||"").split(","):[]),run=async(L,f)=>{for(let i=0;i<L.length;i+=20)await Promise.all(L.slice(i,i+20).map(f))};
+   /* add : जुन्या यादीत फक्त नवीन भाग लिहिणे (कमी नोंदी) */await run(K.filter(k=>!was.has(k)),k=>Fs.setDoc(d("vs",id+"_"+k),{key:id,c:k,rows:JSON.stringify(S[k])}));
    await Fs.updateDoc(d("vlist",id),{sk:K.sort().join(",")});
    await run(String(old||"").split(",").filter(k=>k&&!S[k]),k=>Fs.deleteDoc(d("vs",id+"_"+k)).catch(()=>{}));return K.length},
   /* master / तहसीलदार लॉग इन : सर्व जुन्या याद्या एकदाच नवीन पद्धतीत */
-  async vqAll(){if(!window.vqShards||!["master","admin"].includes(FB.role))return;try{if(localStorage.getItem("tb-vq-all")==="2")return}catch(e){}
-   let bad=0,n=0;const s=await Fs.getDocs(Fs.collection(db,"vlist"));for(const x of s.docs){const v=x.data();if(typeof v.sk==="string")continue;try{await FB.vqPut(x.id,vqShards(await FB.vdRows(x.id,v.parts)),"");n++}catch(e){bad++;console.warn("vqAll",v.vil,e&&e.code)}}
+  async vqAll(){if(!window.vqShards||!["master","admin"].includes(FB.role))return;try{if(localStorage.getItem("tb-vq-all")==="3")return}catch(e){}
+   let bad=0,n=0;const s=await Fs.getDocs(Fs.collection(db,"vlist"));for(const x of s.docs){const v=x.data();if(vqAll0(v.sk)||!v.n)continue;try{await FB.vqPut(x.id,vqShards(await FB.vdRows(x.id,v.parts)),v.sk||"",1);n++}catch(e){bad++;console.warn("vqAll",v.vil,e&&e.code)}}
    const T={};s.docs.forEach(x=>{const v=x.data();(T[v.dist+"|"+v.tal]=T[v.dist+"|"+v.tal]||[]).push({id:x.id,vil:v.vil,n:v.n})});for(const k in T){const[j,t]=k.split("|");try{await FB.vxFix(j,t,T[k])}catch(e){bad++;console.warn("vxFix",k,e&&e.code)}}
-   if(!bad)try{localStorage.setItem("tb-vq-all","2")}catch(e){}return{n,bad}},
+   if(!bad)try{localStorage.setItem("tb-vq-all","3")}catch(e){}return{n,bad}},
   /* तालुक्याची अनुक्रमणिका (vidx) : कोणत्या गावाची यादी उपलब्ध आहे — सर्व गावांसाठी मिळून एकच नोंद वाचावी लागते */
   _vn(x){return String(x||"").replace(/\s+/g," ").trim()},
   async vxKey(ji,ta){return sha(FB._vn(ji)+"|"+FB._vn(ta))},

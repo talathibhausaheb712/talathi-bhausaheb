@@ -55,26 +55,60 @@ async function vdEntryRows(e){const k=e.src+"|"+(e.id||e.vil)+"|"+(e.at||"");if(
  const R=e.src==="s"?vdUnpack(e.vil,await FB.vdRows(e.id,e.parts)):(await builtReady,builtin.filter(r=>r.v===e.vil));return VD.rows[k]=R}
 /* ===== शेतकऱ्यासाठी सुरक्षित शोध (Firebase : vs) =====
    शेतकऱ्याच्या फोनवर गावाची पूर्ण यादी किंवा पूर्ण फार्मर आयडी कधीही पाठवला जात नाही.
-   यादी पहिल्या नावाच्या उच्चारानुसार छोट्या भागांत असते; शेतकरी नाव टाकतो तेव्हा फक्त तो भाग येतो (आयडीचे शेवटचे ४ अंक).
+   यादी नावाच्या उच्चारानुसार छोट्या भागांत असते (पहिले नाव + "0x" : नावातील कोणताही शब्द); शेतकरी नाव टाकतो तेव्हा फक्त तो भाग येतो (आयडीचे शेवटचे ४ अंक).
    पूर्ण आयडी तलाठ्याच्या पडताळणीत आपोआप भरला जातो. */
 let VQ={on:0};
 const fidMask=f=>{f=String(f||"");return f.length>4?"X".repeat(f.length-4)+f.slice(-4):f};
 const fidMk=f=>/^X+.{4}$/.test(String(f||""));
 const fidEq=(a,b)=>{a=String(a||"");b=String(b||"");return a===b||((fidMk(a)||fidMk(b))&&a.length===b.length&&a.slice(-4)===b.slice(-4))};
 const vqWord=n=>norm(n).replace(/^(श्रीमती|श्री|सौ|कै|चि|कु|डॉ|shri|smt|mr|mrs)(\.\s*|\s+)/i,"").split(/[\s.]+/)[0]||"";
+/* "0x" भाग : नावातील कोणताही शब्द (पहिले / वडिलांचे / आडनाव) ज्या व्यंजनाने सुरू होतो त्यानुसार */
+const vqAll0=sk=>/(^|,)0[a-z0](,|$)/.test(String(sk||""));window.vqAll0=vqAll0;
 const vqDev=w=>devSk(String(w).replace(/[ंँ़]/g,"").replace(/[ङञणनम]्(?=[क-यर-ह])(?!य)/g,"")).slice(0,2)||"0";
 function vqKeys(w){if(!/[a-z]/i.test(w))return[vqDev(w)];
  const l=String(w).toLowerCase().replace(/[^a-z]/g,"").replace(/^hr/,"r"),K=[latSk(l).slice(0,2),latSk(l.replace(/[nm](?=[bcdfghjklmnpqrstvwxz])/g,"")).slice(0,2)];
  try{if(window.toMr)K.push(vqDev(toMr(l)))}catch(e){}
  return[...new Set(K.map(k=>k||"0"))]}
+/* ===== नावाचा शोध : पहिले नाव, वडिलांचे नाव, आडनाव — कोणताही शब्द, कोणत्याही क्रमाने, मराठी किंवा इंग्रजी अक्षरांत =====
+   nmRom : नावाचे सोपे उच्चार-रूप (भाऊसाहेब → bausaheb ; bhau → bau), म्हणजे "bhau" टाकले की भाऊ व भाऊसाहेब दोन्ही जुळतात */
+const DRC={"क":"k","ख":"k","ग":"g","घ":"g","ङ":"n","च":"c","छ":"c","ज":"j","झ":"j","ञ":"n","ट":"t","ठ":"t","ड":"d","ढ":"d","ण":"n","त":"t","थ":"t","द":"d","ध":"d","न":"n","प":"p","फ":"p","ब":"b","भ":"b","म":"m","य":"y","र":"r","ऱ":"r","ल":"l","ळ":"l","व":"v","श":"s","ष":"s","स":"s","ह":"h"},
+ DRV={"अ":"a","आ":"a","ा":"a","इ":"i","ई":"i","ि":"i","ी":"i","उ":"u","ऊ":"u","ु":"u","ू":"u","ए":"e","े":"e","ऐ":"ai","ै":"ai","ओ":"o","ो":"o","औ":"au","ौ":"au","ऋ":"ri","ृ":"ri","ॲ":"a","ॅ":"a","ऑ":"o","ॉ":"o"};
+const NRC=new Map();
+function nmRom(w){w=String(w||"");let c=NRC.get(w);if(c!==undefined)return c;let o="";
+ if(/[ऀ-ॿ]/.test(w)){let p=0;for(const ch of w.replace(/ज्ञ/g,"\u0001")){
+   if(ch==="\u0001"||DRC[ch]){if(p)o+="a";o+=DRC[ch]||"dny";p=1}else if(ch==="्")p=0;else if(DRV[ch]){o+=DRV[ch];p=0}else if(ch==="ं"){if(p)o+="a";o+="n";p=0}else if(ch==="ः"||ch==="ँ"||ch==="़");else{if(p)o+="a";p=0}}}
+ else o=w.toLowerCase().replace(/[^a-z]/g,"").replace(/gny|^gy/g,"dny").replace(/ksh|x/g,"ks").replace(/kru(?=s)/g,"kri").replace(/ck|q/g,"k").replace(/z/g,"j").replace(/w/g,"v").replace(/f/g,"p").replace(/sh/g,"s").replace(/([kgcjtdpb])h+/g,"$1").replace(/ee|ii/g,"i").replace(/oo|uu/g,"u").replace(/a+/g,"a");
+ o=o.replace(/a+/g,"a").replace(/m(?=[pb])/g,"n").replace(/([bcdfghjklmnprstvy])\1+/g,"$1");
+ if(NRC.size>60000)NRC.clear();NRC.set(w,o);return o}
+const nmDv=w=>w.replace(/ी/g,"ि").replace(/ू/g,"ु").replace(/ई/g,"इ").replace(/ऊ/g,"उ").replace(/ण/g,"न").replace(/ळ/g,"ल").replace(/[शष]/g,"स").replace(/[ँ़]/g,"");
+const nmSplit=s=>String(s||"").toLowerCase().split(/[\s.,()\/\-]+/).filter(Boolean);
+/* एका शब्दाची जुळणी : ४ = तसाच, ३ = उच्चार, २ = मधला "अ" सोडून, १ = नावाच्या मध्ये, ०.५ = अंदाजे (फक्त दुसरे काही न मिळाल्यास), ० = नाही */
+function nmWord(q,n){if(n.startsWith(q))return 4;const D=/[ऀ-ॿ]/,qd=D.test(q),nd=D.test(n);
+ if(qd&&nd){if(nmDv(n).startsWith(nmDv(q)))return 3}
+ else{const a=nmRom(q),b=nmRom(n);if(a&&q.length>1&&b.startsWith(a))return 3;const na=z=>z.replace(/a/g,"").replace(/m(?=[pb])/g,"n"),x=na(a),y=na(b);if(x.length>2&&y.startsWith(x))return 2}
+ if(!VQ.on&&q.length>1&&(n.includes(q)||(q.length>2&&qd===nd?false:q.length>2&&nmRom(n).includes(nmRom(q)))))return 1;
+ const k=qd?devSk(q):latSk(q),s=nd?devSk(n):latSk(n);
+ return k.length>1&&(s.startsWith(k)||(k.length>=4&&s.length>=4&&lev1(s.slice(0,k.length+1),k)))?(k.length>2&&!qd?2:.5):0}
+/* नाव (r.nm / r.en) शोधाशी जुळते का : ० = नाही ; जास्त अंक = जास्त जवळचे. पहिल्या शब्दापासून जुळल्यास थोडे वर */
+function nmScore(W,r){if(!W.length)return 0;const c=r._nw&&r._nw[0]===r.nm?r._nw:(r._nw=[r.nm,nmSplit(r.nm),r.en&&r.en!==r.nm?nmSplit(r.en):null]);let best=0;
+ for(let i=1;i<3;i++){const N=c[i];if(!N)continue;let lo=9,sum=0;for(let j=0;j<W.length&&lo;j++){let b=0;for(let m=0;m<N.length;m++){const s=nmWord(W[j],N[m]);if(s){const t=s+(m===j?.2:0)+(N[m].length===W[j].length&&s>2?.1:0);if(t>b)b=t}}if(b<lo)lo=b;sum+=b}
+  if(lo){const t=lo*10+sum/W.length;if(t>best)best=t}}return best}
+function nmFind(raw,L){const W=nmSplit(norm(raw)),R=[];L.forEach((r,i)=>{const s=nmScore(W,r);if(s)R.push([s,i,r])});
+ const X=R.some(x=>x[0]>=10)?R.filter(x=>x[0]>=10):R;return X.sort((a,b)=>b[0]-a[0]||a[1]-b[1]).map(x=>x[2])}
+window.nmNames=(raw,L)=>nmFind(raw,L.map(nm=>({nm}))).map(r=>r.nm);
 /* packed rows → {भागाचे नाव : [[नाव, इंग्रजी नाव, आयडीचे शेवटचे ४ अंक (झाकलेला), गट, क्षेत्र, जुळणी]]} */
 window.vqShards=rows=>{const G=new Map();vdUnpack("",rows).forEach(r=>{const k=r.nm+"|"+r.fid;let g=G.get(k);if(!g)G.set(k,g={nm:r.nm,en:r.en!==r.nm?r.en:"",fid:r.fid,q:r.q,gat:[],ar:[]});if(r.gat&&!g.gat.includes(r.gat))g.gat.push(r.gat);if(norm(r.area))g.ar.push(r.area)});
  const S={};G.forEach(g=>{const N=g.ar.map(x=>parseFloat(en(x))),area=N.length&&N.every(x=>!isNaN(x))?String(+N.reduce((a,b)=>a+b,0).toFixed(4)):g.ar.join(" + "),row=[g.nm,g.en,fidMask(g.fid),g.gat.join(", "),area,g.q];
-  new Set([g.nm,g.en].filter(Boolean).flatMap(n=>{const w=vqWord(n);return /[a-z]/i.test(w)?vqKeys(w).slice(0,2):vqKeys(w)})).forEach(k=>(S[k]=S[k]||[]).push(row))});return S};
+  new Set([g.nm,g.en].filter(Boolean).flatMap(n=>{const w=vqWord(n);return /[a-z]/i.test(w)?vqKeys(w).slice(0,2):vqKeys(w)})).forEach(k=>(S[k]=S[k]||[]).push(row));
+  new Set([g.nm,g.en].filter(Boolean).flatMap(n=>nmSplit(n).filter(w=>w.length>1).flatMap(w=>/[a-z]/i.test(w)?vqKeys(w).slice(0,2):vqKeys(w))).map(k=>"0"+k[0])).forEach(k=>(S[k]=S[k]||[]).push(row))});
+ /* सर्व्हरची मर्यादा (१ MB) ओलांडणारा भाग वगळणे */
+ Object.keys(S).forEach(k=>{if(/^0./.test(k)&&new Blob([JSON.stringify(S[k])]).size>950000)delete S[k]});return S};
 /* शोधासाठी लागणारा भाग आणणे. परत : दाखवायचा संदेश (अजून तयार नाही) किंवा "" (master तयार आहे) */
 function vqAsk(raw,cb){const Q=VQ;if(!Q.on)return"";raw=norm(raw);const t=en(raw);
- if(/\d/.test(t))return"सुरक्षेसाठी येथे फार्मर आयडी किंवा गट क्रमांकाने शोध होत नाही — आपले <b>पहिले नाव</b> टाका (उदा. रामेश्वर).";
- const w=vqWord(raw),K=vqKeys(w);if(w.length<2)return"आपल्या पहिल्या नावाची किमान २–३ अक्षरे टाका.";
+ if(/\d/.test(t))return"सुरक्षेसाठी येथे फार्मर आयडी किंवा गट क्रमांकाने शोध होत नाही — आपले <b>नाव किंवा आडनाव</b> टाका (उदा. रामेश्वर).";
+ const w=nmSplit(raw).find(x=>x.length>1&&!/^(श्रीमती|श्री|सौ|कै|चि|कु|डॉ|shri|smt|mr|mrs)$/.test(x))||"";if(w.length<2)return"नावाची किंवा आडनावाची किमान २ अक्षरे टाका.";
+ /* नवीन याद्या : कोणत्याही शब्दासाठी एकच भाग. जुन्या (अजून न बदललेल्या) याद्या : फक्त पहिले नाव */
+ const K=[...new Set(Q.all?vqKeys(w).map(k=>"0"+k[0]):vqKeys(w).flatMap(k=>k.length>1||k==="0"?[k]:[...Q.sk].filter(x=>x[0]===k)))];
  const need=K.filter(k=>Q.sk.has(k)&&Q.got[k]!==1);if(!need.length)return"";
  if(need.some(k=>Q.got[k]==="x")){need.forEach(k=>{if(Q.got[k]==="x")delete Q.got[k]});return"यादी आली नाही — इंटरनेट तपासून पुन्हा टाइप करा."}
  Promise.all(need.map(k=>Q.got[k]||(Q.got[k]=FB.vqGet(Q.id,k).then(R=>{if(VQ!==Q)return;Q.got[k]=1;
@@ -86,8 +120,8 @@ async function vdOne(ji,ta,v){if(!window.FB||!FBU)return null;VD.err="";try{cons
  const L=await vdVillages(ji,ta),k=MATCH.devSkel(norm(v));let b=null,bs=0;L.forEach(x=>{const s=norm(x.vil)===norm(v)?2:MATCH.sim(k,MATCH.devSkel(norm(x.vil)));if(s>bs){bs=s;b=x}});return bs>=0.85?b:null}
 /* जुन्या याद्या एकदाच नवीन पद्धतीत बदलणे (अपलोड करणारे तलाठी लॉग इन करतील तेव्हा आपोआप) */
 const VQC=new Set();
-async function vqUp(E){for(const e of E){if(!e.id||!FBU||e.by!==FBU.uid||typeof e.sk==="string"||VQC.has(e.id))continue;VQC.add(e.id);
- try{await FB.vqPut(e.id,vqShards(vdPack(await vdEntryRows(e))),"")}catch(x){console.warn("vqUp",e.vil,x&&x.code)}}}
+async function vqUp(E){for(const e of E){if(!e.id||!FBU||e.by!==FBU.uid||vqAll0(e.sk)||!e.n||VQC.has(e.id))continue;VQC.add(e.id);
+ try{await FB.vqPut(e.id,vqShards(vdPack(await vdEntryRows(e))),e.sk||"",1)}catch(x){console.warn("vqUp",e.vil,x&&x.code)}}}
 /* तलाठी पडताळणी : झाकलेल्या आयडीवरून यादीतील पूर्ण आयडी (नाव व शेवटचे ४ अंक जुळले तरच) */
 function fidFull(a){const f=String(a&&a.fid||"");if(!fidMk(f))return f;
  const C=master.filter(r=>r.fid&&!fidMk(r.fid)&&fidEq(r.fid,f)),n=norm(a.nm).toLowerCase(),u=L=>[...new Set(L.map(r=>r.fid))];
@@ -99,7 +133,7 @@ function ctxNow(){const ts=typeof myTS==="function"?myTS():null;
  if(sess.farmer)return{k:"f",key:"f|"+(FLOC.v&&FLOC.v!=="__o"?vk(FLOC.ji,FLOC.ta,FLOC.v):"")};return{k:"",key:""}}
 let CTX="",CTXW="",VDT={vils:[],mine:[]};
 async function vdLoad(c){if(c.k==="f"){if(!FLOC.v||FLOC.v==="__o")return[];const e=await vdOne(FLOC.ji,FLOC.ta,FLOC.v);if(!e||!e.n)return[];
-  if(typeof e.sk==="string"&&FB.vqGet){const R=[];R.vq={on:1,id:e.id,vil:e.vil,n:e.n,sk:new Set(e.sk.split(",").filter(Boolean)),got:{}};return R}
+  if(typeof e.sk==="string"&&FB.vqGet){const R=[];R.vq={on:1,id:e.id,vil:e.vil,n:e.n,sk:new Set(e.sk.split(",").filter(Boolean)),all:vqAll0(e.sk),got:{}};return R}
   /* अजून न बदललेली जुनी यादी : नवीन सर्व्हर-नियम लागू होईपर्यंतच चालते; स्क्रीनवर आयडी झाकलेला */
   {const R=(await vdEntryRows(e)).map(r=>({...r,fid:fidMask(r.fid)}));R.vq={on:0,vil:e.vil};return R}}
  if(c.k==="t"){const ts=myTS();let mine=[];if(window.FB&&FBU&&FBU.kind==="staff"){try{mine=(await FB.vdMine()).filter(x=>x.src!=="m").map(x=>({...x,src:"s",m0:x.src}))}catch(e){VD.err=e&&e.code||"net"}}
@@ -257,10 +291,10 @@ window.tbComboInput=inp=>{if(!inp||inp.dataset.combo)return;const dl=document.ge
  const w=document.createElement("div");w.className="tbc";inp.parentNode.insertBefore(w,inp);w.appendChild(inp);const L=document.createElement("div");L.className="tbcL";L.hidden=true;w.appendChild(L);
  if(!inp.placeholder)inp.placeholder="🔍 नाव टाइप करा किंवा यादीतून निवडा";let hits=[],ix=0;
  const show=()=>{const all=[...new Set([...dl.options].map(o=>o.value).filter(Boolean))],q=inp.value.trim().toLowerCase(),qm=q&&/[a-z]/.test(q)&&window.toMr?String(toMr(q)):"";
-  hits=!q?all:(()=>{const st=[],ct=[];all.forEach(t=>{const l=t.toLowerCase();if(l===q)return;if(l.startsWith(q)||(qm&&l.startsWith(qm)))st.push(t);else if(l.includes(q)||(qm&&qm.length>1&&l.includes(qm)))ct.push(t)});return st.concat(ct)})();
+  hits=!q?all:dl.id==="dlN"&&window.nmNames&&!/\d/.test(q)?nmNames(q,all).filter(t=>t.toLowerCase()!==q):(()=>{const st=[],ct=[];all.forEach(t=>{const l=t.toLowerCase();if(l===q)return;if(l.startsWith(q)||(qm&&l.startsWith(qm)))st.push(t);else if(l.includes(q)||(qm&&qm.length>1&&l.includes(qm)))ct.push(t)});return st.concat(ct)})();
   ix=-1;if(!hits.length){L.hidden=true;return}L.innerHTML=hits.slice(0,100).map((t,i)=>`<button type="button" data-i="${i}">${t.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}</button>`).join("");L.hidden=false};
  const pick=t=>{inp.value=t;L.hidden=true;inp.dispatchEvent(new Event("input",{bubbles:true}));inp.dispatchEvent(new Event("change",{bubbles:true}))};
- inp.addEventListener("focus",show);inp.addEventListener("input",e=>{if(e.isTrusted)show()});
+ inp.addEventListener("focus",show);inp.addEventListener("input",e=>{if(e.isTrusted)show()});inp.addEventListener("tbshow",()=>{if(document.activeElement===inp)show()});
  L.addEventListener("mousedown",e=>e.preventDefault());L.addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(b)pick(hits[+b.dataset.i])});
  inp.addEventListener("keydown",e=>{if(L.hidden)return;const n=Math.min(hits.length,100);if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();ix=(ix+(e.key==="ArrowDown"?1:-1)+n)%n;L.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("on",i===ix))}
   else if(e.key==="Enter"&&ix>=0){e.preventDefault();pick(hits[ix])}else if(e.key==="Escape")L.hidden=true});
@@ -1293,8 +1327,8 @@ function render(){vdSync();refreshV();window._dirty=0;kindRender();
  box.innerHTML=`<div class="who"><span>${role==="farmer"?"📱 मोबाईल : "+esc(me):"लॉग इन : तलाठी — "+esc(me)}</span><span style="display:flex;gap:8px;flex-wrap:wrap">${role==="farmer"?`<button class="btn g sm" id="mine">${fOK(me)?"":"🔒 "}माझे दाखले</button>`:""}<button class="btn o sm" id="out">लॉग आउट</button></span></div>
   ${role==="farmer"?fvHTML():""}
   <div class="srch" ${(role==="talathi"&&["formula","data","sign","pn"].includes(tmode))?"hidden":""}><label for="q" style="margin-top:0">${role==="farmer"?`<span class="step" style="width:26px;height:26px;font-size:13px;display:inline-grid;margin-right:6px">२</span>`:""}शेतकरी शोधा${role==="talathi"&&sess.talathi&&myTS()?` <small style="font-weight:400;color:var(--mute)">(फक्त आपल्या सजातील गावे — ${esc(myTS().vils.join(", "))})</small>`:""}</label>
-   <input id="q" type="search" autocomplete="off" placeholder="${role==="farmer"?"आपले पहिले नाव टाका (उदा. रामेश्वर)":"नाव, फार्मर आयडी किंवा गट क्रमांक टाका"}">
-   <div id="qinfo" style="font-size:14px;color:var(--mute);margin-top:6px;${role==="talathi"?"display:none":""}">${role==="farmer"?"आधी पहिले नाव, मग वडिलांचे नाव / आडनाव टाका — उदा. “शांतीलाल दरेकर” किंवा “Shantilal”":"उदा. “दरेकर”, “Shantilal”, “4619” (फार्मर आयडीचा भाग) किंवा “235” (गट क्र.)"}</div>
+   <input id="q" type="search" autocomplete="off" placeholder="${role==="farmer"?"नाव किंवा आडनाव टाका (उदा. भाऊसाहेब / bhau)":"नाव, फार्मर आयडी किंवा गट क्रमांक टाका"}">
+   <div id="qinfo" style="font-size:14px;color:var(--mute);margin-top:6px;${role==="talathi"?"display:none":""}">${role==="farmer"?"पहिले नाव, वडिलांचे नाव किंवा आडनाव — काहीही टाका, मराठी किंवा इंग्रजीत. उदा. “दरेकर”, “शांतीलाल दरेकर” किंवा “Shantilal”":"उदा. “दरेकर”, “Shantilal”, “4619” (फार्मर आयडीचा भाग) किंवा “235” (गट क्र.)"}</div>
    <div class="res" id="qres"></div></div>
   <div id="msg"></div>
   ${role==="talathi"?`<div class="tabs many" role="tablist" style="margin:14px 0 6px">${[["reg","उत्पन्नाचा दाखला"],["formula","उत्पन्नाचे सूत्र"],["data","📁 तलाठी फोल्डर"],["sign","सही-शिक्का अपलोड"]].map(([k,t])=>`<button type="button" class="tab ${tmode===k?"on":""}" data-tm="${k}">${t}</button>`).join("")}</div>`:""}
@@ -1349,27 +1383,20 @@ function bindForm(){if(!document.getElementById("fApp"))return;
    pick.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>fill(gs[+b.dataset.g]))}
   else if(key==="nm")pick.innerHTML=`<p style="font-size:14px;color:var(--mute);margin:6px 0 0">हे नाव एक्सेल यादीत सापडले नाही — माहिती हाताने भरा.</p>`};
  $("nm").addEventListener("change",()=>look("nm",$("nm").value));
- {let t0=0;$("nm").addEventListener("input",()=>{if(!VQ.on)return;clearTimeout(t0);t0=setTimeout(()=>{const f=()=>{const dl=document.getElementById("dlN");if(dl)dl.innerHTML=nameOpts()};if(!vqAsk($("nm")?$("nm").value:"",f))f()},250)})}
+ {let t0=0;$("nm").addEventListener("input",()=>{if(!VQ.on)return;clearTimeout(t0);t0=setTimeout(()=>{const f=()=>{const dl=document.getElementById("dlN");if(dl){dl.innerHTML=nameOpts();const x=$("nm");if(x)x.dispatchEvent(new Event("tbshow"))}};if(!vqAsk($("nm")?$("nm").value:"",f))f()},250)})}
  const q=$("q"),qres=$("qres"),qinfo=$("qinfo");let tm=0,found=[];
- const SKC={},skMatch=(k,r)=>{if(!k||k.length<2)return false;let L=SKC[r.nm];if(!L)L=SKC[r.nm]=String(r.nm).split(/\s+/).map(devSk);
-  return L.some(x=>x.startsWith(k)||(k.length>=4&&x.length>=4&&lev1(x.slice(0,k.length+1),k)))};
  const hl=(txt,w)=>{let h=esc(txt);w.forEach(x=>{if(x)h=h.replace(new RegExp(esc(x).replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi"),m=>`<mark>${m}</mark>`)});return h};
  function search(){const raw=norm(q.value);if(!raw){qres.innerHTML="";qinfo.hidden=false;return}qinfo.hidden=true;
   {const w=vqAsk(raw,()=>{if(norm(q.value)===raw)search()});if(w){qres.innerHTML=`<p style="margin:0">${w}</p>`;return}}
   if(!master.length&&!VQ.on){qres.innerHTML=`<p style="margin:0">${noListMsg()}</p>`;return}
   const t=en(raw).toLowerCase(),num=/\d/.test(t)&&/^[0-9\/\-अबकड]+$/.test(t),words=raw.toLowerCase().split(" ");
-  /* इंग्रजी शब्द : मराठी रूप (toMr) + उच्चाराचा सांगाडा (व्यंजने) — उदा. Garade → ग-र-ड → गराडे */
-  const RK=VQ.on?vqKeys(vqWord(raw)):[];
-  const LW=words.map(w=>/[a-z]/.test(w)?{m:window.toMr?String(toMr(w)).toLowerCase():"",k:latSk(w)}:null);
-  const rows=master.filter(r=>{
-   if(num){const toks=String(r.gat||"").split(",").map(x=>en(x).toLowerCase());
-    return toks.some(k=>k===t||k.startsWith(t+"/"))||(t.length>=4&&String(r.fid).includes(t))}
-   const hay=r._hay&&r._hay[0]===r.nm?r._hay[1]:(r._hay=[r.nm,(r.nm+" "+(r.en||"")).toLowerCase()])[1];if(VQ.on&&!RK.includes(vqDev(vqWord(r.nm)))&&!vqKeys(vqWord(r.en)).some(k=>RK.includes(k)))return false;return words.every((w,i)=>hay.includes(w)||(LW[i]&&LW[i].m&&hay.includes(LW[i].m))||(LW[i]&&skMatch(LW[i].k,r)))});
+  const rows=num?master.filter(r=>{const toks=String(r.gat||"").split(",").map(x=>en(x).toLowerCase());
+    return toks.some(k=>k===t||k.startsWith(t+"/"))||(t.length>=4&&String(r.fid).includes(t))}):nmFind(raw,master);
   const g={};rows.forEach(r=>{const k=r.nm+"|"+r.fid;(g[k]=g[k]||[]).push(r)});
   /* वेग : एकूण संख्या सर्व गटांची, पण तपशील (गट क्र., क्षेत्र) फक्त दाखवायच्या पहिल्या ४० चा */
   const GL=Object.values(g),total=GL.length;
   found=GL.slice(0,40).map(list=>groupsBy("fid",list[0].fid).find(x=>x.nm===list[0].nm)||groupsBy("nm",list[0].nm)[0]).filter(Boolean);
-  if(!found.length){qres.innerHTML=`<p style="margin:0">“${esc(raw)}” साठी शेतकरी सापडला नाही.${VQ.on?" आडनावाने नव्हे, <b>पहिल्या नावाने</b> शोधा (उदा. गणपत दरेकर). तरीही न सापडल्यास माहिती खाली स्वतः भरा.":""}</p>`;return}
+  if(!found.length){qres.innerHTML=`<p style="margin:0">“${esc(raw)}” साठी शेतकरी सापडला नाही.${VQ.on?(VQ.all?" नाव वेगळ्या पद्धतीने लिहून पाहा (मराठी किंवा इंग्रजी).":" <b>पहिल्या नावानेही</b> शोधून पाहा.")+" तरीही न सापडल्यास माहिती खाली स्वतः भरा.":""}</p>`;return}
   const show=found.slice(0,40),mk=num?[t]:words;
   qres.innerHTML=`<p style="margin:0;font-size:14px;color:var(--mute)">${mr(total)} शेतकरी सापडले${total>40?" — पहिले ४० दाखवले, शोध अधिक नेमका करा":""}</p>`+
    show.map((x,i)=>`<div class="hit"><div><b>${hl(x.nm,mk)}</b>${x.q===1?'<span class="tag y">नाव तपासा</span>':x.q===0?'<span class="tag r">७/१२ मध्ये नाही</span>':""}${x.en&&x.en!==x.nm?` <small>${hl(x.en,mk)}</small>`:""}</div>
@@ -1836,7 +1863,7 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","idca
  {const q=$t("tq"),out=$t("tres");let tm=0;
   q.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{const raw=norm(q.value);if(!raw){out.innerHTML="";return}{const w=vqAsk(raw,()=>{if(norm(q.value)===raw)q.oninput()});if(w){out.innerHTML=`<p style="margin:8px 0 0">${w}</p>`;return}}
    const t=en(raw).toLowerCase(),num=/\d/.test(t)&&/^[0-9\/\-अबकड]+$/.test(t),w=raw.toLowerCase().split(" ");
-   const r=master.filter(x=>num?(String(x.gat||"").split(",").some(k=>{k=en(k).toLowerCase();return k===t||k.startsWith(t+"/")})||(t.length>=4&&String(x.fid).includes(t))):w.every(y=>(x.nm+" "+(x.en||"")).toLowerCase().includes(y))).slice(0,20);
+   const r=(num?master.filter(x=>String(x.gat||"").split(",").some(k=>{k=en(k).toLowerCase();return k===t||k.startsWith(t+"/")})||(t.length>=4&&String(x.fid).includes(t))):nmFind(raw,master)).slice(0,20);
    out.innerHTML=r.length?r.map((x,i)=>`<div class="hit"><div><b>${esc(x.nm)}</b></div><div class="m">${esc(x.v||"")} · गट ${esc(x.gat||"-")} · क्षेत्र ${esc(x.area||"-")} हे.आर.</div><button type="button" class="btn g sm" data-ts="${i}">निवडा</button></div>`).join(""):`<p style="margin:8px 0 0">${master.length||VQ.on?"सापडले नाही.":noListMsg()}</p>`;
    out.querySelectorAll("[data-ts]").forEach(b=>b.onclick=()=>{const x=r[+b.dataset.ts],gs=groupsBy("nm",x.nm).find(g=>g.fid===x.fid)||{land:x.area};
     $t("tnm").value=x.nm;$t("tv").value=x.v||"";$t("tland").value=gs.land||x.area||"";tno="";$t("trep").value="";q.value="";
@@ -1906,7 +1933,7 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","idca
  document.getElementById("sgc").onclick=async e=>{try{await navigator.clipboard.writeText(cur.gat.split(",")[0].trim());e.target.textContent="कॉपी झाले ✓"}catch(err){e.target.textContent="कॉपी झाले नाही"}};
  q.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{const raw=norm(q.value);if(!raw){out.innerHTML="";return}{const w=vqAsk(raw,()=>{if(norm(q.value)===raw)q.oninput()});if(w){out.innerHTML=`<p style="margin:8px 0 0">${w}</p>`;return}}
   const t=en(raw).toLowerCase(),num=/\d/.test(t)&&/^[0-9\/\-अबकड]+$/.test(t),w=raw.toLowerCase().split(" ");
-  const r=master.filter(x=>num?(String(x.gat||"").split(",").some(k=>{k=en(k).toLowerCase();return k===t||k.startsWith(t+"/")})||(t.length>=4&&String(x.fid).includes(t))):w.every(y=>(x.nm+" "+(x.en||"")).toLowerCase().includes(y))).slice(0,20);
+  const r=(num?master.filter(x=>String(x.gat||"").split(",").some(k=>{k=en(k).toLowerCase();return k===t||k.startsWith(t+"/")})||(t.length>=4&&String(x.fid).includes(t))):nmFind(raw,master)).slice(0,20);
   out.innerHTML=r.length?r.map((x,i)=>`<div class="hit"><div><b>${esc(x.nm)}</b></div><div class="m">${esc(x.v||"")} · गट ${esc(x.gat||"-")} · क्षेत्र ${esc(x.area||"-")} हे.आर.</div><button type="button" class="btn g sm" data-s="${i}">निवडा</button></div>`).join(""):`<p style="margin:8px 0 0">सापडले नाही.</p>`;
   out.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>pick(r[+b.dataset.s]))},200)}}
 /* ===== पंचनाम्याची माहिती — गावनिहाय (ॲडमिन / तहसीलदार) ===== */
@@ -3494,7 +3521,7 @@ return{merge,SP,mm,em,tk,holders,khate,read1,read2,read3,build,write,sameVil,mat
  {const q=document.getElementById("pnq"),out=document.getElementById("pnres");let tm=0;
   q.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{const raw=norm(q.value);if(!raw){out.innerHTML="";return}{const w=vqAsk(raw,()=>{if(norm(q.value)===raw)q.oninput()});if(w){out.innerHTML=`<p style="margin:8px 0 0">${w}</p>`;return}}
    const t=en(raw).toLowerCase(),num=/\d/.test(t)&&/^[0-9\/\-अबकड]+$/.test(t),w=raw.toLowerCase().split(" ");
-   const r=master.filter(x=>num?(String(x.gat||"").split(",").some(k=>{k=en(k).toLowerCase();return k===t||k.startsWith(t+"/")})||(t.length>=4&&String(x.fid).includes(t))):w.every(y=>(x.nm+" "+(x.en||"")).toLowerCase().includes(y))).slice(0,20);
+   const r=(num?master.filter(x=>String(x.gat||"").split(",").some(k=>{k=en(k).toLowerCase();return k===t||k.startsWith(t+"/")})||(t.length>=4&&String(x.fid).includes(t))):nmFind(raw,master)).slice(0,20);
    const pv=window.pnPrevSearch?pnPrevSearch(raw):[];
    out.innerHTML=(r.length?r.map((x,i)=>`<div class="hit"><div><b>${esc(x.nm)}</b></div><div class="m">${esc(x.v||"")} · गट ${esc(x.gat||"-")} · क्षेत्र ${esc(x.area||"-")} हे.आर.</div><button type="button" class="btn g sm" data-pq="${i}">निवडा</button></div>`).join(""):pv.length?"":`<p style="margin:8px 0 0">${master.length||VQ.on?"सापडले नाही.":noListMsg()}</p>`)+
     (pv.length?`<p style="margin:10px 0 2px;font-weight:700;color:var(--p)">📁 तलाठी फोल्डरमधील पूर्वीची माहिती</p>`+pv.map((x,i)=>`<div class="hit"><div><b>${esc(x.nm)}</b></div><div class="m">${esc(x.vil||"")}${x.gat?` · गट ${esc(x.gat)}`:""}${x.bank?` · ${esc(x.bank)}`:""}${x.adh?` · आधार ${esc(mask(x.adh))}`:""}</div><button type="button" class="btn g sm" data-pvx="${i}">निवडा</button></div>`).join(""):"");
