@@ -2927,7 +2927,7 @@ window.newProc=(()=>{
  const tile=(ic,t,n)=>`<div class="card" style="margin:0;text-align:center"><div style="font-size:26px">${ic}</div><div style="font-size:28px;font-weight:800;color:var(--p)">${mr(n)}</div><div style="font-size:14px;color:var(--mute)">${t}</div></div>`;
  const st=(on,who)=>on?`<span style="color:var(--g);font-weight:700">✅ चालू (${esc(on)})</span>`:`<span style="color:var(--mute)">— बंद</span>`;
  /* तलाठी मंजुरी (फक्त मास्टर) */
- let AP=null,apErr="",apBusy=0;
+ let AP=null,apErr="",apBusy=0,apNew=1,apAt=0;
  const apReg=x=>x.ts&&Array.isArray(x.ts.vils)&&x.ts.vils.length&&x.ts.ji&&x.ts.ta,apOk=x=>!!(x.ok&&apReg(x)&&norm(x.ok.ji)===norm(x.ts.ji)&&norm(x.ok.ta)===norm(x.ts.ta));
  const apLat=x=>/[A-Za-z]/.test(x.nm||"");
  /* इंग्रजीत नोंदलेली नावे : मराठी पर्याय आपोआप सुचवला जातो ; मास्टरने तपासून जतन केल्यावरच बदलतो */
@@ -2945,8 +2945,11 @@ window.newProc=(()=>{
    <h4 style="margin:0">⏳ मंजुरी बाकी (${mr(P.length)})</h4>${P.map(x=>apRow(x,0)).join("")||`<p style="color:var(--mute)">कोणीही बाकी नाही.</p>`}
    <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">✅ मंजूर तलाठी (${mr(Y.length)})</summary>${Y.map(x=>apRow(x,1)).join("")}</details>
    <p style="margin:12px 0 0"><a class="btn o sm" href="#mitalathi" style="text-decoration:none">तलाठी संघटनेच्या सदस्यांना मंजुरी →</a></p>`};
- const apHTML=()=>`<details id="apF" class="card" style="margin:14px 0 6px;border:2px solid #d97706" ${window._apOpen?"open":""}><summary style="cursor:pointer;font-weight:800;font-size:18px">🛡️ तलाठी मंजुरी</summary><div id="apB" style="margin-top:10px">${apIn()}</div></details>`;
- const apPaint=()=>{const x=document.getElementById("apB");if(!x)return;apKeep();const op=x.querySelector("details");const was=op&&op.open;x.innerHTML=apIn();if(was){const d2=x.querySelector("details");if(d2)d2.open=true}
+ const apHTML=()=>`<details id="apF" class="card" style="margin:14px 0 6px;border:2px solid #d97706" ${window._apOpen?"open":""}><summary style="cursor:pointer;font-weight:800;font-size:18px">🛡️ तलाठी मंजुरी<span id="apN"></span></summary><div id="apB" style="margin-top:10px">${apIn()}</div></details>`;
+ /* मंजुरी बाकी असलेल्यांची संख्या फोल्डरच्या नावापुढे */
+ const apCnt=()=>AP?AP.filter(x=>x.role==="talathi"&&apReg(x)&&!apOk(x)).length:0;
+ const apBadge=()=>{const s=document.getElementById("apN"),n=apCnt();if(s)s.innerHTML=n?` <span style="background:#dc2626;color:#fff;border-radius:12px;padding:1px 10px;font-size:15px">${mr(n)} बाकी</span>`:""};
+ const apPaint=()=>{apBadge();const x=document.getElementById("apB");if(!x)return;apKeep();const op=x.querySelector("details");const was=op&&op.open;x.innerHTML=apIn();if(was){const d2=x.querySelector("details");if(d2)d2.open=true}
   const by=id=>AP.find(z=>z.id===id);if(window.mrIME)x.querySelectorAll("[data-apv]").forEach(i=>{const y=by(i.dataset.apv);mrIME(i);i._pa=i.parentElement;mrPick(i,y&&y._w||[],1)});
   x.querySelectorAll("[data-ape]").forEach(b=>b.onclick=()=>{const y=by(b.dataset.ape);if(y){y._ed=1;y._mr=y.nm||"";apPaint();const i=x.querySelector(`[data-apv="${y.id}"]`);if(i)i.focus()}});
   x.querySelectorAll("[data-aps]").forEach(b=>b.onclick=async()=>{const y=by(b.dataset.aps),i=x.querySelector(`[data-apv="${b.dataset.aps}"]`);if(!y||!i)return;if(window.mrInto)await mrInto(i);y._mr=i.value;b.disabled=true;try{await apSave(y);apPaint()}catch(e){b.disabled=false;alert(fbErr(e&&e.code||"net"))}});
@@ -2955,8 +2958,11 @@ window.newProc=(()=>{
   const set=async(b,o,q)=>{if(!confirm(q))return;const id=b.dataset.apy||b.dataset.apn;b.disabled=true;try{await FB.staffOk(id,o);const y=AP.find(z=>z.id===id);if(y)y.ok=o;apPaint()}catch(e){b.disabled=false;alert(fbErr(e&&e.code||"net"))}};
   x.querySelectorAll("[data-apy]").forEach(b=>b.onclick=()=>{const y=AP.find(z=>z.id===b.dataset.apy);if(y)set(b,{ji:norm(y.ts.ji),ta:norm(y.ts.ta),vils:[...new Set(y.ts.vils.concat(y.ts.vils.map(norm)))].slice(0,60),at:Date.now()},`${y.nm||y.mob} (${y.mob}) यांना ता. ${y.ts.ta}, जि. ${y.ts.ji} साठी मंजुरी द्यायची?\nत्यांना या तालुक्यातील अर्ज व आधार कागदपत्रे दिसतील.`)});
   x.querySelectorAll("[data-apn]").forEach(b=>b.onclick=()=>{const y=AP.find(z=>z.id===b.dataset.apn);if(y)set(b,null,`${y.nm||y.mob} यांची मंजुरी रद्द करायची? त्यांना अर्ज दिसणे बंद होईल.`)})};
- const apLoad=async()=>{if(apBusy||!window.FB||!FB.staffAll)return;apBusy=1;AP=null;apPaint();try{AP=await FB.staffAll();apErr="";setTimeout(apSug,50)}catch(e){apErr=fbErr(e&&e.code||"net")}apBusy=0;apPaint()};
- const apBind=()=>{const f=document.getElementById("apF");if(!f)return;f.addEventListener("toggle",()=>{window._apOpen=f.open;if(f.open&&!AP&&!apErr)apLoad()});apPaint();if(f.open&&!AP&&!apErr)apLoad()};
+ const apLoad=async()=>{if(apBusy||!window.FB||!FB.staffAll)return;apBusy=1;apAt=Date.now();AP=null;apPaint();try{AP=await FB.staffAll();apErr="";setTimeout(apSug,50)}catch(e){apErr=fbErr(e&&e.code||"net")}apBusy=0;apPaint();const f=document.getElementById("apF");if(f&&!f.open&&apNew&&apCnt()){f.open=true;f.scrollIntoView({block:"start"})}apNew=0};
+ const apBind=()=>{const f=document.getElementById("apF");if(!f)return;f.addEventListener("toggle",()=>{window._apOpen=f.open;if(f.open&&!AP&&!apErr)apLoad()});apPaint();if(!AP&&!apErr&&location.hash==="#master")apLoad()};
+ /* मंजुरीची सूचना आली किंवा मास्टर पान पुन्हा उघडले : यादी ताजी */
+ window.apFresh=now=>{if(!pushMst())return;if(now)apNew=1;if(now||Date.now()-apAt>60000){apErr="";if(document.getElementById("apF")&&location.hash==="#master")apLoad();else AP=null}};
+ addEventListener("hashchange",()=>{if(location.hash==="#master")setTimeout(()=>{const n=!AP;apFresh(0);if(n&&!apBusy&&document.getElementById("apF"))apLoad()},200)});
  /* ===== 📚 सर्व गावांच्या शेतकरी याद्या एकदम अपलोड (फक्त मास्टर) =====
     ZIP, अनेक एक्सेल किंवा एकत्रित एक्सेल (गावाच्या कॉलमसह). गाव LGD कोड / इंग्रजी नाव / मराठी नावावरून ओळखले जाते.
     ज्या गावाची यादी तलाठ्यांनी आधीच टाकली आहे ती कधीही बदलली जात नाही. */
@@ -3878,7 +3884,7 @@ function fbLoginHTML(kind,p){
   <label for="${p}M" style="margin-top:0">मोबाईल नंबर</label><input id="${p}M" type="tel" inputmode="numeric" maxlength="20" placeholder="१० अंकी मोबाईल नंबर" value="${esc(TEST_MOB)}" autocomplete="username">
   <div id="${p}Nm" hidden><label for="${p}N">पूर्ण नाव <small>(मराठीत किंवा इंग्रजीत लिहा — मराठी पर्याय निवडता येतील)</small></label><input id="${p}N" autocomplete="off" placeholder="उदा. रामेश्वर भागवत गोरे"></div>
   <label for="${p}P">पासवर्ड <small>(किमान ६ अक्षरे)</small></label><input id="${p}P" type="password" minlength="6" autocomplete="current-password">
-  <div id="${p}C" hidden><label for="${p}P2">पासवर्ड पुन्हा टाका</label><input id="${p}P2" type="password" minlength="6" autocomplete="new-password"></div>
+  <div id="${p}C" hidden><label for="${p}P2">पासवर्ड पुन्हा टाका</label><input id="${p}P2" type="password" minlength="6" autocomplete="new-password"><p style="margin:12px 0 0;font-size:15px">नोंदणीनंतर सजा व गावे निवडा — मग मंजुरी मिळते.</p></div>
   <div class="err" id="${p}E"></div>
   <button class="btn g" style="width:100%" id="${p}B">लॉग इन करा</button>
   <p style="margin:12px 0 0;font-size:15px"><a href="#" id="${p}Rg">नवीन तलाठी नोंदणी</a></p>
@@ -3887,6 +3893,7 @@ function fbBindLogin(p,kind,done){const $=id=>document.getElementById(p+id),f=$(
  /* नाव नेहमी मराठीत : टाइप करताना पर्याय ; पेस्ट / ऑटोफिल झालेले इंग्रजी नाव रकान्याबाहेर जाताच बदलते */
  const N=$("N");if(N&&window.mrIME){mrIME(N);mrPick(N);N.addEventListener("blur",()=>setTimeout(()=>{if(document.activeElement!==N)mrInto(N)},60))}let nOk="";
  const setMode=m=>{mode=m;$("C").hidden=$("Nm").hidden=m!=="new";$("B").textContent=m==="new"?"तलाठी नोंदणी करा":"लॉग इन करा";
+  {const h=f.previousElementSibling;if(h&&h.tagName==="H3"&&/तलाठी/.test(h.textContent))h.textContent=m==="new"?"नवीन तलाठी नोंदणी":"तलाठी लॉग इन"}
   $("Rg").textContent=m==="new"?"आधीच नोंदणी केली आहे? लॉग इन करा":"नवीन तलाठी नोंदणी";$("E").textContent=""};
  f.onsubmit=async e=>{e.preventDefault();const E=$("E"),B=$("B"),m=en($("M").value),pw=$("P").value;E.textContent="";
   if(!okMob(m))return E.textContent="कृपया योग्य १० अंकी मोबाईल नंबर टाका.";
@@ -3982,7 +3989,10 @@ if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("
 const PUSHW="https://red-lab-82a8.talathibhausaheb712.workers.dev";
 function pushPing(id){try{fetch(PUSHW+"/new",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({id}),keepalive:true}).catch(()=>{})}catch(e){}}
 const pushCan=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window&&location.protocol==="https:";
-function pushCtx(){if(!FBU||FBU.kind!=="staff"||!sess.talathi||typeof myTS!=="function")return null;const t=myTS();if(tPend())return null;
+const pushMst=()=>!!(FBU&&FBU.kind==="staff"&&FBU.role==="master");
+function pushCtx(){if(!FBU||FBU.kind!=="staff"||(!sess.talathi&&!pushMst())||typeof myTS!=="function")return null;const t=myTS();if(tPend())return null;
+ /* मास्टर : सजा नसली तरी घंटा — नवीन तलाठ्याच्या मंजुरीची सूचना येण्यासाठी */
+ if(pushMst()&&!(t&&t.ji&&t.ta))return{ji:"",ta:"",vils:[]};
  return t&&t.ji&&t.ta?{ji:norm(t.ji),ta:norm(t.ta),vils:t.vils.map(norm).filter(Boolean)}:null}
 let pushDone="",pushBusy=0;
 async function pushReg(ask){const o=pushCtx();if(!o||!window.FB||!FB.pushToken)return{err:"ctx"};
@@ -3998,7 +4008,7 @@ function badgeRead(){try{caches.open("tb-badge").then(c=>c.match("/__badge")).th
 function badgeClear(){BADGE=0;try{caches.open("tb-badge").then(c=>c.put("/__badge",new Response("0"))).catch(()=>{})}catch(e){}
  try{navigator.clearAppBadge&&navigator.clearAppBadge().catch(()=>{})}catch(e){}
  try{navigator.serviceWorker&&navigator.serviceWorker.controller&&navigator.serviceWorker.controller.postMessage({tb:"badge0"})}catch(e){}pushUI()}
-try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tb==="badge"){BADGE=+e.data.n||0;pushUI()}})}catch(e){}
+try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tb==="badge"){BADGE=+e.data.n||0;pushUI()}else if(e.data&&e.data.tb==="push"&&/^staff-/.test(e.data.tag||"")&&window.apFresh)apFresh(1)})}catch(e){}
 addEventListener("focus",badgeRead);document.addEventListener("visibilitychange",()=>{if(!document.hidden)badgeRead()});
 let pushSt={s:"",e:""};
 function pushUI(){let b=document.getElementById("pushBtn");const o=pushCtx();
@@ -4023,12 +4033,12 @@ function pushUI(){let b=document.getElementById("pushBtn");const o=pushCtx();
   b.title=lbl;b.setAttribute("aria-label",lbl)};
  if(perm==="granted"){if(pushSt.s==="ok")st("#16a34a",0,"नोटिफिकेशन चालू आहे");else if(pushSt.s==="err")st("#dc2626",0,"नोटिफिकेशन नोंदणी झाली नाही — दाबा");else st("#9ca3af",0,"नोटिफिकेशन नोंदणी होत आहे")}
  else if(perm==="denied")st("#dc2626",1,"नोटिफिकेशन बंद आहेत — दाबा");
- else st("",0,"नवीन अर्जाचे नोटिफिकेशन चालू करा")}
+ else st("",0,pushMst()?"मंजुरीच्या विनंतीचे नोटिफिकेशन चालू करा":"नवीन अर्जाचे नोटिफिकेशन चालू करा")}
 async function pushClick(){const b=document.getElementById("pushBtn");const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),inst=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
  if(!pushCan()){alert(ios&&!inst?"iPhone वर नोटिफिकेशनसाठी : आधी Safari मध्ये Share ⬆️ → \"Add to Home Screen\" करा, मग होम स्क्रीनवरील तलाठी भाऊसाहेब ॲप उघडून हे बटण दाबा. (iOS 16.4 किंवा नवीन लागते)":"या ब्राउझरमध्ये नोटिफिकेशन चालत नाहीत. Android वर Chrome मधून वेबसाईट उघडा.");return}
  if(Notification.permission==="denied"){alert("नोटिफिकेशन बंद (Block) केलेले आहेत.\nचालू करण्यासाठी : Chrome मध्ये पत्त्याजवळील 🔒/⚙️ चिन्ह → Permissions / Notifications → Allow.\nॲप म्हणून इंस्टॉल असल्यास : फोन Settings → Apps → तलाठी भाऊसाहेब → Notifications → चालू करा.");return}
  if(BADGE>0)badgeClear();
- if(pushSt.s==="ok"){if(confirm("✅ या फोनवर नोटिफिकेशन चालू आहे.\nगावे : "+(pushCtx()||{vils:[]}).vils.join(", ")+"\nया गावांचा नवीन अर्ज आला की ॲप बंद असतानाही सूचना येईल."+"\n\nचाचणी नोटिफिकेशन पाठवून पाहायचे का? (OK दाबा)")){
+ if(pushSt.s==="ok"){if(confirm("✅ या फोनवर नोटिफिकेशन चालू आहे."+(pushMst()?"\n🛡️ नवीन तलाठ्याने मंजुरी मागितली की सूचना येईल.":"")+((pushCtx()||{vils:[]}).vils.length?"\nगावे : "+pushCtx().vils.join(", ")+"\nया गावांचा नवीन अर्ज आला की ॲप बंद असतानाही सूचना येईल.":"")+"\n\nचाचणी नोटिफिकेशन पाठवून पाहायचे का? (OK दाबा)")){
    try{pushDone="";await pushReg(false)}catch(e){}
    try{const reg=await navigator.serviceWorker.ready,L=[],ok=x=>x?"✅":"❌",tail=t=>t?"…"+t.slice(-8):"नाही";
     fbToast&&fbToast("⏳ तपासणी चालू आहे — ३० सेकंद ॲप उघडे ठेवा, बंद करू नका…");
@@ -4064,7 +4074,7 @@ async function pushClick(){const b=document.getElementById("pushBtn");const ios=
  if(pushSt.s==="err"&&pushSt.e)alert("मागील प्रयत्नातील अडचण : "+pushSt.e+"\nआता पुन्हा प्रयत्न करत आहे.");
  b.disabled=true;b.textContent="⏳";b.dataset.k="";
  try{const r=await pushReg(true);pushSt=r.ok?{s:"ok",e:""}:{s:r.err==="ask"?"":"err",e:r.err};
-  if(r.ok)fbToast&&fbToast("✅ नोटिफिकेशन चालू झाले — आपल्या सजेत नवीन अर्ज आला की या फोनवर सूचना येईल.");
+  if(r.ok)fbToast&&fbToast(pushMst()?"✅ नोटिफिकेशन चालू झाले — नवीन तलाठ्याने मंजुरी मागितली की या फोनवर सूचना येईल.":"✅ नोटिफिकेशन चालू झाले — आपल्या सजेत नवीन अर्ज आला की या फोनवर सूचना येईल.");
   else if(r.err==="ctx")alert("आधी आपली सजा व गावे निवडा (तलाठी माहिती), मग पुन्हा हे बटण दाबा.")}
  catch(e){console.error(e);pushSt={s:"err",e:e&&(e.code||e.message)||"net"};alert("नोटिफिकेशन चालू झाले नाही : "+pushSt.e)}
  b.disabled=false;pushUI()}
