@@ -8,7 +8,7 @@ const CERTS=[
  ["नवीन फेरफाराची नोटीस","७/१२, मालमत्ता पत्रक व मोजणीच्या नोटीसा — आपली चावडीवर",1,"#ferfar","नोटीस पहा →"],
  ["फार्मर आयडी / आयुष्मान कार्ड (आभा कार्ड) काढा","शासनाच्या अधिकृत वेबसाईटवरून — मोफत",1,"#idcard","कार्ड काढा →"],
  ["पीक पाहणी पहा","गावातील पीक पाहणीची माहिती — आपली चावडीवर",1,"#pikpahani","पीक पाहणी पहा →"],
- ["पंचनामे","",1,"#panchname","माहिती भरा →"],
+ ["दुष्काळ मदत 2026-27","",1,"#panchname","माहिती भरा →"],
  ["इतर दाखले","अधिवास, रहिवासी, जात, जन्म-मृत्यू, रेशन कार्ड व इतर सेवा",1,"#rahiwasi","दाखले पहा →"],
  ["हयातीचा दाखला","पेन्शन / योजनांसाठी हयात दाखला",-1]];
 const mr=n=>String(n).replace(/\d/g,d=>"०१२३४५६७८९"[d]);
@@ -889,7 +889,7 @@ let UP={vil:"",land:null,ids:null,lbook:null,ibook:null,lsh:"",ish:"",res:null};
 function curInfo(){const v={};master.forEach(r=>{v[r.v||"-"]=(v[r.v||"-"]||0)+1});return Object.entries(v).map(([k,n])=>`${esc(k)} ${mr(n)}`).join(", ")}
 /* ===== 📁 तलाठी फोल्डर (उत्पन्नाचा दाखला) : १. गावाची माहिती  २. पूर्वीची माहिती  ३. इतर माहिती ===== */
 function dataHTML(){return `<h3 style="margin-top:10px">📁 तलाठी फोल्डर</h3>
- <p style="font-size:15px;color:var(--mute);margin:0 0 4px">हेच तीन फोल्डर “पंचनामे → तलाठी लॉग इन” मध्येही आहेत — कुठेही अपलोड केले तरी दोन्हीकडे वापरले जाते.</p>
+ <p style="font-size:15px;color:var(--mute);margin:0 0 4px">हेच तीन फोल्डर “दुष्काळ मदत 2026-27 → तलाठी लॉग इन” मध्येही आहेत — कुठेही अपलोड केले तरी दोन्हीकडे वापरले जाते.</p>
  <div data-dmfold="t"></div><div data-vdfold></div><div data-pnfold></div>`}
 const vdOwnerTxt=e=>e.src==="b"?"मूळ यादी (वेबसाईटसोबत)":e.by&&FBU&&e.by===FBU.uid?"आपण अपलोड केलेली":`तलाठी (मोबाईल ${esc(e.mob||"-")})`;
 const vdDt=t=>{if(!t)return"";const d=new Date(+t),z=n=>String(n).padStart(2,"0");return mr(`${z(d.getDate())}/${z(d.getMonth()+1)}/${d.getFullYear()}`)};
@@ -1925,7 +1925,7 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","idca
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn o sm" data-pvs="${i}">नोंदी पहा</button><button type="button" class="btn g sm" data-pvx="${i}">एक्सेल डाउनलोड</button></div>
     <div data-pvr="${i}" hidden style="margin-top:8px">${x.R.map((r,j)=>`<div style="background:var(--g2);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:15px"><b>${mr(j+1)}. ${esc(r.nm||"")}</b><br>गट ${esc(r.gat||"-")} · ${esc(crops(r)||"-")} · ${esc(mr(r.area||"-"))} हे. · अनुदान ${r.amt?"₹"+esc(mr(r.amt)):"—"}${r.mob?` · 📞 ${esc(r.mob)}`:""}</div>`).join("")}</div></div>`).join("")}
    <p class="note" style="font-size:14px;margin:10px 0 0">“एक्सेल” मध्ये त्या गावाच्या सर्व नोंदी (All entries) व शेतकरीनिहाय यादी (Farmer wise) — तलाठी लॉग इनमधील एक्सेलप्रमाणेच इंग्रजीत येते. अनुदान रक्कम तलाठींनी भरली असल्यासच दिसते.</p>`
-   :`<p style="color:var(--mute);margin:0">अजून एकही पंचनामा नोंदलेला नाही. तलाठी “पंचनामे” पानावर नोंदी भरतील, त्या येथे गावनिहाय दिसतील.</p>`}<div class="err" id="pnVE"></div></div></details>`};
+   :`<p style="color:var(--mute);margin:0">अजून एकही पंचनामा नोंदलेला नाही. तलाठी “दुष्काळ मदत 2026-27” पानावर नोंदी भरतील, त्या येथे गावनिहाय दिसतील.</p>`}<div class="err" id="pnVE"></div></div></details>`};
  window.bindPnVil=()=>{const f=document.getElementById("pnVFold");if(!f)return;f.addEventListener("toggle",()=>{window._pnVOpen=f.open});const V=grp();
   f.querySelectorAll("[data-pvs]").forEach(b=>b.onclick=()=>{const r=f.querySelector(`[data-pvr="${b.dataset.pvs}"]`);r.hidden=!r.hidden;b.textContent=r.hidden?"नोंदी पहा":"लपवा"});
   f.querySelectorAll("[data-pvx]").forEach(b=>b.onclick=async()=>{const x=V[+b.dataset.pvx];const t=b.textContent;b.disabled=true;b.textContent="तयार होत आहे…";
@@ -3360,7 +3360,7 @@ return{merge,SP,mm,em,tk,holders,khate,read1,read2,read3,build,write,sameVil,mat
    <div data-rows></div><button type="button" class="btn o sm" data-addrow style="margin-top:8px">+ आणखी पीक जोडा</button></div></div>`;
  const tile=(f,i)=>`<div class="pnf"><label><span class="step" style="width:26px;height:26px;font-size:13px">${mr(i+2)}</span>${f[2]} <small>(${f[1]})</small></label>${inp(f)}</div>`;
  s.innerHTML=`<div class="band"><div class="wrap" style="max-width:900px">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h1 style="margin:0">पंचनामे</h1><button type="button" class="btn" id="pnTalBtn" style="background:var(--grad);color:#fff">तलाठी लॉग इन</button></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h1 style="margin:0">दुष्काळ मदत 2026-27</h1><button type="button" class="btn" id="pnTalBtn" style="background:var(--grad);color:#fff">तलाठी लॉग इन</button></div>
   <div id="dmBox"></div>
   <div class="card" id="pnTalCard" hidden style="margin:0 0 16px;border:2px solid var(--p)"><h3 style="margin:0 0 6px">तलाठी लॉग इन <small style="font:400 15px Mukta;color:var(--mute)">— पंचनाम्यांची एक्सेल शीट</small></h3><div id="pnTal"></div></div>
   <p class="note" style="font-size:16px"><b>पंचनाम्याची माहिती खालीलप्रमाणे लिहा.</b> खालील १५ मुद्दे भरा व “जतन करा” दाबा. सर्व नोंदी खालील यादीत दिसतात व त्याच क्रमाने एक्सेल शीट तलाठी लॉग इनमधून डाउनलोड करता येते.</p>
@@ -3680,7 +3680,7 @@ return{merge,SP,mm,em,tk,holders,khate,read1,read2,read3,build,write,sameVil,mat
  const folds=()=>document.querySelectorAll("[data-dmfold]").forEach(el=>{const t=el.dataset.dmfold==="t";
   el.innerHTML=`<div class="dmS5${t?" card":""}" style="border:2px solid ${FL.length?"#138808":"#f2c200"};border-radius:12px;padding:12px;${t?"margin:16px 0 0;":""}background:var(--card,#fff)"><h4 style="margin:0">📁 ${t?"अंतिम एक्सेल शीट — दुष्काळ मदत 2026-27":mr(5)+". अंतिम एक्सेल शीट"}</h4>
    ${FL.length?FL.map(item).join("")+`<p style="${SM};margin-top:10px">एक्सेल फाईल याच मोबाईल / कॉम्प्युटरमध्ये राहते. उपलब्ध केलेली यादी सर्व्हरवर असते व “१. गावाची माहिती” फोल्डरमध्ये कोणत्याही मोबाईलवर दिसते.</p>`
-    :`<p style="${SM}">${t?`अजून अंतिम एक्सेल शीट तयार केलेली नाही. <a href="#panchname">पंचनामे → दुष्काळ मदत 2026-27</a> मध्ये तयार करा, मग ती येथे दिसेल.`:"अजून अंतिम एक्सेल शीट तयार केलेली नाही. तयार झाल्यावर ती येथे दिसेल."}</p>`}<div class="err" data-dme role="alert"></div></div>`;
+    :`<p style="${SM}">${t?`अजून अंतिम एक्सेल शीट तयार केलेली नाही. <a href="#panchname">दुष्काळ मदत 2026-27</a> मध्ये तयार करा, मग ती येथे दिसेल.`:"अजून अंतिम एक्सेल शीट तयार केलेली नाही. तयार झाल्यावर ती येथे दिसेल."}</p>`}<div class="err" data-dme role="alert"></div></div>`;
   el.querySelectorAll("[data-dmd]").forEach(b=>b.onclick=()=>down(b.dataset.dmd));el.querySelectorAll("[data-dmx]").forEach(b=>b.onclick=()=>del(b.dataset.dmx));
   el.querySelectorAll("[data-dmp]").forEach(b=>b.onclick=()=>{const x=FL.find(y=>y.name===b.dataset.dmp);if(!x)return;const s=el.querySelector("[data-dmv]");
    if(s&&s.dataset.dmv===x.name&&!s.value){s.focus();return}
