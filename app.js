@@ -151,7 +151,7 @@ function vdAfter(){const pg=(location.hash||"#home").slice(1);
  const vd=document.querySelector("[data-vdfold]");if(vd&&window.vdMount)vdMount(vd)}
 const vdLoading=()=>!!CTXW;
 const nameOpts=()=>[...new Set(master.flatMap(r=>r.en&&r.en!==r.nm?[r.nm,r.en]:[r.nm]))].slice(0,4000).map(n=>`<option value="${esc(n)}">`).join("");
-const noListMsg=()=>vdLoading()?"⏳ शेतकरी यादी सर्व्हरवरून येत आहे…":sess.talathi?"आपल्या सजातील गावांची शेतकरी यादी अजून अपलोड केलेली नाही — “📁 तलाठी फोल्डर” टॅबमध्ये अपलोड करा."
+const noListMsg=()=>vdLoading()?"⏳ शेतकरी यादी सर्व्हरवरून येत आहे…":sess.talathi?"आपल्या सजातील गावांची शेतकरी यादी अजून अपलोड केलेली नाही — “📁 संपूर्ण गावाची माहिती” टॅबमध्ये अपलोड करा."
  :sess.farmer?(FLOC.v?"आपल्या गावाची शेतकरी यादी तलाठी भाऊसाहेबांनी अजून अपलोड केलेली नाही — माहिती स्वतः भरा.":"आधी वरती आपले गाव निवडा — मग त्या गावातील शेतकरी शोधता येतील."):"शेतकरी यादी पाहण्यासाठी आधी लॉग इन करा.";
 /* जिल्हा → तालुके (राज्यातील सर्व) */
 const allDist=()=>(window._DIST||[]).slice();
@@ -334,6 +334,11 @@ function loadSheet(rows){ /* rows = array of arrays; पहिली ओळ श�
  master=rows.slice(looksHead?1:0).map(r=>({fid:norm(r[iF]),nm:norm(r[iN]),gat:norm(r[iG]),area:norm(r[iA])})).filter(r=>r.nm);custom=true;saveM();return master.length}
 function loadXLSX(){return window.XLSX?Promise.resolve():new Promise((ok,no)=>{const t=document.createElement("script");t.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";t.onload=ok;t.onerror=no;document.body.appendChild(t)})}
 const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify(saja))}catch(e){};if(fbOn())fbPush()};
+const SVK="tb-savpin-v1",SVT="tb-savtal-v1";
+let _mailU=null;
+const MAILIN='type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="100" placeholder="उदा. name@gmail.com"';
+let ML={};/* पान ताजे झाले तरी उघडलेला फोल्डर व टाइप केलेला ईमेल तसाच राहावा */
+const MOK="tb-mailok-v1",MSKIP="tb-mailskip-v1";
 let role="farmer",sess=(()=>{let o={farmer:null,talathi:null};try{Object.assign(o,JSON.parse(localStorage.getItem("tb-sess-v1")||"{}"))}catch(e){}
  return new Proxy(o,{set(t,k,v){t[k]=v;try{localStorage.setItem("tb-sess-v1",JSON.stringify(t))}catch(e){}if(v==null&&window.fbLocalOut)fbLocalOut(k);return true}})})(),otp=null,otpMob="",view=null,tmode="reg";
 const isOther=()=>role==="talathi"&&tmode==="other";
@@ -950,7 +955,7 @@ const upSave=()=>{const k=upKey(),c={};for(const v in UP){c[v]={...UP[v]};delete
 /* लॉग इन बदलले की त्या तलाठींच्याच फाईली */
 function upLoad(done){const k=upKey();if(k===UPM)return;UPM=k;UP={};if(!k)return;upDb("readonly",st=>st.get(k)).then(o=>{if(o&&UPM===k){for(const v in o)UP[v]=Object.assign(o[v],UP[v]);done()}}).catch(()=>{})}
 function curInfo(){const v={};master.forEach(r=>{v[r.v||"-"]=(v[r.v||"-"]||0)+1});return Object.entries(v).map(([k,n])=>`${esc(k)} ${mr(n)}`).join(", ")}
-/* ===== 📁 तलाठी फोल्डर (उत्पन्नाचा दाखला) : १. गावाचा ८अ  २. फार्मर आयडी यादी  ३. जुळविलेली यादी ===== */
+/* ===== 📁 संपूर्ण गावाची माहिती (उत्पन्नाचा दाखला) : १. गावाचा ८अ  २. फार्मर आयडी यादी  ३. जुळविलेली यादी ===== */
 function dataHTML(){return `<div data-dmfold="t"></div><div data-vdfold></div>`}
 const vdOwnerTxt=e=>e.src==="b"?"मूळ यादी (वेबसाईटसोबत)":e.by&&FBU&&e.by===FBU.uid?"आपण अपलोड केलेली":`तलाठी (मोबाईल ${esc(e.mob||"-")})`;
 const vdDt=t=>{if(!t)return"";const d=new Date(+t),z=n=>String(n).padStart(2,"0");return mr(`${z(d.getDate())}/${z(d.getMonth()+1)}/${d.getFullYear()}`)};
@@ -1194,28 +1199,28 @@ function pinFoldBind(){const f=document.getElementById("pinFold");if(!f)return;p
  f.addEventListener("toggle",()=>{window._pinFoldOpen=f.open;const sm=f.querySelector("summary small");if(sm)sm.textContent=f.open?"▲":"▼"})}
 /* ===== तलाठी लॉगिन — सर्व फोल्डर एका ठिकाणी ===== */
 window.talHub=()=>{const b=document.getElementById("talBox");if(!b)return;
- if(!sess.talathi){b.innerHTML=`<div class="card"><p style="margin:0 0 8px;color:var(--mute)">तलाठी भाऊसाहेबांसाठी — उत्पन्न अहवाल, पंचनामे व तलाठी फोल्डरमधील सर्व माहिती येथून पाहता येते.</p>
+ if(!sess.talathi){b.innerHTML=`<div class="card"><p style="margin:0 0 8px;color:var(--mute)">तलाठी भाऊसाहेबांसाठी — उत्पन्न अहवाल, पंचनामे व “संपूर्ण गावाची माहिती” मधील सर्व माहिती येथून पाहता येते.</p>
    ${fbLoginHTML("staff","th")}</div>`;
   fbBindLogin("th","staff",()=>talHub());return}
  if(window._hubView==="docs")return talDocs(b);
  smAuto(sess.talathi);const c=myTS(),me=sess.talathi;
- if(c&&tPend()){b.innerHTML=`<div class="who"><span>लॉग इन : तलाठी — ${esc(me)}</span><button class="btn o sm" id="thOut">लॉग आउट</button></div>`+tPendHTML();document.getElementById("thOut").onclick=()=>{sess.talathi=null;window._hubView="";talHub()};return tPendBind(b)}
+ if(c&&tPend()){b.innerHTML=mtFoldHTML(me,"mtH")+`<div class="who"><span>लॉग इन : तलाठी — ${esc(me)}</span><button class="btn o sm" id="thOut">लॉग आउट</button></div>`+(mailHas()?"":mailFoldHTML("mh"))+tPendHTML();mtFoldBind("mtH");mailFoldBind("mh");document.getElementById("thOut").onclick=()=>{sess.talathi=null;window._hubView="";talHub()};return tPendBind(b)}
  const A=apps,pend=A.filter(a=>a.st!=="d"&&a.st!=="r").length,done=A.filter(a=>a.st==="d").length;
  let P=[];try{P=JSON.parse(localStorage.getItem("tb-panchname-v1")||"[]")}catch(e){}
  let PV={rows:[],files:[]};try{PV=Object.assign(PV,JSON.parse(localStorage.getItem("tb-pn-prev-v1")||"{}"))}catch(e){}
  const card=(ic,t,sub,btn,k)=>`<div class="card" style="margin:0;display:flex;flex-direction:column;gap:6px"><h3 style="margin:0;font-size:19px"><span style="font-size:24px">${ic}</span> ${t}</h3><p style="margin:0;font-size:15px;color:var(--mute);flex:1">${sub}</p><button type="button" class="btn g" data-hub="${k}" style="width:100%">${btn} →</button></div>`;
- b.innerHTML=`<div class="who"><span>लॉग इन : तलाठी — ${esc(me)}</span><button class="btn o sm" id="thOut">लॉग आउट</button></div>
+ b.innerHTML=`${mtFoldHTML(me,"mtH")}<div class="who"><span>लॉग इन : तलाठी — ${esc(me)}</span><button class="btn o sm" id="thOut">लॉग आउट</button></div>${mailHas()?"":mailFoldHTML("mh")}
   <div class="card" style="margin:0 0 14px;padding:10px 14px">${c?`<b>माझा सजा : ${esc(c.saja)}</b> <span style="color:var(--mute)">(ता. ${esc(c.ta)}, जि. ${esc(c.ji)})</span><br><span style="font-size:15px">गावे : ${c.vils.map(esc).join(", ")}</span>`:`<span class="err" style="margin:0">अजून सजा व गावे निवडलेली नाहीत.</span>`} <button type="button" class="btn o sm" data-hub="saja" style="margin-left:6px">${c?"सजा / गावे बदला":"सजा निवडा"}</button></div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">
    ${card("📁","उत्पन्न अहवाल",`शेतकऱ्यांकडून आलेले अर्ज — एकूण <b>${mr(A.length)}</b>, पडताळणी प्रलंबित <b>${mr(pend)}</b>, दिलेले दाखले <b>${mr(done)}</b>. पडताळणी, दाखला देणे, शेतकऱ्यातर्फे अर्ज, सूत्र, सही-शिक्का.`,"उत्पन्न अहवाल उघडा","inc")}
    ${card("📁","पंचनामे",`नोंदवलेले पंचनामे — <b>${mr(P.length)}</b>. पंचनामे भरणे, अनुदान दर व एक्सेल शीट (सर्व नोंदी, शेतकरीनिहाय, पिकाच्या प्रकारानुसार).`,"पंचनामे उघडा","pn")}
-   ${card("📁","तलाठी फोल्डर",`शेतकऱ्यांची पूर्वीची माहिती — <b>${mr(PV.rows.length)}</b> शेतकरी, <b>${mr(PV.files.length)}</b> फाईल्स; व इतर माहिती (GR, आदेश, फोटो, PDF).`,"फोल्डर उघडा","fold")}
+   ${card("📁","संपूर्ण गावाची माहिती",`शेतकऱ्यांची पूर्वीची माहिती — <b>${mr(PV.rows.length)}</b> शेतकरी, <b>${mr(PV.files.length)}</b> फाईल्स; व इतर माहिती (GR, आदेश, फोटो, PDF).`,"फोल्डर उघडा","fold")}
    ${card("📁","माझी कागदपत्रे","कामाच्या प्रकारानुसार आपल्याकडील कागदपत्रे (GR, आदेश, नमुने, फोटो, PDF) जतन करा व भविष्यात लगेच शोधा.","कागदपत्रे उघडा","docs")}
   </div>
   <div class="card" style="margin:14px 0 0"><h3 style="margin:0 0 4px;font-size:19px"><span style="font-size:22px">🔑</span> शेतकऱ्याला पासवर्डसाठी कोड द्या</h3>
    <p style="margin:0 0 8px;font-size:15px;color:var(--mute)">शेतकरी पासवर्ड विसरला आणि आधारच्या अंकांनीही उघडत नसेल, तर त्याचा मोबाईल नंबर टाका. ६ अंकी कोड तयार होईल. तो <b>त्याच नंबरच्या WhatsApp वर</b> पाठवा. शेतकरी तो कोड टाकून स्वतःचा नवीन पासवर्ड ठेवेल. कोड ४८ तास व एकदाच चालतो. फक्त आपल्या तालुक्यातील शेतकऱ्यांसाठी.</p>
-   ${prFormHTML("pr")}</div>`;
- prBind("pr");
+   ${prFormHTML("pr")}</div>${mailHas()?mailFoldHTML("mh"):""}`;
+ prBind("pr");mtFoldBind("mtH");mailFoldBind("mh");
  document.getElementById("thOut").onclick=()=>{sess.talathi=null;window._hubView="";talHub()};
  b.querySelectorAll("[data-hub]").forEach(x=>x.onclick=()=>{const k=x.dataset.hub;
   if(k==="docs"){window._hubView="docs";return talHub()}
@@ -1296,6 +1301,13 @@ function sajaHTML(){return `<details style="margin:6px 0 4px"><summary style="cu
  <div><label for="sm">मौजे (ठिकाण)</label><input id="sm" value="${esc(saja.mouje)}"></div>
  <div><label for="st">तालुका</label><input id="st" value="${esc(saja.ta)}"></div><div><label for="sd">जिल्हा</label><input id="sd" value="${esc(saja.ji)}"></div>
  <div><button class="btn o sm" style="margin-top:12px">जतन करा</button></div></form></details>`}
+/* सर्वात वर उजवीकडे : तलाठी संघटना. सेवार्थ ID माहीत असल्यास एका दाबात थेट संघटनेत */
+function mtSid(m){return window.MT&&MT.sid||mtkGet(m).sid||window.FB&&FB.sv||""}
+function mtFoldHTML(m,p){const s=mtSid(m),o=window._mtFo;return s?`<div class="mtF"><button type="button" class="mtFs" id="${p}g" data-s="${esc(s)}">📁 तलाठी संघटना ›</button></div>`
+ :`<div class="mtF"><button type="button" class="mtFs" id="${p}t" aria-expanded="${!!o}">📁 तलाठी संघटनेमध्ये नोंदणी करा <small>${o?"▲":"▼"}</small></button><form id="${p}f" class="mtFf" novalidate ${o?"":"hidden"}><div style="display:flex;gap:8px"><input id="${p}i" aria-label="सेवार्थ ID" placeholder="सेवार्थ ID टाका" autocomplete="off" autocapitalize="characters" value="${esc(window._mtFv||"")}" style="flex:1;min-width:0"><button class="btn g">लॉग इन करा</button></div><div class="err" id="${p}e"></div></form></div>`}
+function mtFoldBind(p){const $=i=>document.getElementById(p+i),g=$("g"),t=$("t"),go=v=>window.mtGoSid?mtGoSid(v):"थोडे थांबा…";if(g)g.onclick=()=>go(g.dataset.s);if(!t)return;
+ t.onclick=()=>{const f=$("f"),o=window._mtFo=f.hidden;f.hidden=!o;t.setAttribute("aria-expanded",o);t.querySelector("small").textContent=o?"▲":"▼";if(o)$("i").focus()};
+ $("i").oninput=()=>{window._mtFv=$("i").value};$("f").onsubmit=e=>{e.preventDefault();const x=go($("i").value);$("e").textContent=x;if(!x){window._mtFo=0;window._mtFv=""}}}
 function render(){vdSync();refreshV();window._dirty=0;kindRender();
  document.querySelectorAll(".tab[data-r]").forEach(t=>t.classList.toggle("on",t.dataset.r===role));
  const me=sess[role];
@@ -1307,7 +1319,7 @@ function render(){vdSync();refreshV();window._dirty=0;kindRender();
   {const c=myTS();if(c&&tbVilFixReady(c.ji,c.ta,()=>render())){const F=x=>tbVilFix(c.ji,c.ta,x),s2=F(c.saja),v2=[...new Set(c.vils.map(F))];
    if(s2!==c.saja||v2.join("|")!==c.vils.join("|")){TS[sess.talathi]={...c,saja:s2,vils:v2};saveTS();if(tsDraft&&view&&view.k==="tsEdit")tsDraft=null;if(window.fbRewatch)fbRewatch()}}}
   applyTS();if(view&&view.k==="tsEdit"){if(!tsDraft){const c=myTS();tsDraft={saja:c.saja,ta:c.ta,ji:c.ji,vils:c.vils.slice()}}box.innerHTML=tsHTML(false);return bindTS(false)}
-  if(tPend()){box.innerHTML=`<div class="who"><span>लॉग इन : तलाठी — ${esc(me)}</span><button class="btn o sm" id="out">लॉग आउट</button></div>`+tPendHTML();document.getElementById("out").onclick=()=>{sess[role]=null;render()};return tPendBind(box)}}
+  if(tPend()){box.innerHTML=mtFoldHTML(me,"mtF")+`<div class="who"><span>लॉग इन : तलाठी — ${esc(me)}</span><button class="btn o sm" id="out">लॉग आउट</button></div>`+(mailHas()?"":mailFoldHTML("mt"))+tPendHTML();mtFoldBind("mtF");mailFoldBind("mt");document.getElementById("out").onclick=()=>{sess[role]=null;render()};return tPendBind(box)}}
  if(role==="farmer"&&view&&view.k==="sd")return sdView(view.a);
  if(role==="farmer"&&view&&view.k==="done"){const v=view;
   box.innerHTML=`<div class="card" style="text-align:center;padding:22px 16px;border:2px solid var(--g)">
@@ -1317,10 +1329,11 @@ function render(){vdSync();refreshV();window._dirty=0;kindRender();
    <p style="font-size:24px;font-weight:800;line-height:1.5;margin:0 0 18px">खाली दिलेले <span style="color:var(--p)">“माझे दाखले”</span> फोल्डर थोड्या वेळाने चेक करा. तलाठी भाऊसाहेब यांनी दाखल्यावर सही केली की तुम्हाला या फोल्डरमध्ये दाखला मिळेल.</p>
    ${v.dOk?"":`<p class="err" style="font-size:16px">काही कागदपत्रे सर्व्हरवर पोहोचली नाहीत — ती तलाठी कार्यालयात प्रत्यक्ष द्या.</p>`}
    ${v.jb?`<p style="margin:0 0 14px">${jobAppBtn(v)}</p>`:""}
+   ${mailHas()?"":mailCardHTML("md")}
    <button type="button" class="btn g" id="doneOk" style="width:100%;min-height:54px;font-size:22px">ठीक आहे</button>
    <button type="button" id="doneMine" style="margin:18px auto 0;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:2px dashed var(--p);border-radius:16px;padding:14px 28px;cursor:pointer;color:var(--p);font:800 19px Mukta,sans-serif"><span style="font-size:58px;line-height:1">📁</span>🔒 माझे दाखले</button>
   </div>`;
-  document.getElementById("doneOk").onclick=()=>{view=null;render();scrollTo(0,0)};
+  mailFoldBind("md");document.getElementById("doneOk").onclick=()=>{view=null;render();scrollTo(0,0)};
   document.getElementById("doneMine").onclick=()=>{view={k:"mine"};render();scrollTo(0,0)};return}
  if(role==="farmer"&&!view&&window._fWant&&fOK(me)){view={k:"mine"};window._fWant=""}
  if(role==="farmer"&&view&&(view.k==="see"||view.k==="mine")&&!fOK(me)){box.innerHTML=`<div class="who"><span>📱 मोबाईल : ${esc(me)}</span><button class="btn o sm" id="gback">← मागे</button></div>`+(view.k==="see"&&view.fy?fyNote(view.a):"")+fGateHTML("fg",me);
@@ -1368,16 +1381,16 @@ function render(){vdSync();refreshV();window._dirty=0;kindRender();
  const pend=mine.filter(a=>a.st!=="d"&&a.st!=="r").length;
  const LIST=role==="farmer"?(mine.length?`<details class="card" style="margin:20px 0 6px;border:2px solid var(--p)"><summary style="cursor:pointer;font-weight:800;font-size:18px;list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-size:26px">📁</span>माझे अर्ज <span class="pill p" style="font-size:14px">एकूण ${mr(mine.length)}</span>${pend?`<span class="pill" style="font-size:14px;background:#fde68a;color:#7c2d12">प्रलंबित ${mr(pend)}</span>`:""}</summary><div style="margin-top:10px;overflow-x:auto">${rowsHTML(mine.slice().reverse(),false)}</div></details>`:""):
   `<details id="appFold" class="card tkF" ${window._appFoldOpen?"open":""}><summary><span class="ic">📁</span><b>शेतकऱ्यांकडून आलेले अर्ज</b><span class="pill p">एकूण ${mr(mine.length)}</span>${pend?`<span class="pill" style="background:#fde68a;color:#7c2d12">प्रलंबित ${mr(pend)}</span>`:""}<small>${window._appFoldOpen?"▲":"▼"}</small></summary><div style="margin-top:10px">${rowsHTML(mine.slice().reverse(),true)}</div></details>${declFoldHTML(mine)}${pinFoldHTML()}`;
- box.innerHTML=`<div class="who"><span>${role==="farmer"?"📱 मोबाईल : "+esc(me):"लॉग इन : तलाठी — "+esc(me)}</span><span style="display:flex;gap:8px;flex-wrap:wrap">${role==="farmer"?`<button class="btn g sm" id="mine">${fOK(me)?"":"🔒 "}माझे दाखले</button>`:""}<button class="btn o sm" id="out">लॉग आउट</button></span></div>
-  ${role==="farmer"?fvHTML():""}
+ box.innerHTML=`${role==="talathi"?mtFoldHTML(me,"mtF"):""}<div class="who"><span>${role==="farmer"?"📱 मोबाईल : "+esc(me):"लॉग इन : तलाठी — "+esc(me)}</span><span style="display:flex;gap:8px;flex-wrap:wrap">${role==="farmer"?`<button class="btn g sm" id="mine">${fOK(me)?"":"🔒 "}माझे दाखले</button>`:""}<button class="btn o sm" id="out">लॉग आउट</button></span></div>
+  ${mailHas()?"":mailFoldHTML("mt")}${role==="farmer"?fvHTML():""}
   <div class="srch" ${(role==="talathi"&&["formula","data","sign","pn"].includes(tmode))?"hidden":""}><label for="q" style="margin-top:0">${role==="farmer"?`<span class="step" style="width:26px;height:26px;font-size:13px;display:inline-grid;margin-right:6px">२</span>`:""}शेतकरी शोधा</label>
    <input id="q" type="search" autocomplete="off" placeholder="${role==="farmer"?"नाव किंवा आडनाव टाका (उदा. भाऊसाहेब / bhau)":"नाव, फार्मर आयडी किंवा गट क्रमांक टाका"}">
    <div id="qinfo" style="font-size:14px;color:var(--mute);margin-top:6px;${role==="talathi"?"display:none":""}">${role==="farmer"?"पहिले नाव, वडिलांचे नाव किंवा आडनाव — काहीही टाका, मराठी किंवा इंग्रजीत. उदा. “दरेकर”, “शांतीलाल दरेकर” किंवा “Shantilal”":"उदा. “दरेकर”, “Shantilal”, “4619” (फार्मर आयडीचा भाग) किंवा “235” (गट क्र.)"}</div>
    <div class="res" id="qres"></div></div>
   <div id="msg"></div>
-  ${role==="talathi"?`<div class="tabs many" role="tablist" style="margin:14px 0 6px">${[["reg","उत्पन्नाचा दाखला"],["formula","उत्पन्नाचे सूत्र"],["data","📁 तलाठी फोल्डर"],["sign","सही-शिक्का अपलोड"]].map(([k,t])=>`<button type="button" class="tab ${tmode===k?"on":""}" data-tm="${k}">${t}</button>`).join("")}</div>`:""}
+  ${role==="talathi"?`<div class="tabs many" role="tablist" style="margin:14px 0 6px">${[["reg","उत्पन्नाचा दाखला"],["formula","उत्पन्नाचे सूत्र"],["data","📁 संपूर्ण गावाची माहिती"],["sign","सही-शिक्का अपलोड"]].map(([k,t])=>`<button type="button" class="tab ${tmode===k?"on":""}" data-tm="${k}">${t}</button>`).join("")}</div>`:""}
   ${role==="talathi"&&tmode==="formula"?formulaHTML():role==="talathi"&&tmode==="data"?dataHTML():role==="talathi"&&tmode==="sign"?signHTML():(`${role==="talathi"?LIST+tsCardHTML():""}<h3 style="margin-top:${role==="talathi"?"30px":"10px"}">${isSelf()?"स्वयंघोषणापत्र तयार करा":isJob()?"नोकरदारांसाठी नवीन अर्ज":role==="farmer"?"नवीन अर्ज":isOther()?"इतर कामासाठी उत्पन्नाचा दाखला":"शेतकऱ्यातर्फे अर्ज नोंदवा"}</h3>${formHTML()}`)}
-  ${role==="talathi"?(["formula","data","sign","pn"].includes(tmode)?tsCardHTML():""):isSelf()?sdListHTML():LIST}`;
+  ${role==="talathi"?(["formula","data","sign","pn"].includes(tmode)?tsCardHTML():"")+(mailHas()?mailFoldHTML("mt"):""):isSelf()?sdListHTML():LIST}`;mailFoldBind("mt");mtFoldBind("mtF");
  if(role==="talathi"){const sr=box.querySelector(".srch"),nl=box.querySelector('#fApp label[for="nm"]');if(sr&&nl&&!sr.hidden){sr.style.margin="14px 0 6px";nl.before(sr)}}
  document.getElementById("out").onclick=()=>{if(role==="farmer")fOkSet("");sess[role]=null;otp=null;otpMob="";render()};
  {const af=document.getElementById("appFold");if(af)af.addEventListener("toggle",()=>{window._appFoldOpen=af.open;if(af.open&&BADGE>0)badgeClear();const sm=af.querySelector("summary small");if(sm)sm.textContent=af.open?"▲":"▼"})}
@@ -1892,7 +1905,7 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","idca
   const r={no,sn,ay,key,app:TDOCS[0].app,na7:!!(TDOCS[3]&&TDOCS[3].na),by:sess.farmer||d.mob,at:stamp(),st:"सादर",d,sig:JSON.stringify([d.nm,d.v,d.mob,d.inc.map(z=>z.amt),d.mode])};
   L.push(r);try{localStorage.setItem(SUBK,JSON.stringify(L))}catch(e){try{localStorage.removeItem("tb-docs-"+key)}catch(x){}return er.textContent="अर्ज जतन झाला नाही — मोबाईलमध्ये जागा कमी आहे."}
   saveMyApp("tahsil",`तहसीलदार उत्पन्न दाखल्याचा अर्ज — सादर (क्र. ${no})`,{...d,sub:no});
-  ok.innerHTML=`<div class="ok" style="margin-top:10px">✅ अर्ज सादर झाला — <b>अर्ज क्रमांक ${esc(mr(no))}</b>, दिनांक ${esc(r.at)}. अर्ज व सर्व कागदपत्रे जमा झाली आहेत. “माझे दाखले” मध्ये हा अर्ज पाहता येईल.</div>`;
+  ok.innerHTML=`<div class="ok" style="margin-top:10px">✅ अर्ज सादर झाला — <b>अर्ज क्रमांक ${esc(mr(no))}</b>, दिनांक ${esc(r.at)}. अर्ज व सर्व कागदपत्रे जमा झाली आहेत. “माझे दाखले” मध्ये हा अर्ज पाहता येईल.</div>${FBU&&FBU.kind==="farmer"&&!mailHas()?`<div style="margin-top:10px">${mailCardHTML("mu")}</div>`:""}`;mailFoldBind("mu");
   $t("tSub").disabled=true;$t("tSub").textContent="✓ अर्ज सादर झाला";setTimeout(()=>{$t("tSub").disabled=false;$t("tSub").textContent="अर्ज सादर करा"},4000)};
  incBox.innerHTML=Y.map((y,i)=>`<div class="row tprev" data-i="${i}" ${i<2?"hidden":""}><div><label for="ti${i}">सन ${y} — उत्पन्न ₹ ${i===2?"<small>(मागील आर्थिक वर्ष)</small>":""}</label><input id="ti${i}" inputmode="numeric"></div><div><label>अक्षरी</label><p id="tw${i}" style="margin:12px 0 0;font-size:15px;color:var(--mute)"></p></div></div>`).join("");
  const upW=i=>{const f=$t("ti"+i);$t("tw"+i).textContent=en(f.value)?words(en(f.value)):""};
@@ -2714,37 +2727,41 @@ window.newProc=(()=>{
  window.mtBackStep=()=>{if(st.form){st.form=null;mtRender();return true}if(st.assign){st.assign=null;mtRender();return true}if(st.tal){st.tal="";mtRender();return true}if(st.dist){st.dist="";mtRender();return true}return false};
  /* ===== लॉग इन : सेवार्थ ID + पासवर्ड (Firebase) ===== */
  let au={tab:"in",sid:""};
+ const AUV='<div class="pinC"><label><input type="checkbox" id="auV" checked> पासवर्ड सेव्ह करा</label></div>';
  const pwRow=(id,lab,ph,show)=>`<label for="${id}">${lab}</label><div style="display:flex;gap:6px"><input id="${id}" type="${show?"text":"password"}" autocomplete="${id==="auP"&&!show?"current-password":"new-password"}" autocapitalize="off" spellcheck="false" placeholder="${ph||""}" style="flex:1"><button type="button" class="btn o sm" data-eye="${id}" aria-label="पासवर्ड दाखवा" style="margin:0">👁</button></div>`;
  const talU=()=>typeof FBU!=="undefined"&&FBU&&FBU.kind==="staff"&&FBU.role==="talathi"?FBU:null;
  /* संघटनेचा अंदाज : रत्नागिरी-सिंधुदुर्ग, विदर्भ, उर्वरित महाराष्ट्र (बदलता येतो) */
  const orgOf=d=>["रत्नागिरी","सिंधुदुर्ग"].includes(d)?2:["नागपूर","वर्धा","भंडारा","गोंदिया","चंद्रपूर","गडचिरोली","अमरावती","अकोला","यवतमाळ","वाशिम","बुलढाणा"].includes(d)?1:0;
  /* लॉग इन झाल्यावर : सदस्याची नोंद नसल्यास तलाठी लॉग इनमधील माहितीवरूनच बनवणे */
  async function mtJoin(sid,f){let m=null;m=await MT.get("mtm",sid);if(!m)await MT.set("mtm",sid,memData({sid,type:"तलाठी",nm:f.nm,mob:f.mob,post:"तलाठी (ग्राम महसूल अधिकारी)",place:f.saja,dist:f.ji,tal:f.ta,saja:f.saja,org:f.org,addr:"",role:null}));
-  mtkSet(f.mob,{sid});try{sessionStorage.removeItem("tbMtOut")}catch(e){}if(FB.svSave)FB.svSave(sid)}
+  mtkSet(f.mob,{sid});try{sessionStorage.removeItem("tbMtOut")}catch(e){}if(FB.svSave)FB.svSave(sid);mailCall({a:"link"},1).then(r=>{if(r.m)mailSet()}).catch(()=>{})}
+ /* तलाठी पानावरील वरचा फोल्डर : सेवार्थ ID टाकताच संघटनेत थेट लॉग इन */
+ window.mtGoSid=v=>{if(!mySid()){const id=sidN(v||"");if(!okSid(id)||!/[A-Z]/.test(id))return"योग्य सेवार्थ ID टाका.";try{sessionStorage.removeItem("tbMtOut")}catch(e){}au={tab:"in",sid:id,go:1}}
+  if(location.hash==="#mitalathi")mtRender();else location.hash="mitalathi";return""};
  /* तलाठी लॉग इन असल्यास : फक्त सेवार्थ ID */
  function mtQuick(b,u){const c=myTS();
   if(!c){if(tsWait()){b.innerHTML=`<div class="card"><p style="margin:0;color:var(--mute)">⏳ माहिती सर्व्हरवरून येत आहे…</p></div>`;setTimeout(()=>{if(location.hash==="#mitalathi"&&!mySid())mtRender()},700);return}
    b.innerHTML=`<div class="card"><p style="margin:0 0 8px">आधी तलाठी लॉग इनमध्ये आपला सजा व गावे निवडा.</p><a class="btn g" href="#income" style="width:100%">सजा व गावे निवडा</a></div>`;return}
   const K=mtkGet(u.mob),nm=(window.FB&&FB.nm)||"",sid=au.sid||K.sid||(window.FB&&FB.sv)||"";let out="";try{out=sessionStorage.getItem("tbMtOut")}catch(e){}
-  const auto=K.k&&okSid(sid)&&!out&&!au.tried;
+  const auto=(K.k||au.go&&svGet(u.mob,SVT))&&okSid(sid)&&!out&&!au.tried;
   b.innerHTML=`<div class="card" style="max-width:520px;margin:0 auto"><h3 style="margin:0 0 6px">🔐 तलाठी संघटना — लॉग इन</h3>
    <div class="ok" style="margin:0 0 10px;padding:8px 12px;line-height:1.4">${nm?`<b>${esc(nm)}</b><br>`:""}सजा ${esc(c.saja)}, ता. ${esc(c.ta)}, जि. ${esc(c.ji)}<br>मोबाईल ${esc(u.mob)}</div>
    <form id="auF" novalidate><label for="auS" style="margin-top:0">सेवार्थ ID</label><input id="auS" autocomplete="off" autocapitalize="characters" value="${esc(sid)}" placeholder="आपला सेवार्थ ID">
     ${nm?"":`<label for="auN">पूर्ण नाव</label><input id="auN" autocomplete="off" placeholder="उदा. रामेश्वर भागवत गोरे">`}
     <label for="auO">संघटना</label><select id="auO">${D.orgs.map((o,i)=>`<option value="${i}" ${i===orgOf(c.ji)?"selected":""}>${esc(o)}</option>`).join("")}</select>
-    ${K.k?"":pwRow("auP","तलाठी लॉग इनचा पासवर्ड")}
+    ${K.k?"":pwRow("auP","तलाठी लॉग इनचा पासवर्ड")+AUV}
     <div id="auOld" hidden>${pwRow("auQ","या सेवार्थ ID चा जुना पासवर्ड")}</div>
     <div class="err" id="auE"></div><button class="btn g" style="width:100%" id="auB">लॉग इन करा</button></form>
    <p style="margin:10px 0 0;font-size:15px"><a href="#" id="auFull">मंडळ अधिकारी / दुसरे खाते</a></p></div>`;
   const $=id=>document.getElementById(id),E=m=>{const e=$("auE");if(e)e.textContent=m},S=$("auS");
-  if(!nm&&window.mrIME)mrIME($("auN"));S.oninput=()=>{const p=S.selectionStart,v=sidN(S.value);if(v!==S.value){S.value=v;try{S.setSelectionRange(p,p)}catch(e){}}au.sid=v};
+  if(!K.k)$("auP").value=svGet(u.mob,SVT);if(!nm&&window.mrIME)mrIME($("auN"));S.oninput=()=>{const p=S.selectionStart,v=sidN(S.value);if(v!==S.value){S.value=v;try{S.setSelectionRange(p,p)}catch(e){}}au.sid=v};
   $("auFull").onclick=e=>{e.preventDefault();au.full=1;mtAuth(b)};
   b.querySelectorAll("[data-eye]").forEach(x=>x.onclick=()=>{const i=$(x.dataset.eye);i.type=i.type==="password"?"text":"password"});
   $("auF").onsubmit=async e=>{if(e)e.preventDefault();const id=sidN(S.value),B=$("auB"),old=!$("auOld").hidden&&$("auQ").value,name=nm||norm(toMr($("auN").value)),org=+$("auO").value;E("");au.sid=id;
    if(!okSid(id)||!/[A-Z]/.test(id))return E("योग्य सेवार्थ ID टाका.");if(!name)return E("पूर्ण नाव लिहा.");if(!$("auOld").hidden&&!old)return E("जुना पासवर्ड टाका.");
    if(!K.k&&$("auP").value.length<6)return E("तलाठी लॉग इनचा पासवर्ड टाका.");
    const t="लॉग इन करा";B.disabled=true;B.textContent="थांबा…";const stop=m=>{st.busy=0;B.disabled=false;B.textContent=t;E(m)};
-   try{let k=K.k;if(!k){const pw=$("auP").value,r=await FB.staffLogin(u.mob,pw);if(r.err)return stop(r.err==="pw"?"तलाठी लॉग इनचा पासवर्ड चुकीचा आहे.":mtErr(r.err));k=await mtKey(pw);mtkSet(u.mob,{k});K.k=k}
+   try{let k=K.k;if(!k){const pw=$("auP").value,r=await FB.staffLogin(u.mob,pw);if(r.err)return stop(r.err==="pw"?"तलाठी लॉग इनचा पासवर्ड चुकीचा आहे.":mtErr(r.err));k=await mtKey(pw);mtkSet(u.mob,{k});K.k=k;svPut(u.mob,pw,svKeep("au"),SVT)}
     st.busy=1;let r=await MT.ver(id)===null?await MT.register(id,k):await MT.login(id,k);
     if(["pw","exists"].includes(r.err)){if(!old){stop("या सेवार्थ ID चे खाते आधीच आहे. त्याचा जुना पासवर्ड एकदाच टाका ; पुढे तलाठी लॉग इनचाच पासवर्ड चालेल.");$("auOld").hidden=false;$("auQ").focus();return}
      r=await MT.login(id,old);if(!r.err)await MT.setPw(k).catch(x=>console.warn("setPw",x&&x.code))}
@@ -2752,38 +2769,58 @@ window.newProc=(()=>{
     await mtJoin(id,{nm:name,mob:u.mob,saja:c.saja,ta:c.ta,ji:c.ji,org});au={tab:"in",sid:""};st.busy=0;mtAuthChanged();scrollTo(0,0)}
    catch(x){if(mySid()){au.sid="";st.busy=0;mtAuthChanged()}else stop(mtErr(x))}};
   if(auto){au.tried=1;$("auF").onsubmit()}}
+ /* नवीन खाते : सेवार्थ ID + मोबाईल + एकच पासवर्ड → संघटनेचे व तलाठी कामकाजाचे, दोन्ही खाती एकदम */
+ async function newAcc(sid,mob,pw,keep,fail){if(!window.FB)return fail("थोडे थांबा — सर्व्हरशी जोडणी होत आहे…");st.busy=1;const stop=m=>{st.busy=0;fail(m)};
+  try{const k=await mtKey(pw),has=await MT.ver(sid)!==null;let r;
+   if(has){r=await MT.login(sid,k);if(r.err)return stop(r.err==="pw"?"या सेवार्थ ID चे खाते आधीच आहे. “🔐 लॉग इन” मध्ये लॉग इन करा.":mtErr(r.err))}
+   /* तलाठी कामकाजाचे खाते : आधीच असल्यास त्याचाच पासवर्ड लागतो */
+   r=await FB.staffRegister(mob,pw,"");if(r.err==="exists")r=await FB.staffLogin(mob,pw);
+   if(r.err){if(has)await MT.out();return stop(r.err==="pw"?"या मोबाईल क्रमांकाचे तलाठी कामकाज खाते आधीच आहे. त्याचाच पासवर्ड येथे टाका.":fbErr(r.err))}
+   mtkSet(mob,{k,sid});if(!has){r=await MT.register(sid,k);if(r.err)return stop(mtErr(r.err))}
+   svPut(sid,pw,keep,SVT);svPut(mob,pw,keep,SVT);if(FB.svSave)FB.svSave(sid);try{sessionStorage.removeItem("tbMtOut")}catch(e){}
+   /* तलाठी लॉग इनमध्ये नाव व सजा आधीच असल्यास सदस्य नोंदही लगेच ; नसल्यास पुढे एकदाच माहिती भरायची */
+   try{const c=await FB.tsGet();if(c&&c.vils&&c.vils.length&&FB.nm)await mtJoin(sid,{nm:FB.nm,mob,saja:c.saja||c.vils[0],ta:c.ta,ji:c.ji,org:orgOf(c.ji)})}catch(e){console.warn("join",e&&e.code)}
+   au={tab:"in",sid:""};st.busy=0;mtAuthChanged();scrollTo(0,0)}
+  catch(x){if(mySid()){st.busy=0;mtAuthChanged()}else stop(mtErr(x))}}
+ /* संघटनेत भरलेली माहिती तलाठी कामकाजातही : नाव, सजा व गाव पुन्हा विचारू नये */
+ function toWork(r){const u=talU();if(!u||r.type!=="तलाठी"||r.mob!==u.mob)return;if(!FB.nm){FB.nm=r.nm;FB.staffNm(u.uid,r.nm).catch(e=>console.warn("nm",e&&e.code))}
+  if(!(TS[u.mob]&&TS[u.mob].vils&&TS[u.mob].vils.length)){TS[u.mob]={saja:r.saja,ta:r.tal,ji:r.dist,vils:[r.saja]};saveTS();applyTS()}}
  function mtAuth(b){const tu=talU();if(tu&&!au.full)return mtQuick(b,tu);const go=()=>mtAuth(b),t=au.tab;
   const tabs=`<div class="tabs" role="tablist" style="grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 14px">${[["reg","📝 नवीन खाते"],["in","🔐 लॉग इन"],["fp","🔑 पासवर्ड विसरलात?"]].map(([k,l])=>`<button type="button" class="tab ${t===k?"on":""}" data-au="${k}" style="font-size:15px;line-height:1.2;padding:4px 6px">${l}</button>`).join("")}</div>`;
   let body="";
-  if(t==="in")body=`<form id="auF" novalidate><label for="auS" style="margin-top:0">मोबाईल नंबर किंवा सेवार्थ ID</label><input id="auS" autocomplete="username" autocapitalize="characters" value="${esc(au.sid)}" placeholder="तलाठी लॉग इनचा मोबाईल नंबर">${pwRow("auP","पासवर्ड")}<div class="err" id="auE"></div><button class="btn g" style="width:100%;margin-top:6px" id="auB">लॉग इन करा</button></form>
+  if(t==="in")body=`<form id="auF" novalidate><label for="auS" style="margin-top:0">मोबाईल नंबर किंवा सेवार्थ ID</label><input id="auS" autocomplete="username" autocapitalize="characters" value="${esc(au.sid)}" placeholder="तलाठी लॉग इनचा मोबाईल नंबर">${pwRow("auP","पासवर्ड")}${AUV}<div class="err" id="auE"></div><button class="btn g" style="width:100%;margin-top:6px" id="auB">लॉग इन करा</button></form>
    <p style="font-size:15px;margin:10px 0 0"><a href="#income" data-tnew>नवीन तलाठी नोंदणी</a></p>`;
   else if(t==="reg")body=`<form id="auF" novalidate><label for="auS" style="margin-top:0">सेवार्थ ID</label><input id="auS" autocomplete="username" autocapitalize="characters" value="${esc(au.sid)}" placeholder="आपला सेवार्थ ID">
-   ${pwRow("auP","पासवर्ड सेट करा <small>(किमान ६ अक्षरे — लक्षात ठेवा)</small>","",true)}${pwRow("auP2","पासवर्ड पुन्हा टाका","",true)}
+   <label for="auM">मोबाईल क्रमांक</label><input id="auM" type="tel" inputmode="numeric" maxlength="20" autocomplete="tel" value="${esc(au.mob||(tu&&tu.mob)||"")}" placeholder="१० अंकी मोबाईल नंबर">
+   ${pwRow("auP","पासवर्ड सेट करा <small>(किमान ६ अक्षरे)</small>","",true)}${AUV}
    <div class="err" id="auE"></div><button class="btn g" style="width:100%;margin-top:6px" id="auB">खाते तयार करा व पुढे चला</button></form>
-   <p style="font-size:14px;color:var(--mute);margin:10px 0 0">फक्त तलाठी व मंडळ अधिकारी यांच्यासाठी. एका सेवार्थ ID ने एकच खाते तयार होते. आधीच खाते असेल तर <a href="#" data-au="in">“लॉग इन”</a> उघडा.</p>`;
-  else body=`<div class="note" style="font-size:15px;margin:0">पासवर्ड विसरल्यास आपल्या संघटनेच्या <b>तालुकाध्यक्ष</b> किंवा <b>जिल्हाध्यक्षांना</b> (किंवा मास्टर लॉगिनला) “🔑 पासवर्ड रीसेट” करण्यास सांगा. ते आपल्या नावासमोरील बटण दाबतील.<br><br>त्यानंतर <a href="#" data-au="in">“लॉग इन”</a> मध्ये आपला सेवार्थ ID व <b>नवीन पासवर्ड</b> टाका — तोच आपला नवीन पासवर्ड होईल. आपली सर्व माहिती व पद तसेच राहील.</div>`;
+   <p style="font-size:15px;line-height:1.4;color:var(--mute);margin:10px 0 0">हाच पासवर्ड दोन्हीकडे चालेल. तलाठी संघटना : सेवार्थ ID. तलाठी कामकाज : मोबाईल क्रमांक.</p>`;
+  else body=`<div id="auX"></div><div class="note" id="auH" hidden style="font-size:15px;margin:0">ईमेल नोंदवलेला नसल्यास आपल्या संघटनेच्या <b>तालुकाध्यक्ष</b> किंवा <b>जिल्हाध्यक्षांना</b> (किंवा मास्टर लॉगिनला) “🔑 पासवर्ड रीसेट” करण्यास सांगा. ते आपल्या नावासमोरील बटण दाबतील.<br><br>त्यानंतर <a href="#" data-au="in">“लॉग इन”</a> मध्ये आपला सेवार्थ ID व <b>नवीन पासवर्ड</b> टाका — तोच आपला नवीन पासवर्ड होईल. आपली सर्व माहिती व पद तसेच राहील.</div>`;
   b.innerHTML=`<div class="card" style="max-width:520px;margin:0 auto;border:2px solid var(--p)"><h3 style="margin:0 0 4px">${t==="reg"?"📝 तलाठी संघटना — नवीन खाते":"🔐 तलाठी संघटना — लॉग इन"}</h3>${tabs}${body}</div><p style="text-align:center;margin:16px 0 0"><a class="btn o sm" href="#talathi" style="text-decoration:none">🔐 तलाठी कामकाज लॉगिन</a></p>`;
   const E=m=>{const e=document.getElementById("auE");if(e)e.textContent=m},V=id=>(document.getElementById(id)||{}).value||"";
-  b.querySelectorAll("[data-au]").forEach(x=>x.onclick=e=>{e.preventDefault();const s=document.getElementById("auS");if(s)au.sid=sidN(s.value);au.tab=x.dataset.au;go()});
+  b.querySelectorAll("[data-au]").forEach(x=>x.onclick=e=>{e.preventDefault();const s=document.getElementById("auS"),q=document.getElementById("auM");if(s)au.sid=sidN(s.value);if(q)au.mob=q.value;au.tab=x.dataset.au;go()});
   b.querySelectorAll("[data-eye]").forEach(x=>x.onclick=()=>{const i=document.getElementById(x.dataset.eye);i.type=i.type==="password"?"text":"password"});
   const sI=document.getElementById("auS");if(sI)sI.addEventListener("input",()=>{const p=sI.selectionStart,v=sidN(sI.value);if(v!==sI.value){sI.value=v;try{sI.setSelectionRange(p,p)}catch(e){}}});
-  const F=document.getElementById("auF");if(!F)return;
-  F.onsubmit=async e=>{e.preventDefault();const sid=sidN(V("auS")),pw=V("auP"),B=document.getElementById("auB"),bt=B.textContent;au.sid=sid;
+  if(t==="fp"){const X=document.getElementById("auX"),H=document.getElementById("auH");mailUrl().then(u=>{if(!X.isConnected)return;if(!u){H.hidden=false;return}
+   mailRst(X,"s",{id:au.sid,back(){au.tab="in";go()},alt:["ईमेल नोंदवलेला नाही?",()=>{H.hidden=!H.hidden}],done:async r=>{const x=await mailIn(r);if(x)return x;au={tab:"in",sid:""};mtRender();return""}})})}
+  const F=document.getElementById("auF");if(!F)return;if(t==="in")svFill(sI,document.getElementById("auP"),SVT);
+  F.onsubmit=async e=>{e.preventDefault();mailAgain();const sid=sidN(V("auS")),pw=V("auP"),B=document.getElementById("auB"),bt=B.textContent,keep=svKeep("au");au.sid=sid;
    if(t==="in"&&okMob(sid)){if(pw.length<6)return E("पासवर्ड किमान ६ अक्षरांचा असतो.");if(!window.FB)return E("थोडे थांबा — सर्व्हरशी जोडणी होत आहे…");B.disabled=true;B.textContent="थांबा…";
     /* मोबाईल : तलाठी लॉग इन → मग संघटना आपोआप */
     const k=await mtKey(pw).catch(()=>""),r=await FB.staffLogin(sid,pw);if(r.err){B.disabled=false;B.textContent=bt;return E(r.err==="pw"?"मोबाईल नंबर किंवा तलाठी लॉग इनचा पासवर्ड चुकीचा आहे.":mtErr(r.err))}
-    try{sessionStorage.removeItem("tbMtOut")}catch(z){}au={tab:"in",sid:""};if(k)mtkSet(sid,{k});if(talU())mtRender();return}
+    try{sessionStorage.removeItem("tbMtOut")}catch(z){}svPut(sid,pw,keep,SVT);au={tab:"in",sid:""};if(k)mtkSet(sid,{k});if(talU())mtRender();return}
    if(!okSid(sid))return E("योग्य मोबाईल नंबर किंवा सेवार्थ ID टाका.");
+   if(t==="reg"){if(!/[A-Z]/.test(sid))return E("योग्य सेवार्थ ID टाका.");if(!okMob(V("auM").trim()))return E("योग्य १० अंकी मोबाईल क्रमांक टाका.")}
    if(pw.length<6)return E("पासवर्ड किमान ६ अक्षरांचा ठेवा.");
-   if(t==="reg"&&V("auP2")!==pw)return E("दोन्ही पासवर्ड जुळत नाहीत.");
    if(!window.MT)return E(window.FB_FAIL?"सर्व्हरशी जोडणी झाली नाही. इंटरनेट तपासून पान पुन्हा उघडा.":"थोडे थांबा — सर्व्हरशी जोडणी होत आहे…");
    B.disabled=true;B.textContent="थांबा…";
-   try{let r=t==="reg"?await MT.register(sid,pw):await MT.login(sid,pw);
+   if(t==="reg")return newAcc(sid,en(V("auM")).trim(),pw,keep,m=>{B.disabled=false;B.textContent=bt;E(m)});
+   try{let r=await MT.login(sid,pw);
     /* तलाठी लॉग इनशी जोडलेले खाते : सेवार्थ ID + तलाठी पासवर्ड */
-    if(t==="in"&&r.err==="pw"){const r2=await MT.login(sid,await mtKey(pw));if(!r2.err)r=r2}
+    if(r.err==="pw"){const r2=await MT.login(sid,await mtKey(pw));if(!r2.err)r=r2}
     B.disabled=false;B.textContent=bt;
     if(r.err)return E(r.err==="exists"?"या सेवार्थ ID चे खाते आधीच आहे — “लॉग इन” करा. पासवर्ड विसरला असल्यास अध्यक्षांकडून रीसेट करून घ्या.":r.err==="noacc"?"या सेवार्थ ID चे खाते नाही — आधी “नवीन खाते” तयार करा.":r.err==="pw"?"पासवर्ड चुकीचा आहे.":mtErr(r.err));
-    au={tab:"in",sid:""};if(r.newpw)st.flash="✓ नवीन पासवर्ड सेट झाला.";scrollTo(0,0)}
+    svPut(sid,pw,keep,SVT);au={tab:"in",sid:""};if(r.newpw)st.flash="✓ नवीन पासवर्ड सेट झाला.";scrollTo(0,0)}
    catch(x){B.disabled=false;B.textContent=bt;E(mtErr(x))}};
   b.querySelectorAll("[data-tnew]").forEach(x=>x.addEventListener("click",()=>{window._tlGo=1;setTimeout(()=>{const a=document.getElementById("lgRg");if(a&&/नवीन/.test(a.textContent))a.click()},500)}));
   const f0=document.getElementById("auS");if(f0&&!f0.value)try{f0.focus({preventScroll:true})}catch(e){}}
@@ -2818,7 +2855,7 @@ window.newProc=(()=>{
    if(st.loading===key)st.loaded=key}
   catch(e){console.error(e);st.err=mtErr(e)}
   st.loading="";mtRender()}
- window.mtAuthChanged=()=>{D.me=undefined;D.ok=false;D.oc={};MA=null;D.mem={};D.news=[];D.cnt=null;D.pics={};st.loaded="";st.err="";st.org=null;st.form=null;st.assign=null;st.dist="";st.tal="";st.q="";if(location.hash==="#mitalathi")mtRender()};
+ window.mtAuthChanged=()=>{D.me=undefined;D.ok=false;D.oc={};MA=null;D.mem={};D.news=[];D.cnt=null;D.pics={};st.loaded="";st.err="";st.org=null;st.form=null;st.assign=null;st.dist="";st.tal="";st.q="";if(location.hash==="#mitalathi")mtRender();setTimeout(mailAsk,1500)};
  /* ===== मुख्य दृश्य ===== */
  window.mtRender=()=>{const b=document.getElementById("mtBox");if(!b)return;
   /* दोन्ही लॉगिन (संघटना व तलाठी/मास्टर) तपासून होईपर्यंत एकच संदेश — मध्येच लॉग इन फॉर्म किंवा दुसरा संदेश दिसू नये */
@@ -2833,7 +2870,7 @@ window.newProc=(()=>{
   const m=me();
   const top=`${st.flash?`<div class="ok" style="margin:0 0 10px">${esc(st.flash)}</div>`:""}`+(m&&!D.ok?`<div class="card" style="border:2px solid #d97706;margin:0 0 14px"><b>⏳ सदस्यत्वाची मंजुरी प्रलंबित</b><p style="font-size:15px;margin:4px 0 8px">आपले तालुकाध्यक्ष, जिल्हाध्यक्ष, राज्याध्यक्ष किंवा मास्टर यांनी मंजुरी दिल्यावर इतर सदस्य, पदाधिकारी व संदेश दिसतील. तोपर्यंत येथे फक्त आपलीच माहिती दिसते.</p><button type="button" class="btn o sm" id="mtOkCk">मंजुरी मिळाली का ते पहा</button></div>`:"");st.flash="";
   /* लॉग इन माहिती व लॉग आउट — सर्वात खाली (क्वचित लागते) */
-  const bot=`<div class="who" style="margin:22px 0 0"><span>${mySid()?`लॉग इन : सेवार्थ ID ${esc(mySid())}${m?` — ${esc(m.nm)}${m.role&&m.role.lvl?` (${esc(m.role.post)}${m.role.self?" ⏳":""})`:""}`:" — अजून आपली माहिती भरलेली नाही (वर नोंदणी करा)"}`:"👑 मास्टर लॉगिन"}</span>${mySid()?`<button class="btn o sm" id="mtOut">लॉग आउट</button>`:""}</div>`;
+  const bot=`${mySid()&&!talU()&&!isMaster()?mailFoldHTML("mq"):""}<div class="who" style="margin:22px 0 0"><span>${mySid()?`लॉग इन : सेवार्थ ID ${esc(mySid())}${m?` — ${esc(m.nm)}${m.role&&m.role.lvl?` (${esc(m.role.post)}${m.role.self?" ⏳":""})`:""}`:" — अजून आपली माहिती भरलेली नाही (वर नोंदणी करा)"}`:"👑 मास्टर लॉगिन"}</span>${mySid()?`<button class="btn o sm" id="mtOut">लॉग आउट</button>`:""}</div>`;
   const kamkaj=`<a class="btn o" href="#talathi" style="text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 14px">🔐 तलाठी कामकाज लॉगिन <small style="font-weight:400">(उत्पन्न दाखले, पंचनामे, जावक)</small></a>`;
   const orgTabs=`<div style="margin:0 0 12px"><div style="font-size:13px;color:var(--mute);margin:0 0 4px">संघटना निवडा — प्रत्येक संघटनेची स्वतंत्र कार्यकारिणी व संदेश फलक</div><div class="tabs many" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:0">${D.orgs.map((o,i)=>`<button type="button" class="tab ${st.org===i?"on":""}" data-mto="${i}" style="font-size:14px;line-height:1.2;padding:4px 6px">🤝 ${esc(o)}</button>`).join("")}</div>${canRename(st.org)?`<button type="button" class="btn o sm" id="mtRen" style="margin-top:6px">✏️ “${esc(orgN(st.org))}” चे नाव बदला</button>`:""}</div>`;
   /* नोंदणी / बदल फॉर्म */
@@ -2863,7 +2900,7 @@ window.newProc=(()=>{
     try{if(oldH){const {...oh}=oldH;await MT.set("mtm",oh.sid,memData({...oh,role:null}))}
      await MT.set("mtm",r.sid,r);
      if(f.picCh){if(f.pic)await MT.set("mtpic",r.sid,{p:f.pic});else await MT.del("mtpic",r.sid).catch(()=>{});D.pics[r.sid]=f.pic||""}
-     if(self)D.me=r;D.mem[r.sid]=r;st.form=null;st.dist=r.dist;st.tal=r.tal;st.org=r.org;st.tab=r.type;reload();scrollTo(0,0)}
+     if(self){D.me=r;if(!f.edit)toWork(r)}D.mem[r.sid]=r;st.form=null;st.dist=r.dist;st.tal=r.tal;st.org=r.org;st.tab=r.type;reload();scrollTo(0,0)}
     catch(e){B.disabled=false;B.textContent="पुन्हा प्रयत्न करा";E.textContent=mtErr(e)}};return}
   /* पद नेमणूक */
   if(st.assign){const a=st.assign;let L=memList().filter(x=>x.org===st.org&&(a.lvl==="state"||(x.dist===a.dist&&(a.lvl!=="tal"||x.tal===a.tal))));
@@ -2934,7 +2971,7 @@ window.newProc=(()=>{
    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px">${Ds.map(d=>`<button type="button" class="card" data-mtdi="${esc(d)}" style="margin:0;cursor:pointer;font:inherit;color:inherit;text-align:center;padding:12px 6px"><div style="font-size:26px">📁</div><b>${esc(d)}</b><div style="font-size:12px;color:var(--mute)">${mr(cntD(d))} सदस्य</div></button>`).join("")}</div>
    <p style="font-size:12px;color:var(--mute);margin:14px 0 0">प्रत्येक संघटनेची राज्य, जिल्हा व तालुका कार्यकारिणी स्वतंत्र आहे. पदांना मान्यता व नेमणूक : राज्याध्यक्ष → राज्य कार्यकारिणी व जिल्हाध्यक्ष; सध्याचे अध्यक्ष (तालुका / जिल्हा / राज्य) नवीन अध्यक्षाची निवड झाल्यावर आपले अध्यक्षपद त्यांना देऊ शकतात — मास्टर लॉगिनमधूनही सर्व पदे बदलता येतात; जिल्हाध्यक्ष → आपल्या जिल्ह्याची कार्यकारिणी व तालुकाध्यक्ष; तालुकाध्यक्ष → आपल्या तालुक्याची कार्यकारिणी; राज्याध्यक्षांना मान्यता मास्टर लॉगिनमधून. पद नसलेल्या सदस्यांना (तलाठी, मंडळ अधिकारी) अध्यक्ष किंवा मास्टर मंजुरी देतात. सदस्यांची माहिती व संदेश फक्त मंजूर सदस्यांनाच दिसतात.</p>`+bot;
   b.querySelectorAll("[data-mtdi]").forEach(x=>x.onclick=()=>{st.dist=x.dataset.mtdi;go();scrollTo(0,0)});
-  b.querySelectorAll("[data-mtr]").forEach(x=>x.onclick=()=>{const ty=x.dataset.mtr;st.form={sid:mySid(),type:ty,post:ty==="मंडळ अधिकारी"?"मंडळ अधिकारी":"तलाठी (ग्राम महसूल अधिकारी)",dist:"",tal:"",org:"",mob:""};go();scrollTo(0,0)});
+  b.querySelectorAll("[data-mtr]").forEach(x=>x.onclick=()=>{const ty=x.dataset.mtr;st.form={sid:mySid(),type:ty,post:ty==="मंडळ अधिकारी"?"मंडळ अधिकारी":"तलाठी (ग्राम महसूल अधिकारी)",dist:"",tal:"",org:"",mob:(talU()||{}).mob||"",nm:(talU()&&FB.nm)||""};go();scrollTo(0,0)});
   bindBoard(b,"state","","");bindCommon(b)};
  /* मान्यता नाकारली गेल्यास : सर्व्हरच्या नियमांप्रमाणे नेमकी कोणती अट अडते ते शोधणे */
  async function mtDiag(sid,nd){const L=[],ok=(c,t)=>L.push((c?"✓ ":"✗ ")+t);
@@ -2977,7 +3014,7 @@ window.newProc=(()=>{
  const maLoad=async()=>{if(maBusy)return;maBusy=1;MA=null;maErr="";try{const c=maC(),[P,O]=await Promise.all([MT.q("mtm",c),MT.q("mtok",c)]),S=new Set(O.map(x=>x.id));
    MA=P.filter(x=>x.sid!==mySid()&&!S.has(x.sid)&&!(x.role&&x.role.lvl&&!x.role.self)).sort((a,b)=>(maDemo(a)?1:0)-(maDemo(b)?1:0)||a.dist.localeCompare(b.dist,"mr"))}catch(e){maErr=mtErr(e)}maBusy=0;maPaint()};
  const maBind=()=>{const f=document.getElementById("maF");if(!f)return;f.addEventListener("toggle",()=>{window._maOpen=f.open;if(f.open&&!MA)maLoad()});if(f.open&&!MA)maLoad();else maPaint()};
- const bindCommon=b=>{const go=()=>mtRender();
+ const bindCommon=b=>{const go=()=>mtRender();mailFoldBind("mq");
   const o=document.getElementById("mtOut");if(o)o.onclick=()=>{MT.out();scrollTo(0,0)};
   const ck=document.getElementById("mtOkCk");if(ck)ck.onclick=()=>{ck.disabled=true;reload()};maBind();
   b.querySelectorAll("[data-mto]").forEach(x=>x.onclick=()=>{st.org=+x.dataset.mto;go()});
@@ -3626,13 +3663,13 @@ return{merge,SP,mm,em,tk,holders,khate,read1,read2,read3,build,write,sameVil,mat
    const r=(num?master.filter(x=>String(x.gat||"").split(",").some(k=>{k=en(k).toLowerCase();return k===t||k.startsWith(t+"/")})||(t.length>=4&&String(x.fid).includes(t))):nmFind(raw,master)).slice(0,20);
    const pv=window.pnPrevSearch?pnPrevSearch(raw):[];
    out.innerHTML=(r.length?r.map((x,i)=>`<div class="hit"><div><b>${esc(x.nm)}</b></div><div class="m">${esc(x.v||"")} · गट ${esc(x.gat||"-")} · क्षेत्र ${esc(x.area||"-")} हे.आर.</div><button type="button" class="btn g sm" data-pq="${i}">निवडा</button></div>`).join(""):pv.length?"":`<p style="margin:8px 0 0">${master.length||VQ.on?"सापडले नाही.":noListMsg()}</p>`)+
-    (pv.length?`<p style="margin:10px 0 2px;font-weight:700;color:var(--p)">📁 तलाठी फोल्डरमधील पूर्वीची माहिती</p>`+pv.map((x,i)=>`<div class="hit"><div><b>${esc(x.nm)}</b></div><div class="m">${esc(x.vil||"")}${x.gat?` · गट ${esc(x.gat)}`:""}${x.bank?` · ${esc(x.bank)}`:""}${x.adh?` · आधार ${esc(mask(x.adh))}`:""}</div><button type="button" class="btn g sm" data-pvx="${i}">निवडा</button></div>`).join(""):"");
+    (pv.length?`<p style="margin:10px 0 2px;font-weight:700;color:var(--p)">📁 “संपूर्ण गावाची माहिती” मधील पूर्वीची माहिती</p>`+pv.map((x,i)=>`<div class="hit"><div><b>${esc(x.nm)}</b></div><div class="m">${esc(x.vil||"")}${x.gat?` · गट ${esc(x.gat)}`:""}${x.bank?` · ${esc(x.bank)}`:""}${x.adh?` · आधार ${esc(mask(x.adh))}`:""}</div><button type="button" class="btn g sm" data-pvx="${i}">निवडा</button></div>`).join(""):"");
    out.querySelectorAll("[data-pvx]").forEach(b=>b.onclick=()=>{const x=pv[+b.dataset.pvx];pnFillPrev(x);if(x.gat&&!String(E("gat").value).trim())E("gat").value=x.gat;q.value="";out.innerHTML=`<div class="ok" style="margin:8px 0 0">निवडले: <b>${esc(x.nm)}</b> — बँक व इतर माहिती पूर्वीच्या माहितीतून भरली. गट, क्षेत्र व नुकसान तपासा.</div>`});
    out.querySelectorAll("[data-pq]").forEach(b=>b.onclick=()=>{const x=r[+b.dataset.pq];E("nm").value=x.en||pnEn.nameEn(x.nm);if(x.v)E("vil").value=x.v;E("gat").value=x.gat||"";E("fid").value=fidMk(x.fid)?"":x.fid||"";q.value="";
     out.innerHTML=`<div class="ok" style="margin:8px 0 0">निवडले: <b>${esc(x.nm)}</b> — गट ${esc(x.gat||"-")}. बाधित क्षेत्र, नुकसान व बँक माहिती भरा.</div>`;if(window.pnPrevHint)pnPrevHint()})},200)}}
  window.pnPrep=()=>{refreshV();document.getElementById("pnV").innerHTML=VILLAGES.slice(0,-1).map(v=>`<option value="${esc(v)}">`).join("");if(!E("id").value)document.getElementById("pnSr").value=mr(srNext())};
  document.querySelectorAll("[data-ct]").forEach(b=>b.onclick=()=>setCat(b.dataset.ct));f.querySelectorAll("[data-pm]").forEach(b=>b.onclick=()=>setPM(b.dataset.pm));f.querySelector("[data-addrow]").onclick=()=>addRow();E("crop").onchange=()=>{E("cropo").hidden=E("crop").value!=="__o"};
- /* ===== तलाठी फोल्डर : शेतकऱ्यांची पूर्वीची माहिती व इतर माहिती ===== */
+ /* ===== संपूर्ण गावाची माहिती : शेतकऱ्यांची पूर्वीची माहिती व इतर माहिती ===== */
  const PKEY="tb-pn-prev-v1";let PREV={files:[],rows:[]};try{PREV=Object.assign({files:[],rows:[]},JSON.parse(localStorage.getItem(PKEY)||"{}"))}catch(e){}
  const savePrev=()=>{try{localStorage.setItem(PKEY,JSON.stringify(PREV));return true}catch(e){return false}};
  const fsz=n=>n>1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB";
@@ -3673,13 +3710,13 @@ return{merge,SP,mm,em,tk,holders,khate,read1,read2,read3,build,write,sameVil,mat
   document.getElementById("pnPrevH").innerHTML=`<div class="ok" style="margin:6px 0 0">पूर्वीची माहिती भरली — <b>${esc(x.nm)}</b>. एकदा तपासून घ्या.</div>`};
  const prevLine=x=>`<b>${esc(x.nm)}</b>${x.vil?` · ${esc(x.vil)}`:""}${x.adh?` · आधार ${esc(mask(x.adh))}`:""}${x.bank?` · ${esc(x.bank)}`:""}${x.acc?` · खाते …${esc(String(x.acc).slice(-4))}`:""}${x.mob?` · ${esc(x.mob)}`:""}`;
  const prevStat=()=>{const b=document.getElementById("pnPrevS");if(!b)return;const n=PREV.rows.length;
-  b.innerHTML=n?`<span style="color:var(--g);font-weight:700">📁 तलाठी फोल्डरमधील ${mr(n)} शेतकऱ्यांची पूर्वीची माहिती शोधात व फॉर्ममध्ये आपोआप वापरली जात आहे.</span>`:""};
+  b.innerHTML=n?`<span style="color:var(--g);font-weight:700">📁 “संपूर्ण गावाची माहिती” मधील ${mr(n)} शेतकऱ्यांची पूर्वीची माहिती शोधात व फॉर्ममध्ये आपोआप वापरली जात आहे.</span>`:""};
  const prevHint=()=>{const h=document.getElementById("pnPrevH");if(!h)return;prevStat();if(!PREV.rows.length){h.innerHTML="";return}
   const ta=digits(E("adh").value),tf=norm(E("fid").value).toLowerCase();
   const r=pnPrevFind({adh:E("adh").value,mob:E("mob").value,fid:E("fid").value,nm:E("nm").value}).filter(x=>(ta.length!==12||!x.adh||x.adh===ta)&&(!tf||!x.fid||norm(x.fid).toLowerCase()===tf)).slice(0,5);
   if(!r.length){h.innerHTML="";return}
   const same=r.length===1&&PF.every(k=>!r[0][k]||String(E(k).value).trim()===String(r[0][k]));if(same){h.innerHTML="";return}
-  h.innerHTML=`<div class="note" style="margin:6px 0 0;font-size:15px"><b>तलाठी फोल्डरमध्ये या शेतकऱ्याची पूर्वीची माहिती सापडली :</b>${r.map((x,i)=>`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:6px"><span>${prevLine(x)}</span><button type="button" class="btn g sm" data-pf="${i}">ही माहिती भरा</button></div>`).join("")}</div>`;
+  h.innerHTML=`<div class="note" style="margin:6px 0 0;font-size:15px"><b>“संपूर्ण गावाची माहिती” मध्ये या शेतकऱ्याची पूर्वीची माहिती सापडली :</b>${r.map((x,i)=>`<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:6px"><span>${prevLine(x)}</span><button type="button" class="btn g sm" data-pf="${i}">ही माहिती भरा</button></div>`).join("")}</div>`;
   h.querySelectorAll("[data-pf]").forEach(b=>b.onclick=()=>fillPrev(r[+b.dataset.pf],true))};
  E("nm").closest(".pnf").insertAdjacentHTML("beforeend",'<div id="pnPrevH"></div>');
  E("nm").closest(".pnf").querySelector("label").insertAdjacentHTML("afterend",'<p style="font-size:13px;color:var(--p);margin:0 0 4px;font-weight:700">मुद्दा ९ ते १५ (नावापासून पुढील सर्व माहिती) इंग्रजीमध्ये भरा. मराठीत लिहिल्यास ती आपोआप इंग्रजीत बदलते — एकदा तपासा.</p>');
@@ -3743,7 +3780,7 @@ return{merge,SP,mm,em,tk,holders,khate,read1,read2,read3,build,write,sameVil,mat
      <div class="card" style="margin:0"><h4 style="margin:0 0 4px">२. शेतकरीनिहाय एकत्रित</h4><p style="font-size:14px;color:var(--mute);margin:0 0 8px">प्रत्येक शेतकऱ्यासाठी एक स्वतंत्र नोंद — त्या शेतकऱ्याचे सर्व गट व पिके कॉमा देऊन, त्याच्याच गटांचे बाधित क्षेत्र व अनुदान रकमेची बेरीज — एकूण ${mr(pnFarmerCount())} शेतकरी.</p><button type="button" class="btn g" data-xk="farmer" style="width:100%">एक्सेल डाउनलोड करा</button></div></div>
      <div class="card" style="margin:10px 0 0"><h4 style="margin:0 0 4px">३. पिकाच्या प्रकारानुसार स्वतंत्र एक्सेल (४ प्रकार)</h4><p style="font-size:14px;color:var(--mute);margin:0 0 8px">प्रत्येक प्रकारासाठी वेगळी एक्सेल फाईल — त्यात फक्त त्याच प्रकाराच्या नोंदी. एका फाईलमध्ये २ शीट : “All entries” (गटनिहाय) व “Farmer wise” (शेतकरीनिहाय). एकाच गटात वेगवेगळ्या प्रकारांची पिके असल्यास प्रत्येक पीक त्याच्या प्रकाराच्या फाईलमध्ये, त्याच्याच क्षेत्र व अनुदानासह जाते.</p>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px">${Object.keys(CROPS).map(k=>{const n=pnCatCount(k);return `<button type="button" class="btn ${n?"g":"o"}" data-xk="cat:${k}" ${n?"":"disabled"} style="width:100%">${k}<br><small style="font-weight:400">${n?mr(n)+" नोंदी — एक्सेल":"नोंद नाही"}</small></button>`}).join("")}</div></div>${pnFarmerPreview()}`:`<p style="color:var(--mute);margin:0">अजून एकही पंचनामा नोंदवलेला नाही.</p>`}<div class="err" id="pnXlE2"></div>
-    <p style="font-size:14px;color:var(--mute);margin:8px 0 0">एक्सेलमध्ये आधार व बँक खाते क्रमांक पूर्ण असतात — फाईल सुरक्षित ठेवा.</p><h3 style="margin:14px 0 0">📁 तलाठी फोल्डर</h3><div data-vdfold></div><div data-pnfold></div>`;
+    <p style="font-size:14px;color:var(--mute);margin:8px 0 0">एक्सेलमध्ये आधार व बँक खाते क्रमांक पूर्ण असतात — फाईल सुरक्षित ठेवा.</p><h3 style="margin:14px 0 0">📁 संपूर्ण गावाची माहिती</h3><div data-vdfold></div><div data-pnfold></div>`;
  const rd=()=>{const o={};document.querySelectorAll("#pnTal [data-rate]").forEach(i=>{const v=num(i.value);if(v>0)o[i.dataset.rate]=v});return o};
    document.getElementById("pnRateS").onclick=()=>{RATE=rd();try{localStorage.setItem(RKEY,JSON.stringify(RATE))}catch(e){}calcAmt();document.getElementById("pnRateM").innerHTML=`<span style="color:var(--g);font-weight:700">दर जतन झाले. आता नवीन पंचनाम्यांमध्ये अनुदान रक्कम आपोआप मोजली जाईल.</span>`};
    const ra=document.getElementById("pnRateA");if(ra)ra.onclick=()=>{RATE=rd();try{localStorage.setItem(RKEY,JSON.stringify(RATE))}catch(e){}let n=0,skip=0;L.forEach(r=>{const a=amtOf(r);if(a){r.amt=String(a.amt);n++}else skip++});saveP();list();calcAmt();
@@ -3794,7 +3831,7 @@ return{merge,SP,mm,em,tk,holders,khate,read1,read2,read3,build,write,sameVil,mat
     <div class="scroll" style="margin:12px 0"><table><thead><tr><th>माहिती</th><th style="text-align:right">संख्या</th></tr></thead><tbody>${row("Yes : नाव तंतोतंत जुळले (हिरवा), ओळी",O.c.g,"#92D050")}${row("Yes : नाव थोड्या फरकाने जुळले (फिकट हिरवा), ओळी",O.c.l,"#CCFFCC")}${row("No : पंचनामा यादीत जुळले नाही, ओळी",O.c.n)}${row("मूळ फाईलमध्ये Yes होते, आता No, ओळी",O.c.y2n)}${row("सामाईक खात्यात हिस्सा काढला, ओळी",O.c.sh)}${row("८-अ मध्ये नाव व गट सापडले नाही, ओळी",O.c.no8)}${row("रक्कम मिळाली नाही, ओळी",O.zr.length)}${row("पंचनाम्यातील जुळले नाहीत असे शेतकरी",un)}</tbody></table></div>
     <p style="margin:0;font-size:15px"><b>पोर्टलवर भरण्यापूर्वी तपासा :</b> अंतिम शीटच्या कॉलम 28 मध्ये “तपासा” शोधा. पोर्टलवर ही रंगीत शीट नाही, तहसीलची मूळ शीटच भरा.</p>`:""}</div>
    <div data-dmfold="5"></div>`};
- /* 📁 अंतिम एक्सेल शीट : पंचनामे पानावर (५) व उत्पन्नाचा दाखला → तलाठी फोल्डरमध्ये, दोन्हीकडे तेच */
+ /* 📁 अंतिम एक्सेल शीट : पंचनामे पानावर (५) व उत्पन्नाचा दाखला → “संपूर्ण गावाची माहिती” मध्ये, दोन्हीकडे तेच */
  const item=x=>{const m=MS[x.name];return `<div style="border:1px solid var(--p);border-radius:10px;padding:10px;margin:10px 0 0;background:var(--g2)"><p style="margin:0;font-size:16px;overflow-wrap:anywhere"><b>📗 ${esc(x.name)}</b><br>गाव : ${esc(x.vil||"—")} · ${mr(x.n)} ओळी<br>तयार केली : ${esc(mr(x.dt))}</p>
      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn g" data-dmd="${esc(x.name)}" style="flex:1 1 170px">⬇️ डाउनलोड करा</button><button type="button" class="btn o" data-dmx="${esc(x.name)}">काढा</button></div>${GOT===x.name?`<div class="ok" role="status" style="margin:10px 0 0">फाईल डाउनलोड केली. ती मोबाईल / कॉम्प्युटरच्या “Downloads” (डाउनलोड) फोल्डरमध्ये <b style="overflow-wrap:anywhere">${esc(x.name)}</b> या नावाने पहा.</div>`:""}
      ${x.list?`<div style="border-top:1px solid var(--p);margin-top:10px;padding-top:10px;font-size:16px">${x.pub?`<b style="color:#138808">✅ उत्पन्न दाखल्यासाठी शेतकऱ्यांना उपलब्ध आहे</b><br><span style="font-size:15px">गाव ${esc(x.pub.v)} · ${esc(mr(x.pub.dt))}</span>`:`<b>उत्पन्न दाखल्यासाठी शेतकऱ्यांना अजून उपलब्ध नाही</b>${x.con?"":`<br><span style="font-size:15px">तलाठी यांची संमती दिलेली नाही.</span>`}`}
@@ -3811,9 +3848,9 @@ return{merge,SP,mm,em,tk,holders,khate,read1,read2,read3,build,write,sameVil,mat
    if(s&&s.dataset.dmv===x.name&&!s.value){s.focus();return}
    if(!x.con&&!confirm("अंतिम यादी उत्पन्न दाखल्यासाठी शेतकऱ्यांना उपलब्ध होईल करिता संमती आहे."))return;x.con=1;pub(x,s&&s.dataset.dmv===x.name?s.value:"")})});
  window.dmFolds=folds;
- /* संमतीनंतर : यादी सर्व्हरवर गावाच्या फोल्डरमध्ये (उत्पन्नाचा दाखला → तलाठी फोल्डर → ३. जुळविलेली यादी) */
+ /* संमतीनंतर : यादी सर्व्हरवर गावाच्या फोल्डरमध्ये (उत्पन्नाचा दाखला → संपूर्ण गावाची माहिती → ३. जुळविलेली यादी) */
  async function pub(x,pick){const say=(t,o)=>{MS[x.name]={t,...o};folds()};if(PB)return;const keepF=()=>db("readwrite",s=>s.put(x)).catch(()=>{});
-  if(!sess.talathi){keepF();return say(`आधी तलाठी लॉग इन करा : <a href="#income">उत्पन्नाचा दाखला → तलाठी लॉग इन</a>. मग तेथील “तलाठी फोल्डर” मध्ये हेच बटण दाबा.`)}
+  if(!sess.talathi){keepF();return say(`आधी तलाठी लॉग इन करा : <a href="#income">उत्पन्नाचा दाखला → तलाठी लॉग इन</a>. मग तेथील “संपूर्ण गावाची माहिती” मध्ये हेच बटण दाबा.`)}
   const ts=myTS();if(!ts){keepF();return say(`आधी <a href="#income">उत्पन्नाचा दाखला → तलाठी लॉग इन</a> मध्ये आपला जिल्हा, तालुका, सजा व गावे निवडा.`)}
   let v=pick;if(!v){const c=ts.vils.filter(g=>DMAD.sameVil(x.vil,g));if(x.vil&&c.length===1)v=c[0];else{keepF();return say(`फाईलमधील गाव “${esc(x.vil||"—")}” आपल्या सजातील गावांशी आपोआप जुळले नाही. खाली गाव निवडून पुन्हा दाबा.`,{ask:ts.vils.slice()})}}
   PB=x.name;say(`⏳ “${esc(v)}” ची यादी पाठवत आहे… पान बंद करू नका.`,{wait:1});
@@ -3857,7 +3894,7 @@ const canon=v=>Array.isArray(v)?"["+v.map(canon).join(",")+"]":v&&typeof v==="ob
 function fbToast(t){let el=document.getElementById("fbToast");if(!el){el=document.createElement("div");el.id="fbToast";el.setAttribute("role","alert");el.style.cssText="position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:999;max-width:92vw;background:#7f1d1d;color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;box-shadow:0 4px 18px rgba(0,0,0,.25)";document.body.appendChild(el)}
  el.textContent=t;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,7000)}
 function fbErr(c){return({pin:"पासवर्ड चुकीचा आहे. पुन्हा तपासा.",pw:"मोबाईल नंबर किंवा पासवर्ड चुकीचा आहे.",exists:"या मोबाईल नंबरची तलाठी नोंदणी आधीच झाली आहे — लॉग इन करा.",nouser:"या मोबाईल नंबरची नोंदणी झालेली नाही.",
- mailbad:"ईमेल ID बरोबर नाही. पुन्हा तपासा.",mailno:"हा ईमेल ID या मोबाईल नंबरसोबत नोंदवलेला नाही. स्पेलिंग तपासा, किंवा तलाठी भाऊसाहेबांकडून ६ अंकी कोड घ्या.",mailmax:"आजचे प्रयत्न संपले. २४ तासांनी पुन्हा प्रयत्न करा, किंवा तलाठी भाऊसाहेबांकडून ६ अंकी कोड घ्या.",mailfull:"आज ईमेल पाठवण्याची मर्यादा संपली. उद्या प्रयत्न करा, किंवा तलाठी भाऊसाहेबांकडून ६ अंकी कोड घ्या.",mailbusy:"थोडे थांबून पुन्हा दाबा.",mailsrv:"ईमेल पाठवता आला नाही. थोड्या वेळाने पुन्हा प्रयत्न करा, किंवा तलाठी भाऊसाहेबांकडून ६ अंकी कोड घ्या.",auth:"पुन्हा लॉग इन करून प्रयत्न करा.",
+ mailbad:"ईमेल ID बरोबर नाही. पुन्हा तपासा.",mailno:"हा ईमेल ID या खात्यासोबत नोंदवलेला नाही. स्पेलिंग तपासा.",mailcode:"६ अंकी पासवर्ड चुकीचा आहे. ईमेल पुन्हा पहा.",mailold:"या ६ अंकी पासवर्डची मुदत संपली. “← मागे” दाबून नवीन मागवा.",mailpw:"हा पासवर्ड चालत नाही. दुसरा पासवर्ड ठेवा.",mailtal:"हा ईमेल तलाठी कामकाज लॉग इनमधून बदला.",mailrole:"या खात्यासाठी ईमेलची सोय नाही.",mailmax:"आजचे प्रयत्न संपले. २४ तासांनी पुन्हा प्रयत्न करा.",mailfull:"आज ईमेल पाठवण्याची मर्यादा संपली. उद्या प्रयत्न करा.",mailbusy:"थोडे थांबून पुन्हा दाबा.",mailsrv:"ईमेल पाठवता आला नाही. थोड्या वेळाने पुन्हा प्रयत्न करा.",auth:"पुन्हा लॉग इन करून प्रयत्न करा.",
  a4:"हे अंक जुळले नाहीत. पुन्हा तपासा. अर्जात आधार कार्डचा फोटो दिलेला नसेल, तर तलाठी भाऊसाहेबांकडून ६ अंकी कोड घ्या.",
  tries:"५ वेळा प्रयत्न झाले. २४ तासांनी पुन्हा प्रयत्न करा, किंवा तलाठी भाऊसाहेबांकडून नवीन ६ अंकी कोड घ्या.",
  pintal:"हा शेतकरी आपल्या तालुक्यातील नाही (किंवा त्याने अजून तालुका निवडलेला नाही). मास्टर ॲडमिनशी संपर्क करा.",
@@ -3879,14 +3916,16 @@ const pinChk=p=>`<div class="pinC"><label><input type="checkbox" id="${p}S"> प
 const PINW='<p style="font-size:15px;font-weight:700;color:var(--r);margin:4px 0 0">⚠ 1234 किंवा मोबाईलचे शेवटचे ४ आकडे टाकू नका.</p>';
 const pinNewHTML=p=>`<label for="${p}1">४ अंकी पासवर्ड तयार करा</label>${pinInp(p+"1")}${PINW}${pinChk(p)}`;
 function pinShow(p,i="1"){const x=document.getElementById(p+"S");if(x)x.onchange=()=>{document.getElementById(p+i).type=x.checked?"text":"password"}}
-const SVK="tb-savpin-v1",svAll=()=>{try{const L=JSON.parse(localStorage.getItem(SVK)||"[]");return Array.isArray(L)?L:[]}catch(e){return[]}};
-const svGet=m=>(svAll().find(x=>x[0]===m)||[])[1]||"",svLast=()=>(svAll()[0]||[])[0]||"";
+/* SVK = शेतकरी पासवर्ड ; SVT = तलाठी कामकाज व तलाठी संघटना (ID = मोबाईल किंवा सेवार्थ ID) */
+function svAll(K){try{const L=JSON.parse(localStorage.getItem(K||SVK)||"[]");return Array.isArray(L)?L:[]}catch(e){return[]}}
+function svGet(m,K){return(svAll(K).find(x=>x[0]===m)||[])[1]||""}
 /* keep=false : टिक काढली असल्यास आधी सेव्ह केलेलाही पुसणे */
-const svPut=(m,pin,keep)=>{const L=svAll().filter(x=>x[0]!==m);if(keep)L.unshift([m,pin]);try{localStorage.setItem(SVK,JSON.stringify(L.slice(0,5)))}catch(e){}};
-const svKeep=p=>{const x=document.getElementById(p+"V");return !x||x.checked};
-/* नंबर टाकताच त्याचा सेव्ह केलेला पासवर्ड आपोआप भरणे */
-function svFill(M,P){let auto=0;const f=()=>{const v=svGet(en(M.value).trim());if(v){P.value=v;auto=1}else if(auto){P.value="";auto=0}};P.addEventListener("input",()=>{auto=0});M.addEventListener("input",f);
- if(!M.value&&svLast())M.value=svLast();f()}
+function svPut(m,pin,keep,K){const L=svAll(K).filter(x=>x[0]!==m);if(keep)L.unshift([m,pin]);try{localStorage.setItem(K||SVK,JSON.stringify(L.slice(0,5)))}catch(e){}}
+function svKeep(p){const x=document.getElementById(p+"V");return !x||x.checked}
+/* ID टाकताच त्याचा सेव्ह केलेला पासवर्ड आपोआप भरणे ; ID रिकामा असल्यास शेवटचा सेव्ह केलेला (ok ने मान्य केलेला) */
+function svFill(M,P,K,ok){let auto=0,idA=0;const f=()=>{const v=svGet(en(M.value).trim().toUpperCase(),K);if(v){P.value=v;auto=1}else if(auto){P.value="";auto=0}};P.addEventListener("input",()=>{auto=0});M.addEventListener("input",()=>{idA=0;f()});
+ const fill=()=>{if(!M.value){const l=svAll(K).find(x=>!ok||ok(x[0]));if(l){M.value=l[0];idA=1}}f()};fill();
+ return{fill,clear(){if(auto){P.value="";auto=0}if(idA){M.value="";idA=0}}}}
 const fbUp=E=>{if(window.FB)return true;E.textContent=window.FB_FAIL?"सर्व्हरशी जोडणी झाली नाही. इंटरनेट चालू करून पान पुन्हा उघडा.":"थोडे थांबा — सर्व्हरशी जोडणी होत आहे… पुन्हा दाबा.";return false};
 function fOK(m){if(!m)return false;try{return sessionStorage.getItem(FOKK)===m}catch(e){return window._fok===m}}
 function fOkSet(m){window._fok=m||"";try{if(m)sessionStorage.setItem(FOKK,m);else sessionStorage.removeItem(FOKK)}catch(e){}}
@@ -3917,49 +3956,90 @@ function fqBind(){const $=id=>document.getElementById(id),f=$("fqF");if(!f)retur
   E.textContent=old&&r.err==="pin"?"या मोबाईल नंबरचा पासवर्ड आधीच तयार केलेला आहे. तोच पासवर्ड टाका.":fbErr(r.err||"net")}}
 /* ===== 📧 पासवर्ड ईमेलवर =====
    mail.txt या फाईलमध्ये Google Apps Script चा पत्ता असेल तरच ही सोय दिसते. पासवर्ड फक्त आधी (लॉग इन असताना) नोंदवलेल्या ईमेलवर जातो. */
-let _mailU=null;
 function mailUrl(){if(!_mailU)_mailU=fetch("mail.txt",{cache:"no-cache"}).then(r=>r.ok?r.text():"").then(t=>{t=t.trim();return/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(t)?t:""}).catch(()=>{_mailU=null;return""});return _mailU}
 const mailOk=e=>/^[a-z0-9._%+\-]+@[a-z0-9\-]+(\.[a-z0-9\-]+)*\.[a-z]{2,}$/i.test(e);
+/* auth : लॉग इनचा पुरावा. शेतकरी / तलाठी → FB ; फक्त संघटनेचे लॉग इन असल्यास → MT. दोन्ही असल्यास दोन्ही खाती जोडली जातात */
 async function mailCall(o,auth){const u=await mailUrl();if(!u)return{err:"mailsrv"};
- try{if(auth){o.t=await FB.idTok();if(!o.t)return{err:"auth"}}const r=await fetch(u,{method:"POST",body:JSON.stringify(o)});return await r.json()}catch(e){console.warn("mail",e);return{err:"mailsrv"}}}
-const MAILIN='type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="100" placeholder="उदा. name@gmail.com"';
+ try{if(auth){const t=await FB.idTok().catch(()=>null),k=window.MT&&MT.idTok&&MT.sid?await MT.idTok().catch(()=>null):null;if(t&&FBU&&FBU.kind==="staff"&&k)o.t2=k;o.t=t||k;if(!o.t)return{err:"auth"}}const r=await fetch(u,{method:"POST",body:JSON.stringify(o)});return await r.json()}catch(e){console.warn("mail",e);return{err:"mailsrv"}}}
 /* ईमेलची सोय चालू असेल तरच लपवलेला भाग दाखवणे */
-const mailShow=id=>{const el=document.getElementById(id);if(el)mailUrl().then(u=>{if(u)el.hidden=false})};
-let ML={};/* पान ताजे झाले तरी उघडलेला फोल्डर व टाइप केलेला ईमेल तसाच राहावा */
-const mailFoldHTML=p=>`<details id="${p}Fold" class="card tkF" hidden ${ML.op?"open":""}><summary><span class="ic">📧</span><b>पासवर्डसाठी ईमेल ID जोडा</b><small>${ML.op?"▲":"▼"}</small></summary><div style="margin-top:8px">
- <p style="margin:0 0 6px;font-size:15px">पासवर्ड विसरल्यास नवीन पासवर्ड याच ईमेलवर येईल.</p><div id="${p}Now" style="font-size:15px;font-weight:700;margin-bottom:6px">${ML.now?"✓ सध्याचा ईमेल : "+esc(ML.now):""}</div>
- <div style="display:flex;gap:8px;align-items:center"><input id="${p}E" ${MAILIN} value="${esc(ML.v||"")}" aria-label="ईमेल ID" style="flex:1;min-width:0"><button type="button" class="btn g" id="${p}B" style="padding-left:14px;padding-right:14px">जतन करा</button></div><div class="err" id="${p}M"></div></div></details>`;
+function mailShow(id){const el=document.getElementById(id);if(el)mailUrl().then(u=>{if(u)el.hidden=false})}
+/* ईमेल जोडला आहे का : जोडला असेल तर वरचा फोल्डर दिसत नाही */
+function mailWho(){return FBU?FBU.kind[0]+FBU.mob:window.MT&&MT.sid?"m"+MT.sid:""}
+function mailHas(){try{return JSON.parse(localStorage.getItem(MOK)||"[]").includes(mailWho())}catch(e){return false}}
+function mailSet(){try{const a=JSON.parse(localStorage.getItem(MOK)||"[]"),w=mailWho();if(w&&!a.includes(w)){a.push(w);localStorage.setItem(MOK,JSON.stringify(a.slice(-20)))}}catch(e){}}
+function mailFoldHTML(p){return `<details id="${p}Fold" class="card tkF" hidden ${ML.op?"open":""}><summary><span class="ic">📧</span><b>पासवर्डसाठी ईमेल ID जोडा</b><small>${ML.op?"▲":"▼"}</small></summary><div style="margin-top:8px">
+ <p style="margin:0 0 6px;font-size:15px">पासवर्ड विसरल्यास याच ईमेल ID वर रीसेट पासवर्ड येईल.</p><div id="${p}Now" style="font-size:15px;font-weight:700;margin-bottom:6px">${ML.now?"✓ सध्याचा ईमेल : "+esc(ML.now):""}</div>
+ <div style="display:flex;gap:8px;align-items:center"><input id="${p}E" ${MAILIN} value="${esc(ML.v||"")}" aria-label="ईमेल ID" style="flex:1;min-width:0"><button type="button" class="btn g" id="${p}B" style="padding-left:14px;padding-right:14px">जतन करा</button></div><div class="err" id="${p}M"></div></div></details>`}
+/* शेतकरी : अर्ज सादर झाल्यावर ईमेल ID (ऐच्छिक) */
+function mailCardHTML(p){return `<div id="${p}Fold" hidden style="text-align:left;border:2px solid var(--p);border-radius:14px;padding:12px;margin:0 0 18px"><label for="${p}E" style="margin:0 0 4px;font-size:18px">📧 आपला ईमेल ID टाका <small>(ऐच्छिक)</small></label>
+ <p style="margin:0 0 8px;font-size:16px;line-height:1.4">पासवर्ड विसरल्यास याच ईमेल ID वर पासवर्ड रीसेट होईल.</p>
+ <div style="display:flex;gap:8px;align-items:center"><input id="${p}E" ${MAILIN} value="${esc(ML.v||"")}" style="flex:1;min-width:0"><button type="button" class="btn g" id="${p}B" style="padding-left:14px;padding-right:14px">जतन करा</button></div><div class="err" id="${p}M"></div><div id="${p}Now" role="status" style="font-size:16px;font-weight:700;color:var(--g)">${ML.now?"✓ सध्याचा ईमेल : "+esc(ML.now):""}</div></div>`}
+/* तलाठी / संघटना सदस्य : ईमेल नोंदवलेला नसल्यास लॉग इन होताच विचारणे. “नंतर” दाबल्यास २४ तासांनी किंवा पुढच्या लॉग इनला पुन्हा */
+async function mailAsk(){if(!(window.FB&&FB._ready)||!await mailUrl())return;const w=mailWho();
+ if(!w||w[0]==="f"||FBU&&FBU.role!=="talathi"||mailHas()||window._mlAsk===w||document.getElementById("maD"))return;window._mlAsk=w;let v="";
+ if(window._mlNew){v=window._mlNew;window._mlNew="";const r=await mailCall({a:"save",e:v},1);if(w!==mailWho())return;if(r.ok){ML.now=r.m;mailSet();return}}
+ else{try{const o=JSON.parse(localStorage.getItem(MSKIP)||"{}");if(o.w===w&&Date.now()-o.t<864e5)return}catch(e){}
+  const r=await mailCall({a:"mask"},1);if(w!==mailWho())return;if(!r.ok)return;if(r.m){ML.now=r.m;mailSet();return}}
+ const D=document.createElement("div");D.id="maD";D.setAttribute("role","dialog");D.setAttribute("aria-modal","true");D.setAttribute("aria-labelledby","maH");D.style.cssText="position:fixed;inset:0;z-index:9000;background:rgba(20,10,40,.62);display:flex;align-items:center;justify-content:center;padding:16px";
+ D.innerHTML=`<form class="card" novalidate style="width:100%;max-width:420px;margin:0;padding:18px 16px"><h3 id="maH" style="margin:0 0 4px">📧 आपला ईमेल ID टाका</h3><p style="margin:0 0 10px;font-size:16px;line-height:1.4">पासवर्ड विसरल्यास याच ईमेल ID वर रीसेट पासवर्ड येईल.</p>
+  <input id="maE" ${MAILIN} aria-label="ईमेल ID" value="${esc(v)}"><div class="err" id="maM"></div><button class="btn g" id="maB" style="width:100%">जतन करा</button><p style="margin:12px 0 0;text-align:center"><a href="#" id="maS">नंतर टाकतो</a></p></form>`;
+ document.body.appendChild(D);const $=i=>D.querySelector("#ma"+i);
+ $("S").onclick=e=>{e.preventDefault();try{localStorage.setItem(MSKIP,JSON.stringify({w,t:Date.now()}))}catch(x){}D.remove()};
+ D.querySelector("form").onsubmit=async e=>{e.preventDefault();const B=$("B"),m=$("E").value.trim();$("M").textContent="";if(!mailOk(m))return $("M").textContent=fbErr("mailbad");if(B.disabled)return;
+  B.disabled=true;B.textContent="थांबा…";const r=await mailCall({a:"save",e:m},1);if(!r.ok){B.disabled=false;B.textContent="जतन करा";return $("M").textContent=fbErr(r.err)}
+  mailSet();ML.now=r.m;D.firstElementChild.innerHTML=`<p style="margin:0;font-size:18px;font-weight:700;color:var(--g);text-align:center">✓ ईमेल ID जतन झाला<br>${esc(r.m)}</p>`;setTimeout(()=>D.remove(),1500);document.querySelectorAll("#mtFold,#mhFold,#mqFold").forEach(x=>x.remove())};
+}
+/* लॉग इन बटण दाबल्यावर : आधी “नंतर” दाबले असले तरी पुन्हा विचारणे */
+function mailAgain(){window._mlAsk="";try{localStorage.removeItem(MSKIP)}catch(e){}}
 function mailFoldBind(p){const $=i=>document.getElementById(p+i),f=$("Fold");if(!f)return;mailShow(p+"Fold");
- const now=m=>{ML.now=m;const n=$("Now");if(n)n.textContent=m?"✓ सध्याचा ईमेल : "+m:""};
+ const now=m=>{ML.now=m;if(m)mailSet();const n=$("Now");if(n)n.textContent=m?"✓ सध्याचा ईमेल : "+m:""};
  f.addEventListener("toggle",()=>{ML.op=f.open;f.querySelector("small").textContent=f.open?"▲":"▼";if(f.open&&!ML.got){ML.got=1;const L=ML;mailCall({a:"mask"},1).then(r=>{if(r.ok&&L===ML&&!ML.now)now(r.m)})}});
  $("E").oninput=()=>{ML.v=$("E").value;ML.op=true};
  $("B").onclick=async()=>{const B=$("B"),e=$("E").value.trim();$("M").textContent="";if(!mailOk(e))return $("M").textContent=fbErr("mailbad");
   B.disabled=true;B.textContent="थांबा…";const L=ML,r=await mailCall({a:"save",e},1);if(L!==ML)return;const b2=$("B");if(b2){b2.disabled=false;b2.textContent="जतन करा"}
   if(r.ok){ML.v="";now(r.m);if($("E"))$("E").value=""}else if($("M"))$("M").textContent=fbErr(r.err)}}
-/* पासवर्ड विसरल्यास : नोंदवलेला ईमेल टाकून नवीन पासवर्ड मागवणे */
-const mailAskHTML=p=>`<div id="${p}ML" hidden style="border:2px solid var(--p);border-radius:12px;padding:10px 12px;margin:10px 0"><label for="${p}ME" style="margin-top:0">📧 नोंदवलेला ईमेल ID</label><input id="${p}ME" ${MAILIN}>
-  <button type="button" class="btn g" id="${p}MB" style="width:100%;margin-top:8px">ईमेलवर नवीन पासवर्ड पाठवा</button><div id="${p}MM" role="status" style="font-size:16px;margin-top:6px"></div></div>
-  <p id="${p}MO" hidden style="text-align:center;margin:8px 0 0;font-weight:700;color:var(--mute)">— किंवा —</p>`;
-function mailAskBind(p){const $=i=>document.getElementById(p+i);if(!$("ML"))return;mailShow(p+"ML");mailShow(p+"MO");
- const go=async()=>{const M=$("MM"),B=$("MB"),m=en($("RM").value),e=$("ME").value.trim(),bad=t=>{M.style.color="var(--r)";M.textContent=t};M.textContent="";
-  if(!okMob(m))return bad("आधी वर योग्य १० अंकी मोबाईल नंबर टाका.");if(!mailOk(e))return bad(fbErr("mailbad"));if(B.disabled)return;
-  const t=B.textContent;B.disabled=true;B.textContent="पाठवत आहे…";const r=await mailCall({a:"send",m,e});B.textContent=t;
-  if(!r.ok){B.disabled=false;return bad(fbErr(r.err))}
-  M.style.color="var(--g)";M.innerHTML=`<b>✓ नवीन ४ अंकी पासवर्ड ${esc(r.m)} वर पाठवला.</b><br>Inbox मध्ये नसेल तर Spam पहा. मग “← मागे” दाबून तोच पासवर्ड टाका.<button type="button" class="btn o" style="width:100%;margin-top:8px">← मागे जाऊन पासवर्ड टाका</button>`;
-  M.querySelector("button").onclick=()=>$("Bk").click();setTimeout(()=>{if(B.isConnected)B.disabled=false},60000)};
- $("MB").onclick=go;$("ME").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();go()}}}
+/* पासवर्ड विसरल्यास (तिन्ही लॉग इन) : नोंदवलेला ईमेल → ६ अंकी कोड → नवीन पासवर्ड एकदाच.
+   k : "f" शेतकरी, "s" तलाठी / संघटना ; o = {id, back, alt:[मजकूर, कृती], done({id,mob,sid,pw,mk,keep}) → चूक असल्यास मजकूर} */
+function mailRst(el,k,o){const far=k==="f",q=i=>el.querySelector("#rs"+i),pl=far?"४ अंकी":"किमान ६ अक्षरे";let id="";
+ el.innerHTML=`<form id="rsF" novalidate><h4 style="margin:0 0 4px">🔑 पासवर्ड विसरलात?</h4>
+  <div id="rs1"><label for="rsI">${far?"मोबाईल नंबर":"मोबाईल नंबर किंवा सेवार्थ ID"}</label><input id="rsI" ${far?'type="tel" inputmode="numeric"':'autocapitalize="characters"'} maxlength="20" autocomplete="username" value="${esc(o.id||"")}">
+   <label for="rsE">नोंदवलेला ईमेल ID</label><input id="rsE" ${MAILIN}></div>
+  <div id="rs2" hidden><div class="ok" id="rsO" style="margin:0 0 6px;padding:8px 12px;line-height:1.4"></div>
+   <label for="rsC">ईमेलवर आलेला ६ अंकी पासवर्ड</label><input id="rsC" inputmode="numeric" maxlength="6" pattern="[0-9]*" autocomplete="one-time-code">
+   <label for="rsP">नवीन पासवर्ड <small>(${pl})</small></label><input id="rsP" type="password" ${far?PINA:'minlength="6"'} autocomplete="new-password">${pinChk("rs")}</div>
+  <div class="err" id="rsX"></div><button class="btn g" style="width:100%" id="rsB">ईमेलवर ६ अंकी पासवर्ड पाठवा</button>
+  <p style="margin:12px 0 0;font-size:15px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><a href="#" id="rsK">← मागे</a><a href="#" id="rsA" ${o.alt?"":"hidden"}>${o.alt?o.alt[0]:""}</a></p></form>`;
+ pinShow("rs","P");const X=q("X"),B=q("B");
+ q("K").onclick=e=>{e.preventDefault();if(id){id="";q("1").hidden=false;q("2").hidden=true;X.textContent="";B.textContent="ईमेलवर ६ अंकी पासवर्ड पाठवा";return}o.back()};
+ q("A").onclick=e=>{e.preventDefault();o.alt[1]()};
+ q("F").onsubmit=async e=>{e.preventDefault();if(B.disabled)return;X.textContent="";const t=B.textContent,end=m=>{B.disabled=false;B.textContent=t;X.textContent=m;if(m&&!X.isConnected)fbToast(m)};
+  if(!id){const v=en(q("I").value).replace(/\s/g,"").toUpperCase(),m=q("E").value.trim();
+   if(!(okMob(v)||!far&&/^[A-Z0-9]{6,20}$/.test(v)&&/[A-Z]/.test(v)))return X.textContent=far?"योग्य १० अंकी मोबाईल नंबर टाका.":"योग्य मोबाईल नंबर किंवा सेवार्थ ID टाका.";
+   if(!mailOk(m))return X.textContent=fbErr("mailbad");
+   B.disabled=true;B.textContent="पाठवत आहे…";const r=await mailCall({a:"code",k,id:v,e:m});if(!r.ok)return end(fbErr(r.err));
+   id=v;B.disabled=false;B.textContent="पासवर्ड बदला व लॉग इन करा";q("O").textContent=`✓ ${r.m} वर ६ अंकी पासवर्ड पाठवला. Inbox मध्ये नसेल तर Spam पहा.`;q("1").hidden=true;q("2").hidden=false;q("C").value="";q("C").focus();return}
+  const c=en(q("C").value).trim(),pw=far?en(q("P").value):q("P").value,keep=svKeep("rs");
+  if(!/^\d{6}$/.test(c))return X.textContent="ईमेलवर आलेला ६ अंकी पासवर्ड टाका.";
+  {const x=far?pinBad(id,pw):pw.length<6?"नवीन पासवर्ड किमान ६ अक्षरी असावा.":"";if(x)return X.textContent=x}
+  B.disabled=true;B.textContent="थांबा…";
+  try{const mk=far?"":await mtKey(pw),r=await mailCall({a:"set",k,id,c,pw,mk});if(!r.ok)return end(fbErr(r.err));
+   const S=far?undefined:SVT;[r.mob,r.sid].forEach(x=>{if(x)svPut(x,pw,keep,S)});
+   const x=await o.done({mob:r.mob,sid:r.sid,pw,mk});if(x)end("पासवर्ड बदलला. "+x)}catch(x){end(fbErr(x&&x.code||"net"))}}}
+/* तलाठी / संघटना : नवीन पासवर्डने लगेच लॉग इन */
+async function mailIn(r){try{sessionStorage.removeItem("tbMtOut")}catch(e){}
+ if(r.mob){const q=await FB.staffLogin(r.mob,r.pw);if(q.err)return fbErr(q.err);mtkSet(r.mob,r.sid?{k:r.mk,sid:r.sid}:{k:r.mk});return""}
+ const q=await MT.login(r.sid,r.mk);return q.err?fbErr(q.err):""}
 /* पासवर्ड रीसेट फॉर्म (शेतकरी स्वतः) */
 const fResetHTML=(p,m)=>`<form id="${p}R" novalidate hidden>
   <h4 style="margin:0 0 4px">🔑 नवीन ४ अंकी पासवर्ड तयार करा</h4><div id="${p}RI"></div>
   <label for="${p}RM">मोबाईल नंबर</label><input id="${p}RM" type="tel" inputmode="numeric" maxlength="20" value="${esc(m||"")}" ${m?"readonly":""}>
-  ${mailAskHTML(p)}
   <label for="${p}RA">आधारचे पहिले ४ अंक <small>किंवा तलाठी भाऊसाहेबांनी दिलेला ६ अंकी कोड</small></label><input id="${p}RA" inputmode="numeric" maxlength="6" pattern="[0-9]*" autocomplete="off">
   <p style="font-size:14px;color:var(--mute);margin:4px 0 0">अर्जासोबत आधार कार्डचा फोटो दिला असेल तरच आधारचे अंक चालतात. नसेल तर तलाठी भाऊसाहेबांकडून WhatsApp वर ६ अंकी कोड मागवा.</p>
   ${pinNewHTML(p+"N")}
   <div class="err" id="${p}RE"></div><button class="btn g" style="width:100%" id="${p}RB">पासवर्ड तयार करा व पुढे चला</button>
-  <p style="margin:12px 0 0;font-size:15px"><a href="#" id="${p}Bk">← मागे</a></p></form>`;
+  <p style="margin:12px 0 0;font-size:15px"><a href="#" id="${p}Bk">← मागे</a></p></form><div id="${p}X" hidden></div>`;
 /* f = पासवर्ड चा फॉर्म ; परत मिळते : open(जुना पासवर्ड बंद झाल्याची सूचना दाखवायची का) */
-function fResetBind(p,f,mob,done){const $=i=>document.getElementById(p+i),R=$("R");pinShow(p+"N");mailAskBind(p);
+function fResetBind(p,f,mob,done){const $=i=>document.getElementById(p+i),R=$("R");pinShow(p+"N");mailUrl();
  $("Bk").onclick=e=>{e.preventDefault();R.hidden=true;f.hidden=false};
  R.onsubmit=async e=>{e.preventDefault();const E=$("RE"),B=$("RB"),m=en($("RM").value),a=en($("RA").value),pin=en($("N1").value);E.textContent="";
   if(!okMob(m))return E.textContent="कृपया योग्य १० अंकी मोबाईल नंबर टाका.";
@@ -3967,7 +4047,11 @@ function fResetBind(p,f,mob,done){const $=i=>document.getElementById(p+i),R=$("R
   const x=pinBad(m,pin),keep=svKeep(p+"N");if(x)return E.textContent=x;if(!fbUp(E))return;
   const t=B.textContent;B.disabled=true;B.textContent="तपासत आहे…";const r=await FB.farmerReset(m,a,pin);
   if(r.ok){window.FB_SETPIN="";svPut(m,pin,keep);return done(m)}B.disabled=false;B.textContent=t;E.textContent=fbErr(r.err||"net");if(!E.isConnected)fbToast(E.textContent)};
- return n=>{f.hidden=true;R.hidden=false;$("RI").innerHTML=n?SETPIN_NOTE:"";if(!$("RM").readOnly)$("RM").value=mob();$("RA").focus()}}
+ const old=n=>{f.hidden=true;$("X").hidden=true;R.hidden=false;$("RI").innerHTML=n?SETPIN_NOTE:"";if(!$("RM").readOnly)$("RM").value=mob();$("RA").focus()};
+ /* ईमेलची सोय चालू असल्यास आधी ईमेल ; ईमेल नोंदवलेला नसल्यास तलाठ्याचा कोड */
+ return async n=>{if(n||!await mailUrl()||!$("X"))return old(n);f.hidden=true;R.hidden=true;$("X").hidden=false;
+  mailRst($("X"),"f",{id:mob(),back(){$("X").hidden=true;$("X").innerHTML="";f.hidden=false},alt:["ईमेल नोंदवलेला नाही?",()=>old()],
+   done:async r=>{const q=await FB.farmerLogin(r.mob,r.pw);if(!q.ok)return fbErr(q.err||"net");window.FB_SETPIN="";done(r.mob);return""}})}}
 /* "माझे दाखले" चे कुलूप : शेतकऱ्याचा स्वतःचा पासवर्ड */
 function fGateHTML(p,m){
  return `<div class="card" style="border:2px solid var(--p)"><h3 style="margin:0 0 4px">🔒 माझे दाखले</h3>
@@ -4015,17 +4099,22 @@ function fbLoginHTML(kind,p){
   <label for="${p}M">${stp(4)}मोबाईल नंबर</label><input id="${p}M" type="tel" inputmode="numeric" maxlength="20" placeholder="१० अंकी मोबाईल नंबर" value="${esc(TEST_MOB)}" autocomplete="username">
   <div id="${p}Nm" hidden><label for="${p}N">${stp(5)}पूर्ण नाव</label><input id="${p}N" autocomplete="off" placeholder="उदा. रामेश्वर भागवत गोरे"></div>
   <label for="${p}P">${stp(6)}पासवर्ड <small>(किमान ६ अक्षरे)</small></label><input id="${p}P" type="password" minlength="6" autocomplete="current-password">
-  <div class="pinC"><label><input type="checkbox" id="${p}S"> पासवर्ड दाखवा</label></div>
+  <div class="pinC"><label><input type="checkbox" id="${p}S"> पासवर्ड दाखवा</label>${["lg","th","pnT"].includes(p)?`<label><input type="checkbox" id="${p}V" checked> पासवर्ड सेव्ह करा</label>`:""}</div>
+  <div id="${p}Em" hidden><label for="${p}Ei">${stp(7)}ईमेल ID <small>(पासवर्ड विसरल्यास याच ईमेल ID वर रीसेट पासवर्ड येईल)</small></label><input id="${p}Ei" ${MAILIN}></div>
   <div class="err" id="${p}E"></div>
   <button class="btn g" style="width:100%" id="${p}B">लॉग इन करा</button>
-  <p style="margin:12px 0 0;font-size:15px"><a href="#" id="${p}Rg">नवीन तलाठी नोंदणी</a></p>
- </form>`}
+  <p style="margin:12px 0 0;font-size:15px"><a href="#" id="${p}Rg">नवीन तलाठी नोंदणी</a><a href="#" id="${p}Fg" hidden style="float:right">पासवर्ड विसरलात?</a></p>
+ </form><div id="${p}X" hidden></div>`}
 function fbBindLogin(p,kind,done){const $=id=>document.getElementById(p+id),f=$("F");if(!f)return;let mode="in";pinShow(p,"P");
  /* तहसीलदार / मास्टर पानावरून नोंदणी करताना सजा विचारत नाही */
- const LC={ji:"",ta:"",saja:"",vils:[]},loc=["lg","th","pnT"].includes(p);
+ const LC={ji:"",ta:"",saja:"",vils:[]},loc=["lg","th","pnT"].includes(p),SV=loc?svFill($("M"),$("P"),SVT,okMob):null;
  /* नाव नेहमी मराठीत : टाइप करताना पर्याय ; पेस्ट / ऑटोफिल झालेले इंग्रजी नाव रकान्याबाहेर जाताच बदलते */
  const N=$("N");if(N&&window.mrIME){mrIME(N);mrPick(N);N.addEventListener("blur",()=>setTimeout(()=>{if(document.activeElement!==N)mrInto(N)},60))}let nOk="";
- const setMode=m=>{mode=m;$("Nm").hidden=m!=="new";$("L").hidden=m!=="new"||!loc;f.classList.toggle("new",m==="new"&&loc);if(m==="new"&&loc)sjMount($("L"),LC,p);$("B").textContent=m==="new"?"तलाठी नोंदणी करा":"लॉग इन करा";
+ /* पासवर्ड विसरल्यास ईमेलवर कोड (ईमेलची सोय चालू असेल तरच) */
+ const fg=()=>{if(loc)mailUrl().then(u=>{const a=$("Fg");if(a)a.hidden=!u||mode==="new";const q=$("Em");if(q)q.hidden=!u||mode!=="new"})};fg();
+ $("Fg").onclick=e=>{e.preventDefault();const X=$("X");f.hidden=true;X.hidden=false;mailRst(X,"s",{id:en($("M").value),back(){X.hidden=true;X.innerHTML="";f.hidden=false},
+  done:async r=>{const x=await mailIn(r);if(x)return x;if(!r.mob){location.hash="mitalathi";return""}done&&done({ok:1,mob:r.mob});return""}})};
+ const setMode=m=>{mode=m;if(SV){if(m==="new")SV.clear();else SV.fill()}$("Nm").hidden=m!=="new";$("L").hidden=m!=="new"||!loc;f.classList.toggle("new",m==="new"&&loc);if(m==="new"&&loc)sjMount($("L"),LC,p);fg();$("B").textContent=m==="new"?"तलाठी नोंदणी करा":"लॉग इन करा";
   {const h=f.previousElementSibling;if(h&&h.tagName==="H3"&&/तलाठी/.test(h.textContent))h.textContent=m==="new"?"नवीन तलाठी नोंदणी":"तलाठी लॉग इन"}
   $("Rg").textContent=m==="new"?"आधीच नोंदणी केली आहे? लॉग इन करा":"नवीन तलाठी नोंदणी";$("E").textContent=""};
  f.onsubmit=async e=>{e.preventDefault();const E=$("E"),B=$("B"),m=en($("M").value),pw=$("P").value;E.textContent="";
@@ -4033,13 +4122,15 @@ function fbBindLogin(p,kind,done){const $=id=>document.getElementById(p+id),f=$(
   if(!okMob(m))return E.textContent="कृपया योग्य १० अंकी मोबाईल नंबर टाका.";
   if(mode==="new"&&!norm($("N").value))return E.textContent="पूर्ण नाव लिहा.";
   if(pw.length<6)return E.textContent="पासवर्ड किमान ६ अक्षरी असावा.";
+  const em=mode==="new"&&!$("Em").hidden?$("Ei").value.trim():"";if(mode==="new"&&!$("Em").hidden&&!mailOk(em))return E.textContent=em?fbErr("mailbad"):"आपला ईमेल ID टाका.";
   if(mode==="new"){
    if(window.mrInto){await mrInto(N);const v=norm(N.value);if(N._w&&N._w.length&&nOk!==v){nOk=v;E.textContent=`आपले नाव असे नोंदले जाईल : “${v}”. काना, मात्रा, उकार तपासा. बरोबर असल्यास बटण पुन्हा दाबा ; नसल्यास वर दुसरा पर्याय निवडा.`;N.scrollIntoView({block:"center",behavior:"smooth"});return}}}
-  if(!fbUp(E))return;const t=B.textContent;B.disabled=true;B.textContent="थांबा…";
+  if(!fbUp(E))return;const keep=svKeep(p),t=B.textContent;B.disabled=true;B.textContent="थांबा…";
   /* सजा व गावे आधीच या मोबाईलमध्ये ठेवणे — खाते तयार होताच tsPull ती सर्व्हरवर पाठवतो */
   const nw=mode==="new"&&loc?{saja:LC.saja||LC.vils[0],ta:LC.ta,ji:LC.ji,vils:LC.vils.slice()}:null,was=TS[m],undo=()=>{if(nw){if(was)TS[m]=was;else delete TS[m];saveTSl()}};if(nw){TS[m]=nw;saveTSl()}
+  if(loc){mailAgain();window._mlNew=em}
   try{const r=mode==="new"?await FB.staffRegister(m,pw,norm($("N").value)):await FB.staffLogin(m,pw);
-   B.disabled=false;B.textContent=t;if(r.err){undo();return E.textContent=fbErr(r.err)}if(nw)setTimeout(()=>sjFix(nw),2500);mtKey(pw).then(k=>mtkSet(m,{k})).catch(()=>{});done&&done(r)}catch(x){undo();B.disabled=false;B.textContent=t;E.textContent=fbErr(x&&x.code||"net")}};
+   B.disabled=false;B.textContent=t;if(r.err){undo();window._mlNew="";return E.textContent=fbErr(r.err)}if(nw)setTimeout(()=>sjFix(nw),2500);if(loc)svPut(m,pw,keep,SVT);mtKey(pw).then(k=>mtkSet(m,{k})).catch(()=>{});done&&done(r)}catch(x){undo();window._mlNew="";B.disabled=false;B.textContent=t;E.textContent=fbErr(x&&x.code||"net")}};
  $("Rg").onclick=e=>{e.preventDefault();setMode(mode==="new"?"in":"new")}}
 /* ॲडमिन / मास्टर पान : योग्य भूमिका असलेल्या कर्मचाऱ्यालाच प्रवेश */
 function fbGateHTML(p,label){if(FBU&&FBU.kind==="farmer")return `<p class="note" style="font-size:15px">आपण शेतकरी म्हणून लॉग इन आहात. ${label} लॉगिनसाठी आधी लॉग आउट करा.</p><button type="button" class="btn o" id="${p}GOut">लॉग आउट</button>`;
@@ -4058,7 +4149,7 @@ window.fbAuth=fb=>{const u=fb&&fb.user;if(fb&&(!u||fb.kind!=="staff"))try{localS
  if(fbUnsub){try{fbUnsub()}catch(e){}fbUnsub=null}
  apps.splice(0);Object.keys(SYNC).forEach(k=>delete SYNC[k]);Object.keys(RDOCS).forEach(k=>delete RDOCS[k]);view=null;
  /* नवीन लॉग इन (किंवा पान उघडताच आधीचे लॉग इन) : नेहमी मुख्य पानावर, सर्वात वर — मागील टॅब / उघडलेली यादी / स्क्रोल नाही */
- const now=FBU?FBU.kind+"|"+FBU.mob:"";if(now!==was){window._prMsg="";ML={};window._pinFoldOpen=window._declFoldOpen=false;tmode="reg";if(!FBU||FBU.kind!=="farmer")fmode="";window._appFoldOpen=false;window._dirty=0;window._hubView="";UP={};UPM="";window._vdMsg="";
+ const now=FBU?FBU.kind+"|"+FBU.mob:"";if(now!==was){window._prMsg="";ML={};window._mtFo=0;window._mtFv="";window._pinFoldOpen=window._declFoldOpen=false;tmode="reg";if(!FBU||FBU.kind!=="farmer")fmode="";window._appFoldOpen=false;window._dirty=0;window._hubView="";UP={};UPM="";window._vdMsg="";
   setTimeout(()=>{if(now)scrollTo(0,0)},0);CTX="";CTXW="";master=[];VQ={on:0};
   /* प्रत्येक लॉग इनला गावाचा बॉक्स रिकामा ("गाव निवडा") — आधीच्या शेतकऱ्याचे / आधीच्या भेटीचे गाव आपोआप दिसू नये */
   if(FLOC.v){FLOC.v="";saveFLOC()}vdSync(true)}
@@ -4067,7 +4158,7 @@ window.fbAuth=fb=>{const u=fb&&fb.user;if(fb&&(!u||fb.kind!=="staff"))try{localS
  if(FBU&&FBU.kind==="staff"&&now!==was)window._tsPull="";
  sgOwner();if(FBU&&FBU.kind==="staff"){tsPull();sgPull()}
  fbWatch();
- fbRefresh(true)};
+ fbRefresh(true);if(!FBU||now!==was)setTimeout(mailAsk,1200)};
 /* अर्जांची यादी : शेतकरी → स्वतःचे; तहसीलदार / master → सर्व; तलाठी → फक्त आपल्या सजातील गावांचे (तालुक्यानुसार सर्व्हरवरून, गावानुसार येथे) */
 function fbWOpts(){if(!FBU||FBU.kind!=="staff"||["admin","master"].includes(FBU.role))return null;const t=sess.talathi?myTS():null;
  return t&&!tPend()?{ji:FB.ok.ji,ta:FB.ok.ta,vils:t.vils.slice(),okv:FB.ok.vils||[]}:{ji:"",ta:"",vils:[]}}

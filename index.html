@@ -94,6 +94,7 @@ input,select{width:100%;min-height:48px;font:16px Mukta;padding:8px 12px;border-
 .note{background:light-dark(#fff6dd,#2b2410);border-left:4px solid #e8a317;padding:10px 14px;border-radius:8px;font-size:15px;margin:14px 0}
 .err{color:var(--r);font-weight:700;font-size:15px;min-height:1.4em;margin-top:8px}
 .ok{background:var(--g2);border-left:4px solid var(--g);padding:12px 14px;border-radius:8px;margin:14px 0}
+.mtF{display:flex;flex-direction:column;align-items:flex-end;margin:0 0 6px}.mtFs{border:2px solid var(--p);background:#fff;color:var(--p);border-radius:12px;font:inherit;font-size:16px;font-weight:800;min-height:40px;padding:4px 12px;cursor:pointer}.mtFf{width:100%;margin-top:6px}
 .who{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:15px;color:var(--mute);margin-bottom:6px}
 table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-weight:700;color:var(--mute)}
@@ -591,7 +592,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="app.js?v=vq20261225y" defer></script>
+<script src="app.js?v=vq20261225zd" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -771,7 +772,7 @@ try{
     const r=d("staff",auth.currentUser.uid),s=await Fs.getDoc(r);if(!s.exists()){await Fs.setDoc(r,{role:"talathi",mob:m});return"talathi"}return s.data().role})();
    FB._pending=job;try{const role=await job;return{ok:1,role,mob:m}}catch(e){return{err:e.code||"net"}}finally{FB._pending=null}},
   async staffRegister(m,pw,nm){const job=(async()=>{try{await Au.createUserWithEmailAndPassword(auth,sEmail(m),pw)}catch(e){throw{code:e.code==="auth/email-already-in-use"?"exists":e.code}}
-    await Fs.setDoc(d("staff",auth.currentUser.uid),{role:"talathi",mob:m,nm});ST.inc("talathi");return"talathi"})();
+    await Fs.setDoc(d("staff",auth.currentUser.uid),{role:"talathi",mob:m,...(nm?{nm}:{})});ST.inc("talathi");return"talathi"})();
    FB._pending=job;try{const role=await job;return{ok:1,role,mob:m}}catch(e){return{err:e.code||"net"}}finally{FB._pending=null}},
 /* तलाठी (आपल्या तालुक्यातील शेतकरी) / मास्टर : ६ अंकी कोड — ४८ तास, एकदाच. शेतकरी तो टाकून स्वतःचा नवीन PIN ठेवतो */
   async staffPinCode(m){const v=await FB.pinVer(m);if(v===null)return{err:"nouser"};const code=String(crypto.getRandomValues(new Uint32Array(1))[0]%900000+100000),b=Fs.writeBatch(db);
@@ -921,6 +922,7 @@ try{
    try{await Au.signInWithEmailAndPassword(mAuth,mEmail(s,v),pw);return{ok:1}}catch(e){if(!BADPW.includes(e.code))return{err:e.code||"net"};
     try{await Au.createUserWithEmailAndPassword(mAuth,mEmail(s,v),pw);return{ok:1,newpw:1}}catch(e2){return{err:e2.code==="auth/email-already-in-use"?"pw":(e2.code||"net")}}}},
   out(){try{sessionStorage.setItem("tbMtOut","1")}catch(e){}return Au.signOut(mAuth)},
+  async idTok(){const u=mAuth.currentUser;return u?u.getIdToken():null},
   setPw(pw){return Au.updatePassword(mAuth.currentUser,pw)},
   async resetPw(s){const v=await MT.ver(s);if(v===null)return{err:"noacc"};await Fs.setDoc(Fs.doc(MT._db(),"mtver",s),{v:v+1});return{ok:1}},
   async get(c,id){const r=await Fs.getDoc(Fs.doc(MT._db(),c,id));return r.exists()?{id:r.id,...r.data()}:null},
