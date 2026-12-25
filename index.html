@@ -574,10 +574,10 @@ function landOnly(v,land,used){const g=new Map();
 /* एक्सेल शीट (array of arrays) वाचणे */
 const low=c=>String(c??'').trim().toLowerCase();
 function parseLand(rows){let h=-1,ci={};for(let r=0;r<Math.min(rows.length,15);r++){const c=rows[r].map(low);
-  const k=c.findIndex(x=>/खाते\s*(क्र|नं|न\.)/.test(x)),a=c.findIndex(x=>/एकूण|total/.test(x)),n=c.findIndex(x=>/नाव|name/.test(x)),s=c.findIndex(x=>/सर्व्हे|सर्वे|गट|survey|gat/.test(x));
-  if(a>=0&&n>=0&&s>=0){h=r;ci={k,a,n,s};break}}
+  const k=c.findIndex(x=>/खाते\s*(क्र|नं|न\.)/.test(x)),fx=(...R)=>{for(const q of R){const i=c.findIndex(x=>q.test(x));if(i>=0)return i}return -1},p=fx(/पोट\s*खराब/),a=fx(/एकूण\s*क्षेत्र/,/कृषिक|लागवडी/,/एकूण|total/),pk=a>=0&&/कृषिक|लागवडी/.test(c[a])?p:-1,n=fx(/खातेदार.*नाव/,/नाव|name/),s=c.findIndex(x=>/सर्व्हे|सर्वे|गट|survey|gat/.test(x));
+  if(a>=0&&n>=0&&s>=0){h=r;ci={k,a,n,s,pk};break}}
  if(h<0)return null;
- return rows.slice(h+1).filter(r=>String(r[ci.n]??'').trim()).map(r=>({khate:ci.k>=0?String(r[ci.k]??'').trim():'',area:parseFloat(String(r[ci.a]??'').replace(/[०-९]/g,d=>'०१२३४५६७८९'.indexOf(d)))||0,names:r[ci.n],survey:String(r[ci.s]??'').trim()}))}
+ return rows.slice(h+1).filter(r=>String(r[ci.n]??'').trim()).map(r=>({khate:ci.k>=0?String(r[ci.k]??'').trim():'',area:[ci.a,ci.pk].reduce((t,i)=>t+(i>=0&&parseFloat(String(r[i]??'').replace(/[०-९]/g,d=>'०१२३४५६७८९'.indexOf(d)))||0),0),names:r[ci.n],survey:String(r[ci.s]??'').trim()}))}
 function parseIds(rows){let h=-1,ci={};for(let r=0;r<Math.min(rows.length,15);r++){const c=rows[r].map(low);
   const f=c.findIndex(x=>/farmer\s*id|फार्मर|शेतकरी\s*ओळख/.test(x)),n=c.findIndex((x,i)=>i!==f&&/name|नाव/.test(x));
   if(f>=0&&n>=0){h=r;ci={f,n};break}}
@@ -591,7 +591,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="app.js?v=vq20261225s" defer></script>
+<script src="app.js?v=vq20261225x" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -861,6 +861,8 @@ try{
   async okGet(){const u=auth.currentUser;if(!u)return null;const s=await Fs.getDocFromServer(d("staff",u.uid));FB.ok=s.exists()?s.data().ok||null:null;return FB.ok},
   async staffAll(){const s=await Fs.getDocs(Fs.collection(db,"staff"));return s.docs.map(x=>({id:x.id,...x.data()}))},
   staffNm(uid,nm){return Fs.updateDoc(d("staff",uid),{nm})},
+  /* संघटनेचा सेवार्थ ID स्वतःच्या खात्यात — दुसऱ्या मोबाईलवर पुन्हा विचारावा लागू नये (सर्व्हरने नाकारले तर फक्त पुन्हा विचारला जातो) */
+  svSave(sid){const u=auth.currentUser;FB.sv=sid;return u?Fs.updateDoc(d("staff",u.uid),{sv:sid}).catch(e=>console.warn("sv",e&&e.code)):null},
   staffOk(uid,o){return Fs.updateDoc(d("staff",uid),{ok:o?clean(o):null})},
   fprofSave(m,o){return Fs.setDoc(d("fprof",m),{dist:o.ji||"",tal:o.ta||"",vil:o.v||"",at:Date.now()})},
   /* ===== 🔔 नोटिफिकेशन : तलाठीच्या फोनची नोंद (push/{uid}) ===== */
@@ -915,7 +917,8 @@ try{
   async login(s,pw){const v=await MT.ver(s);if(v===null)return{err:"noacc"};
    try{await Au.signInWithEmailAndPassword(mAuth,mEmail(s,v),pw);return{ok:1}}catch(e){if(!BADPW.includes(e.code))return{err:e.code||"net"};
     try{await Au.createUserWithEmailAndPassword(mAuth,mEmail(s,v),pw);return{ok:1,newpw:1}}catch(e2){return{err:e2.code==="auth/email-already-in-use"?"pw":(e2.code||"net")}}}},
-  out(){return Au.signOut(mAuth)},
+  out(){try{sessionStorage.setItem("tbMtOut","1")}catch(e){}return Au.signOut(mAuth)},
+  setPw(pw){return Au.updatePassword(mAuth.currentUser,pw)},
   async resetPw(s){const v=await MT.ver(s);if(v===null)return{err:"noacc"};await Fs.setDoc(Fs.doc(MT._db(),"mtver",s),{v:v+1});return{ok:1}},
   async get(c,id){const r=await Fs.getDoc(Fs.doc(MT._db(),c,id));return r.exists()?{id:r.id,...r.data()}:null},
   set(c,id,v){return Fs.setDoc(Fs.doc(MT._db(),c,id),clean(v))},
@@ -930,9 +933,9 @@ try{
  Au.onAuthStateChanged(auth,async u=>{if(FB._pending){try{await FB._pending}catch(e){}}
   /* मध्येच खाते बदलले / PIN चुकल्याने रद्द झाले असल्यास जुनी घटना सोडून देणे ; आधीही लॉग इन नव्हते तर पान पुन्हा काढू नये (फॉर्ममधील सूचना पुसली जाते) */
   if(u!==auth.currentUser&&(u&&u.uid)!==(auth.currentUser&&auth.currentUser.uid))return;if(!u&&FB._ready&&!FB.user)return;
-  FB.user=u;FB.kind=null;FB.mob=null;FB.role=null;FB.ok=null;
+  FB.user=u;FB.kind=null;FB.mob=null;FB.role=null;FB.ok=null;FB.nm=FB.sv="";
   if(u&&u.email){let m=u.email.match(/^(\d{10})v\d+@farmer\./);if(m){if(!await FB.ownPin(m[1])){window.FB_SETPIN=m[1];try{await Au.signOut(auth)}catch(e){}return}FB.kind="farmer";FB.mob=m[1]}
-   else if(m=u.email.match(/^(\d{10})@staff\./)){FB.kind="staff";FB.mob=m[1];try{const s=await Fs.getDoc(d("staff",u.uid));FB.role=s.exists()?s.data().role:null;FB.ok=s.exists()?s.data().ok||null:null}catch(e){}}}
+   else if(m=u.email.match(/^(\d{10})@staff\./)){FB.kind="staff";FB.mob=m[1];try{const s=await Fs.getDoc(d("staff",u.uid));FB.role=s.exists()?s.data().role:null;FB.ok=s.exists()?s.data().ok||null:null;if(s.exists()){FB.nm=s.data().nm||"";FB.sv=s.data().sv||""}}catch(e){}}}
   if(u&&!FB.kind){try{await Au.signOut(auth)}catch(e){}return}
   FB._ready=1;window.fbAuth&&window.fbAuth(FB);
   if(FB.kind==="staff"&&["master","admin"].includes(FB.role)){setTimeout(()=>FB.vqAll().catch(()=>{}),6000);let last=0;try{last=+localStorage.getItem("tb-stsync-v1")||0}catch(e){}
@@ -1020,9 +1023,12 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .tfB{padding:8px 0 5px}.tfB select{min-height:40px;padding:4px 10px}.tfB input[type=file]{min-height:40px;padding:5px 8px;font-size:14px}
 .tfBt{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.tfBt>.btn{flex:1 1 0;margin:0;min-height:38px;padding:0 6px;font-size:14px;white-space:nowrap}.tfBt>small{flex:1 1 100%}
 .tfV{padding:7px 0;border-bottom:1px solid var(--line);line-height:1.35}.tfV:last-of-type{border-bottom:0}.tfV b{overflow-wrap:anywhere}.tfV small{color:var(--mute);font-size:14px}
-.tfN{margin:6px 0 0;font-size:13px;line-height:1.35;color:var(--mute)}
+.tfF>summary{flex-wrap:nowrap}.tfF>summary b{line-height:1.3}.tfF>summary>*:not(b){flex:none}.tfF>summary b{flex:1 1 0;min-width:0;font-size:16px}.tfN{margin:6px 0 0;font-size:13px;line-height:1.35;color:var(--mute)}
 #upBox{margin-top:6px;scroll-margin-top:100px}#upBox summary{cursor:pointer;font-weight:700;color:var(--p);padding:5px 0}#upBox small{display:block;color:var(--mute);font-size:13px;line-height:1.35}
 .upS{margin-top:8px}.upS .step{width:22px;height:22px;font-size:13px;margin-right:6px}.upS input{margin-top:3px}#upErr,#xlErr{min-height:0;margin-top:4px}
+.rgF .stN{display:none}.rgF.new .stN,#fTS .stN{display:inline-grid;width:24px;height:24px;font-size:13px;margin-right:6px}.rgF>label:first-of-type{margin-top:0}.rgF.new label,#fTS label{margin:8px 0 3px}.rgF.new :is(input:not([type=checkbox]),select),#fTS :is(input,select){min-height:42px;padding:5px 10px}
+.sjG{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.sjC{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.sjC>span{display:inline-flex;border:1.5px solid var(--g);border-radius:99px;overflow:hidden;background:#fff}.sjC>.on{background:#fff1cc;border-color:#e8a317}.sjC button{border:0;background:none;font:700 15px Mukta;color:var(--ink);padding:5px 4px 5px 12px;cursor:pointer;min-height:34px}.sjC button+button{color:var(--r);padding:5px 12px 5px 6px}
+.pinC{display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:8px}.pinC label{display:flex;align-items:center;gap:8px;margin:0;font-size:16px;font-weight:500}.pinC input{width:22px;min-height:22px;margin:0;padding:0;flex:none;accent-color:#006EB6}
 .fG{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;align-items:end}.fG .w{grid-column:1/-1}.fG label{margin:0 0 2px;font-size:14px;line-height:1.3}.fG :is(input,select){min-height:40px;padding:4px 10px}#fErr{min-height:0;margin-top:4px}#fF{margin-bottom:10px}
 .fT th,.fT td{padding:4px 6px;text-align:right}.fT :is(th,td):first-child{text-align:left}
 .signbox.sgB{min-height:64px;padding:6px;margin-top:6px}.sgB img{max-height:110px}.sgP2{margin-top:8px}.sgP2>.btn{margin:0;min-height:38px}.sgP2>b{flex:1 1 auto;font-size:15px}#sgErr{min-height:0;margin-top:4px}
