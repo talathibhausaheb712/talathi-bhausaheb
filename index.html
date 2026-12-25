@@ -237,13 +237,14 @@ main{min-height:100vh} /* वेगासाठी : पान तयार ह�
       </div>
      </details></div>
     <!-- 📊 ॲप वापरकर्त्यांची संख्या (मुख्यपृष्ठाच्या सर्वात खाली) : दाबल्यावर वापरकर्त्यांचे फोल्डर उघडतात -->
-    <button type="button" id="tbStats" aria-expanded="false" aria-controls="tbStatsP" title="ॲप किती लोकांनी डाउनलोड केले व किती जणांनी नोंदणी केली" class="card" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 0;width:100%;text-align:left;font:inherit;color:#3b1450;cursor:pointer;border:2px solid var(--p);background:linear-gradient(180deg,#fff7e0,#fff)">
+    <button type="button" id="tbStats" aria-expanded="false" aria-controls="tbStatsP" title="वेबसाईट किती लोकांनी पाहिली, ॲप किती जणांनी डाउनलोड केले व किती जणांनी नोंदणी केली" class="card" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 0;width:100%;text-align:left;font:inherit;color:#3b1450;cursor:pointer;border:2px solid var(--p);background:linear-gradient(180deg,#fff7e0,#fff)">
+     <span style="font-size:15px;font-weight:800;color:#8B2990">👁️ वेबसाईट पाहिली <b id="tbsVw" style="font-size:20px;color:#3b1450">…</b></span>
      <span style="font-size:15px;font-weight:800;color:#8B2990">📲 डाउनलोड <b id="tbsDl" style="font-size:20px;color:#3b1450">…</b></span>
      <span style="font-size:15px;font-weight:800;color:#8B2990">📁 एकूण नोंदणी <b id="tbsTot" style="font-size:20px;color:#3b1450">…</b></span>
      <span id="tbsMore" style="margin-left:auto;font-size:13px;color:#666">▼ फोल्डर पहा</span>
     </button>
     <div id="tbStatsP" hidden style="margin-top:10px;background:#fff;border:2px solid #ffd166;border-radius:16px;padding:12px;color:#3b1450;box-shadow:0 8px 22px rgba(0,0,0,.2)">
-     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px"><b style="font-size:17px">📊 ॲप वापरकर्ते</b><span id="tbsTot2" style="background:#8B2990;color:#fff;border-radius:999px;padding:2px 10px;font-size:14px;font-weight:700">एकूण नोंदणी …</span><button type="button" id="tbsClose" style="margin-left:auto;background:none;border:1.5px solid #8B2990;color:#8B2990;border-radius:10px;padding:3px 10px;font:inherit;font-size:14px;cursor:pointer">▲ बंद करा</button></div>
+     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px"><b style="font-size:17px">📊 वेबसाईट व ॲप वापरकर्ते</b><span id="tbsTot2" style="background:#8B2990;color:#fff;border-radius:999px;padding:2px 10px;font-size:14px;font-weight:700">एकूण नोंदणी …</span><button type="button" id="tbsClose" style="margin-left:auto;background:none;border:1.5px solid #8B2990;color:#8B2990;border-radius:10px;padding:3px 10px;font:inherit;font-size:14px;cursor:pointer">▲ बंद करा</button></div>
      <div id="tbsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px"></div>
      <p id="tbsNote" style="font-size:12.5px;color:#666;margin:10px 0 0"></p>
     </div>
@@ -684,13 +685,13 @@ document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInp
  var mr=function(n){return String(n).replace(/\d/g,function(d){return "०१२३४५६७८९"[d]})};
  var num=function(v){return typeof v==="number"&&v>=0?Math.floor(v):0};
  var S=null,busy=0,fail=0;try{S=JSON.parse(localStorage.getItem(CK)||"null")}catch(e){}
- function paint(){if(!$("tbStats"))return;var ok=!!S,f=ok?num(S.farmers):0,t=ok?num(S.talathi):0,m=ok?num(S.members):0,dl=ok?num(S.dl):0,tot=f+t+m;
+ function paint(){if(!$("tbStats"))return;var ok=!!S,f=ok?num(S.farmers):0,t=ok?num(S.talathi):0,m=ok?num(S.members):0,dl=ok?num(S.dl):0,vw=ok?num(S.views):0,tot=f+t+m;
   var w=ok?null:(fail||window.FB_FAIL?"—":"…");
-  $("tbsDl").textContent=w||mr(dl);$("tbsTot").textContent=w||mr(tot);$("tbsTot2").textContent="एकूण नोंदणी "+(w||mr(tot));
-  var F=[["🌾","शेतकरी",f,"अर्ज / माझे दाखलेसाठी मोबाईल नंबरने नोंदणी"],["👤","तलाठी",t,"तलाठी कामकाज लॉग इन खाती"],["🤝","तलाठी संघटना",m,"सेवार्थ ID ने नोंदणी केलेले सदस्य"],["📲","ॲप डाउनलोड",dl,"मोबाईलमध्ये ॲप इंस्टॉल करून उघडले"]];
-  $("tbsGrid").innerHTML=F.map(function(x,i){return '<div style="border:1.5px solid #8B2990;border-radius:12px;padding:10px 6px;text-align:center;background:linear-gradient(180deg,#fff7e0,#fff);line-height:1.2'+(i===3?';border-style:dashed':'')+'"><div style="font-size:26px">📁</div><b style="font-size:15px">'+x[0]+' '+x[1]+'</b><div style="font-size:24px;font-weight:800;color:#8B2990;margin:2px 0">'+(w||mr(x[2]))+'</div><div style="font-size:11.5px;color:#666">'+x[3]+'</div></div>'}).join("");
+  $("tbsVw").textContent=w||mr(vw);$("tbsDl").textContent=w||mr(dl);$("tbsTot").textContent=w||mr(tot);$("tbsTot2").textContent="एकूण नोंदणी "+(w||mr(tot));
+  var F=[["👁️","वेबसाईट पाहिली",vw,"किती मोबाईल / कॉम्प्युटरवर वेबसाईट उघडली (एकाचा एकदाच)"],["🌾","शेतकरी",f,"अर्ज / माझे दाखलेसाठी मोबाईल नंबरने नोंदणी"],["👤","तलाठी",t,"तलाठी कामकाज लॉग इन खाती"],["🤝","तलाठी संघटना",m,"सेवार्थ ID ने नोंदणी केलेले सदस्य"],["📲","ॲप डाउनलोड",dl,"मोबाईलमध्ये ॲप इंस्टॉल करून उघडले"]];
+  $("tbsGrid").innerHTML=F.map(function(x,i){return '<div style="border:1.5px solid #8B2990;border-radius:12px;padding:10px 6px;text-align:center;background:linear-gradient(180deg,#fff7e0,#fff);line-height:1.2'+(i===0||i===4?';border-style:dashed':'')+'"><div style="font-size:26px">📁</div><b style="font-size:15px">'+x[0]+' '+x[1]+'</b><div style="font-size:24px;font-weight:800;color:#8B2990;margin:2px 0">'+(w||mr(x[2]))+'</div><div style="font-size:11.5px;color:#666">'+x[3]+'</div></div>'}).join("");
   var d=ok&&S.syncAt?new Date(S.syncAt):null;
-  $("tbsNote").textContent=fail&&!ok?"आकडे आत्ता आणता आले नाहीत — इंटरनेट तपासून पान पुन्हा उघडा.":"एकूण नोंदणी = शेतकरी + तलाठी + तलाठी संघटना. प्रत्येक नवीन नोंदणी व ॲप डाउनलोडला आकडा आपोआप वाढतो."+(d?" शेवटची पूर्ण मोजणी : "+mr(d.getDate())+"/"+mr(d.getMonth()+1)+"/"+mr(d.getFullYear())+".":"")}
+  $("tbsNote").textContent=fail&&!ok?"आकडे आत्ता आणता आले नाहीत — इंटरनेट तपासून पान पुन्हा उघडा.":"एकूण नोंदणी = शेतकरी + तलाठी + तलाठी संघटना. प्रत्येक नवीन भेट, नोंदणी व ॲप डाउनलोडला आकडा आपोआप वाढतो."+(d?" शेवटची पूर्ण मोजणी : "+mr(d.getDate())+"/"+mr(d.getMonth()+1)+"/"+mr(d.getFullYear())+".":"")}
  window.tbStatsLoad=function(){if(!window.TBST||busy)return;busy=1;
   TBST.get().then(function(o){S=o||{};fail=0;try{localStorage.setItem(CK,JSON.stringify(S))}catch(e){}},function(e){console.warn("stats",e&&e.code);fail=1}).then(function(){busy=0;paint()})};
  function bind(){var b=$("tbStats"),P=$("tbStatsP");if(!b||!P)return;paint();
@@ -733,7 +734,11 @@ try{
  (()=>{const DK="tb-dl-v1";let done=false;try{done=!!localStorage.getItem(DK)}catch(e){}
   const mark=()=>{if(done)return;done=true;try{localStorage.setItem(DK,String(Date.now()))}catch(e){}ST.inc("dl").then(()=>window.tbStatsLoad&&tbStatsLoad())};
   let app=false;try{app=/[?&]src=twa/.test(location.search)||sessionStorage.getItem("tbApp")==="1"||matchMedia("(display-mode: standalone)").matches||navigator.standalone===true||/^android-app:/.test(document.referrer)}catch(e){}
-  if(app)mark();addEventListener("appinstalled",mark)})();
+  if(app)mark();addEventListener("appinstalled",mark);
+  /* 👁️ वेबसाईट पाहिली : एका मोबाईल / कॉम्प्युटरचा (ब्राउझरचा) एकदाच +१. कोणतीही वैयक्तिक माहिती जात नाही. सर्व्हरने स्वीकारल्यावरच "मोजले" अशी खूण; शोध-रोबोट मोजले जात नाहीत */
+  const VK="tb-view-v1";let seen=true;try{seen=!!localStorage.getItem(VK)}catch(e){}
+  if(!seen&&!app&&/(^|\.)talathibhausaheb\.com$/.test(location.hostname)&&!navigator.webdriver&&!/bot|crawl|spider|slurp|lighthouse|headless|facebookexternalhit|whatsapp\//i.test(navigator.userAgent))
+   Fs.setDoc(SR,{views:Fs.increment(1)},{merge:true}).then(()=>{try{localStorage.setItem(VK,String(Date.now()))}catch(e){}window.tbStatsLoad&&tbStatsLoad()}).catch(e=>console.warn("stats views",e&&e.code))})();
  const FB={user:null,kind:null,mob:null,role:null,ok:null,_pending:null,
   async pinVer(m){const s=await Fs.getDoc(d("pinver",m));return s.exists()?+s.data().v:null},
   /* शेतकरी : मोबाईल + स्वतःचा ४ अंकी PIN. सर्व्हर फक्त "स्वतःचा PIN" (pinown) असलेल्यालाच अर्ज / दाखले दाखवतो.
