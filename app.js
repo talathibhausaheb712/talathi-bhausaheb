@@ -1074,17 +1074,20 @@ function signHTML(){return `<h3 style="margin-top:10px">सही-शिक्�
  <p style="font-size:15px;color:var(--mute);margin:0 0 10px">कागदावर सही करून शिक्का मारा, त्याचा स्पष्ट फोटो काढा व येथे अपलोड करा. फोटोची पार्श्वभूमी (कागदाचा रंग, सावली, टेबल) कशीही असली तरी ती आपोआप पांढरी केली जाते व सही-शिक्क्याभोवतीची जास्तीची जागा कापली जाते.</p>
  <div class="signbox">${SG.img&&okImg(SG.img)?`<img src="${SG.img}" alt="सही-शिक्का">`:`<span style="color:#888">अजून सही-शिक्का अपलोड केलेला नाही</span>`}</div>
  ${SG.img?`<button class="btn" id="sgDel" type="button" style="width:100%;margin-top:10px;background:#b91c1c;color:#fff">🗑 हा सही-शिक्का डिलीट करा</button>`:""}
+ ${SG.img&&!SG.by&&FBU&&FBU.kind==="staff"?`<button class="btn g" id="sgMine" type="button" style="width:100%;margin-top:10px">✓ हा माझाच आहे — माझ्या सर्व मोबाईलवर दाखवा</button>`:""}
+ ${SG.img&&SG.srv?`<p style="margin:8px 0 0;font-size:15px;color:var(--mute)">✓ लॉग इन केलेल्या सर्व मोबाईल व कॉम्प्युटरवर दिसेल</p>`:""}
  <label>${SG.img?"नवीन सही-शिक्का अपलोड करा <small>(जुन्याच्या जागी येईल)</small>":"सही-शिक्क्याचा फोटो"}</label><div class="pick"><label class="btn o sm"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="margin-right:4px"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg>कॅमेरा<input type="file" id="sgC" accept="image/*" capture="environment" hidden></label><span class="or2">किंवा</span><label class="btn o sm">अपलोड करा<input type="file" id="sgF" accept="image/*" hidden></label></div>
- <label style="font-weight:400;display:flex;gap:10px;align-items:flex-start;margin-top:14px"><input type="checkbox" id="sgI" style="width:22px;min-height:22px;margin-top:4px" ${SG.auto?"checked":""}> सही-शिक्का अपलोड असल्यास <b>शेतकऱ्यांना अर्ज करताच तात्काळ दाखला</b> द्या (तलाठी पडताळणीशिवाय, सूत्रानुसार उत्पन्न)</label>
- <div class="err" id="sgErr"></div>
+ <label style="font-weight:400;display:flex;gap:10px;align-items:flex-start;margin-top:14px"><input type="checkbox" id="sgI" style="width:22px;min-height:22px;margin-top:4px" ${SG.auto?"checked":""}><span>सही-शिक्का अपलोड असल्यास <b>शेतकऱ्यांना अर्ज करताच तात्काळ दाखला</b> द्या (तलाठी पडताळणीशिवाय, सूत्रानुसार उत्पन्न)</span></label>
+ <div class="err" id="sgErr">${esc(sgErrMsg)}</div>
  <p class="note" style="font-size:14px">सूचना: फोटोतील सही ही कायदेशीर “डिजिटल स्वाक्षरी (DSC)” नाही. तात्काळ दाखला सुरू ठेवल्यास शेतकऱ्याने भरलेल्या माहितीवर (नाव, क्षेत्र) दाखला लगेच तयार होतो — त्यामुळे शेतकरी यादी अचूक ठेवा.</p>`}
 function bindSign(){const f=document.getElementById("sgF");if(!f)return;const er=document.getElementById("sgErr");
  document.getElementById("sgI").onchange=e=>{SG.auto=e.target.checked?1:0;saveSG()};
- const d=document.getElementById("sgDel");if(d)d.onclick=()=>{if(!confirm("हा सही-शिक्का डिलीट करायचा?\n\nआधी दिलेल्या दाखल्यांवरील सही-शिक्का तसाच राहील."))return;SG.img="";saveSG();render();
+ const mn=document.getElementById("sgMine");if(mn)mn.onclick=()=>{mn.disabled=true;sgSet(SG.img)};
+ const d=document.getElementById("sgDel");if(d)d.onclick=()=>{if(!confirm("हा सही-शिक्का डिलीट करायचा?\n\nआधी दिलेल्या दाखल्यांवरील सही-शिक्का तसाच राहील."))return;sgSet("");render();
   document.getElementById("msg").innerHTML=`<div class="ok">सही-शिक्का डिलीट झाला. खाली नवीन सही-शिक्का अपलोड करा.</div>`;const s=document.getElementById("sgF");if(s)s.closest(".pick").scrollIntoView({block:"center"})};
  const onF=inp=>()=>{const file=inp.files[0];if(!file)return;er.textContent="प्रक्रिया करत आहे…";const url=URL.createObjectURL(file),im=new Image();
   im.onload=()=>{const W=Math.min(600,im.width),H=Math.round(im.height*W/im.width),cv=document.createElement("canvas");cv.width=W;cv.height=H;const cx=cv.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,W,H);cx.drawImage(im,0,0,W,H);
-   URL.revokeObjectURL(url);const cs=cleanSign(cv);SG.img=fitSign(cs,20*1024);if(!saveSG())er.textContent="जतन झाले नाही — मोबाईलमध्ये जागा कमी आहे.";else er.textContent="";render();
+   URL.revokeObjectURL(url);const cs=cleanSign(cv);if(!sgSet(fitSign(cs,20*1024)))er.textContent="जतन झाले नाही — मोबाईलमध्ये जागा कमी आहे.";else er.textContent="";render();
    document.getElementById("msg").innerHTML=`<div class="ok">सही-शिक्का जतन झाला. आता नवीन दाखल्यांवर तो छापला जाईल.</div>`};
   im.onerror=()=>{er.textContent="हा फोटो उघडता आला नाही. JPG किंवा PNG फोटो द्या."};im.src=url};
  f.onchange=onF(f);const fc=document.getElementById("sgC");if(fc)fc.onchange=onF(fc)}
@@ -1211,6 +1214,23 @@ const saveTSl=()=>{try{localStorage.setItem(TSKEY,JSON.stringify(TS))}catch(e){}
 const saveTS=()=>{saveTSl();tsPush()};
 function tsPush(){if(typeof FBU==="undefined"||!FBU||FBU.kind!=="staff"||!window.FB||!FB.tsSave||window._tsPull!==FBU.uid)return;const m=FBU.mob,c=TS[m]&&TS[m].vils&&TS[m].vils.length?TS[m]:null;
  FB.tsSave(c?{saja:c.saja||"",ta:c.ta||"",ji:c.ji||"",vils:c.vils.slice()}:null).catch(e=>{try{fbToast("सजा व गावे सर्व्हरवर जतन झाली नाहीत: "+fbErr(e&&e.code||"net"))}catch(x){}})}
+/* सही-शिक्का : या मोबाईलमध्ये + सर्व्हरवर (stamp/<uid> — फक्त त्याच तलाठींना वाचता येतो). एकदा अपलोड / डिलीट केला की सर्व मोबाईल व कॉम्प्युटरवर तेच.
+   SG.by = कोणत्या लॉग इनचा, SG.at = कधी बदलला, SG.srv = सर्व्हरवर पोहोचला. by नसलेला = जुना, फक्त या मोबाईलमधला */
+const sgRe=()=>{if(role==="talathi"&&tmode==="sign"&&!view&&document.getElementById("sgF"))render()};
+function sgClear(){SG.img="";delete SG.by;delete SG.at;delete SG.srv;saveSG()}
+/* लॉग आउट केल्यावर, किंवा त्याच मोबाईलवर दुसरे तलाठी लॉग इन झाल्यास आधीच्यांचा सही-शिक्का राहू नये */
+function sgOwner(){if(!SG.by)return;const me=FBU&&FBU.kind==="staff"?FBU.mob:"";if(me===SG.by)return;if(me||SG.srv)sgClear()}
+let sgT="",sgErrMsg="";
+function sgPush(){if(!FBU||FBU.kind!=="staff"||!window.FB||!FB.sgSave||SG.by!==FBU.mob)return Promise.resolve(false);const at=SG.at,uid=FBU.uid;
+ return FB.sgSave({img:SG.img||"",at}).then(()=>{if(SG.at===at&&FBU&&FBU.uid===uid){SG.srv=1;saveSG()}sgErrMsg="";sgRe();return true})
+  .catch(e=>{console.warn("stamp",e);sgErrMsg="सही-शिक्का या मोबाईलमध्ये जतन आहे, पण सर्व्हरवर गेला नाही. म्हणून तो दुसऱ्या मोबाईलवर दिसणार नाही.";sgRe();return false})}
+const sgSet=img=>{SG.img=img;SG.by=FBU&&FBU.kind==="staff"?FBU.mob:String(sess.talathi||"");SG.at=Date.now();SG.srv=0;const ok=saveSG();sgPush();return ok};
+function sgPull(){if(!FBU||FBU.kind!=="staff"||!window.FB||!FB.sgGet)return;const uid=FBU.uid,m=FBU.mob;if(sgT===uid)return;sgT=uid;
+ Promise.resolve(FB.sgGet()).then(o=>{sgT="";if(!FBU||FBU.uid!==uid)return;const mine=SG.by===m;
+   if(mine&&SG.at&&(!o||SG.at>o.at)){sgPush();return}
+   if(!o||typeof o.at!=="number"||(mine&&SG.at===o.at&&SG.srv))return;
+   if(!o.img&&!mine)return;if(o.img&&!okImg(o.img))return;
+   SG.img=o.img||"";SG.by=m;SG.at=o.at;SG.srv=1;saveSG();sgErrMsg="";sgRe()}).catch(e=>{sgT="";console.warn("stamp",e)})}
 /* लॉग इन होताच सर्व्हरवरून सजा व गावे आणणे */
 function tsPull(){if(!FBU||FBU.kind!=="staff"||!window.FB||!FB.tsGet)return;const uid=FBU.uid,m=FBU.mob;window._tsPull="";window._tsT0=Date.now();
  setTimeout(()=>{if(FBU&&FBU.uid===uid&&window._tsPull!==uid)render()},12500);
@@ -1353,7 +1373,7 @@ function render(){vdSync();refreshV();window._dirty=0;kindRender();
  const tse=document.getElementById("tsEdit");if(tse)tse.onclick=()=>{view={k:"tsEdit"};tsDraft=null;render()};
  const fs=document.getElementById("fSaja");if(fs)fs.onsubmit=e=>{e.preventDefault();const g=id=>document.getElementById(id).value.trim();
   saja={saja:g("sj")||saja.saja,mouje:g("sm")||saja.mouje,ta:g("st")||saja.ta,ji:g("sd")||saja.ji};save();render()};
- box.querySelectorAll("[data-tm]").forEach(b=>b.onclick=()=>{tmode=b.dataset.tm;render()});
+ box.querySelectorAll("[data-tm]").forEach(b=>b.onclick=()=>{tmode=b.dataset.tm;render();if(tmode==="sign")sgPull()});
  bindForm();bindWords();jobBind();bindMaster();bindFormula();bindData();bindSign();
  const px=document.getElementById("pnXlT");if(px)px.onclick=async()=>{px.disabled=true;const ok=window.pnExcel?await pnExcel():false;px.disabled=false;document.getElementById("pnXlE").textContent=ok?"":"एक्सेल डाउनलोड झाली नाही. इंटरनेट चालू आहे का ते तपासा."};
  box.querySelectorAll("[data-see]").forEach(b=>b.onclick=()=>{view={k:"see",a:apps.find(a=>a.no===b.dataset.see)};render()});
@@ -3976,7 +3996,7 @@ window.fbAuth=fb=>{const u=fb&&fb.user;const was=FBU?FBU.kind+"|"+FBU.mob:"";FBU
  /* संघटना पान : फक्त मास्टर लॉगिन बदलले तरच माहिती पुन्हा आणा (नाहीतर तीच माहिती दोनदा येत होती) */
   try{const mNow=!!(window.MT&&MT.master());if(mNow!==!!window._mtM){window._mtM=mNow;window.mtAuthChanged&&mtAuthChanged()}else if(location.hash==="#mitalathi"&&window.mtRender)mtRender()}catch(e){}
  if(FBU&&FBU.kind==="staff"&&now!==was)window._tsPull="";
- if(FBU&&FBU.kind==="staff")tsPull();
+ sgOwner();if(FBU&&FBU.kind==="staff"){tsPull();sgPull()}
  fbWatch();
  fbRefresh(true)};
 /* अर्जांची यादी : शेतकरी → स्वतःचे; तहसीलदार / master → सर्व; तलाठी → फक्त आपल्या सजातील गावांचे (तालुक्यानुसार सर्व्हरवरून, गावानुसार येथे) */
