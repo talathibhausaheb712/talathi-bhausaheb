@@ -4046,6 +4046,11 @@ async function pushClick(){const b=document.getElementById("pushBtn");const ios=
     fbToast&&fbToast("⏳ तपासणी चालू आहे — ३० सेकंद ॲप उघडे ठेवा, बंद करू नका…");
     /* १) फोन स्वतः नोटिफिकेशन दाखवू शकतो का */
     let shown=true;try{await reg.showNotification("🔔 चाचणी नोटिफिकेशन",{body:"हे दिसले तर या फोनवर नोटिफिकेशन दिसतात ✅",icon:"icon-192.png",badge:"badge-96.png",tag:"tb-test",renotify:true,vibrate:[200,100,200]})}catch(x){shown=false}
+    /* फोनने सूचना नाकारली तर Chrome परवानगी लगेच काढून घेते व नोंदणीही रद्द होते (ॲपमधील सूचनांचा "General" प्रकार किंवा ॲपच्या सूचना बंद असल्यास) */
+    for(let k=0;k<8&&Notification.permission==="granted";k++)await new Promise(r=>setTimeout(r,300));
+    if(Notification.permission!=="granted"){try{localStorage.removeItem("tb-push-ok");await FB.pushDrop(window.pushTok)}catch(x){}window.pushTok="";pushDone="";pushSt={s:"",e:""};pushUI();
+     const ap=/[?&]src=twa/.test(location.search)||(()=>{try{return sessionStorage.getItem("tbApp")==="1"}catch(x){return false}})();
+     return alert("❌ फोनने सूचना अडवली, त्यामुळे परवानगी रद्द झाली.\n\nहे करा :\n१) होम स्क्रीनवरील तलाठी भाऊसाहेब चिन्ह दाबून धरा → App info → Notifications\n२) \"Allow notifications\" चालू करा\n३) त्याच पानावर खाली \"General\" / \"सामान्य\" नावाचा प्रकार असेल तर तोही चालू करा\n४) ॲप पूर्ण बंद करून उघडा व घंटा दाबा\n\n(उघडले : "+(ap?"Android ॲप":matchMedia("(display-mode: standalone)").matches?"Chrome मधून बसवलेले ॲप":"Chrome")+")\n(या संदेशाचा फोटो पाठवा)")}
     L.push(ok(Notification.permission==="granted")+" परवानगी : "+Notification.permission);
     L.push(ok(shown)+" फोनमधील चाचणी नोटिफिकेशन दाखवले (वरच्या पट्टीत \"🔔 चाचणी नोटिफिकेशन\" दिसले का ते पाहा)");
     /* २) नोटिफिकेशन दाखवणारा भाग (sw.js) नवीन आहे का */

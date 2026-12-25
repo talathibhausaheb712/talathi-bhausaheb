@@ -590,7 +590,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="app.js?v=vq20261225h" defer></script>
+<script src="app.js?v=vq20261225k" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -861,9 +861,11 @@ try{
   async pushToken(reg){const M=await import(FBASE+"firebase-messaging.js");if(!(await M.isSupported()))return null;
    return M.getToken(M.getMessaging(app),{vapidKey:"BGnXXjJ0tq7-Lkv2EzFowSIBsQ04x4I4xl1s3rlFkg8saF0nq1i9lubV4z3Sh0hqachONljMElDHVgtdd5x5xL8",serviceWorkerRegistration:reg})},
   async pushGet(){const u=auth.currentUser;if(!u)return null;const s=await Fs.getDoc(d("push",u.uid));return s.exists()?s.data():null},
-   async pushSave(o,tok){const u=auth.currentUser;if(!u)throw{code:"auth"};const r=d("push",u.uid);let old=[];
+   async pushSave(o,tok){const u=auth.currentUser;if(!u)throw{code:"auth"};const r=d("push",u.uid);let old=[],prev="";try{const p=(localStorage.getItem("tb-push-tok")||"").split("|");if(p[0]===u.uid)prev=p.slice(1).join("|")}catch(e){}
    try{const s=await Fs.getDoc(r);if(s.exists()&&Array.isArray(s.data().tokens))old=s.data().tokens}catch(e){}
-   return Fs.setDoc(r,{mob:FB.mob||"",ji:o.ji,ta:o.ta,vils:o.vils,tokens:[tok,...old.filter(t=>t!==tok)].slice(0,5),at:Date.now()})}
+   return Fs.setDoc(r,{mob:FB.mob||"",ji:o.ji,ta:o.ta,vils:o.vils,tokens:[tok,...old.filter(t=>t!==tok&&t!==prev)].slice(0,5),at:Date.now()}).then(()=>{try{localStorage.setItem("tb-push-tok",u.uid+"|"+tok)}catch(e){}})},
+  /* रद्द झालेली नोंद यादीतून काढणे — नाहीतर ५ जागा भरून दुसऱ्या फोनची / कॉम्प्युटरची चांगली नोंद बाहेर पडते */
+  async pushDrop(tok){const u=auth.currentUser;if(!u||!tok)return;const r=d("push",u.uid),s=await Fs.getDoc(r);if(!s.exists())return;const o=s.data();return Fs.setDoc(r,{...o,tokens:(o.tokens||[]).filter(t=>t!==tok),at:Date.now()})}
  };
  window.FB=FB;
  /* ===== 🛒 शेतकरी बाजार : जाहिराती (bzsell) व व्यापारी (bzvy) सर्व्हरवर =====
