@@ -217,7 +217,7 @@ function fvMerge(U,G){const out=[],used=new Set(),us=U.map(u=>MATCH.devSkel(norm
  return out.sort((a,b)=>String(a.label).localeCompare(String(b.label),"mr"))}
 function fvEnsure(){const k=norm(FLOC.ji)+"|"+norm(FLOC.ta);if(!FLOC.ji||!FLOC.ta){FV={key:"",list:[],loading:0,err:""};return}
  if(FV.key===k&&(FV.loading||FV.list.length||FV.done))return;FV={key:k,list:[],loading:1,err:""};
- lgdVils(FLOC.ji,FLOC.ta).catch(()=>[]).then(async G=>{let X=null;if(window.FB&&FBU&&FB.vxGet)try{X=await FB.vxGet(FLOC.ji,FLOC.ta)}catch(e){console.warn("vx",e&&e.code)}
+ lgdVils(FLOC.ji,FLOC.ta).catch(()=>[]).then(async G=>{let X=null;if(window.FB&&FBU&&FB.vxGet)try{X=await FB.vxGet(FLOC.ji,FLOC.ta);if(FV.key===k)fmSet(FLOC.ji,FLOC.ta,X)}catch(e){console.warn("vx",e&&e.code)}
   return[X?X.filter(x=>x.n).map(x=>({...x,src:"s"})):await vdVillages(FLOC.ji,FLOC.ta),G]}).then(([L,G])=>{if(FV.key!==k)return;
   FV.list=fvMerge(L.filter(x=>!(x.src==="s"&&!x.n)),G);if(FLOC.v&&FLOC.v!=="__o"&&!FV.list.some(x=>norm(x.vil)===norm(FLOC.v)))FV.list.unshift({vil:FLOC.v,label:FLOC.v,src:"l",n:0});FV.loading=0;FV.done=1;FV.err=VD.err;refreshV();vdPick()}).catch(()=>{if(FV.key!==k)return;FV.loading=0;FV.done=1;vdPick()})}
 const FV_O="इतर (यादीत नाही — स्वतः लिहा)";
@@ -237,7 +237,7 @@ function fvHTML(){fvEnsure();const has=FLOC.ji&&FLOC.ta,L=FV.list,cur=FLOC.v==="
   <input id="vOther" placeholder="गावाचे नाव लिहा" ${cur===FV_O?"":"hidden"} style="margin-top:8px">`:`<select id="v" hidden><option value=""></option></select><input id="vOther" hidden>`}
   <div id="fvInfo">${info}</div></div>`}
 function vdPick(){const c=document.getElementById("fvCard");if(!c)return;const vo=document.getElementById("vOther"),keep=vo?vo.value:"";
- const t=document.createElement("div");t.innerHTML=fvHTML();c.replaceWith(t.firstElementChild);const n=document.getElementById("vOther");if(n&&keep)n.value=keep;fvBind()}
+ const t=document.createElement("div");t.innerHTML=fvHTML();c.replaceWith(t.firstElementChild);const n=document.getElementById("vOther");if(n&&keep)n.value=keep;fvBind();minSync()}
 /* ===== गाव शोधण्याचा बॉक्स : कोणत्याही गावांच्या select ला टाइप करून शोधता येणारा बॉक्स बनवतो =====
    मूळ select लपवलेला राहतो (बाकी कोड तोच वापरतो); निवडल्यावर त्याचे value बदलून change घडवले जाते.
    "H" किंवा "ह" टाइप केल्यास त्या अक्षराने सुरू होणारी गावे वर दिसतात. */
@@ -360,11 +360,24 @@ const HA2AC=2.47105,FKEY="tb-formula-v1";
 const FDEF={min:60000,upto:1,per:10000,prop:1,round:1000,dec:10,step:1};
 let F={...FDEF};try{Object.assign(F,JSON.parse(localStorage.getItem(FKEY)||"{}"))}catch(e){}
 const saveF=()=>{try{localStorage.setItem(FKEY,JSON.stringify(F))}catch(e){}};
-const rnd=v=>F.round?Math.round(v/F.round)*F.round:Math.round(v);
+/* सूत्र तलाठींच्या मोबाईलमध्ये + सर्व्हरवर (तालुका अनुक्रमणिकेत गावासमोर). शेतकऱ्याला त्याने निवडलेल्या गावाच्या तलाठींचे सूत्र लागते ; तलाठींनी जतन केले नसल्यास मूळ सूत्र */
+const fmOk=f=>f&&+f.min>0&&+f.upto>=0&&+f.per>=0&&+f.dec>=0&&+f.dec<100;
+let VXF={key:"",L:[]};
+function farF(){const v=norm(FLOC.v);if(!v||v==="__o"||VXF.key!==norm(FLOC.ji)+"|"+norm(FLOC.ta))return FDEF;let e=VXF.L.find(x=>norm(x.vil)===v);
+ if(!e){const k=MATCH.devSkel(v);e=VXF.L.find(x=>MATCH.devSkel(norm(x.vil))===k)}return e?{...FDEF,...e.f}:FDEF}
+const Fx=()=>role==="farmer"?farF():F;
+const fmSet=(ji,ta,X)=>{VXF={key:norm(ji)+"|"+norm(ta),L:(X||[]).filter(x=>fmOk(x.f))}};
+/* तलाठी लॉग इन : सर्व्हरवरील सूत्र घेणे ; सर्व्हरवर नसल्यास या मोबाईलमध्ये आधी जतन केलेले पाठवणे */
+async function fmPull(){const c=myTS();if(!c||tPend()||!window.FB||!FB.fmSave||!FBU)return;const u=FBU.uid;try{const X=await FB.vxGet(c.ji,c.ta)||[];if(!FBU||FBU.uid!==u)return;
+  const e=X.find(x=>fmOk(x.f)&&norm(x.vil)===norm(c.saja))||X.find(x=>fmOk(x.f)&&c.vils.some(v=>norm(v)===norm(x.vil)));
+  if(e){const n={...FDEF,...e.f};if(JSON.stringify(n)!==JSON.stringify({...FDEF,...F})){F=n;saveF();if(role==="talathi"&&tmode==="formula"&&!view&&!window._dirty)render()}
+   /* नंतर जोडलेल्या गावांनाही तेच सूत्र */const no=c.vils.filter(v=>!X.some(x=>x.f&&norm(x.vil)===norm(v)));if(no.length)await FB.fmSave(c.ji,c.ta,no,n)}
+  else{let own=null;try{own=localStorage.getItem(FKEY)}catch(z){}if(own&&fmOk(F))await FB.fmSave(c.ji,c.ta,c.vils,F)}}catch(e){console.warn("fmPull",e&&e.code)}}
+const rnd=v=>{const F=Fx();return F.round?Math.round(v/F.round)*F.round:Math.round(v)};
 function acres(land){const h=parseFloat(en(land));return isNaN(h)?0:h*HA2AC}
-function ruleIncome(land){const ac=acres(land);if(ac<=F.upto)return F.min;const x=F.prop?ac-F.upto:Math.floor(ac-F.upto);return rnd(F.min+F.per*x)}
+function ruleIncome(land){const F=Fx(),ac=acres(land);if(ac<=F.upto)return F.min;const x=F.prop?ac-F.upto:Math.floor(ac-F.upto);return rnd(F.min+F.per*x)}
 /* मागील वर्षांचे उत्पन्न: i=0 (२ वर्षांपूर्वी), i=1 (मागील वर्ष), i=2 (चालू वर्ष) */
-function yearIncome(cur,i){if(i===2)return cur;const k=1-F.dec/100,back=2-i;return rnd(cur*(F.step?Math.pow(k,back):k))}
+function yearIncome(cur,i){if(i===2)return cur;const F=Fx(),k=1-F.dec/100,back=2-i;return rnd(cur*(F.step?Math.pow(k,back):k))}
 const rs=n=>"₹"+mr(Number(n).toLocaleString("en-IN"));
 function incRows(a,other){const far=role==="farmer"&&!a,mode=a?.mode||1,rah=a&&a.rah===false?0:1;
  return `<div id="incBox" data-mode="${mode}" data-rah="${rah}"${far?' data-far="1"':""}><div class="tabs" role="tablist" style="margin:18px 0 4px"><button type="button" class="tab ${mode===1?"on":""}" data-ym="1">१ वर्षाचा उत्पन्नाचा दाखला</button><button type="button" class="tab ${mode===3?"on":""}" data-ym="3">३ वर्षांचा उत्पन्नाचा दाखला</button></div>`+
@@ -372,7 +385,13 @@ function incRows(a,other){const far=role==="farmer"&&!a,mode=a?.mode||1,rah=a&&a
  `<div${far&&isSelf()?" hidden":""}><div style="font-weight:700;font-size:15px;margin:12px 0 4px">अहवालाचा प्रकार</div><div class="tabs repT" role="tablist" style="margin:0 0 4px"><button type="button" class="tab ${rah?"on":""}" data-rh="1">रहिवाशी अहवालासह<br>उत्पन्न अहवाल</button><button type="button" class="tab ${rah?"":"on"}" data-rh="0">उत्पन्न अहवाल<br>रहिवाशी अहवालाशिवाय</button></div></div>`+
  (far?`<p id="rule" hidden></p>`:other?`<p class="note" style="margin:10px 0 0;font-size:15px">इतर कामासाठीचा दाखला: उत्पन्न आपोआप भरत नाही, किमान मर्यादाही नाही — तुम्हाला द्यायचे ते उत्पन्न लिहा.</p>`:`<p id="rule" class="note" style="margin:10px 0 0;font-size:15px"></p>`)+
  years().map((y,i)=>far?`<div class="incUp incF${i<2?" prev":""}" ${i<2&&mode===1?"hidden":""}><b class="yh">सन ${y} <small>${i===2?"(चालू वर्ष)":"(मागील वर्ष)"}</small></b><div><label for="i${i}">उत्पन्न ₹</label><input id="i${i}" inputmode="numeric" data-auto="${isSelf()?0:1}"${isSelf()?' placeholder="रक्कम"':""}></div><div><label for="s${i}">उत्पन्न स्रोत</label><input id="s${i}" value="शेती"></div><div><label>अक्षरी</label><p id="w${i}" class="wb"></p></div></div>`:`<div class="row3 incUp${i<2?" prev":""}" ${i<2&&mode===1?"hidden":""}><div><label for="i${i}">सन ${y} — उत्पन्न ₹ ${i===2?(other||far?"<small>(चालू वर्ष)</small>":`<small>(चालू वर्ष, किमान ${rs(F.min)})</small>`):`<small>(मागील वर्ष${other?"":`, ${mr(F.dec)}% कमी`})</small>`}</label><input id="i${i}" inputmode="numeric" placeholder="${other?"उत्पन्न लिहा":""}" value="${esc(a?.inc?.[i]?.amt)}" data-auto="${far?1:(other||a?.inc?.[i]?.amt?0:1)}" ></div>
- <div><label for="s${i}">उत्पन्न स्रोत</label><input id="s${i}" value="${esc(a?.inc?.[i]?.src??"शेती")}"></div><div><label>अक्षरी</label><p id="w${i}" style="margin:12px 0 0;font-size:15px;color:var(--mute)"></p></div></div>`).join("")+(a&&!far&&!other?ovrHTML(a,mode):"")+`</div>`}
+ <div><label for="s${i}">उत्पन्न स्रोत</label><input id="s${i}" value="${esc(a?.inc?.[i]?.src??"शेती")}"></div><div><label>अक्षरी</label><p id="w${i}" style="margin:12px 0 0;font-size:15px;color:var(--mute)"></p></div></div>`).join("")+(a&&!far&&!other?ovrHTML(a,mode):"")+(far&&!isSelf()?`<p id="minL" style="color:var(--r);font-weight:700;font-size:15px;line-height:1.4;margin:8px 0 0">${minTxt()}</p>`:"")+`</div>`}
+/* किमान उत्पन्न : चालू वर्षाला सूत्रातील किमान, मागील वर्षांना त्याच किमानावर सूत्राची घट. (नोकरदार व स्वयंघोषणापत्राला लागू नाही) */
+const minTxt=()=>`सर्व शेतकऱ्यांसाठी किमान उत्पन्न ${rs(farF().min)} आहे. यापेक्षा कमी उत्पन्नाचा दाखला तलाठी कार्यालयात जाऊन घ्यावा.`;
+const minOn=()=>role==="farmer"&&!!document.getElementById("minL"),minOf=i=>yearIncome(+farF().min,i);
+function minSync(){const p=document.getElementById("minL");if(p){p.innerHTML=minTxt();autoInc()}}
+function minFix(f,i){if(!minOn())return;const v=en(f.value).replace(/[,\s]/g,""),m=minOf(i);if(v!==""&&+v>=m){f.value=String(+v);f._u&&f._u();return}
+ if(v===""){f.dataset.auto="1";autoInc();return}f.value=m;f._u&&f._u();const p=document.getElementById("minL");p.animate&&p.animate([{background:"#ffd9d9"},{background:"transparent"}],1500)}
 /* तलाठी पडताळणी : सूत्राऐवजी वेगळे उत्पन्न (इतर कामासाठीच्या दाखल्यासारखे) — येथे टाकले की वरचे आपोआप आलेले उत्पन्न लपते व हेच दाखल्यावर येते */
 function ovrHTML(a,mode){const on=!!a.ovr;return `<details id="ovrBox" class="card" style="margin:16px 0 4px;border:2px dashed var(--p);padding:10px 12px" ${on?"open":""}>
  <summary style="cursor:pointer;font-weight:800;font-size:16px;list-style:none;display:flex;gap:8px;align-items:flex-start"><span style="font-size:24px;line-height:1">📁</span><span>किंवा आपण ठरवलेल्या उत्पन्नापेक्षा वेगळे उत्पन्न — इतर कामासाठीच्या उत्पन्न दाखल्यासाठीचे उत्पन्न टाका</span></summary>
@@ -386,13 +405,13 @@ const readRah=()=>(document.getElementById("incBox")?.dataset.rah||"1")!=="0";
 function bindWords(){if(!document.getElementById("i0"))return;
  const ib=document.getElementById("incBox");ib.querySelectorAll("[data-ym]").forEach(b=>b.onclick=()=>{ib.dataset.mode=b.dataset.ym;
   ib.querySelectorAll("[data-ym]").forEach(x=>x.classList.toggle("on",x===b));ib.querySelectorAll(".prev").forEach(r=>r.hidden=b.dataset.ym==="1")});
- [0,1,2].forEach(i=>{const f=document.getElementById("i"+i),o=document.getElementById("w"+i);const u=()=>o.textContent=en(f.value)?words(en(f.value)):"";f.oninput=()=>{f.dataset.auto="0";u()};f._u=u;u()});
+ [0,1,2].forEach(i=>{const f=document.getElementById("i"+i),o=document.getElementById("w"+i);const u=()=>o.textContent=en(f.value)?words(en(f.value)):"";f.oninput=()=>{f.dataset.auto="0";u()};f._u=u;u();f.addEventListener("change",()=>minFix(f,i))});
  if(document.getElementById("ovrBox"))[0,1,2].forEach(i=>{const f=document.getElementById("o"+i),o=document.getElementById("ow"+i);const u=()=>{o.textContent=en(f.value)?words(en(f.value)):"";ovrSync()};f.oninput=u;u()});
  ib.querySelectorAll("[data-ym]").forEach(b=>b.addEventListener("click",ovrSync));
  ib.querySelectorAll("[data-rh]").forEach(b=>b.onclick=()=>{ib.dataset.rah=b.dataset.rh;ib.querySelectorAll("[data-rh]").forEach(x=>x.classList.toggle("on",x===b))});
  const L=document.getElementById("land");if(L){L.addEventListener("input",autoInc);autoInc()}}
 function autoInc(){const L=document.getElementById("land"),r=document.getElementById("rule");if(!L||!r)return;
- const land=L.value.trim(),ac=acres(land),amt=ruleIncome(land);
+ const F=Fx(),land=L.value.trim(),ac=acres(land),amt=ruleIncome(land);
  [0,1,2].forEach(i=>{const f=document.getElementById("i"+i);if(f.dataset.auto!=="0"){f.value=yearIncome(amt,i);f._u&&f._u()}});
  const far=role==="farmer";if(r.hidden){r.innerHTML="";return}
  r.innerHTML=land?`जमीन ${esc(mr(land))} हे.आर. = सुमारे <b>${mr(ac.toFixed(2))} एकर</b> → चालू वर्षाचे उत्पन्न <b>${rs(amt)}</b>${ac<=F.upto?` (${mr(F.upto)} एकरपर्यंत किमान रक्कम)`:` (${rs(F.min)} + ${mr(F.upto)} एकरपुढील ${mr((ac-F.upto).toFixed(2))} एकर × ${rs(F.per)})`}. ३ वर्षांच्या दाखल्यात मागील वर्षे ${F.step?"दरवर्षी":"प्रत्येकी"} ${mr(F.dec)}% कमी.${far?" <b>उत्पन्न सूत्रानुसार ठरते, बदलता येत नाही.</b>":" गरज असल्यास रक्कम बदलता येते."}`
@@ -917,8 +936,11 @@ document.addEventListener("toggle",e=>{const k=e.target.dataset&&e.target.datase
 function bindFormula(){const f=document.getElementById("fF");if(!f)return;const g=id=>document.getElementById(id).value;
  f.onsubmit=e=>{e.preventDefault();const n={min:+en(g("fmin")),upto:parseFloat(en(g("fupto"))),per:+en(g("fper")),prop:+g("fprop"),round:+g("fround"),dec:parseFloat(en(g("fdec"))),step:+g("fstep")};
   if(!(n.min>0)||!(n.upto>=0)||!(n.per>=0)||!(n.dec>=0&&n.dec<100)){document.getElementById("fErr").textContent="सर्व आकडे योग्य भरा (घट ० ते ९९% दरम्यान).";return}
-  F=n;saveF();render();document.getElementById("msg").innerHTML=`<div class="ok">नवीन सूत्र जतन झाले.</div>`};
- document.getElementById("fReset").onclick=()=>{F={...FDEF};saveF();render();document.getElementById("msg").innerHTML=`<div class="ok">मूळ सूत्र परत लावले.</div>`}}
+  F=n;fmDone("नवीन सूत्र")};
+ document.getElementById("fReset").onclick=()=>{F={...FDEF};fmDone("मूळ सूत्र")}}
+async function fmDone(t){saveF();window._dirty=0;render();const say=(c,m)=>{const x=document.getElementById("msg");if(x){x.innerHTML=`<div class="${c}" role="status">${m}</div>`;x.scrollIntoView({block:"center",behavior:"smooth"})}},c=myTS();
+ say("ok",`⏳ ${t} जतन होत आहे…`);try{if(!c||!window.FB||!FBU)throw{code:"net"};await FB.fmSave(c.ji,c.ta,c.vils,F);say("ok",`✓ ${t} जतन झाले. ${c.vils.map(esc).join(", ")} येथील शेतकऱ्यांच्या अर्जात किमान उत्पन्न ${rs(F.min)} लागू झाले.`)}
+ catch(e){console.warn("fmSave",e);say("err",`${t} फक्त याच मोबाईलमध्ये जतन झाले. शेतकऱ्यांच्या अर्जात लागू झाले नाही : ${tPend()?"आपल्या खात्याला अजून मंजुरी मिळालेली नाही.":esc(fbErr(e&&e.code||"net"))}`)}}
 /* अपलोड केलेल्या फाईली गावनिहाय : UP[गाव]={l:८अ, i:फार्मर आयडी यादी, res:जुळवलेली यादी}. याच मोबाईलमध्ये (IndexedDB) राहतात — पान बंद झाले तरी जात नाहीत */
 let UP={},UPM="";
 const upDb=(mode,fn)=>new Promise((ok,no)=>{const q=indexedDB.open("tb-talathi-up",1);q.onupgradeneeded=()=>q.result.createObjectStore("u");q.onerror=()=>no(q.error);
@@ -1230,7 +1252,7 @@ function tsPull(){if(!FBU||FBU.kind!=="staff"||!window.FB||!FB.tsGet)return;cons
    if(ts&&Array.isArray(ts.vils)&&ts.vils.length){const n={saja:ts.saja||"",ta:ts.ta||"",ji:ts.ji||"",vils:ts.vils.slice()};
     if(JSON.stringify(n)!==JSON.stringify(TS[m]||null)){TS[m]=n;saveTSl();tsDraft=null;if(view&&view.k==="tsEdit")view=null}}
    else if(TS[m]&&TS[m].vils&&TS[m].vils.length)tsPush(); /* आधी फक्त या मोबाईलमध्ये होते — आता सर्व्हरवरही */
-   applyTS();fbWatch();fbRefresh(true)})
+   applyTS();fbWatch();fbRefresh(true);fmPull()})
   .catch(e=>{console.error(e);if(FBU&&FBU.uid===uid){window._tsPull=uid;render()}})}
 /* सर्व्हरवरून सजा येईपर्यंत "पहिल्यांदा निवडा" फॉर्म दाखवू नये */
 function tsWait(){if(window.FB_FAIL)return false;if(!window.FB||typeof FBU==="undefined"||!FBU)return Date.now()-(window._tsBoot||(window._tsBoot=Date.now()))<15000;
@@ -1453,6 +1475,8 @@ function bindForm(){if(!document.getElementById("fApp"))return;
    const bad=inc.slice(readMode()===1?2:0).find(r=>!/^\d+$/.test(r.amt));if(bad)return er.textContent=`सन ${bad.y} चे उत्पन्न आकड्यात टाका.`}
   if(jb){const e2=jobErr(jb);if(e2)return er.textContent=e2;jb.irr=+en(land)>0?g("jirr"):""}
   if(!inc[2].amt)return er.textContent=`सन ${inc[2].y} चे उत्पन्न टाका.`;
+  if(!jb&&minOn()){const k=inc.findIndex((r,i)=>(i===2||readMode()===3)&&!(+String(r.amt).replace(/,/g,"")>=minOf(i)));
+   if(k>=0){document.getElementById("i"+k).scrollIntoView({block:"center",behavior:"smooth"});return er.textContent=`सन ${inc[k].y} चे उत्पन्न किमान ${rs(minOf(k))} असावे. यापेक्षा कमी उत्पन्नाचा दाखला तलाठी कार्यालयात जाऊन घ्यावा.`}}
   if(role!=="farmer"&&!isOther()&&+inc[2].amt<F.min)return er.textContent=`चालू वर्षाचे (सन ${inc[2].y}) उत्पन्न किमान ${rs(F.min)} असावे.`;
   if(!FSG){er.textContent="खातेदाराची सही किंवा अंगठा टाकल्याशिवाय अर्ज पुढे जाणार नाही. कोऱ्या कागदावर सही किंवा अंगठा करून त्याचा फोटो काढा.";const z=document.getElementById("fsgS");if(z)z.scrollIntoView({block:"center",behavior:"smooth"});return}
   /* आधार व रेशन कार्ड — प्रत्येकाची किमान एक बाजू / PDF असल्याशिवाय शेतकऱ्याचा अर्ज जात नाही */

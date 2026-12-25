@@ -591,7 +591,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="app.js?v=vq20261225x" defer></script>
+<script src="app.js?v=vq20261225y" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -825,8 +825,11 @@ try{
   /* तालुक्याची अनुक्रमणिका (vidx) : कोणत्या गावाची यादी उपलब्ध आहे — सर्व गावांसाठी मिळून एकच नोंद वाचावी लागते */
   _vn(x){return String(x||"").replace(/\s+/g," ").trim()},
   async vxKey(ji,ta){return sha(FB._vn(ji)+"|"+FB._vn(ta))},
-  async vxGet(ji,ta){const s=await Fs.getDoc(d("vidx",await FB.vxKey(ji,ta)));return s.exists()?Object.entries(s.data().v||{}).map(([id,x])=>({id,vil:x.vil,n:+x.n||0})):null},
+  async vxGet(ji,ta){const s=await Fs.getDoc(d("vidx",await FB.vxKey(ji,ta)));return s.exists()?Object.entries(s.data().v||{}).map(([id,x])=>({id,vil:x.vil,n:+x.n||0,...(x.f?{f:x.f}:{})})):null},
   async vxPut(ji,ta,L){const v={};L.forEach(x=>v[x.id]={vil:x.vil,n:+x.n||0});return Fs.setDoc(d("vidx",await FB.vxKey(ji,ta)),{dist:FB._vn(ji),tal:FB._vn(ta),v},{merge:true})},
+  /* उत्पन्नाचे सूत्र : याच अनुक्रमणिकेत गावाच्या नोंदीत (f) — शेतकऱ्याच्या मोबाईलवर ती नोंद आधीच येते, जास्तीचे वाचन लागत नाही */
+  async fmSave(ji,ta,vils,f){if(!await FB.vxGet(ji,ta))try{await FB.vxFix(ji,ta,await FB.vdList(ji,ta))}catch(e){console.warn("vxFix",e&&e.code)}
+   const v={};for(const x of vils)v[await FB.vdKey(ji,ta,x)]={vil:x,f:clean(f)};return Fs.setDoc(d("vidx",await FB.vxKey(ji,ta)),{dist:FB._vn(ji),tal:FB._vn(ta),v},{merge:true})},
   /* L = तालुक्यातील सर्व खऱ्या नोंदी ; अनुक्रमणिकेत फरक असल्यास तेवढाच दुरुस्त */
   async vxFix(ji,ta,L){const O=new Map((await FB.vxGet(ji,ta)||[]).map(x=>[x.id,x])),ch=L.filter(x=>x.id&&(!O.has(x.id)||O.get(x.id).n!==(+x.n||0)||O.get(x.id).vil!==x.vil));
    const ids=new Set(L.map(x=>x.id));O.forEach(x=>{if(!ids.has(x.id)&&x.n)ch.push({...x,n:0})});if(ch.length)await FB.vxPut(ji,ta,ch);return ch.length},
