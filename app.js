@@ -626,6 +626,12 @@ function declFoldHTML(L){L=L.filter(a=>!a.other);const soon=L.filter(isSoon).len
  ${L.length?`<div class="scroll"><table class="stack"><thead><tr><th>अर्ज क्र.</th><th>नाव</th><th>गाव</th><th>अर्जाचा दिनांक</th><th>दाखला</th><th></th></tr></thead><tbody>${L.slice().reverse().map(a=>`<tr><td>${esc(a.no)}</td><td>${esc(a.nm)}</td><td>${esc(a.v)}</td><td>${esc(String(a.ad||"").split(" ")[0])}</td>
  <td>${a.st==="d"?`<span class="pill d">दाखला दिला</span>${a.jk?`<br><small>जावक क्र. ${mr(a.jk)} / ${mr(a.jy)}<br>दि. ${esc(a.dt||"")}</small>`:""}`:a.st==="r"?'<span class="pill" style="background:#fef3c7;color:#92400e">↩ माघारी पाठवला</span>':'<span class="pill p">पडताळणी प्रलंबित</span>'}${soonNote(a)}</td>
  <td><button type="button" class="btn o sm" data-dcv="${esc(a.no)}">👁 स्वयंघोषणापत्र पहा</button></td></tr>`).join("")}</tbody></table></div>`:`<p style="color:var(--mute)">अजून एकही स्वयंघोषणापत्र नाही.</p>`}<div class="err" id="dclE"></div></div></details>`}
+/* तलाठींनी डिजिटल सहीने दिलेले दाखले — फक्त हेच तहसीलदार अर्जाला जोडता येतात */
+function tahOK(a){return a.st==="d"&&isCert(a)&&!needSig(a)&&!isGone(a)}
+/* "माझे दाखले" : तलाठी दाखल्याखाली — एका दाबात दाखला जोडून थेट तहसीलदार उत्पन्न दाखल्याच्या पानावर */
+function tahLinks(L){L=L.filter(tahOK).slice().reverse().slice(0,10);return L.length?`<div style="margin:10px 0 0">${L.map(a=>`<button type="button" class="btn y" data-tahg="${esc(a.no)}" style="width:100%;min-height:52px;margin:0 0 8px;line-height:1.3;font-size:16px;white-space:normal">🏛️ तहसीलदार उत्पन्न दाखला काढायचा असल्यास येथे क्लिक करा${L.length>1?`<br><small>${esc(a.nm)} — अर्ज क्र. ${esc(mr(a.no))}</small>`:""}</button>`).join("")}<div class="err" data-tahe></div></div>`:""}
+function tahBind(b){b.querySelectorAll("[data-tahg]").forEach(x=>x.onclick=async()=>{const a=apps.find(y=>y.no===x.dataset.tahg),E=b.querySelector("[data-tahe]"),t=x.innerHTML;if(!a)return;if(E)E.textContent="";x.disabled=true;x.textContent="दाखला जोडत आहे… थोडे थांबा";
+  try{const go=await window.tahSend(a);if(go){/* ॲपची दुसरी खिडकी आपोआप न उघडल्यास */x.disabled=false;x.textContent="✓ दाखला तयार — पुढे जाण्यासाठी येथे दाबा";x.onclick=go;return}}catch(e){console.warn("tah",e);if(E)E.textContent="दाखला जोडता आला नाही. इंटरनेट तपासून पुन्हा दाबा."}x.disabled=false;x.innerHTML=t})}
 function rowsHTML(list,talathi){
  list=list.filter(a=>!isGone(a));
  if(!list.length)return `<p style="color:var(--mute)">अजून एकही अर्ज नाही.</p>`;
@@ -1368,10 +1374,10 @@ function render(){vdSync();refreshV();window._dirty=0;kindRender();
  if(view&&view.k==="mine"){const my=apps.filter(a=>a.by===me);let oth=[];try{oth=JSON.parse(localStorage.getItem("tb-myapps-v1")||"[]").filter(r=>r.by===me)}catch(e){}
   box.innerHTML=`<div class="who"><span>🔓 माझे दाखले — मोबाईल ${esc(me)}</span><button class="btn o sm" id="mback">← मागे</button></div>
    <h3 style="margin-top:10px">माझे दाखले</h3>
-   <h4 style="margin:14px 0 6px">तलाठी उत्पन्नाचे दाखले</h4>${rowsHTML(my.slice().reverse(),false)}
+   <h4 style="margin:14px 0 6px">तलाठी उत्पन्नाचे दाखले</h4>${rowsHTML(my.slice().reverse(),false)}${tahLinks(my)}
    <h4 style="margin:22px 0 6px">तयार केलेले अर्ज</h4>${oth.length?`<div class="scroll"><table class="stack"><thead><tr><th>अर्ज</th><th>नाव</th><th>दिनांक</th><th></th></tr></thead><tbody>${oth.map((r,i)=>[r,i]).reverse().map(([r,i])=>`<tr><td>${esc(r.title)}</td><td>${esc(r.d.nm)}</td><td>${esc(r.d.dt)}</td><td><button class="btn o sm" data-mp="${i}">PDF डाऊनलोड करा</button></td></tr>`).join("")}</tbody></table></div>`:`<p style="color:var(--mute)">अजून एकही अर्ज तयार केलेला नाही.</p>`}
    <div class="err" id="mErr"></div>${mailFoldHTML("ml")}`;
-  mailFoldBind("ml");document.getElementById("mback").onclick=()=>{window._fWant="";window._fWantNo="";view=null;render()};
+  mailFoldBind("ml");tahBind(box);document.getElementById("mback").onclick=()=>{window._fWant="";window._fWantNo="";view=null;render()};
   box.querySelectorAll("[data-see]").forEach(b=>b.onclick=()=>{view={k:"see",a:apps.find(a=>a.no===b.dataset.see)};render()});
   box.querySelectorAll("[data-mp]").forEach(b=>b.onclick=async()=>{const r=oth[+b.dataset.mp],t=b.textContent;b.disabled=true;b.textContent="तयार होत आहे…";
    try{const blob=r.k==="tahsil"?await tPdfD(r.d):await gPdf(r.k,r.d);await saveFile(blob,`${r.title.replace(/\s+/g,"_")}_${r.d.nm.replace(/\s+/g,"_")}.pdf`)}catch(e){document.getElementById("mErr").textContent="PDF तयार झाली नाही. इंटरनेट चालू आहे का ते तपासा."}
@@ -2029,7 +2035,7 @@ window.newProc=(()=>{
  /* "tbaaple" फक्त नवीन ॲपला (१.१० पासून) समजते; जुने ॲप असल्यास तीच वेबसाईट आपोआप ब्राउझरमध्ये उघडते */
  /* ॲपमधील शासकीय पानातून "बाहेर पडा" / Back ने परत आल्यावर थेट मुख्य पान */
  window.tbHome=()=>{let gone=0;const f=()=>{if(document.hidden){gone=1;return}if(!gone)return;document.removeEventListener("visibilitychange",f);location.hash="#home";scrollTo(0,0)};document.addEventListener("visibilitychange",f);setTimeout(()=>{if(!gone)document.removeEventListener("visibilitychange",f)},8000)};
- const openAS=(u,k)=>{if(window.TB&&window.TB.asOpen){window.TB.asOpen(u);return}if(inApp()){window.tbHome&&tbHome();location.href="intent://open?k="+(k||"reg")+"&u="+encodeURIComponent(u)+"#Intent;scheme=tbaaple;package=com.talathibhausaheb.app;S.browser_fallback_url="+encodeURIComponent(u)+";end";return}
+ const openAS=(u,k,doc)=>{if(window.TB&&window.TB.asOpen){window.TB.asOpen(u);return}if(inApp()){window.tbHome&&tbHome();location.href="intent://open?k="+(k||"reg")+"&u="+encodeURIComponent(u)+"#Intent;scheme=tbaaple;package=com.talathibhausaheb.app;S.browser_fallback_url="+encodeURIComponent(u)+(doc?";S.tbinc="+encodeURIComponent(doc):"")+";end";return}
   const w=window.open(u,"aaplesarkar");if(w){try{w.focus()}catch(x){}}else location.href=u};
  window.tbOpenAS=openAS;
  /* ===== ॲप १.१४ : "तहसीलदार उत्पन्न दाखला" ॲपच्या स्वतःच्या खिडकीत (WV). कागदपत्रे फक्त याच फोनमध्ये ॲपला दिली जातात;
@@ -2078,14 +2084,38 @@ window.newProc=(()=>{
  const keep=k=>DB.run("readwrite",st=>D[k]&&D[k].length?st.put(D[k],k):st.delete(k));
  window.asDocs=()=>D;
  /* स्वयंघोषणापत्र (PDF) तहसीलदार अर्जाच्या फोल्डरमध्ये */
- window.asPut=async pdf=>{if(!loaded)await load();
-  const conv=async(f,max)=>inR(f.size,DOC)?[{pdf:f,name:"स्वयंघोषणापत्र.pdf"}]:pdfPages(f,max),set=async(k,L)=>{if(!L.length)return;const old=D[k];D[k]=L;delete errs[k];try{await keep(k)}catch(e){D[k]=old;throw e}await give(k)};
+ window.asPut=async(pdf,name)=>{name=name||"स्वयंघोषणापत्र.pdf";if(!loaded)await load();
+  const conv=async(f,max)=>inR(f.size,DOC)?[{pdf:f,name}]:(await pdfPages(f,max)).map(x=>({...x,name})),set=async(k,L)=>{if(!L.length)return;const old=D[k];D[k]=L;delete errs[k];try{await keep(k)}catch(e){D[k]=old;throw e}await give(k)};
   await set("income",await conv(pdf,1));};
+ /* तलाठी यांनी दिलेला दाखला (PDF) या फोल्डरमध्ये */
+ const TN="तलाठी उत्पन्न दाखला.pdf";
+ const tahPut=async a=>{const b=await pdfBlob(a,a.mode||1);await window.asPut(b,TN);return b};
+ /* माझे दाखले → तहसीलदार पान. ॲपच्या मुख्य भागातून : ॲपची दाखल्याची खिडकी वेगळी साठवण वापरते, म्हणून PDF सोबत दिली जाते (ॲप १.२३+) */
+ window.tahSend=async a=>{const b=await tahPut(a);window._tahMsg=1;if(WV||!inApp()){if(location.hash==="#tahsil")render("tahsil");else location.hash="tahsil";scrollTo(0,0);return null}
+  const d=await b64(b),go=()=>openAS(AS+"/mr","inc",d);go();await new Promise(k=>setTimeout(k,1800));return document.hidden?null:go};
  const CAM=`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="4"/></svg>`;
  const ups=d=>`<span class="asU"><label class="btn g">${CAM}कॅमेरा<input type="file" accept="image/*" capture="${d.cam||"environment"}" data-asf="${d.k}" aria-label="${d.t} — कॅमेरा"></label><label class="btn o">अपलोड<input type="file" accept="image/*${d.img?"":",application/pdf"}" ${d.one?"":"multiple"} data-asf="${d.k}" aria-label="${d.t} — अपलोड"></label></span>`;
- const got=d=>{const L=D[d.k]||[];return (L.length?`<span class="asG">${L.map((x,i)=>`<span class="asT"><button type="button" class="v" data-asv="${d.k}|${i}" aria-label="${d.t} पहा">${x.pdf?"PDF":`<img src="${x.jpg}" alt="">`}</button><button type="button" class="x" data-asx="${d.k}|${i}" aria-label="${d.t} काढा">✕</button><small>${mr(Math.round((x.pdf?x.pdf.size:jb(x.jpg))/KB))} KB</small></span>`).join("")}</span>`:"")+(errs[d.k]?`<span class="asE">${errs[d.k]}</span>`:"")};
+ /* डाउनलोड होणाऱ्या फाईलचे नाव = कागदपत्राचे नाव */
+ const FN={selfie:"स्वतःचा सेल्फी",income:"तलाठी उत्पन्न अहवाल",inc3:"तहसीलदार उत्पन्न दाखला ३ वर्षे",caste:"जातीचा दाखला",adh:"आधार कार्ड",pan:"पॅन कार्ड",ration:"रेशन कार्ड"};
+ const dlName=(d,i)=>{const L=D[d.k]||[],x=L[i]||{},b=["स्वयंघोषणापत्र.pdf",TN].includes(x.name)?x.name.slice(0,-4):FN[d.k]||d.t;return b+(L.length<2?"":d.s&&L.length===2?(i?" मागील बाजू":" पुढील बाजू"):" "+mr(i+1))};
+ const dl=async(d,i)=>{const x=D[d.k][i],b=x.pdf||await(await fetch(x.jpg)).blob(),n=dlName(d,i)+(x.pdf?".pdf":".jpg");
+  if(window.TB&&TB.saveFile){TB.saveFile(await b64(b),n,x.pdf?"application/pdf":"image/jpeg");return}await saveFile(b,n)};
+ const got=d=>{const L=D[d.k]||[];return (L.length?`<span class="asG">${L.map((x,i)=>`<span class="asT"><button type="button" class="v" data-asv="${d.k}|${i}" aria-label="${d.t} पहा">${x.pdf?"PDF":`<img src="${x.jpg}" alt="">`}</button><button type="button" class="x" data-asx="${d.k}|${i}" aria-label="${d.t} काढा">✕</button><small>${mr(Math.round((x.pdf?x.pdf.size:jb(x.jpg))/KB))} KB</small><button type="button" class="dl" data-asd="${d.k}|${i}" aria-label="${dlName(d,i)} डाउनलोड करा">📥 डाउनलोड</button></span>`).join("")}</span>`:"")+(errs[d.k]?`<span class="asE">${errs[d.k]}</span>`:"")};
  const ok=d=>D[d.k]&&D[d.k].length?" asOk":"";
- const docsCard=p=>`<div class="card asD"><h3><span class="step">१</span>कागदपत्रे अपलोड करा <small class="asN">(कागदपत्रे अपलोड केल्याशिवाय अर्ज करता येणार नाही)</small></h3>${DOCS.filter(d=>!d.only||d.only===p).map(d=>`<div class="asR${ok(d)}"><b${d.s?` class="asL"`:""}>${d.t}${d.s?" "+d.s:""}</b>${ups(d)}${got(d)}</div>`).join("")}</div>`;
+ /* इम्पोर्ट : तलाठी यांनी दिलेला उत्पन्न दाखला (शेतकऱ्याचे लॉग इन ; तलाठी लॉग इन असल्यास त्यांनी दिलेले दाखले) */
+ let IM=0,imT=0,imN=0;const imL=()=>(sess.talathi?apps:apps.filter(a=>a.by===sess.farmer)).filter(tahOK).slice().reverse().slice(0,15);
+ const impHTML=()=>{let h="";if(IM){if(!sess.farmer&&!sess.talathi)h=`<p style="margin:0 0 6px;font-weight:700">ज्या मोबाईल नंबरने तलाठी दाखल्याचा अर्ज केला, त्या नंबरने लॉग इन करा.</p>${fLoginHTML("ti")}`;else if(sess.farmer&&!fOK(sess.farmer))h=fGateHTML("tg",sess.farmer);
+   else{const L=imL();h=L.length?L.map(a=>`<button type="button" class="btn g" data-asi="${esc(a.no)}" style="width:100%;margin:0 0 6px;min-height:46px;line-height:1.3;white-space:normal">${esc(a.nm)} — अर्ज क्र. ${esc(mr(a.no))} जोडा</button>`).join(""):imN<8?`<p style="margin:0">⏳ दाखले शोधत आहे…</p>`:`<p style="margin:0 0 6px">या मोबाईल नंबरवर तलाठी यांनी डिजिटल सहीने दिलेला दाखला अजून नाही.</p><a class="btn o" href="#income" style="width:100%">तलाठी उत्पन्न दाखल्यासाठी अर्ज करा</a>`}}
+  return `<div style="flex:1 0 100%"><button type="button" class="btn y" id="asI" aria-expanded="${!!IM}" style="width:100%;min-height:44px;margin:4px 0 0;font-size:15px;line-height:1.25;white-space:normal;padding:4px 10px">📥 तलाठी यांनी दिलेला उत्पन्न दाखला इम्पोर्ट करा</button>${IM?`<div id="asIb" style="border:2px solid var(--line);border-radius:12px;padding:10px;margin:6px 0 0">${h}<div class="err" id="asIe"></div></div>`:""}${window._tahMsg&&(D.income||[]).some(x=>x.name===TN)?`<div class="ok" style="margin:6px 0 0;padding:6px 10px">✓ तलाठी दाखला जोडला. आता बाकीची कागदपत्रे जोडा.</div>`:""}</div>`};
+ const impBind=(box,p)=>{const B=document.getElementById("asI");if(!B)return;clearTimeout(imT);const again=()=>{if(document.getElementById("asI"))render(p)};
+  const put=async a=>{const E=document.getElementById("asIe"),O=D.income||[];if(O.length&&!confirm("आधी जोडलेले कागदपत्र काढून त्या जागी हा तलाठी दाखला ठेवायचा?"))return;box.querySelectorAll("[data-asi]").forEach(b=>{b.disabled=true;if(b.dataset.asi===a.no)b.textContent="दाखला जोडत आहे… थोडे थांबा"});
+   try{await tahPut(a);IM=0;window._tahMsg=1;render(p)}catch(e){console.warn("imp",e);render(p);const e2=document.getElementById("asIe");if(e2)e2.textContent="दाखला जोडता आला नाही. इंटरनेट तपासून पुन्हा दाबा."}};
+  B.onclick=()=>{IM=IM?0:1;imN=0;render(p)};if(!IM)return;
+  fLoginBind("ti",m=>{fOkSet(m);imN=0;again()});if(sess.farmer&&!fOK(sess.farmer))fGateBind("tg",sess.farmer,()=>{imN=0;again()});
+  box.querySelectorAll("[data-asi]").forEach(b=>b.onclick=()=>{const a=apps.find(y=>y.no===b.dataset.asi);if(a)put(a)});
+  /* लॉग इन नंतर यादी सर्व्हरवरून यायला १–४ सेकंद लागतात */
+  if((sess.talathi||sess.farmer&&fOK(sess.farmer))&&!imL().length&&imN<8)imT=setTimeout(()=>{imN++;again()},600)};
+ const docsCard=p=>`<div class="card asD"><h3><span class="step">१</span>कागदपत्रे अपलोड करा <small class="asN">(कागदपत्रे अपलोड केल्याशिवाय अर्ज करता येणार नाही)</small></h3>${DOCS.filter(d=>!d.only||d.only===p).map(d=>`<div class="asR${ok(d)}"><b${d.s?` class="asL"`:""}>${d.t}${d.s?" "+d.s:""}</b>${ups(d)}${d.k==="income"?impHTML():""}${got(d)}</div>`).join("")}</div>`;
  const bindDocs2=(box,p)=>{
   box.querySelectorAll("[data-asf]").forEach(inp=>inp.onchange=async()=>{const k=inp.dataset.asf,d=FLAT.find(x=>x.k===k),fs=[...inp.files];if(!fs.length)return;delete errs[k];inp.closest("label").style.opacity=.5;
    const add=[];try{for(const f of fs){if(!d.img&&(f.type==="application/pdf"||/\.pdf$/i.test(f.name))){if(f.size>20e6)throw 1;if(inR(f.size,DOC)&&!(await f.text()).includes("/Encrypt"))add.push({pdf:f.slice(0,f.size,"application/pdf"),name:f.name});else add.push(...await pdfPages(f,d.one?1:d.max||10))}
@@ -2095,21 +2125,38 @@ window.newProc=(()=>{
    catch(e){errs[k]=e===1?"फाईल २० MB पेक्षा मोठी आहे":e===3?"इंटरनेट तपासा":e===4?"PDF ला पासवर्ड आहे — फोटो काढा":e===2?"मोबाईलमध्ये जतन झाले नाही":"फाईल उघडता आली नाही"}
    render(p)});
   box.querySelectorAll("[data-asx]").forEach(b=>b.onclick=async()=>{const[k,i]=b.dataset.asx.split("|");D[k].splice(+i,1);try{await keep(k)}catch(e){}await give(k);render(p)});
+  box.querySelectorAll("[data-asd]").forEach(b=>b.onclick=async()=>{const[k,i]=b.dataset.asd.split("|"),t=b.textContent;b.disabled=true;b.textContent="थांबा…";try{await dl(FLAT.find(x=>x.k===k),+i);b.textContent="✓ झाले"}catch(e){b.textContent="पुन्हा दाबा"}setTimeout(()=>{b.disabled=false;b.textContent=t},2500)});
   box.querySelectorAll("[data-asv]").forEach(b=>b.onclick=()=>{const[k,i]=b.dataset.asv.split("|"),x=D[k][+i];
    if(x.pdf){const u=URL.createObjectURL(x.pdf),a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener";a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);return}
    const o=document.createElement("div");o.className="asZ";o.innerHTML=`<img src="${x.jpg}" alt=""><button type="button" class="btn y">बंद करा</button>`;o.onclick=()=>o.remove();document.body.appendChild(o)})};
+ /* ===== तयार झालेला तहसीलदार उत्पन्न दाखला : ॲप (१.२३+) शासकीय पानावरून आपोआप आणून येथे ठेवते ; ब्राउझरमध्ये डाउनलोड केलेली PDF जोडता येते. फक्त याच फोनमध्ये ===== */
+ let CT=[];const NAT=()=>!!(window.TB&&TB.certList),b2b=(b,t)=>{const x=atob(b),u=new Uint8Array(x.length);for(let i=0;i<x.length;i++)u[i]=x.charCodeAt(i);return new Blob([u],{type:t})};
+ const certLoad=async()=>{try{CT=NAT()?JSON.parse(TB.certList()||"[]"):(await DB.run("readonly",st=>st.get("cert")))||[]}catch(e){CT=[]}};
+ window.tahCerts=()=>CT;window.tahCertLoad=()=>certLoad().then(()=>CT.length);window.tahCertSave=async i=>{const x=CT[i],b=certBlob(x);if(window.TB&&TB.saveFile)TB.saveFile(await b64(b),certName(x),"application/pdf");else await saveFile(b,certName(x))};
+ const certBlob=x=>x.pdf||b2b(TB.certGet(x.id),"application/pdf"),certName=x=>"तहसीलदार उत्पन्न दाखला"+(x.id?" "+x.id:"")+".pdf";
+ const certCard=()=>`<div class="card asD" id="asC"><h3>📁 तहसीलदारांचा तयार झालेला उत्पन्न दाखला${CT.length?` <span class="pill p">${mr(CT.length)}</span>`:""}</h3>
+  ${CT.map((x,i)=>`<div class="asR"><b>उत्पन्न दाखला${x.at?`<br><small style="font-weight:400;color:var(--mute)">${esc(x.at)}</small>`:""}</b><span class="asU"><button type="button" class="btn o" data-cv="${i}">पहा</button><button type="button" class="btn g" data-cd="${i}">📥 डाउनलोड</button><button type="button" class="btn o" data-cx="${i}" aria-label="दाखला काढा">✕</button></span></div>`).join("")||`<p style="margin:4px 0 6px;font-size:15px;line-height:1.4">${NAT()?"दाखला तयार झाल्यावर वरील “लॉग इन करा” मधून लॉग इन करा. दाखला आपोआप डाउनलोड होऊन येथे येईल.":"अजून दाखला नाही."}</p>`}
+  ${NAT()?"":`<label class="btn o" style="width:100%;position:relative;margin:4px 0 6px;cursor:pointer">📎 डाउनलोड केलेला दाखला (PDF) येथे ठेवा<input type="file" accept="application/pdf" id="asCf" style="position:absolute;width:1px;height:1px;opacity:0"></label>`}<div class="err" id="asCe"></div></div>`;
+ const bindCert=(box,p)=>{const E=t=>{const e=document.getElementById("asCe");if(e)e.textContent=t},on=(k,f)=>box.querySelectorAll("[data-"+k+"]").forEach(b=>b.onclick=()=>f(CT[+b.dataset[k]],+b.dataset[k]).catch(()=>E("दाखला उघडता आला नाही — पुन्हा प्रयत्न करा.")));
+  const save=async x=>{const b=certBlob(x);if(window.TB&&TB.saveFile)TB.saveFile(await b64(b),certName(x),"application/pdf");else await saveFile(b,certName(x))};
+  on("cd",save);on("cv",async x=>{if(window.TB&&TB.saveFile)return save(x);const u=URL.createObjectURL(certBlob(x)),a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener";a.click();setTimeout(()=>URL.revokeObjectURL(u),60000)});
+  on("cx",async(x,i)=>{if(!confirm("हा दाखला या फोनमधील फोल्डरमधून काढायचा?"))return;if(NAT())TB.certDel(x.id);else{CT.splice(i,1);await DB.run("readwrite",st=>st.put(CT,"cert"))}await certLoad();render(p)});
+  const f=document.getElementById("asCf");if(f)f.onchange=async()=>{const x=f.files[0];if(!x)return;if(!/pdf$/i.test(x.type||x.name)||x.size>10e6)return E("फक्त PDF फाईल (१० MB पर्यंत) निवडा.");const d=new Date(),z=n=>String(n).padStart(2,"0"),m=x.name.match(/\d{12,}/);
+   const L=[{id:m?m[0]:"",at:mr(`${z(d.getDate())}/${z(d.getMonth()+1)}/${d.getFullYear()}`),pdf:x.slice(0,x.size,"application/pdf")},...CT.filter(c=>!m||c.id!==m[0])].slice(0,10);try{await DB.run("readwrite",st=>st.put(L,"cert"));CT=L;render(p)}catch(e){E("जतन झाले नाही — फोनमध्ये जागा कमी आहे.")}}};
+ /* शासकीय पानावरून परत आल्यावर फोल्डर ताजा करणे */
+ const certBack=()=>{if(document.hidden||location.hash!=="#tahsil"||!NAT())return;const n=CT.length;certLoad().then(()=>{if(CT.length!==n)render("tahsil")})};document.addEventListener("visibilitychange",certBack);addEventListener("pageshow",certBack);
  const SOON=t=>`<div class="card" style="border:2px dashed var(--p);margin:0 0 12px;text-align:center;padding:18px 12px"><div style="font-size:40px">🛠️</div><p style="font-size:18px;font-weight:800;margin:6px 0 4px">${t||"लवकरच सुरू होईल"}</p><p style="font-size:14px;color:var(--mute);margin:0">ही सेवा लवकरच याच ठिकाणी सुरू होईल.</p></div>`;
  const T={tahsil:"तहसीलदार उत्पन्न दाखला",ncl:"नॉन क्रीमी लेयर दाखला",rahiwasi:"इतर दाखले"};
  let open=-1;
  const html=p=>{const head=`<h1 style="color:#fff;margin-bottom:10px">${T[p]}</h1>`;
-  if(p!=="rahiwasi")return head+docsCard(p)+STEPS("२","३")+SRC;
+  if(p!=="rahiwasi")return head+docsCard(p)+STEPS("२","३")+(p==="tahsil"?certCard():"")+SRC;
   return head+STEPS("१","२")+
    (OTHER.length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px">${OTHER.map((x,i)=>`<div class="card" style="margin:0;padding:0;overflow:hidden"><button type="button" data-oth="${i}" style="all:unset;box-sizing:border-box;width:100%;display:flex;gap:10px;align-items:center;padding:14px;cursor:pointer;font-size:17px;font-weight:700"><span style="font-size:28px">📁</span><span style="flex:1">${x[0]} ${x[1]}</span><span style="color:var(--mute)">${open===i?"▴":"▾"}</span></button>${open===i?`<div style="padding:0 12px 12px">${SOON()}</div>`:""}</div>`).join("")}</div><p style="color:#fff;margin:12px 0 0;font-size:15px">वरील प्रत्येक दाखला महाराष्ट्र शासनाच्या आपले सरकार वेबसाईटवरून मिळेल. सर्व दाखल्यांसाठी एकच नोंदणी पुरते.</p>`:"")+SRC};
  const render=p=>{const sec=document.getElementById("p-"+p);if(!sec)return;
   [...sec.children].forEach(x=>{if(x.id!=="np-"+p)x.hidden=true});
   let box=document.getElementById("np-"+p);if(!box){sec.insertAdjacentHTML("afterbegin",`<div id="np-${p}" class="band"><div class="wrap" style="max-width:900px"></div></div>`);box=document.getElementById("np-"+p)}
   box.firstElementChild.innerHTML=html(p);
-  if(p!=="rahiwasi"){bindDocs2(box,p);if(!loaded)load().then(()=>render(p))}
+  if(p!=="rahiwasi"){bindDocs2(box,p);impBind(box,p);if(p==="tahsil")bindCert(box,p);if(!loaded)Promise.all([load(),certLoad()]).then(async()=>{if(WV&&TB.incTake)try{const x=TB.incTake();if(x){await window.asPut(b2b(x,"application/pdf"),TN);window._tahMsg=1}}catch(e){}render(p)})}
   box.querySelectorAll("[data-asreg]").forEach(b=>b.onclick=()=>openAS(REG,p==="ncl"?"ncl":"reg"));
   box.querySelectorAll("[data-aslogin]").forEach(b=>b.onclick=()=>{if(WV&&NEED[p]){const m=NEED[p].filter(x=>!(D[x[0]]&&D[x[0]].length)).map(x=>x[1]);if(m.length&&!confirm("अजून अपलोड केले नाही : "+m.join(", ")+".\n\nही कागदपत्रे नसल्यास फॉर्म आपोआप भरणार नाही. तरीही पुढे जायचे?"))return}openAS(AS+"/mr",p==="ncl"?"ncl":"login")});
   box.querySelectorAll("[data-oth]").forEach(b=>b.onclick=()=>{const i=+b.dataset.oth;open=open===i?-1:i;render(p)})};
@@ -2519,8 +2566,10 @@ window.newProc=(()=>{
  window.bzCount=()=>B.length+V.length}
 /* ===== माझे दाखले — शेतकऱ्यांना मिळालेले अंतिम दाखले ===== */
 {const myOth=me=>{try{return JSON.parse(localStorage.getItem("tb-myapps-v1")||"[]").filter(r=>r.by===me)}catch(e){return[]}};
- const sec=(ic,t,inner,n,op)=>`<details class="card" style="margin:0 0 12px;border:2px solid ${n?"var(--g)":op?"#f59e0b":"var(--line)"}" ${n||op?"open":""}><summary style="cursor:pointer;font-weight:800;font-size:18px;list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-size:24px">${ic}</span>${t}<span class="pill ${n?"p":""}" style="font-size:14px;margin-left:auto">${n?mr(n)+" दाखले":op?"↩ माघारी":"अजून नाही"}</span></summary><div style="margin-top:10px">${inner}</div></details>`;
- const none=t=>`<p style="color:var(--mute);margin:0">${t}</p>`;
+ /* फोल्डर : चिन्ह, नाव, संख्या, ▾ — सर्व एकसारखे ; दाखला असल्यास उघडा, नसल्यास बंद */
+ const OP={};const sec=(k,ic,t,inner,n,wait,back)=>{const op=k in OP?OP[k]:!!(n||back);return `<details class="card mcF${n?" has":""}" data-mcf="${k}" ${op?"open":""}><summary><span class="ic">${ic}</span><b>${t}</b>${back?`<span class="pill" style="background:#fef3c7;color:#92400e">↩ ${mr(back)}</span>`:""}${wait&&!n?`<span class="pill" style="background:#fde68a;color:#7c2d12">⏳ ${mr(wait)}</span>`:""}<span class="pill ${n?"d":""}">${n?mr(n)+" तयार":wait||back?"":"अजून नाही"}</span><i>▾</i></summary><div class="mcI">${inner}</div></details>`};
+ const item=(t,sub,st,btn)=>`<div class="mcC"><div class="t"><b>${t}</b><small>${sub}</small></div>${st?`<div class="s">${st}</div>`:""}${btn}</div>`;
+ const none=t=>`<p class="mcN">${t}</p>`;
  window.mcRender=()=>{const b=document.getElementById("mcBox");if(!b)return;
   if(!sess.farmer){b.innerHTML=`<div class="card"><p style="margin:0 0 8px;color:var(--mute)">आपले दाखले पाहण्यासाठी अर्ज करताना दिलेल्या मोबाईल नंबरने लॉग इन करा.</p>
     ${fLoginHTML("mc")}</div>`;
@@ -2528,19 +2577,24 @@ window.newProc=(()=>{
   if(!fOK(sess.farmer)){b.innerHTML=fGateHTML("mg",sess.farmer);fGateBind("mg",sess.farmer,()=>mcRender());return}
   const me=sess.farmer,A=apps.filter(a=>a.by===me),D=A.filter(a=>a.st==="d"),R=A.filter(a=>a.st==="r"),P=A.filter(a=>a.st!=="d"&&a.st!=="r"),O=myOth(me);
   const tah=O.filter(r=>r.k==="tahsil"),ncl=O.filter(r=>r.k==="ncl"),rah=O.filter(r=>r.k==="rahiwasi");
-  const incHTML=D.filter(needSig).map(resignHTML).join("")+(D.length?`<div class="scroll"><table class="stack"><thead><tr><th>अर्ज क्र.</th><th>नाव</th><th>गाव</th><th>कालावधी</th><th>स्थिती</th><th></th></tr></thead><tbody>${D.slice().reverse().map(a=>`<tr><td>${esc(mr(a.no))}</td><td>${esc(a.nm)}</td><td>${esc(a.v)}</td><td>${a.mode===3?"३ वर्षे":"१ वर्ष"}</td><td>${needSig(a)?`<span style="color:#b45309;font-weight:700">✍️ आपली सही बाकी</span>`:isCert(a)?`<span style="color:var(--g);font-weight:700">✅ डिजिटल सहीने प्रमाणित</span>`:"✅ मंजूर"}</td><td><button type="button" class="btn g sm" data-mcs="${esc(a.no)}">${needSig(a)?"✍️ सही करा":"दाखला पहा / PDF"}</button></td></tr>`).join("")}</tbody></table></div>`:none("अजून एकही उत्पन्नाचा दाखला मिळालेला नाही."))
-   +(R.length?`<div class="card" style="margin:10px 0 0;border:2px solid #f59e0b;background:#fffbeb;padding:10px 12px"><b style="color:#92400e">↩ तलाठी भाऊसाहेबांनी माघारी पाठवलेले अर्ज</b>${R.slice().reverse().map(a=>`<p style="margin:6px 0 0;font-size:15px">अर्ज क्र. ${esc(mr(a.no))} — ${esc(a.nm)}${a.rd?` (दि. ${esc(a.rd)})`:""}<br><b>कारण :</b> ${esc(a.rr||"—")}</p>`).join("")}<p style="margin:8px 0 0;font-size:14px;color:var(--mute)">दिलेल्या कारणानुसार दुरुस्ती करून नवीन अर्ज करा.</p></div>`:"")
-   +(P.length?`<p class="note" style="font-size:14px;margin:10px 0 0">⏳ प्रक्रियेत असलेले अर्ज : ${P.map(a=>`क्र. ${esc(mr(a.no))}`).join(", ")} — तलाठी भाऊसाहेबांनी पडताळणी करून दाखला दिल्यावर तो येथे दिसेल.</p>`:"");
-  const pend=(L,t)=>L.length?`<p class="note" style="font-size:14px;margin:10px 0 0">⏳ ${t} — ${L.map(r=>esc(r.d&&r.d.dt||"")).filter(Boolean).join(", ")||mr(L.length)+" अर्ज"}. दाखला मिळाल्यावर तो येथे दिसेल.</p>`:"";
+  const wt=(L,t)=>L.map(x=>`<div class="mcC w"><div class="t"><b>⏳ ${x.nm}</b><small>${x.sub}</small></div><div class="s">${t}</div></div>`).join("");
+  const incHTML=D.filter(needSig).map(resignHTML).join("")+D.slice().reverse().map(a=>item(esc(a.nm),`अर्ज क्र. ${esc(mr(a.no))} · ${esc(a.v)} · ${a.mode===3?"३ वर्षे":"१ वर्ष"}`,needSig(a)?`<span style="color:#b45309">✍️ आपली सही बाकी</span>`:isCert(a)?"✅ डिजिटल सहीने प्रमाणित":"✅ मंजूर",`<button type="button" class="btn g" data-mcs="${esc(a.no)}">${needSig(a)?"✍️ सही करा":"दाखला पहा / PDF"}</button>${tahOK(a)?`<button type="button" class="btn y" data-tahg="${esc(a.no)}">🏛️ तहसीलदार उत्पन्न दाखला काढायचा असल्यास येथे क्लिक करा</button>`:""}`)).join("")+`<div class="err" data-tahe></div>`
+   +R.slice().reverse().map(a=>`<div class="mcC b"><div class="t"><b>↩ ${esc(a.nm)}</b><small>अर्ज क्र. ${esc(mr(a.no))}${a.rd?` · दि. ${esc(a.rd)}`:""}</small></div><div class="s">माघारी पाठवला. कारण : ${esc(a.rr||"—")}</div><a class="btn o" href="#income">दुरुस्ती करून नवीन अर्ज करा</a></div>`).join("")
+   +wt(P.map(a=>({nm:esc(a.nm),sub:`अर्ज क्र. ${esc(mr(a.no))} · ${esc(a.v)}`})),"तलाठी भाऊसाहेबांची पडताळणी बाकी आहे.")
+   +(A.length?"":none("अजून एकही अर्ज केलेला नाही."));
+  const oth=(L,t)=>wt(L.map(x=>({nm:esc(x.d&&x.d.nm||"अर्ज"),sub:esc(x.d&&x.d.dt||"")})),t);
+  const C=window.tahCerts?tahCerts():[],cert=C.map((c,i)=>item("तहसीलदार उत्पन्न दाखला",[c.id?"क्र. "+esc(c.id):"",esc(c.at||"")].filter(Boolean).join(" · "),"✅ तयार",`<button type="button" class="btn g" data-mct="${i}">📥 दाखला डाउनलोड करा</button>`)).join("");
   b.innerHTML=`<div class="who"><span>लॉग इन : शेतकरी — ${esc(me)}</span><button class="btn o sm" id="mcOut">लॉग आउट</button></div>
-   ${sec("💰","तलाठी उत्पन्नाचा दाखला",incHTML,D.length,R.length)}
-   ${sec("🏛️","तहसीलदार उत्पन्नाचा दाखला",none("तहसील कार्यालयाकडून मिळालेला अंतिम दाखला येथे दिसेल.")+pend(tah,"सादर केलेले अर्ज"),0)}
-   ${sec("📜","नॉन क्रीमी लेयर दाखला",none("मंजूर झालेला नॉन क्रीमी लेयर दाखला येथे दिसेल.")+pend(ncl,"तयार केलेले अर्ज"),0)}
-   ${sec("🏠","रहिवासी दाखला",none("मंजूर झालेला रहिवासी दाखला येथे दिसेल.")+pend(rah,"तयार केलेले अर्ज"),0)}
-   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px"><a class="btn g" href="#income" style="text-decoration:none">+ नवीन उत्पन्न दाखल्यासाठी अर्ज</a><a class="btn o" href="#home" style="text-decoration:none">सर्व दाखले व सेवा</a></div>${mailFoldHTML("mk")}`;
-  mailFoldBind("mk");
+   ${sec("inc","💰","तलाठी उत्पन्नाचा दाखला",incHTML,D.length,P.length,R.length)}
+   ${sec("tah","🏛️","तहसीलदार उत्पन्नाचा दाखला",cert+oth(tah,"अर्ज तयार केलेला आहे.")+`${cert?"":none("तयार झालेला दाखला येथे दिसेल.")}<a class="btn o" href="#tahsil">तहसीलदार उत्पन्न दाखला उघडा</a>`,C.length,tah.length)}
+   ${sec("ncl","📜","नॉन क्रीमी लेयर दाखला",oth(ncl,"अर्ज तयार केलेला आहे.")+`${none("आपले सरकार वेबसाईटवरून मिळतो.")}<a class="btn o" href="#ncl">नॉन क्रीमी लेयर दाखला उघडा</a>`,0,ncl.length)}
+   ${sec("rah","🏠","रहिवासी दाखला",oth(rah,"अर्ज तयार केलेला आहे.")+`${none("आपले सरकार वेबसाईटवरून मिळतो.")}<a class="btn o" href="#rahiwasi">रहिवासी व इतर दाखले उघडा</a>`,0,rah.length)}
+   <div class="mcB"><a class="btn g" href="#income" style="text-decoration:none">+ नवीन उत्पन्न दाखल्यासाठी अर्ज</a><a class="btn o" href="#home" style="text-decoration:none">सर्व दाखले व सेवा</a></div>${mailFoldHTML("mk")}`;
+  mailFoldBind("mk");b.querySelectorAll("[data-mcf]").forEach(x=>x.addEventListener("toggle",()=>{OP[x.dataset.mcf]=x.open}));
+  b.querySelectorAll("[data-mct]").forEach(x=>x.onclick=()=>tahCertSave(+x.dataset.mct).catch(()=>{}));
+  if(window.tahCertLoad&&!window._mcC){window._mcC=1;tahCertLoad().then(n=>{if(n)mcRender()})}
   document.getElementById("mcOut").onclick=()=>{fOkSet("");sess.farmer=null;mcRender()};
-  resignBind(b,()=>mcRender());
+  tahBind(b);resignBind(b,()=>mcRender());
   b.querySelectorAll("[data-mcs]").forEach(x=>x.onclick=()=>{const a=apps.find(y=>y.no===x.dataset.mcs);if(!a)return;role="farmer";view={k:"see",a};location.hash="income"})}}
 /* ===== 👤 मी तलाठी — राज्यातील तलाठी संघटना (संघटन रचना) ===== */
 {/* ===== मी तलाठी — संघटना (Firebase सर्व्हरवर) ===== */
