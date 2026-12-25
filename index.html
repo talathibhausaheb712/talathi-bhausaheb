@@ -194,6 +194,7 @@ main{min-height:100vh} /* वेगासाठी : पान तयार ह�
     <div class="hTop" style="display:flex;gap:14px;align-items:flex-start;justify-content:space-between">
      <div class="hTxt" style="flex:1;min-width:0"><h1 style="margin:0">गावातील दाखले आता मोबाईलवरून मिळणार</h1>
       <a class="btn hBtn" href="#income"><span>तलाठी उत्पन्नाचा दाखला</span> <span>अर्ज करा →</span></a>
+      <a class="btn hBtn hTl" data-tl href="#income" onclick="window._tlGo=1"><span>🔐 तलाठी लॉगिन →</span></a>
       <a class="apkBox apkM" href="talathi-bhausaheb.apk" download="talathi-bhausaheb.apk"><span class="apkI" aria-hidden="true">📲</span><span><b><i>इथे क्लिक करा आणि</i>आमचे अँड्रॉइड ॲप डाउनलोड करा</b><small data-apkn hidden></small></span></a></div>
      <div class="hTiles" style="flex:0 0 auto;display:flex;flex-direction:column;gap:10px">
       <a href="#mitalathi" aria-label="तलाठी संघटना" style="width:124px;min-height:124px;border:3px solid #ffd166;box-sizing:border-box;padding:8px 4px;border-radius:18px;background:#fff;color:#8B2990;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 8px 22px rgba(0,0,0,.25);text-align:center;line-height:1.15"><span style="font-size:33px;line-height:1">👤</span><b style="font-size:19px">तलाठी<br>संघटना</b></a>
@@ -589,7 +590,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="app.js?v=vq20261225g" defer></script>
+<script src="app.js?v=vq20261225h" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -1065,7 +1066,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 /* ===== 📲 अँड्रॉइड ॲप डाउनलोड बॉक्स : मोबाईलवर अर्जाच्या बटणाखाली, कॉम्प्युटरवर बटणाशेजारील मोकळ्या जागेत ===== */
 .apkBox{display:flex;align-items:center;gap:10px;box-sizing:border-box;background:#ffd166;color:#4a148c;border:3px solid #fff;border-radius:16px;padding:9px 14px;text-decoration:none;box-shadow:0 8px 22px rgba(0,0,0,.28);line-height:1.25}
 .apkBox:hover{background:#ffdc85;color:#4a148c}.apkBox .apkI{font-size:28px;line-height:1;flex:none}.apkBox b{font-size:18px;display:block}.apkBox i{display:block;font-style:normal;color:#a3123f}.apkBox small{display:block;font-size:14px;font-weight:600;color:#2b0b52;margin-top:4px}.apkBox [hidden]{display:none}
-#p-home .hero .apkM{margin-top:14px;width:fit-content;max-width:100%}#p-home .hero .apkD{display:none}
+#p-home .hero .hTxt .hTl{display:flex;margin-top:10px!important;background:#ffd166;border-color:#fff}#p-home .hero .apkM{margin-top:14px;width:fit-content;max-width:100%}#p-home .hero .apkD{display:none}
 @media(min-width:1180px){#p-home .hero .apkM{display:none}#p-home .hero .hTiles{align-items:flex-end}
  #p-home .hero .hTiles>a.apkD{display:flex;flex-direction:column;justify-content:center;gap:8px;text-align:center;flex:1 1 0;width:auto!important;min-width:180px;max-width:270px;min-height:162px!important;margin:-60px 0 0 8px;padding:8px 12px;gap:4px}#p-home .hero .hTiles>a.apkD.on>.apkI{display:none}
  #p-home .hero .hTiles>a.apkD>span:first-child{font-size:40px!important}#p-home .hero .hTiles>a.apkD b{font-size:22px!important}}
