@@ -2434,7 +2434,7 @@ window.newProc=(()=>{
    document.getElementById("bfSave").onclick=()=>{readF();const E=document.getElementById("bfE");
     if(!f.item)return E.textContent="माल / सेवेचे नाव लिहा.";if(!f.dist||!f.tal)return E.textContent="जिल्हा व तालुका निवडा.";if(!f.vil)return E.textContent="गाव निवडा / लिहा.";if(!f.nm)return E.textContent="आपले नाव लिहा.";
     if(f.qty&&isNaN(parseFloat(f.qty)))return E.textContent="प्रमाण अंकात लिहा.";    if(!fixMap(f))return E.textContent="Google Maps ची लिंक https:// ने सुरू होणारी असावी (किंवा “📍 माझे सध्याचे ठिकाण घ्या” दाबा / लिंकचा बॉक्स रिकामा ठेवा).";
-    const r={uid:f.uid||undefined,id:f.id||("b"+Date.now()+Math.random().toString(36).slice(2,6)),cat:f.cat,type:f.type,item:f.item,qty:f.qty,unit:f.unit,rate:f.rate,avail:f.avail,dist:f.dist,lat:f.lat||null,lng:f.lng||null,map:f.map||"",vil:f.vil,tal:f.tal,nm:f.nm,fid:f.fid,note:f.note,ph:f.ph||[],sp:f.sp||"",by:sess.farmer,at:f.at||today(),sold:!!f.sold,ts:f.ts||Date.now()};
+    const r={uid:f.uid||undefined,id:f.id||("b"+Date.now()+Math.random().toString(36).slice(2,6)),cat:f.cat,type:f.type,item:f.item,qty:f.qty,unit:f.unit,rate:f.rate,avail:f.avail,dist:f.dist,lat:f.lat||null,lng:f.lng||null,map:f.map||"",vil:f.vil,tal:f.tal,nm:f.nm,fid:f.fid,note:f.note,ph:f.ph||[],sp:f.sp||"",by:sess.farmer,at:f.at||today(),sold:!!f.sold,ts:f.ts||Date.now()};if(f.x&&f.cat==="jana")r.x=f.x;
     if(!termsGo(E))return;
     if(JSON.stringify(r).length>900000)return E.textContent="फोटो खूप मोठे आहेत — एखादा फोटो काढून पुन्हा प्रयत्न करा.";
     E.textContent="";bzBusy("bfSave","⏳ जतन होत आहे…");
@@ -2505,7 +2505,7 @@ window.newProc=(()=>{
   if(!st.cat&&!st.pick){const L=B.filter(r=>!r.sold||(sess.farmer&&r.by===sess.farmer)).sort((a,b)=>((sess.farmer&&b.by===sess.farmer)-(sess.farmer&&a.by===sess.farmer))||b.ts-a.ts);
    b.innerHTML=note+`<button type="button" id="bzPk">${BULL}<b>पाखऱ्या</b></button>`+acts+(L.length?`<div class="card" style="padding:0 14px;max-width:680px">${L.map(card).join("")}</div>`:`<div class="card" style="text-align:center;color:var(--mute)"><div style="font-size:40px">🌾</div>अजून एकही जाहिरात नाही — “📢 आपल्या मालाची जाहिरात करा” दाबून पहिली जाहिरात टाका!</div>`);
    document.getElementById("bzPick").onclick=()=>{st.pick=true;st.q="";st.vil="";st.open="";go();scrollTo(0,0)};
-   document.getElementById("bzPk").onclick=()=>{st.pick=false;st.cat="jana";st.item="";st.tab="sell";st.q="";st.vil="";st.open="";go();scrollTo(0,0)};
+   document.getElementById("bzPk").onclick=()=>{location.href="pakharya.html"};
    document.getElementById("vyAll").onclick=()=>{st.all=true;st.q="";st.vil="";st.open="";go();scrollTo(0,0)};bind();return}
   /* --- जाहिरात करा: मुख्य पिके व सर्व प्रकार --- */
   if(!st.cat){b.innerHTML=note+`<button type="button" class="btn o sm" id="bzBack" style="margin:0 0 10px">← शेतकरी उत्पादने</button>
@@ -2798,7 +2798,7 @@ window.newProc=(()=>{
  /* संघटनेचा अंदाज : रत्नागिरी-सिंधुदुर्ग, विदर्भ, उर्वरित महाराष्ट्र (बदलता येतो) */
  const orgOf=d=>["रत्नागिरी","सिंधुदुर्ग"].includes(d)?2:["नागपूर","वर्धा","भंडारा","गोंदिया","चंद्रपूर","गडचिरोली","अमरावती","अकोला","यवतमाळ","वाशिम","बुलढाणा"].includes(d)?1:0;
  /* लॉग इन झाल्यावर : सदस्याची नोंद नसल्यास तलाठी लॉग इनमधील माहितीवरूनच बनवणे */
- async function mtJoin(sid,f){let m=null;m=await MT.get("mtm",sid);if(!m)await MT.set("mtm",sid,memData({sid,type:"तलाठी",nm:f.nm,mob:f.mob,post:"तलाठी (ग्राम महसूल अधिकारी)",place:f.saja,dist:f.ji,tal:f.ta,saja:f.saja,org:f.org,addr:"",role:null}));
+ async function mtJoin(sid,f){let m=null;m=await MT.get("mtm",sid);if(!m)await MT.set("mtm",sid,memData({sid,type:"तलाठी",nm:f.nm,mob:f.mob,post:"तलाठी (ग्राम महसूल अधिकारी)",place:f.saja,dist:f.ji,tal:f.ta,saja:f.saja,org:f.org,addr:"",role:null})).then(()=>{window.TBST&&TBST.inc("members")});
   mtkSet(f.mob,{sid});try{sessionStorage.removeItem("tbMtOut")}catch(e){}if(FB.svSave)FB.svSave(sid);mailCall({a:"link"},1).then(r=>{if(r.m)mailSet()}).catch(()=>{})}
  /* तलाठी पानावरील वरचा फोल्डर : सेवार्थ ID टाकताच संघटनेत थेट लॉग इन */
  window.mtGoSid=v=>{if(!mySid()){const id=sidN(v||"");if(!okSid(id)||!/[A-Z]/.test(id))return"योग्य सेवार्थ ID टाका.";try{sessionStorage.removeItem("tbMtOut")}catch(e){}au={tab:"in",sid:id,go:1}}
@@ -2963,7 +2963,7 @@ window.newProc=(()=>{
     if(!self&&!isMaster()&&old&&old.role&&old.role.lvl&&JSON.stringify(role)!==JSON.stringify(old.role)&&!canSetRole(me(),old,old.role))return E.textContent=`${old.nm} यांचे सध्याचे पद (${roleName(old.role)}) बदलण्याचा अधिकार आपल्याला नाही.`;
     const r=memData({...f,role});B.disabled=true;B.textContent="जतन होत आहे…";
     try{if(oldH){const {...oh}=oldH;await MT.set("mtm",oh.sid,memData({...oh,role:null}))}
-     await MT.set("mtm",r.sid,r);
+     await MT.set("mtm",r.sid,r);if(!f.edit&&!isMaster())window.TBST&&TBST.inc("members");
      if(f.picCh){if(f.pic)await MT.set("mtpic",r.sid,{p:f.pic});else await MT.del("mtpic",r.sid).catch(()=>{});D.pics[r.sid]=f.pic||""}
      if(self){D.me=r;if(!f.edit)toWork(r)}D.mem[r.sid]=r;st.form=null;st.dist=r.dist;st.tal=r.tal;st.org=r.org;st.tab=r.type;reload();scrollTo(0,0)}
     catch(e){B.disabled=false;B.textContent="पुन्हा प्रयत्न करा";E.textContent=mtErr(e)}};return}

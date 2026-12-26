@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#8B2990">
+<title>पाखऱ्या — जनावरांची खरेदी-विक्री</title>
+<meta name="description" content="बैल, म्हैस, गाय, शेळी, बोकड, मेंढी, घोडा — जनावरांच्या जाहिराती पाहा व आपले जनावर विकायला टाका.">
+<link rel="icon" href="icon-192.png">
+<link rel="preload" href="mukta-devanagari-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Mukta;font-weight:400;font-display:swap;src:url(mukta-devanagari-400-normal.woff2) format("woff2");unicode-range:U+0900-097F,U+200C-200D,U+20B9,U+25CC}
+@font-face{font-family:Mukta;font-weight:500;font-display:swap;src:url(mukta-devanagari-500-normal.woff2) format("woff2");unicode-range:U+0900-097F,U+200C-200D,U+20B9,U+25CC}
+@font-face{font-family:Mukta;font-weight:700;font-display:swap;src:url(mukta-devanagari-700-normal.woff2) format("woff2");unicode-range:U+0900-097F,U+200C-200D,U+20B9,U+25CC}
+@font-face{font-family:Mukta;font-weight:400;font-display:swap;src:url(mukta-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-200B,U+2010-2027}
+@font-face{font-family:Mukta;font-weight:700;font-display:swap;src:url(mukta-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-200B,U+2010-2027}
+:root{color-scheme:light;--b:#006EB6;--p:#8B2990;--r:#BD395C;--y:#ffd166;--ink:#1d1830;--mute:#655f78;--line:#e2dcec;--bg:#f5f1fa;--soft:#efe8f7;--grad:linear-gradient(110deg,#006EB6 0%,#8B2990 55%,#BD395C 100%);--sb:60px;--nav:calc(60px + env(safe-area-inset-bottom));--gap:8px;--ch:max(228px,calc((100vh - var(--sb) - var(--nav) - 3*var(--gap))/2))}
+@supports(height:100dvh){:root{--ch:max(228px,calc((100dvh - var(--sb) - var(--nav) - 3*var(--gap))/2))}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--sb) + var(--gap))}
+html.snap{scroll-snap-type:y proximity}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.4 Mukta,"Noto Sans Devanagari",sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}
+a{color:var(--b)}:focus-visible{outline:3px solid #ffb300;outline-offset:2px}
+.w{max-width:1100px;margin:0 auto}
+svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+/* वरचा भाग */
+.hd{background:var(--grad);color:#fff}.hd .w{display:flex;align-items:center;gap:8px;padding:8px 10px}
+.bk{border:0;background:rgba(255,255,255,.18);color:#fff;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;text-decoration:none;flex:none}
+.br{display:flex;align-items:center;gap:8px;font-weight:700;font-size:25px;line-height:1.2;white-space:nowrap}
+.br i{width:42px;height:42px;border-radius:50%;background:#fff url(pakharya.webp?v=1) 30% 60%/auto 92% no-repeat;border:2px solid var(--y)}
+.lc{margin-left:auto;min-width:0;min-height:44px;border:0;background:none;color:#fff;display:flex;align-items:center;gap:4px;font-weight:500;font-size:16px;padding:0 2px}.lc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lc .i{width:20px;height:20px}
+/* शोध : वर चिकटून राहतो */
+.sb{position:sticky;top:0;z-index:15;height:var(--sb);background:#fff;border-bottom:1px solid var(--line)}
+.sb .w{height:100%;display:flex;align-items:center;gap:6px;padding:0 10px}
+.q{flex:1;min-width:0;height:46px;border:2px solid var(--p);border-radius:12px;background:#fff;display:flex;align-items:center;gap:8px;padding:0 10px;text-align:left}
+.q .i{width:22px;height:22px;color:var(--p)}.q span{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q input{flex:1;min-width:0;border:0;outline:0;background:none;height:40px;padding:0;font-size:17px;font-weight:400}
+.q:focus-within{box-shadow:0 0 0 3px #e9d3ee}
+.ib{position:relative;width:44px;height:44px;border:0;background:none;display:grid;place-items:center;color:var(--ink);flex:none;border-radius:50%;padding:0}
+.ib em{position:absolute;top:2px;right:0;background:var(--r);color:#fff;font:700 12px/18px Mukta;min-width:18px;border-radius:9px;text-align:center;padding:0 4px}
+/* प्राणी */
+.an{background:#fff;padding:8px 0 6px;border-bottom:1px solid var(--line)}
+.ag{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-auto-columns:minmax(76px,22.6%);gap:8px;overflow-x:auto;padding:2px 10px 4px;scrollbar-width:none;scroll-snap-type:x proximity}.ag::-webkit-scrollbar{display:none}
+.ag button{border:0;background:none;padding:0;text-align:center;scroll-snap-align:start;scroll-margin-left:10px}.ag b{display:block;font-size:15.5px;line-height:1.25;margin-top:2px;white-space:nowrap}
+.pi{display:block;background-image:url(pakharya-prani.webp?v=2);background-size:1100% 100%;aspect-ratio:6/5;border-radius:10px}
+.ag .t{display:grid;place-items:center;aspect-ratio:6/5;border-radius:14px;background:var(--soft);overflow:hidden;border:1.5px solid #dccfe9}.ag .pi{width:100%;height:100%;border-radius:0}.ag button:active .t{border-color:var(--p)}
+.ag .t .i{width:34px;height:34px;color:var(--p)}
+h2{font-size:20px;line-height:1.3;margin:0}.hh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px 2px}.hh button{border:0;background:none;color:var(--p);font-weight:700;min-height:40px;padding:0 4px;white-space:nowrap}
+/* जाहिराती : एका स्क्रीनवर ४ */
+.g{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);padding:var(--gap)}
+.c{position:relative;height:var(--ch);background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;scroll-snap-align:start;content-visibility:auto;contain-intrinsic-size:auto 300px}
+.c>a{display:flex;flex-direction:column;flex:1;min-height:0;color:inherit;text-decoration:none}
+.c .ph{flex:1;min-height:0;background:var(--soft);display:grid;place-items:center;overflow:hidden}.ph img{width:100%;height:100%;object-fit:cover;display:block}.np{display:grid;justify-items:center;gap:2px;color:#8a80a0;font-size:14.5px}.np .i{width:44px;height:44px;stroke-width:1.5}
+.c .tx{padding:5px 9px 7px;line-height:1.32}.pr{font-weight:700;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.c .nm{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sm{font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;padding:0;background:none;display:grid;place-items:center;color:var(--ink)}.hb::before{content:"";position:absolute;inset:3px;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.22)}.hb .i{position:relative;width:21px;height:21px}.on.hb,.on>.i.h{color:var(--r)}.on .i.h{fill:currentColor;color:var(--r)}
+.tg{position:absolute;top:9px;left:8px;background:var(--y);color:#3a2300;font-weight:700;font-size:13px;line-height:1;padding:6px 8px 4px;border-radius:8px}.tg.s{background:#37303f;color:#fff}
+/* यादी */
+.chs{display:flex;gap:8px;overflow-x:auto;padding:8px 10px;background:#fff;border-bottom:1px solid var(--line);scrollbar-width:none}.chs::-webkit-scrollbar{display:none}
+.ch{flex:none;border:1.5px solid #b9aecb;background:#fff;border-radius:99px;min-height:42px;padding:0 14px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.ch.f{border-color:var(--p);color:var(--p);font-weight:700}.ch.on{background:var(--p);border-color:var(--p);color:#fff}.ch .i{width:20px;height:20px}
+.ct{padding:8px 12px 0;color:var(--mute);font-size:15px}
+.l{display:grid;gap:10px;padding:8px 10px}
+.l .c{height:auto;flex-direction:row;min-height:148px;scroll-snap-align:none;contain-intrinsic-size:auto 150px}.l .c>a{flex-direction:row}.l .ph{flex:0 0 36%;max-width:230px}.l .ph img{position:absolute;width:inherit}.l .ph{position:relative}.l .ph img{inset:0;width:100%}.l .tx{flex:1;min-width:0;padding:10px 50px 8px 12px;display:flex;flex-direction:column;gap:2px}.l .pr{font-size:21px}.l .nm{font-size:17px}.l .bt{display:flex;justify-content:space-between;gap:8px;margin:auto -42px 0 0;padding-top:6px}.l .hb{top:4px;right:4px}.l .hb::before{box-shadow:none}
+/* एक जाहिरात */
+.bg{position:relative;background:#1d1830}.sw{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;height:46vh;min-height:260px;max-height:520px;scrollbar-width:none}.sw::-webkit-scrollbar{display:none}.sw>*{flex:0 0 100%;scroll-snap-align:start;height:100%;object-fit:contain}.sw .ph{background:var(--soft);display:grid;place-items:center}.sw .np{font-size:18px}.sw .np .i{width:72px;height:72px}
+.rb{position:absolute;top:10px;width:44px;height:44px;border:0;padding:0;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;box-shadow:0 1px 6px rgba(0,0,0,.3)}
+.cn{position:absolute;right:12px;bottom:26px;background:rgba(0,0,0,.65);color:#fff;border-radius:8px;padding:3px 10px 1px;font-size:15px}
+.dt{position:relative;background:#fff;border-radius:20px 20px 0 0;margin-top:-16px;padding:16px 14px 8px}
+.dt h1{font-size:22px;line-height:1.3;margin:0}.dp{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:2px}.dp b{font-size:30px;line-height:1.25}
+.fx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.fx div{background:var(--soft);border-radius:10px;padding:7px 11px 5px;line-height:1.3}.fx small{display:block;color:var(--mute);font-size:14px}.fx b{font-size:17px}
+.rw{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:10px 0;margin:0}.rw .i{color:var(--p)}.rw>span:not(.av){flex:1;min-width:0}.rw a{font-weight:700;white-space:nowrap;padding:8px 0}
+.av{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--grad);color:#fff;display:grid;place-items:center;font-weight:700;font-size:20px;flex:none}
+.lk{border:0;background:none;color:var(--mute);text-decoration:underline;min-height:44px;padding:0;font-size:15px}
+.ba{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;box-shadow:0 -3px 14px rgba(30,10,50,.16);padding:9px 10px calc(9px + env(safe-area-inset-bottom))}.ba .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);gap:8px}.ba .bn{padding:0 6px}
+.bn{border:2px solid var(--p);background:#fff;color:var(--p);border-radius:12px;min-height:50px;font-weight:700;font-size:17px;display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;padding:0 10px;white-space:nowrap}.bn.m{background:var(--p);color:#fff}.bn.wa{background:#117a44;border-color:#117a44;color:#fff}.bn.d{border-color:var(--r);color:var(--r)}.bn:disabled{opacity:.6}.bn .i{width:22px;height:22px}
+/* खालची पट्टी */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--grad);padding-bottom:env(safe-area-inset-bottom)}nav .w{height:60px;display:grid;grid-template-columns:1fr 1fr 82px 1fr 1fr;max-width:620px}
+nav a{color:#fff;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13.5px;line-height:1.2;gap:2px;min-width:0;white-space:nowrap;opacity:.88}nav a.on{opacity:1;font-weight:700;box-shadow:inset 0 3px var(--y)}nav .i{width:24px;height:24px}
+nav a.pl{opacity:1;font-weight:700;justify-content:flex-end;padding-bottom:8px;position:relative;box-shadow:none}nav a.pl::before{content:"";position:absolute;top:-31px;width:58px;height:58px;border-radius:50%;background:var(--y);border:4px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.3)}nav a.pl .i{position:absolute;top:-19px;width:34px;height:34px;color:#5d1a62;stroke-width:3}
+main{display:block;padding-bottom:calc(var(--nav) + 26px)}.ad main{padding-bottom:86px;background:#fff;min-height:100vh}
+/* फॉर्म */
+.ph1{background:linear-gradient(160deg,#006EB6,#8B2990 60%,#BD395C);min-height:calc(100vh - 60px);padding:14px 12px 100px;margin-bottom:calc(-1*(var(--nav) + 26px))}
+.k{background:#fff;border:2.5px solid var(--y);border-radius:16px;padding:14px;max-width:640px;margin:0 auto 14px}.k h2{color:#4a148c;margin-bottom:4px}
+label{display:block;font-weight:700;margin:12px 0 3px;font-size:16px}label small{font-weight:400;color:var(--mute);font-size:14px}
+.in{width:100%;height:50px;border:1.5px solid #b9aecb;border-radius:10px;background:#fff;padding:0 12px;font-size:17px}textarea.in{height:auto;padding:8px 12px}.in:focus{outline:0;border-color:var(--p);box-shadow:0 0 0 3px #e9d3ee}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.ks{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.ks button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:3px 0 4px;font-size:14.5px;line-height:1.2;font-weight:500;min-width:0}.ks button{overflow:hidden;padding-top:0}.ks .pi{width:100%;border-radius:0;margin-bottom:2px}.ks button.on{border-color:var(--p);background:#f6e9f8;font-weight:700;color:#5d1a62}
+.pv{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}.pv span{position:relative}.pv img{width:78px;height:78px;object-fit:cover;border-radius:10px;display:block}.pv button{position:absolute;top:-9px;right:-9px;width:32px;height:32px;border-radius:50%;border:2px solid #fff;background:var(--r);color:#fff;font-size:18px;line-height:1;padding:0}
+.er{color:#a81740;font-weight:700;margin:8px 0 0;min-height:0}.er:empty{display:none}.ok{color:#117a44;font-weight:700}
+.ck{display:flex;gap:10px;align-items:flex-start;font-weight:500;line-height:1.4}.ck input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--p)}
+.nt{font-size:14.5px;color:var(--mute);padding:14px 12px;line-height:1.5}.nt button,.nt a{font-size:14.5px;color:var(--mute);margin-right:16px;text-decoration:underline;font-weight:700}
+.em{text-align:center;padding:26px 16px;color:var(--mute)}.em .pi{width:168px;margin:0 auto 8px;border-radius:16px}.em b{display:block;color:var(--ink);font-size:19px;margin:4px 0}.em .bn{margin-top:12px}
+.tr{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}.tr .bn{min-height:44px;flex:1}
+/* खालून उघडणारी चौकट */
+#sh{position:fixed;inset:0;z-index:50;background:rgba(20,8,34,.58);display:flex;align-items:flex-end;justify-content:center}#sh>div{background:#fff;width:100%;max-width:620px;max-height:90vh;overflow:auto;border-radius:20px 20px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom))}.st{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#sh>.fl{padding:0;height:82vh;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}.fl .st{padding:8px 8px 8px 16px;border-bottom:1px solid var(--line)}.fl .bd{display:grid;grid-template-columns:116px 1fr;min-height:0}.fl .tb{background:var(--soft);overflow:auto}.tb button{display:block;width:100%;border:0;border-bottom:1px solid #dccfe9;background:none;text-align:left;padding:0 8px 0 13px;min-height:54px;font-size:16.5px;border-left:4px solid transparent}.tb button.on{background:#fff;font-weight:700;border-left-color:var(--p)}.tb button u{text-decoration:none;color:var(--r)}
+.fl .op{overflow:auto;padding:12px}.op .o{display:flex;align-items:center;gap:8px;width:100%;border:1.5px solid #c8bdd8;background:#fff;border-radius:12px;min-height:48px;padding:4px 14px;margin:0 0 9px;text-align:left}.op .o.on{border-color:var(--p);background:#f6e9f8;font-weight:700}.op .o .pi{height:38px}.fl .ft{display:grid;grid-template-columns:1fr 1.7fr;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.ts{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:#2b2338;color:#fff;border-radius:10px;padding:9px 16px 7px;z-index:60;max-width:90vw;text-align:center}
+.dm{background:#fff3cf;color:#5a3d00;text-align:center;font-size:14.5px;padding:5px 10px 3px}
+.sk{background:linear-gradient(100deg,#ebe3f3 40%,#f8f4fc 50%,#ebe3f3 60%) 0/300% 100%;animation:sk 1.3s infinite linear}@keyframes sk{from{background-position:100% 0}to{background-position:0 0}}
+@media(prefers-reduced-motion:reduce){.sk{animation:none}html.snap{scroll-snap-type:none}}
+@media(max-width:345px){.ba .w{gap:5px}.ba .bn{padding:0 3px;font-size:14.5px}.br{font-size:21px}.bn{font-size:15px;gap:4px}.fl .bd{grid-template-columns:98px 1fr}.pr,.l .pr{font-size:18px}}
+@media(min-width:760px){:root{--ch:330px}html.snap{scroll-snap-type:none}.g{grid-template-columns:repeat(4,1fr);gap:14px;padding:12px}.ag{grid-template-rows:auto;grid-auto-columns:minmax(80px,1fr)}.ag button{order:var(--o)}.l{grid-template-columns:1fr 1fr}.ad .dv{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);padding-top:16px;align-items:start}.ad .dt{margin:0;border-radius:0}.sw{height:460px}#sh{align-items:center}#sh>div{border-radius:20px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<noscript>हे पान चालण्यासाठी JavaScript चालू करा.</noscript>
+<script>
+/* =====================================================================
+   ⚙️ सेटिंग — पुढे वेगळे ॲप बनवताना फक्त हाच भाग बदलायचा.
+   (बाकी सर्व काम pakharya.js मध्ये आहे ; ते "तलाठी भाऊसाहेब" च्या कोणत्याही फाईलवर अवलंबून नाही)
+   ===================================================================== */
+window.PK_CFG={
+ name:"पाखऱ्या",
+ parent:{url:"/#bazar",label:"तलाठी भाऊसाहेब"},   /* वेगळ्या ॲपमध्ये : parent:null  → मागे जाण्याचे बटण आपोआप जाईल */
+ traderReg:"/#bazar",                               /* व्यापारी नोंदणीचे पान ; नको असल्यास "" */
+ terms:"/terms.html",
+ help:"8600202237",
+ villages:"vil-{n}.json?v=20261214",
+ app:"bz",                                          /* सध्याच्या "शेतकरी उत्पादने" चेच लॉगिन — आपली जाहिरात दोन्हीकडून बदलता येते */
+ col:{ads:"bzsell",traders:"bzvy",reports:"bzrep",bans:"bzban"},
+ cat:"jana",
+ firebase:{apiKey:"AIzaSyC4iblEg-sHv7ePtIlJ0pkOKDHHfa4-ejs",authDomain:"talathi-bhausaheb.firebaseapp.com",projectId:"talathi-bhausaheb",storageBucket:"talathi-bhausaheb.firebasestorage.app",messagingSenderId:"446442365716",appId:"1:446442365716:web:c59f0a30ea2829e3005801"},
+ fbase:"https://www.gstatic.com/firebasejs/13.5.0/"
+};
+</script>
+<script src="pakharya.js?v=pk20261226b"></script>
+</body>
+</html>

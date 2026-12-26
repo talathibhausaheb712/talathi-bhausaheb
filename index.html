@@ -598,7 +598,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="app.js?v=vq20261226i" defer></script>
+<script src="app.js?v=vq20261226k" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -697,7 +697,7 @@ document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInp
  function paint(){if(!$("tbStats"))return;var ok=!!S,f=ok?num(S.farmers):0,t=ok?num(S.talathi):0,m=ok?num(S.members):0,dl=ok?num(S.dl):0,vw=ok?num(S.views):0,dA=ok?num(S.dlA):0,dW=ok?num(S.dlW):0,tot=f+t+m;
   var w=ok?null:(fail||window.FB_FAIL?"—":"…");
   $("tbsVw").textContent=w||mr(vw);$("tbsDl").textContent=w||mr(dl);$("tbsTot").textContent=w||mr(tot);$("tbsTot2").textContent="एकूण नोंदणी "+(w||mr(tot));
-  var F=[["👁️","वेबसाईट पाहिली",vw,"किती मोबाईल / कॉम्प्युटरवर वेबसाईट उघडली (एकाचा एकदाच)"],["🌾","शेतकरी",f,"अर्ज / माझे दाखलेसाठी मोबाईल नंबरने नोंदणी"],["👤","तलाठी",t,"तलाठी कामकाज लॉग इन खाती"],["🤝","तलाठी संघटना",m,"सेवार्थ ID ने नोंदणी केलेले सदस्य"],["📲","एकूण ॲप डाउनलोड",dl,"Android ॲप व वेब ॲप मिळून, एका मोबाईलचे एकदाच"],["🤖","Android ॲप",dA,"Android ॲप (APK / Play Store) उघडलेले मोबाईल"],["🌐","वेब ॲप",dW,"ब्राउझरमधून होम स्क्रीनवर घेतलेले ॲप"]];
+  var F=[["👁️","वेबसाईट पाहिली",vw,"किती मोबाईल / कॉम्प्युटरवर वेबसाईट उघडली (एकाचा एकदाच)"],["🌾","शेतकरी",f,"अर्ज / माझे दाखलेसाठी मोबाईल नंबरने नोंदणी"],["👤","तलाठी",t,"तलाठी कामकाज लॉग इन खाती"],["🤝","तलाठी संघटना",m,"तलाठी संघटनेत माहिती भरलेले सदस्य (सर्व संघटना)"],["📲","एकूण ॲप डाउनलोड",dl,"Android ॲप व वेब ॲप मिळून, एका मोबाईलचे एकदाच"],["🤖","Android ॲप",dA,"Android ॲप (APK / Play Store) उघडलेले मोबाईल"],["🌐","वेब ॲप",dW,"ब्राउझरमधून होम स्क्रीनवर घेतलेले ॲप"]];
   $("tbsGrid").innerHTML=F.map(function(x,i){return '<div style="border:1.5px solid #8B2990;border-radius:12px;padding:10px 6px;text-align:center;background:linear-gradient(180deg,#fff7e0,#fff);line-height:1.2'+(i===0||i>3?';border-style:dashed':'')+(i===4?';grid-column:1/-1':'')+'"><div style="font-size:26px">📁</div><b style="font-size:15px">'+x[0]+' '+x[1]+'</b><div style="font-size:24px;font-weight:800;color:#8B2990;margin:2px 0">'+(w||mr(x[2]))+'</div><div style="font-size:11.5px;color:#666">'+x[3]+'</div></div>'}).join("");
   var d=ok&&S.syncAt?new Date(S.syncAt):null;
   $("tbsNote").textContent=fail&&!ok?"आकडे आत्ता आणता आले नाहीत — इंटरनेट तपासून पान पुन्हा उघडा.":"एकूण नोंदणी = शेतकरी + तलाठी + तलाठी संघटना. प्रत्येक नवीन भेट, नोंदणी व ॲप डाउनलोडला आकडा आपोआप वाढतो."+(d?" शेवटची पूर्ण मोजणी : "+mr(d.getDate())+"/"+mr(d.getMonth()+1)+"/"+mr(d.getFullYear())+".":"")}
@@ -735,7 +735,7 @@ try{
   async get(){const s=await Fs.getDocFromServer(SR).catch(()=>Fs.getDoc(SR));return s.exists()?s.data():{}},
   /* master / admin लॉग इन असल्यास : सर्व्हरवरील खरी संख्या मोजून stats/main मध्ये लिहिणे (जुने वापरकर्तेही मोजले जातात) */
   async recount(){const C=q=>Fs.getCountFromServer(q).then(x=>x.data().count).catch(()=>null),col=c=>Fs.collection(db,c);
-   const [f,t,m]=await Promise.all([C(col("pinver")),C(Fs.query(col("staff"),Fs.where("role","==","talathi"))),C(col("mtver")).then(n=>n!=null?n:C(col("mtm")))]);
+   const [f,t,m]=await Promise.all([C(col("pinver")),C(Fs.query(col("staff"),Fs.where("role","==","talathi"))),C(col("mtm"))]);
    const o={syncAt:Date.now()};if(f!=null)o.farmers=f;if(t!=null)o.talathi=t;if(m!=null)o.members=m;
    if(Object.keys(o).length>1)await Fs.setDoc(SR,o,{merge:true});return o}};
  window.TBST=ST;
@@ -931,7 +931,7 @@ try{
   _db(){return MT.master()?db:mdb},
   async ver(s){const r=await Fs.getDoc(Fs.doc(mdb,"mtver",s));return r.exists()?+r.data().v:null},
   async register(s,pw){const v=await MT.ver(s);if(v!==null)return{err:"exists"};
-   try{await Au.createUserWithEmailAndPassword(mAuth,mEmail(s,0),pw);ST.inc("members")}catch(e){if(e.code!=="auth/email-already-in-use")return{err:e.code||"net"};
+   try{await Au.createUserWithEmailAndPassword(mAuth,mEmail(s,0),pw)}catch(e){if(e.code!=="auth/email-already-in-use")return{err:e.code||"net"};
     try{await Au.signInWithEmailAndPassword(mAuth,mEmail(s,0),pw)}catch(e2){return{err:"exists"}}}
    try{await Fs.setDoc(Fs.doc(mdb,"mtver",s),{v:0})}catch(e){}return{ok:1}},
   async login(s,pw){const v=await MT.ver(s);if(v===null)return{err:"noacc"};
@@ -959,8 +959,8 @@ try{
    else if(m=u.email.match(/^(\d{10})@staff\./)){FB.kind="staff";FB.mob=m[1];try{const s=await Fs.getDoc(d("staff",u.uid));FB.role=s.exists()?s.data().role:null;FB.ok=s.exists()?s.data().ok||null:null;if(s.exists()){FB.nm=s.data().nm||"";FB.sv=s.data().sv||""}}catch(e){}}}
   if(u&&!FB.kind){try{await Au.signOut(auth)}catch(e){}return}
   FB._ready=1;window.fbAuth&&window.fbAuth(FB);
-  if(FB.kind==="staff"&&["master","admin"].includes(FB.role)){setTimeout(()=>FB.vqAll().catch(()=>{}),6000);let last=0;try{last=+localStorage.getItem("tb-stsync-v1")||0}catch(e){}
-   if(Date.now()-last>3*3600e3)ST.recount().then(o=>{try{localStorage.setItem("tb-stsync-v1",String(Date.now()))}catch(e){}window.tbStatsLoad&&tbStatsLoad()}).catch(e=>console.warn("recount",e))}});
+  if(FB.kind==="staff"&&["master","admin"].includes(FB.role)){setTimeout(()=>FB.vqAll().catch(()=>{}),6000);let last=0;try{last=+localStorage.getItem("tb-stsync-v2")||0}catch(e){}
+   if(Date.now()-last>3*3600e3)ST.recount().then(o=>{try{localStorage.setItem("tb-stsync-v2",String(Date.now()))}catch(e){}window.tbStatsLoad&&tbStatsLoad()}).catch(e=>console.warn("recount",e))}});
 }catch(e){console.error(e);window.FB_FAIL=1;window.fbAuth&&window.fbAuth(null);window.mtRender&&mtRender()}
 </script>
 <!-- "ॲप इंस्टॉल करा" खिडकी : talathibhausaheb.com/app ही शेअर-लिंक उघडल्यावर आपोआप दिसते -->
