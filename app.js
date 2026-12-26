@@ -2673,10 +2673,23 @@ window.newProc=(()=>{
    :`<span style="width:${s}px;height:${s}px;border-radius:50%;background:var(--g2);border:2px dashed var(--line);display:grid;place-items:center;font-size:${Math.round(s/2)}px;opacity:.7">👤</span>`};
  const av=(x,s=56)=>`<span data-pic="${x&&x.sid?esc(x.sid):""}" data-ps="${s}" style="display:block">${avIn(x,s)}</span>`;
  const avF=(f,s)=>f&&f.pic?`<img src="${f.pic}" alt="" style="width:${s}px;height:${s}px;border-radius:50%;object-fit:cover;display:block">`:avIn(f&&f.nm?{nm:f.nm}:null,s);
+ /* फोटो आणणे : चालू असलेली मागणी पुन्हा होत नाही ; अपयश आल्यास "फोटो नाही" असे धरत नाही, पुढच्या वेळी पुन्हा आणतो */
+ let picP={};
+ const picGet=s=>{if(D.pics[s]!==undefined)return Promise.resolve(D.pics[s]);const M=picP;
+  return M[s]||(M[s]=MT.get("mtpic",s).then(r=>{if(M!==picP)return"";if(D.pics[s]===undefined)D.pics[s]=r&&r.p||"";return D.pics[s]}).catch(()=>"").then(p=>{delete M[s];return p}))};
  async function fillPics(b){const want=[...new Set([...b.querySelectorAll("[data-pic]")].map(e=>e.dataset.pic).filter(s=>s&&D.pics[s]===undefined))].slice(0,60);
-  if(!want.length)return;want.forEach(s=>D.pics[s]="");
-  await Promise.all(want.map(async s=>{try{const r=await MT.get("mtpic",s);D.pics[s]=r&&r.p||""}catch(e){}}));
+  if(!want.length)return;await Promise.all(want.map(picGet));
   b.querySelectorAll("[data-pic]").forEach(e=>{const s=e.dataset.pic;if(want.includes(s)&&D.pics[s]){const x=D.mem[s]||(D.me&&D.me.sid===s?D.me:{sid:s,nm:"?"});e.innerHTML=avIn(x,+e.dataset.ps)}})}
+ /* फोटो मोबाईलमधून उघडणे : नेहमीच्या पद्धतीने न उघडल्यास (फार मोठा फोटो) दुसरी पद्धत */
+ const picFit=async fl=>{try{return await fileFit(fl,240,50*1024)}catch(e){const bm=await createImageBitmap(fl,{resizeWidth:480,resizeQuality:"medium"});try{return fitJpg(bm,240,50*1024)}finally{bm.close&&bm.close()}}};
+ /* इंटरनेट बंद असल्यास "जतन होत आहे" वर अडकू नये */
+ const picSrv=(sid,p)=>Promise.race([p?MT.set("mtpic",sid,{p}):MT.del("mtpic",sid),new Promise((o,n)=>setTimeout(()=>n({code:"slow"}),30000))]);
+ const picEr=e=>{const c=e&&e.code;return c==="slow"||c==="unavailable"?"इंटरनेट नाही किंवा हळू आहे — फोटो जतन झाला नाही.":c==="permission-denied"?"सर्व्हरने फोटो स्वीकारला नाही. लॉग आउट करून पुन्हा लॉग इन करा.":"फोटो जतन झाला नाही ("+(c||"चूक")+").";};
+ const picUI=f=>{if(st.form!==f)return;const a=document.getElementById("mtPhA"),m=document.getElementById("mtPm"),x=document.getElementById("mtPx");if(!a)return;a.innerHTML=avF(f,44);if(x)x.hidden=!f.pic;const[k,t]=f.pm||["",""];m.className="mtPm "+k;m.textContent=t;
+  if(k==="bad"&&f.picCh&&f.edit){const r=document.createElement("button");r.type="button";r.className="btn o sm";r.textContent="पुन्हा प्रयत्न करा";r.onclick=()=>picSave(f);m.append(" ",r)}};
+ /* आधीची नोंद असल्यास फोटो निवडताच लगेच सर्व्हरवर जतन — खालचे "बदल जतन करा" दाबण्याची वाट पाहत नाही */
+ const picSave=async f=>{const p=f.pic||"";f.pm=["","⏳ फोटो जतन होत आहे…"];picUI(f);
+  try{await picSrv(f.sid,p);D.pics[f.sid]=p;if((f.pic||"")===p)f.picCh=0;f.pm=["good",p?"✓ फोटो जतन झाला":"✓ फोटो काढला"]}catch(e){console.warn("mtpic",e);f.pm=["bad",picEr(e)]}picUI(f)};
  const postCard=(lvl,post,dist,tal,big)=>{const x=holder(lvl,post,dist,tal),ca=canAssign(lvl,post,dist,tal);
   return `<div class="card" style="margin:0;padding:10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;${big?"border:2px solid var(--p);grid-column:1/-1;":""}">
    ${av(x,big?84:58)}<span class="pill p" style="font-size:12px">${esc(post)}</span>
@@ -2767,7 +2780,7 @@ window.newProc=(()=>{
    el.value=v.slice(0,s0)+loc+v.slice(p-1);const np=s0+loc.length+1;try{el.setSelectionRange(np,np)}catch(x){}
    mrGoogle(w.toLowerCase()).then(g=>{if(!g||g===loc)return;const cur=el.value,ix=cur.lastIndexOf(loc);if(ix<0)return;const cp=el.selectionStart,d=g.length-loc.length;el.value=cur.slice(0,ix)+g+cur.slice(ix+loc.length);if(document.activeElement===el&&cp!=null){const q=cp>ix?cp+d:cp;try{el.setSelectionRange(q,q)}catch(x){}}})});
   el.addEventListener("blur",()=>{if(mrOn()&&/[A-Za-z0-9]/.test(el.value))el.value=mrLocal(el.value)})};
- const mrBar=()=>`<label style="display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:14px;font-weight:600;background:var(--g2);padding:8px 10px;border-radius:10px;cursor:pointer"><input type="checkbox" id="mtMr" ${mrOn()?"checked":""} style="width:20px;height:20px;margin:0;flex:0 0 auto"> <span>✍️ इंग्रजीत टाइप करा — खाली मराठी पर्याय दिसतील <small style="font-weight:400;color:var(--mute)">(उदा. ramesh टाइप करा → “रमेश” निवडा. Space दाबल्यास निळा पर्याय येतो)</small></span></label>`;
+ const mrBar=()=>`<label class="mrB"><input type="checkbox" id="mtMr" ${mrOn()?"checked":""}><span>इंग्रजीत टाइप करा → मराठी पर्याय</span></label>`;
  const roleOpts=f=>{const cur=f.rsel!==undefined?f.rsel:(f.role&&f.role.lvl?f.role.lvl+"|"+f.role.post:"");const o=(lvl,list,lab)=>`<optgroup label="${lab}">${list.map(p=>{const v=lvl+"|"+p;return `<option value="${esc(v)}" ${v===cur?"selected":""}>${esc(LVLN[lvl]+" "+p)}</option>`}).join("")}</optgroup>`;
   return `<option value="">सभासद (कोणतेही पद नाही)</option>`+o("tal",TP,"तालुका कार्यकारिणी (आपला तालुका)")+o("dist",DP,"जिल्हा कार्यकारिणी (आपला जिल्हा)")+o("state",SP,"राज्य कार्यकारिणी")};
  /* सजा व सजा अंतर्गत गावे : गावे place मध्ये "गाव१, गाव२" अशी ; जुन्या नोंदीत फक्त सजा असल्यास तलाठी लॉग इनमधील गावे */
@@ -2792,7 +2805,7 @@ window.newProc=(()=>{
   return`<select id="mtMs" ${no?"disabled":""}><option value="">${no?"आधी जिल्हा व तालुका निवडा":"— मंडळ निवडा —"}</option>${cur&&!hit?`<option value="${esc(cur)}" selected>${esc(cur)}</option>`:""}${L.map(x=>`<option value="${esc(x)}" ${x===hit?"selected":""}>${esc(x)}</option>`).join("")}<option value="__o">इतर (यादीत नाही — स्वतः लिहा)</option></select><input id="mtS" value="${esc(hit||cur)}" placeholder="मंडळाचे नाव लिहा" hidden style="margin-top:6px">`};
  const formHTML=()=>{const f=st.form,mo=f.type==="मंडळ अधिकारी";if(!mo){formVils(f);if(f.saja&&tbVilFixReady(f.dist,f.tal,()=>window.mtRender&&mtRender())){const F=x=>tbVilFix(f.dist,f.tal,x);f.saja=F(f.saja);f.vils=[...new Set(f.vils.map(F))]}}
   return `<div class="card" style="border:2px solid var(--p)"><h3 style="margin:0 0 4px">${f.edit?"माहिती बदला":`📝 ${esc(f.type)} नोंदणी`}</h3><p style="font-size:14px;color:var(--mute);margin:0 0 8px">सेवार्थ ID : <b>${esc(f.sid)}</b>${f.edit?"":" — आपली माहिती भरा. ती आपल्या संघटनेच्या जिल्हा व तालुक्याच्या फोल्डरमध्ये सदस्यांना दिसेल."}</p>${mrBar()}
-   <label style="margin-top:0">फोटो <small>(हाच फोटो कार्यकारिणीत आपल्या पदाच्या जागी दिसेल)</small></label><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${avF(f,64)}<label class="btn g sm" style="margin:0;cursor:pointer">📷 कॅमेरा (सेल्फी)<input id="mtPc" type="file" accept="image/*" capture="user" hidden></label><span class="or2">किंवा</span><input id="mtP" type="file" accept="image/*" style="flex:1 1 200px;min-height:40px;padding:6px">${f.pic?`<button type="button" class="btn o sm" id="mtPx">फोटो काढा</button>`:""}</div>
+   <div class="mtPh"><span class="mtPhW"><span id="mtPhA">${avF(f,44)}</span><button type="button" id="mtPx" aria-label="फोटो काढा" title="फोटो काढा" ${f.pic?"":"hidden"}>✕</button></span><label class="btn g">📷 कॅमेरा<input id="mtPb" type="file" accept="image/*" capture="environment" hidden></label><label class="btn g">🤳 सेल्फी<input id="mtPc" type="file" accept="image/*" capture="user" hidden></label><label class="btn g">📁 अपलोड<input id="mtP" type="file" accept="image/*" hidden></label></div><div class="mtPm" id="mtPm" role="status"></div>
    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 10px">
     <div><label>पूर्ण नाव</label><input id="mtN" value="${esc(f.nm||"")}" placeholder="उदा. रामेश्वर भागवत गोरे"></div>
     <div><label>मोबाईल नंबर</label><input id="mtM" type="tel" inputmode="numeric" maxlength="20" value="${esc(f.mob||"")}"></div>
@@ -2944,7 +2957,7 @@ window.newProc=(()=>{
    if(st.loading===key)st.loaded=key}
   catch(e){console.error(e);st.err=mtErr(e)}
   st.loading="";mtRender()}
- window.mtAuthChanged=()=>{D.me=undefined;D.ok=false;D.oc={};MA=null;D.mem={};D.news=[];D.cnt=null;D.pics={};st.loaded="";st.err="";st.org=null;st.form=null;st.assign=null;st.dist="";st.tal="";st.q="";if(location.hash==="#mitalathi")mtRender();setTimeout(mailAsk,1500)};
+ window.mtAuthChanged=()=>{D.me=undefined;D.ok=false;D.oc={};MA=null;D.mem={};D.news=[];D.cnt=null;D.pics={};picP={};st.loaded="";st.err="";st.org=null;st.form=null;st.assign=null;st.dist="";st.tal="";st.q="";if(location.hash==="#mitalathi")mtRender();setTimeout(mailAsk,1500)};
  /* ===== मुख्य दृश्य ===== */
  window.mtRender=()=>{const b=document.getElementById("mtBox");if(!b)return;
   /* दोन्ही लॉगिन (संघटना व तलाठी/मास्टर) तपासून होईपर्यंत एकच संदेश — मध्येच लॉग इन फॉर्म किंवा दुसरा संदेश दिसू नये */
@@ -2957,7 +2970,7 @@ window.newProc=(()=>{
     document.getElementById("mtRe").onclick=()=>{st.err="";go()};document.getElementById("mtOut").onclick=()=>{MT.out()};return}
    if(st.loading!==key)load(key);b.innerHTML=`<div class="card"><p style="margin:0;color:var(--mute)">⏳ माहिती सर्व्हरवरून येत आहे…</p></div>`;return}
   const m=me();
-  const top=`${st.flash?`<div class="ok" style="margin:0 0 10px">${esc(st.flash)}</div>`:""}`+(m&&!D.ok?`<div class="card" style="border:2px solid #d97706;margin:0 0 14px"><b>⏳ सदस्यत्वाची मंजुरी प्रलंबित</b><p style="font-size:15px;margin:4px 0 8px">आपले तालुकाध्यक्ष, जिल्हाध्यक्ष, राज्याध्यक्ष किंवा मास्टर यांनी मंजुरी दिल्यावर इतर सदस्य, पदाधिकारी व संदेश दिसतील. तोपर्यंत येथे फक्त आपलीच माहिती दिसते.</p><button type="button" class="btn o sm" id="mtOkCk">मंजुरी मिळाली का ते पहा</button></div>`:"");st.flash="";
+  const top=`${st.flash?`<div class="ok" style="margin:0 0 8px;padding:7px 12px;font-size:15px;font-weight:700;background:#e8f7ee;color:#156c3b">${esc(st.flash)}</div>`:""}`+(m&&!D.ok?`<div class="card" style="border:2px solid #d97706;margin:0 0 14px"><b>⏳ सदस्यत्वाची मंजुरी प्रलंबित</b><p style="font-size:15px;margin:4px 0 8px">आपले तालुकाध्यक्ष, जिल्हाध्यक्ष, राज्याध्यक्ष किंवा मास्टर यांनी मंजुरी दिल्यावर इतर सदस्य, पदाधिकारी व संदेश दिसतील. तोपर्यंत येथे फक्त आपलीच माहिती दिसते.</p><button type="button" class="btn o sm" id="mtOkCk">मंजुरी मिळाली का ते पहा</button></div>`:"");st.flash="";
   /* लॉग इन माहिती व लॉग आउट — सर्वात खाली (क्वचित लागते) */
   const bot=`${mySid()&&!talU()&&!isMaster()?mailFoldHTML("mq"):""}<div class="who" style="margin:22px 0 0"><span>${mySid()?`लॉग इन : सेवार्थ ID ${esc(mySid())}${m?` — ${esc(m.nm)}${m.role&&m.role.lvl?` (${esc(m.role.post)}${m.role.self?" ⏳":""})`:""}`:" — अजून आपली माहिती भरलेली नाही (वर नोंदणी करा)"}`:"👑 मास्टर लॉगिन"}</span>${mySid()?`<button class="btn o sm" id="mtOut">लॉग आउट</button>`:""}</div>`;
   const kamkaj=`<a class="btn o mtKk" href="#talathi"><span>🔐 तलाठी कामकाज लॉगिन</span><small>(उत्पन्न दाखले, पंचनामे, जावक)</small></a>`;
@@ -2974,8 +2987,12 @@ window.newProc=(()=>{
      document.getElementById("mtSa").onclick=()=>{if(!I.value.trim())return;readF();vilAdd(f,I.value);go()};
      b.querySelectorAll("[data-mvs]").forEach(x=>x.onclick=()=>{readF();f.saja=f.vils[+x.dataset.mvs];go()});
      b.querySelectorAll("[data-mvx]").forEach(x=>x.onclick=()=>{readF();const v=f.vils.splice(+x.dataset.mvx,1)[0];if(f.saja===v)f.saja=f.vils[0]||"";go()})}}
-   const onPic=async e=>{readF();const fl=e.target.files[0];if(!fl)return;try{f.pic=await fileFit(fl,240,50*1024);f.picCh=1}catch(x){}go()};document.getElementById("mtP").onchange=onPic;document.getElementById("mtPc").onchange=onPic;
-   const px=document.getElementById("mtPx");if(px)px.onclick=()=>{readF();f.pic="";f.picCh=1;go()};
+   picUI(f);
+   const onPic=e=>{const i=e.target,fl=i.files[0];if(!fl)return;f.pm=["","⏳ फोटो तयार होत आहे…"];picUI(f);
+    f.picW=(async()=>{let u;try{u=await picFit(fl)}catch(x){console.warn("pic",x);f.pm=["bad","हा फोटो उघडता आला नाही. दुसरा फोटो निवडा किंवा कॅमेरा वापरा."];return picUI(f)}finally{try{i.value=""}catch(x){}}
+     f.pic=u;f.picCh=1;if(f.edit)await picSave(f);else{f.pm=["good","✓ फोटो घेतला — “नोंदणी करा” दाबल्यावर जतन होईल"];picUI(f)}})()};
+   ["mtPb","mtPc","mtP"].forEach(k=>document.getElementById(k).onchange=onPic);
+   document.getElementById("mtPx").onclick=()=>{if(!confirm("फोटो काढायचा?"))return;f.pic="";f.picCh=1;if(f.edit)f.picW=picSave(f);else{f.pm=["",""];picUI(f)}};
    document.getElementById("mtCancel").onclick=()=>{st.form=null;go();scrollTo(0,0)};
    document.getElementById("mtSave").onclick=async()=>{mrAll();{const I=document.getElementById("mtSi"),O=document.getElementById("mtSo");if(I&&!O.hidden&&I.value.trim())vilAdd(f,I.value)}readF();const E=document.getElementById("mtE"),B=document.getElementById("mtSave");
     if(!f.nm)return E.textContent="पूर्ण नाव लिहा.";if(!okMob(f.mob))return E.textContent="योग्य १० अंकी मोबाईल नंबर लिहा.";if(!f.dist)return E.textContent="जिल्हा निवडा.";if(!f.tal)return E.textContent=f.talO?"तालुक्याचे नाव लिहा.":"तालुका निवडा.";if(!f.saja)return E.textContent=f.type==="मंडळ अधिकारी"?"महसूल मंडळ निवडा.":"सजा व गाव निवडा.";
@@ -2991,9 +3008,10 @@ window.newProc=(()=>{
       role={lvl,post,self:may||(isMaster()&&!self)?0:1}}}
     if(!self&&!isMaster()&&old&&old.role&&old.role.lvl&&JSON.stringify(role)!==JSON.stringify(old.role)&&!canSetRole(me(),old,old.role))return E.textContent=`${old.nm} यांचे सध्याचे पद (${roleName(old.role)}) बदलण्याचा अधिकार आपल्याला नाही.`;
     const r=memData({...f,role});B.disabled=true;B.textContent="जतन होत आहे…";
-    try{if(oldH){const {...oh}=oldH;await MT.set("mtm",oh.sid,memData({...oh,role:null}))}
+    try{if(f.picW)await f.picW;if(oldH){const {...oh}=oldH;await MT.set("mtm",oh.sid,memData({...oh,role:null}))}
      await MT.set("mtm",r.sid,r);if(!f.edit&&!isMaster())window.TBST&&TBST.inc("members");
-     if(f.picCh){if(f.pic)await MT.set("mtpic",r.sid,{p:f.pic});else await MT.del("mtpic",r.sid).catch(()=>{});D.pics[r.sid]=f.pic||""}
+     let pe="";if(f.picCh)try{await picSrv(r.sid,f.pic||"");D.pics[r.sid]=f.pic||"";f.picCh=0}catch(e){console.warn("mtpic",e);pe=picEr(e)}
+     st.flash=pe?"✓ माहिती जतन झाली. ⚠️ "+pe+" “बदला” उघडून फोटो पुन्हा निवडा.":f.edit?"✓ बदल जतन झाले":"✓ नोंदणी झाली";
      if(self){D.me=r;if(!f.edit)toWork(r)}D.mem[r.sid]=r;st.form=null;st.dist=r.dist;st.tal=r.tal;st.org=r.org;st.tab=r.type;reload();scrollTo(0,0)}
     catch(e){B.disabled=false;B.textContent="पुन्हा प्रयत्न करा";E.textContent=mtErr(e)}};return}
   /* पद नेमणूक */
@@ -3127,8 +3145,8 @@ window.newProc=(()=>{
   b.querySelectorAll("[data-mtno]").forEach(x=>x.onclick=async()=>{const r=D.mem[x.dataset.mtno];if(!r||!canApprove(r))return;if(!confirm(`${r.nm} यांचे “${roleName(r.role)}” पद नाकारायचे? ते साधे सभासद राहतील.`))return;x.disabled=true;try{await MT.set("mtm",r.sid,memData({...r,role:null}));reload()}catch(e){x.disabled=false;alert(mtErr(e))}});
   b.querySelectorAll("[data-mta]").forEach(x=>x.onclick=()=>{const[lvl,post,dist,tal]=x.dataset.mta.split("|");st.assign={lvl,post,dist,tal};st.q="";go();scrollTo(0,0)});
   b.querySelectorAll("[data-mte]").forEach(x=>x.onclick=async()=>{const r=D.mem[x.dataset.mte]||(D.me&&D.me.sid===x.dataset.mte?D.me:null);if(!r||!canEdit(r))return;
-   if(D.pics[r.sid]===undefined){try{const p=await MT.get("mtpic",r.sid);D.pics[r.sid]=p&&p.p||""}catch(e){}}
-   st.form=Object.assign({},r,{edit:1,pic:D.pics[r.sid]||""});go();scrollTo(0,0)});
+   const f=st.form=Object.assign({},r,{edit:1,pic:D.pics[r.sid]||""});go();scrollTo(0,0);
+   if(!f.pic)picGet(r.sid).then(p=>{if(p&&st.form===f&&!f.picCh&&!f.pic&&!f.picW){f.pic=p;picUI(f)}})});
   b.querySelectorAll("[data-mtd]").forEach(x=>x.onclick=async()=>{const r=D.mem[x.dataset.mtd];if(!r||!canEdit(r))return;if(!confirm(`${r.nm} यांची नोंदणी काढायची? (त्यांचे खाते राहील, पण सदस्य यादीतून नाव जाईल.)`))return;
    try{await MT.del("mtm",r.sid);await MT.del("mtpic",r.sid).catch(()=>{});await MT.del("mtok",r.sid).catch(()=>{});delete D.mem[r.sid];if(r.sid===mySid())D.me=null;reload()}catch(e){alert(mtErr(e))}});
   b.querySelectorAll("[data-mtpw]").forEach(x=>x.onclick=async()=>{const r=D.mem[x.dataset.mtpw];if(!r||!canResetPw(r))return;
