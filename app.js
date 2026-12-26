@@ -3933,7 +3933,7 @@ return{merge,SP,mm,em,tk,holders,khate,read1,read2,read3,build,write,sameVil,mat
   catch(e){console.error(e);PB="";say(esc(e&&e.code?fbErr(e.code):"यादी पाठवता आली नाही. इंटरनेट तपासून पुन्हा दाबा."))}}
  const now=()=>{const d=new Date(),p=n=>String(n).padStart(2,"0");return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}, ${p(d.getHours())}:${p(d.getMinutes())}`};
  const vname=()=>{const v=(ST[0]&&ST[0].ok&&ST[0].d.vil||"").replace(/[^A-Za-z0-9]+/g,"_");return v||"gav"};
- const draw=()=>{const o=box.querySelector("details"),op=o?o.open:false;
+ const draw=()=>{const o=box.querySelector("details"),op=o?o.open:true;/* सध्या आपोआप उघडे; बंद ठेवायचे असल्यास true ऐवजी false */
   box.innerHTML=`<details class="card" style="margin:12px 0 16px;border:2px solid #f2c200" ${op?"open":""}><summary style="cursor:pointer;font-weight:800;font-size:20px;min-height:44px;display:flex;align-items:center;gap:10px;list-style:none"><span aria-hidden="true">📁</span><span style="flex:1">दुष्काळ मदत 2026-27 (एक्सेल शीट इथे तयार करून मिळेल)</span><span aria-hidden="true">▾</span></summary>
    <p style="font-size:15px;margin:8px 0 12px">खालील ३ एक्सेल शीट द्या व चौथे बटण दाबा. तयार झालेली शीट पाचव्या फोल्डरमध्ये मिळेल. या तीन फाईली याच मोबाईल / कॉम्प्युटरमध्ये वाचल्या जातात.</p>${[0,1,2].map(slot).join("")}${fin()}</details>`;
   box.querySelectorAll("[data-dm]").forEach(x=>x.onchange=()=>{const f=x.files[0];if(f)take(+x.dataset.dm,f)});
