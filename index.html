@@ -694,11 +694,11 @@ document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInp
  var mr=function(n){return String(n).replace(/\d/g,function(d){return "०१२३४५६७८९"[d]})};
  var num=function(v){return typeof v==="number"&&v>=0?Math.floor(v):0};
  var S=null,busy=0,fail=0;try{S=JSON.parse(localStorage.getItem(CK)||"null")}catch(e){}
- function paint(){if(!$("tbStats"))return;var ok=!!S,f=ok?num(S.farmers):0,t=ok?num(S.talathi):0,m=ok?num(S.members):0,dl=ok?num(S.dl):0,vw=ok?num(S.views):0,tot=f+t+m;
+ function paint(){if(!$("tbStats"))return;var ok=!!S,f=ok?num(S.farmers):0,t=ok?num(S.talathi):0,m=ok?num(S.members):0,dl=ok?num(S.dl):0,vw=ok?num(S.views):0,dA=ok?num(S.dlA):0,dW=ok?num(S.dlW):0,tot=f+t+m;
   var w=ok?null:(fail||window.FB_FAIL?"—":"…");
   $("tbsVw").textContent=w||mr(vw);$("tbsDl").textContent=w||mr(dl);$("tbsTot").textContent=w||mr(tot);$("tbsTot2").textContent="एकूण नोंदणी "+(w||mr(tot));
-  var F=[["👁️","वेबसाईट पाहिली",vw,"किती मोबाईल / कॉम्प्युटरवर वेबसाईट उघडली (एकाचा एकदाच)"],["🌾","शेतकरी",f,"अर्ज / माझे दाखलेसाठी मोबाईल नंबरने नोंदणी"],["👤","तलाठी",t,"तलाठी कामकाज लॉग इन खाती"],["🤝","तलाठी संघटना",m,"सेवार्थ ID ने नोंदणी केलेले सदस्य"],["📲","ॲप डाउनलोड",dl,"मोबाईलमध्ये ॲप इंस्टॉल करून उघडले"]];
-  $("tbsGrid").innerHTML=F.map(function(x,i){return '<div style="border:1.5px solid #8B2990;border-radius:12px;padding:10px 6px;text-align:center;background:linear-gradient(180deg,#fff7e0,#fff);line-height:1.2'+(i===0||i===4?';border-style:dashed':'')+'"><div style="font-size:26px">📁</div><b style="font-size:15px">'+x[0]+' '+x[1]+'</b><div style="font-size:24px;font-weight:800;color:#8B2990;margin:2px 0">'+(w||mr(x[2]))+'</div><div style="font-size:11.5px;color:#666">'+x[3]+'</div></div>'}).join("");
+  var F=[["👁️","वेबसाईट पाहिली",vw,"किती मोबाईल / कॉम्प्युटरवर वेबसाईट उघडली (एकाचा एकदाच)"],["🌾","शेतकरी",f,"अर्ज / माझे दाखलेसाठी मोबाईल नंबरने नोंदणी"],["👤","तलाठी",t,"तलाठी कामकाज लॉग इन खाती"],["🤝","तलाठी संघटना",m,"सेवार्थ ID ने नोंदणी केलेले सदस्य"],["📲","एकूण ॲप डाउनलोड",dl,"Android ॲप व वेब ॲप मिळून, एका मोबाईलचे एकदाच"],["🤖","Android ॲप",dA,"Android ॲप (APK / Play Store) उघडलेले मोबाईल"],["🌐","वेब ॲप",dW,"ब्राउझरमधून होम स्क्रीनवर घेतलेले ॲप"]];
+  $("tbsGrid").innerHTML=F.map(function(x,i){return '<div style="border:1.5px solid #8B2990;border-radius:12px;padding:10px 6px;text-align:center;background:linear-gradient(180deg,#fff7e0,#fff);line-height:1.2'+(i===0||i>3?';border-style:dashed':'')+(i===4?';grid-column:1/-1':'')+'"><div style="font-size:26px">📁</div><b style="font-size:15px">'+x[0]+' '+x[1]+'</b><div style="font-size:24px;font-weight:800;color:#8B2990;margin:2px 0">'+(w||mr(x[2]))+'</div><div style="font-size:11.5px;color:#666">'+x[3]+'</div></div>'}).join("");
   var d=ok&&S.syncAt?new Date(S.syncAt):null;
   $("tbsNote").textContent=fail&&!ok?"आकडे आत्ता आणता आले नाहीत — इंटरनेट तपासून पान पुन्हा उघडा.":"एकूण नोंदणी = शेतकरी + तलाठी + तलाठी संघटना. प्रत्येक नवीन भेट, नोंदणी व ॲप डाउनलोडला आकडा आपोआप वाढतो."+(d?" शेवटची पूर्ण मोजणी : "+mr(d.getDate())+"/"+mr(d.getMonth()+1)+"/"+mr(d.getFullYear())+".":"")}
  window.tbStatsLoad=function(){if(!window.TBST||busy)return;busy=1;
@@ -739,11 +739,17 @@ try{
    const o={syncAt:Date.now()};if(f!=null)o.farmers=f;if(t!=null)o.talathi=t;if(m!=null)o.members=m;
    if(Object.keys(o).length>1)await Fs.setDoc(SR,o,{merge:true});return o}};
  window.TBST=ST;
- /* ॲप डाउनलोड : Android ॲप (Play Store / APK) किंवा होम स्क्रीनवर इंस्टॉल केलेले ॲप या मोबाईलवर पहिल्यांदा उघडले की +१ (एका मोबाईलचा एकदाच) */
- (()=>{const DK="tb-dl-v1";let done=false;try{done=!!localStorage.getItem(DK)}catch(e){}
-  const mark=()=>{if(done)return;done=true;try{localStorage.setItem(DK,String(Date.now()))}catch(e){}ST.inc("dl").then(()=>window.tbStatsLoad&&tbStatsLoad())};
-  let app=false;try{app=/[?&]src=twa/.test(location.search)||sessionStorage.getItem("tbApp")==="1"||matchMedia("(display-mode: standalone)").matches||navigator.standalone===true||/^android-app:/.test(document.referrer)}catch(e){}
-  if(app)mark();addEventListener("appinstalled",mark);
+ /* ॲप डाउनलोड : ॲप या मोबाईलवर पहिल्यांदा उघडले की dl +१ (एका मोबाईलचा एकदाच).
+    प्रकार वेगळा : dlA = Android ॲप (APK / Play Store), dlW = वेब ॲप (होम स्क्रीनवर घेतलेले). प्रत्येक प्रकार एका मोबाईलचा एकदाच;
+    पूर्वी मोजलेल्या मोबाईलचा प्रकारही पुढच्या वेळी ॲप उघडल्यावर नोंदतो (dl पुन्हा वाढत नाही) */
+ (()=>{const DK="tb-dl-v1",has=k=>{try{return !!localStorage.getItem(k)}catch(e){return true}},put=k=>{try{localStorage.setItem(k,String(Date.now()))}catch(e){}},busy={};
+  const mark=k=>{const TK="tb-"+k+"-v1",one=Fs.increment(1),nw=!has(DK);if(busy[k]||(!nw&&has(TK)))return;busy[k]=1;if(nw)put(DK);
+   const o={};if(nw)o.dl=one;if(!has(TK))o[k]=one;
+   Fs.setDoc(SR,o,{merge:true}).then(()=>put(TK)).catch(e=>{console.warn("stats",k,e&&e.code);return nw?ST.inc("dl"):null}).then(()=>window.tbStatsLoad&&tbStatsLoad())};
+  let twa=false,web=false,wv=false;try{wv=!!window.TB||/[?&]src=webview/.test(location.search);twa=/[?&]src=twa/.test(location.search)||sessionStorage.getItem("tbApp")==="1"||document.referrer.indexOf("android-app://com.talathibhausaheb.app")===0;
+   web=!twa&&(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)}catch(e){}
+  /* wv : Android ॲपच्या आतील खिडकी — ती वेगळा मोबाईल म्हणून मोजायची नाही */
+  const app=twa||web||wv;if(!wv&&(twa||web))mark(twa?"dlA":"dlW");addEventListener("appinstalled",()=>mark("dlW"));
   /* 👁️ वेबसाईट पाहिली : एका मोबाईल / कॉम्प्युटरचा (ब्राउझरचा) एकदाच +१. कोणतीही वैयक्तिक माहिती जात नाही. सर्व्हरने स्वीकारल्यावरच "मोजले" अशी खूण; शोध-रोबोट मोजले जात नाहीत */
   const VK="tb-view-v1";let seen=true;try{seen=!!localStorage.getItem(VK)}catch(e){}
   if(!seen&&!app&&/(^|\.)talathibhausaheb\.com$/.test(location.hostname)&&!navigator.webdriver&&!/bot|crawl|spider|slurp|lighthouse|headless|facebookexternalhit|whatsapp\//i.test(navigator.userAgent))
