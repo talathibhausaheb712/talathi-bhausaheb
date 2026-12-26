@@ -1399,7 +1399,7 @@ function render(){vdSync();refreshV();window._dirty=0;kindRender();
   ${role==="talathi"?(["formula","data","sign","pn"].includes(tmode)?tsCardHTML():"")+(mailHas()?mailFoldHTML("mt"):""):isSelf()?sdListHTML():LIST}`;mailFoldBind("mt");mtFoldBind("mtF");
  if(role==="talathi"){const sr=box.querySelector(".srch"),nl=box.querySelector('#fApp label[for="nm"]');if(sr&&nl&&!sr.hidden){sr.style.margin="14px 0 6px";nl.before(sr)}}
  document.getElementById("out").onclick=()=>{if(role==="farmer")fOkSet("");sess[role]=null;otp=null;otpMob="";render()};
- {const af=document.getElementById("appFold");if(af)af.addEventListener("toggle",()=>{window._appFoldOpen=af.open;if(af.open&&BADGE>0)badgeClear();const sm=af.querySelector("summary small");if(sm)sm.textContent=af.open?"▲":"▼"})}
+ {const af=document.getElementById("appFold");if(af)af.addEventListener("toggle",()=>{window._appFoldOpen=af.open;if(af.open&&BADGE>0)badgeSeen(x=>!/^staff-/.test(x.g),1);const sm=af.querySelector("summary small");if(sm)sm.textContent=af.open?"▲":"▼"})}
  {const df=document.getElementById("declFold");if(df)df.addEventListener("toggle",()=>{window._declFoldOpen=df.open;const sm=df.querySelector("summary small");if(sm)sm.textContent=df.open?"▲":"▼"})}
  pinFoldBind();
  box.querySelectorAll("[data-dcv]").forEach(b=>b.onclick=()=>{const a=apps.find(x=>x.no===b.dataset.dcv);if(!a)return;view={k:"dcl",a};render();scrollTo(0,Math.max(0,box.getBoundingClientRect().top+scrollY-90))});
@@ -3155,7 +3155,9 @@ window.newProc=(()=>{
     if(!confirm(`${y.nm||y.mob} (${y.mob})\n\nसजा : ${t.saja}\nगावे : ${t.vils.join(", ")}\nता. ${t.ta}, जि. ${t.ji}\n\nहा सजा जतन करून मंजुरी द्यायची? त्यांना या तालुक्यातील अर्ज व आधार कागदपत्रे दिसतील.`))return;
     b.disabled=true;try{const o=apOkO(t),r=await FB.staffTsOk(y.id,t,o);delete y._sd;window._dirty=0;if(r.own){y.ts=r.own;y.ok=r.ok;apPaint();alert(`${y.nm||y.mob} यांनी स्वतःच सजा निवडला आहे : ${r.own.saja}, ता. ${r.own.ta}. तो तपासून “मंजूर करा” दाबा.`)}else{y.ts=t;y.ok=o;apPaint();sjFix(t)}}catch(e){b.disabled=false;E.textContent=fbErr(e&&e.code||"net")}}});
   x.querySelectorAll("[data-apn]").forEach(b=>b.onclick=()=>{const y=AP.find(z=>z.id===b.dataset.apn);if(y)set(b,null,`${y.nm||y.mob} यांची मंजुरी रद्द करायची? त्यांना अर्ज दिसणे बंद होईल.`)})};
- const apLoad=async()=>{if(apBusy||!window.FB||!FB.staffAll)return;apBusy=1;apAt=Date.now();AP=null;apPaint();try{AP=await FB.staffAll();apErr="";setTimeout(apSug,50)}catch(e){apErr=fbErr(e&&e.code||"net")}apBusy=0;apPaint();const f=document.getElementById("apF");if(f&&!f.open&&apNew&&apCnt()){f.open=true;f.scrollIntoView({block:"start"})}apNew=0};
+ const apLoad=async()=>{if(apBusy||!window.FB||!FB.staffAll)return;apBusy=1;apAt=Date.now();AP=null;apPaint();try{AP=await FB.staffAll();apErr="";setTimeout(apSug,50);if(location.hash==="#master"&&window.tbSeenStaff)tbSeenStaff()}catch(e){apErr=fbErr(e&&e.code||"net")}apBusy=0;apPaint();const f=document.getElementById("apF");if(f&&!f.open&&apNew&&apCnt()){f.open=true;f.scrollIntoView({block:"start"})}apNew=0};
+ /* घंटेतील सूचनेपुढे आत्ताची स्थिती दाखवण्यासाठी */
+ window.apStat=async()=>{const L=AP||await FB.staffAll();return id=>{const x=L.find(z=>z.id===id);return!x?"":apOk(x)?"ok":apReg(x)?"wait":"none"}};
  const apBind=()=>{const f=document.getElementById("apF");if(!f)return;f.addEventListener("toggle",()=>{window._apOpen=f.open;if(f.open&&!AP&&!apErr)apLoad()});apPaint();if(!AP&&!apErr&&location.hash==="#master")apLoad()};
  /* मंजुरीची सूचना आली किंवा मास्टर पान पुन्हा उघडले : यादी ताजी */
  window.apFresh=now=>{if(!pushMst())return;if(now)apNew=1;if(now||Date.now()-apAt>60000){apErr="";if(document.getElementById("apF")&&location.hash==="#master")apLoad();else AP=null}};
@@ -4222,6 +4224,8 @@ window.fbAuth=fb=>{const u=fb&&fb.user;if(fb&&(!u||fb.kind!=="staff"))try{localS
  /* संघटना पान : फक्त मास्टर लॉगिन बदलले तरच माहिती पुन्हा आणा (नाहीतर तीच माहिती दोनदा येत होती) */
   try{const mNow=!!(window.MT&&MT.master());if(mNow!==!!window._mtM){window._mtM=mNow;window.mtAuthChanged&&mtAuthChanged()}else if(location.hash==="#mitalathi"&&window.mtRender)mtRender()}catch(e){}
  if(FBU&&FBU.kind==="staff"&&now!==was)window._tsPull="";
+ /* लॉग आउट / दुसरे खाते : आधीच्या व्यक्तीच्या सूचना (नावे) दिसू नयेत */
+ if(was&&now!==was){nlPut([]);badgeClear();const p=document.getElementById("ntP");if(p)p.remove()}
  sgOwner();if(FBU&&FBU.kind==="staff"){tsPull();sgPull()}
  fbWatch();
  fbRefresh(true);if(!FBU||now!==was)setTimeout(mailAsk,1200)};
@@ -4304,6 +4308,35 @@ function badgeClear(){BADGE=0;try{caches.open("tb-badge").then(c=>c.put("/__badg
  try{navigator.serviceWorker&&navigator.serviceWorker.controller&&navigator.serviceWorker.controller.postMessage({tb:"badge0"})}catch(e){}pushUI()}
 try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.tb==="badge"){BADGE=+e.data.n||0;pushUI()}else if(e.data&&e.data.tb==="push"&&/^staff-/.test(e.data.tag||"")&&window.apFresh)apFresh(1)})}catch(e){}
 addEventListener("focus",badgeRead);document.addEventListener("visibilitychange",()=>{if(!document.hidden)badgeRead()});
+/* ===== 🔔 सूचनांची यादी : कोणती सूचना, कधी आली, आत्ताची स्थिती. दाबल्यावर संबंधित पान उघडते ===== */
+const nlGet=()=>caches.open("tb-badge").then(c=>c.match("/__list")).then(r=>r?r.json():[]).then(L=>Array.isArray(L)?L:[]).catch(()=>[]);
+const nlPut=L=>caches.open("tb-badge").then(c=>c.put("/__list",new Response(JSON.stringify(L.slice(0,30))))).catch(()=>{});
+/* पाहिलेल्या सूचना आकड्यातून कमी करणे. leg = तपशील नसलेल्या जुन्या सूचनाही */
+/* एकाच वेळी नवीन सूचना येत असेल तर यादी / आकडा चुकू नये म्हणून कुलूप */
+const nlLock=f=>navigator.locks?navigator.locks.request("tb-badge",f):f();
+const badgeSeen=(f,leg)=>nlLock(()=>badgeSeen1(f,leg)).catch(()=>{});
+async function badgeSeen1(f,leg){try{BADGE=await caches.open("tb-badge").then(c=>c.match("/__badge")).then(r=>r?r.text():"0").then(t=>+t||0);const L=await nlGet(),U=L.filter(x=>!x.r),old=leg?0:Math.max(0,BADGE-U.length);U.forEach(x=>{if(f(x))x.r=1});await nlPut(L);
+  const n=U.filter(x=>!x.r).length+old;if(n>=BADGE)return pushUI();if(!n)return badgeClear();BADGE=n;await caches.open("tb-badge").then(c=>c.put("/__badge",new Response(String(n))));try{navigator.setAppBadge&&navigator.setAppBadge(n).catch(()=>{})}catch(e){}pushUI()}catch(e){console.warn("badge",e)}}
+window.tbSeenStaff=()=>{if(BADGE>0)badgeSeen(x=>/^staff-/.test(x.g))};
+const ntWhen=t=>{const d=new Date(t),n=new Date(),y=new Date(n-864e5),h=d.getHours(),D=d.toDateString();return `${D===n.toDateString()?"आज":D===y.toDateString()?"काल":mr(d.getDate())+"/"+mr(d.getMonth()+1)} ${h<12?"सकाळी":h<16?"दुपारी":h<20?"सायंकाळी":"रात्री"} ${mr(h%12||12)}:${mr(String(d.getMinutes()).padStart(2,"0"))}`};
+async function ntOpen(){let L=await nlGet();
+ /* फोनच्या वरच्या पट्टीत अजून असलेल्या जुन्या सूचना (तपशील जतन होण्यापूर्वीच्या) */
+ try{const reg=await navigator.serviceWorker.getRegistration(),N=reg?await reg.getNotifications():[];let ch=0;N.forEach(x=>{if(/^tb-/.test(x.tag||"")||L.some(y=>y.t===x.title&&y.b===x.body))return;L.push({t:x.title,b:x.body||"",u:x.data&&x.data.url||"/#income",g:x.tag||"",at:x.timestamp||Date.now()});ch=1});if(ch){L.sort((a,b)=>b.at-a.at);await nlPut(L)}N.forEach(x=>x.close())}catch(e){}
+ const lost=Math.max(0,BADGE-L.filter(x=>!x.r).length);let S=null;
+ let o=document.getElementById("ntP");if(o)o.remove();o=document.createElement("div");o.id="ntP";o.setAttribute("role","dialog");o.setAttribute("aria-label","सूचना");o.style.cssText="position:fixed;inset:0;z-index:998;background:rgba(20,10,40,.55);display:flex;align-items:flex-start;justify-content:center;padding:64px 12px 12px";document.body.appendChild(o);
+ const shut=()=>o.remove(),pill=x=>{const m=/^staff-(.+)$/.exec(x.g),s=m&&S?S(m[1]):"";return s==="ok"?`<br><b style="color:#15803d;font-size:14px">✅ मंजुरी दिली आहे</b>`:s==="wait"?`<br><b style="color:#b45309;font-size:14px">⏳ मंजुरी बाकी</b>`:""};
+ const paint=()=>{o.innerHTML=`<div style="background:#fff;border-radius:16px;width:100%;max-width:520px;max-height:80vh;display:flex;flex-direction:column;overflow:hidden"><div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line)"><b style="font-size:19px">🔔 सूचना</b><button type="button" class="btn o sm" data-ntc aria-label="बंद करा">✕</button></div>
+  <div style="overflow:auto;padding:0 14px">${L.map((x,i)=>`<button type="button" data-nt="${i}" style="display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 0;font:inherit;color:var(--ink);cursor:pointer"><b>${x.r?"":`<span style="color:#dc2626">● </span>`}${esc(x.t)}</b><br><span style="font-size:15px">${esc(x.b)}</span>${pill(x)}<br><small style="color:var(--mute)">${ntWhen(x.at)}</small></button>`).join("")}
+  ${lost?`<p style="font-size:15px;color:var(--mute);margin:10px 0">${mr(lost)} जुन्या सूचनांचा तपशील जतन झालेला नव्हता. यापुढील प्रत्येक सूचना येथे दिसेल.</p>`:L.length?"":`<p style="color:var(--mute);margin:14px 0">नवीन सूचना नाही.</p>`}</div>
+  <div style="display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line)"><button type="button" class="btn o sm" data-ntt>चाचणी सूचना पाठवा</button>${L.length?`<button type="button" class="btn o sm" data-ntd>यादी साफ करा</button>`:""}</div></div>`;
+  o.querySelector("[data-ntc]").onclick=shut;o.querySelector("[data-ntt]").onclick=()=>{shut();pushClick(1)};
+  const d=o.querySelector("[data-ntd]");if(d)d.onclick=async()=>{await nlPut([]);shut()};
+  o.querySelectorAll("[data-nt]").forEach(b=>b.onclick=()=>{const u=L[+b.dataset.nt].u,h=u.includes("#")?u.slice(u.indexOf("#")):"#home";shut();
+   if(h==="#master"){window._apOpen=true;const f=document.getElementById("apF");if(location.hash===h&&f){f.open=true;f.scrollIntoView({block:"start"});window.apFresh&&apFresh(1);return}}
+   if(h==="#income"){role="talathi";tmode="reg";view=null;window._appFoldOpen=true;if(location.hash===h)return render()}
+   location.hash=h})};
+ o.onclick=e=>{if(e.target===o)shut()};paint();const SV=L.map(x=>x.r);badgeSeen(()=>1,1);L.forEach((x,i)=>x.r=SV[i]);
+ if(pushMst()&&L.some(x=>/^staff-/.test(x.g))&&window.apStat)try{S=await apStat();if(o.isConnected)paint()}catch(e){console.warn("apStat",e)}}
 let pushSt={s:"",e:""};
 function pushUI(){let b=document.getElementById("pushBtn");const o=pushCtx();
  if(!o){if(b)b.remove();return}
@@ -4314,7 +4347,7 @@ function pushUI(){let b=document.getElementById("pushBtn");const o=pushCtx();
  if(can&&perm==="granted"&&!pushBusy&&pushSt.s!=="ok"&&pushSt.s!=="err"){pushBusy=1;pushSt={s:"wait",e:""};
   pushReg(false).then(r=>{pushSt=r&&r.ok?{s:"ok",e:""}:{s:"err",e:r&&r.err||"?"}}).catch(e=>{console.error(e);pushSt={s:"err",e:e&&(e.code||e.message)||"net"}}).finally(()=>{pushBusy=0;pushUI()})}
  if(can&&perm==="granted"&&pushSt.s==="ok"&&pushDone&&!pushDone.endsWith("|"+JSON.stringify(o)))pushSt={s:"",e:""};
- if(!b){b=document.createElement("button");b.id="pushBtn";b.type="button";b.onclick=pushClick}
+ if(!b){b=document.createElement("button");b.id="pushBtn";b.type="button";b.onclick=()=>pushClick()}
  /* 🔔 घंटी : वरच्या पट्टीत, "तलाठी भाऊसाहेब" नावाच्या शेजारी — पिवळी पार्श्वभूमी, निळी-जांभळी-गुलाबी घंटा.
     स्थिती लहान ठिपक्याने — हिरवा = चालू, लाल = बंद / अडचण, राखाडी = नोंदणी होत आहे, ठिपका नाही = चालू करा */
  {const logo=document.querySelector("header .logo");if(logo&&b.previousElementSibling!==logo)logo.after(b);else if(!logo&&!b.isConnected)document.body.appendChild(b)}
@@ -4328,10 +4361,10 @@ function pushUI(){let b=document.getElementById("pushBtn");const o=pushCtx();
  if(perm==="granted"){if(pushSt.s==="ok")st("#16a34a",0,"नोटिफिकेशन चालू आहे");else if(pushSt.s==="err")st("#dc2626",0,"नोटिफिकेशन नोंदणी झाली नाही — दाबा");else st("#9ca3af",0,"नोटिफिकेशन नोंदणी होत आहे")}
  else if(perm==="denied")st("#dc2626",1,"नोटिफिकेशन बंद आहेत — दाबा");
  else st("",0,pushMst()?"मंजुरीच्या विनंतीचे नोटिफिकेशन चालू करा":"नवीन अर्जाचे नोटिफिकेशन चालू करा")}
-async function pushClick(){const b=document.getElementById("pushBtn");const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),inst=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+async function pushClick(tst){const b=document.getElementById("pushBtn");const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),inst=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
  if(!pushCan()){alert(ios&&!inst?"iPhone वर नोटिफिकेशनसाठी : आधी Safari मध्ये Share ⬆️ → \"Add to Home Screen\" करा, मग होम स्क्रीनवरील तलाठी भाऊसाहेब ॲप उघडून हे बटण दाबा. (iOS 16.4 किंवा नवीन लागते)":"या ब्राउझरमध्ये नोटिफिकेशन चालत नाहीत. Android वर Chrome मधून वेबसाईट उघडा.");return}
  if(Notification.permission==="denied"){alert("नोटिफिकेशन बंद (Block) केलेले आहेत.\nचालू करण्यासाठी : Chrome मध्ये पत्त्याजवळील 🔒/⚙️ चिन्ह → Permissions / Notifications → Allow.\nॲप म्हणून इंस्टॉल असल्यास : फोन Settings → Apps → तलाठी भाऊसाहेब → Notifications → चालू करा.");return}
- if(BADGE>0)badgeClear();
+ if(!tst&&(pushSt.s==="ok"||BADGE>0))return ntOpen();
  if(pushSt.s==="ok"){if(confirm("✅ या फोनवर नोटिफिकेशन चालू आहे."+(pushMst()?"\n🛡️ नवीन तलाठ्याने मंजुरी मागितली की सूचना येईल.":"")+((pushCtx()||{vils:[]}).vils.length?"\nगावे : "+pushCtx().vils.join(", ")+"\nया गावांचा नवीन अर्ज आला की ॲप बंद असतानाही सूचना येईल.":"")+"\n\nचाचणी नोटिफिकेशन पाठवून पाहायचे का? (OK दाबा)")){
    try{pushDone="";await pushReg(false)}catch(e){}
    try{const reg=await navigator.serviceWorker.ready,L=[],ok=x=>x?"✅":"❌",tail=t=>t?"…"+t.slice(-8):"नाही";
@@ -4347,7 +4380,7 @@ async function pushClick(){const b=document.getElementById("pushBtn");const ios=
     L.push(ok(shown)+" फोनमधील चाचणी नोटिफिकेशन दाखवले (वरच्या पट्टीत \"🔔 चाचणी नोटिफिकेशन\" दिसले का ते पाहा)");
     /* २) नोटिफिकेशन दाखवणारा भाग (sw.js) नवीन आहे का */
     const swv=await new Promise(r=>{try{const ch=new MessageChannel();ch.port1.onmessage=e=>r(e.data&&e.data.v||"?");(navigator.serviceWorker.controller||reg.active).postMessage({tb:"ver"},[ch.port2])}catch(x){r("उत्तर नाही")}setTimeout(()=>r("जुनी आवृत्ती"),3000)});
-    L.push(ok(swv==="sw-6")+" नोटिफिकेशनचा भाग (sw.js) : "+swv+(swv==="sw-6"?"":" → ॲप पूर्ण बंद करून पुन्हा उघडा"));
+    L.push(ok(swv==="sw-7")+" नोटिफिकेशनचा भाग (sw.js) : "+swv+(swv==="sw-7"?"":" → ॲप पूर्ण बंद करून पुन्हा उघडा"));
     /* ३) या फोनची नोंद सर्व्हरवर आहे का */
     const sub=await reg.pushManager.getSubscription().catch(()=>null);
     L.push(ok(!!sub)+" फोनची नोंदणी (subscription) : "+(sub?new URL(sub.endpoint).host:"नाही"));
@@ -4362,7 +4395,7 @@ async function pushClick(){const b=document.getElementById("pushBtn");const ios=
     navigator.serviceWorker.removeEventListener("message",lis);
     L.push(ok(got)+" Google चा संदेश या फोनपर्यंत पोहोचला"+(got?" (\"🛰️ सर्व्हर चाचणी\" दिसले पाहिजे)":" — २५ सेकंदांत आला नाही"));
     const why=!shown||Notification.permission!=="granted"?"➡ फोन नोटिफिकेशन दाखवत नाही : Settings → Apps → Chrome / तलाठी भाऊसाहेब → Notifications चालू करा.":
-     swv!=="sw-6"?"➡ फोनवर जुनी आवृत्ती आहे : ॲप पूर्ण बंद करून दोनदा उघडा, मग पुन्हा चाचणी करा.":
+     swv!=="sw-7"?"➡ फोनवर जुनी आवृत्ती आहे : ॲप पूर्ण बंद करून दोनदा उघडा, मग पुन्हा चाचणी करा.":
      saved===false?"➡ या फोनची चावी सर्व्हरवर नव्हती — आत्ता जतन केली. शेतकरी अर्ज करून पुन्हा पाहा.":
      !gok?"➡ Google ने संदेश नाकारला — हा फोटो पाठवा.":
      !got?"➡ Google ने पाठवले, पण फोनला मिळाले नाही : फोन Google चे संदेश घेऊ देत नाही (Chrome ची बॅटरी / डेटा मर्यादा, Google Play services).":

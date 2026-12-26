@@ -60,7 +60,17 @@ self.addEventListener("fetch", e => {
 const BKEY = "/__badge";
 const badgeGet = () => caches.open("tb-badge").then(c => c.match(BKEY)).then(r => r ? r.text() : "0").then(t => +t || 0).catch(() => 0);
 const badgeSet = n => caches.open("tb-badge").then(c => c.put(BKEY, new Response(String(n)))).catch(() => {});
-async function badgeAdd() {
+/* आलेल्या सूचनांचा तपशील (शेवटच्या ३०) : घंटा दाबल्यावर यादी दिसते. फक्त याच फोनमध्ये राहतो */
+const LKEY = "/__list";
+const listAdd = d => caches.open("tb-badge").then(async c => {
+  let L = []; try { const r = await c.match(LKEY); L = r ? await r.json() : []; } catch (x) {}
+  L.unshift({ t: d.title || "तलाठी भाऊसाहेब", b: d.body || "नवीन अर्ज आला आहे", u: d.url || "/#income", g: d.tag || "", at: Date.now() });
+  await c.put(LKEY, new Response(JSON.stringify(L.slice(0, 30))));
+}).catch(() => {});
+let badgeQ = Promise.resolve();
+const badgeAdd = d => (badgeQ = badgeQ.then(() => self.navigator.locks ? self.navigator.locks.request("tb-badge", () => badgeAdd1(d)) : badgeAdd1(d)).catch(() => {}));
+async function badgeAdd1(d) {
+  await listAdd(d);
   const n = (await badgeGet()) + 1;
   await badgeSet(n);
   try { if (self.navigator.setAppBadge) await self.navigator.setAppBadge(n); } catch (x) {}
@@ -81,12 +91,12 @@ self.addEventListener("push", e => {
       requireInteraction: false,
       data: { url: d.url || "/#income" }
     }),
-    /^tb-/.test(d.tag || "") ? Promise.resolve() : badgeAdd(),
+    /^tb-/.test(d.tag || "") ? Promise.resolve() : badgeAdd(d),
     /* तपासणीसाठी : उघड्या ॲपला कळवणे की Google चा संदेश या फोनपर्यंत पोहोचला */
     clients.matchAll({ type: "window", includeUncontrolled: true }).then(L => L.forEach(c => c.postMessage({ tb: "push", tag: d.tag || "", t: Date.now() }))).catch(() => {})
   ]));
 });
-const SWV = "sw-6";
+const SWV = "sw-7";
 self.addEventListener("message", e => {
   if (e.data && e.data.tb === "ver" && e.ports && e.ports[0]) { e.ports[0].postMessage({ v: SWV }); return; }
   if (e.data && e.data.tb === "badge0") e.waitUntil(badgeSet(0).then(() => { try { return self.navigator.clearAppBadge && self.navigator.clearAppBadge(); } catch (x) {} }));
