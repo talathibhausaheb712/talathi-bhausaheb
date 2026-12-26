@@ -300,7 +300,7 @@ window.tbComboInput=inp=>{if(!inp||inp.dataset.combo)return;const dl=document.ge
   else if(e.key==="Enter"&&ix>=0){e.preventDefault();pick(hits[ix])}else if(e.key==="Escape")L.hidden=true});
  inp.addEventListener("blur",()=>setTimeout(()=>{L.hidden=true},150))};
 /* संपूर्ण वेबसाईटवर गावांच्या निवडी आपोआप शोध-बॉक्समध्ये बदलणे (नवीन पान / फॉर्म आला तरी) */
-(()=>{const SEL={"v":"गाव निवडा","mtSs":"सजा / गाव निवडा","pnFVp":"गाव निवडा","pnFVo":"गाव निवडा"};
+(()=>{const SEL={"v":"गाव निवडा","mtSs":"सजा / गाव निवडा","mtMs":"मंडळ निवडा","pnFVp":"गाव निवडा","pnFVo":"गाव निवडा"};
  const run=()=>{Object.entries(SEL).forEach(([id,ph])=>{const el=document.getElementById(id);if(el&&el.tagName==="SELECT"&&!el.dataset.combo&&!el.hidden&&el.options.length>2)tbCombo(el,ph)});
   document.querySelectorAll("input[list]").forEach(i=>tbComboInput(i))};
  let q=0;const mo=new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;run()})});
@@ -2703,7 +2703,7 @@ window.newProc=(()=>{
  const newsHTML=(lvl="state",dist="",tal="")=>{const key=lvl+"|"+dist+"|"+tal+"|"+st.org;if(st.bk!==key){st.bk=key;st.newsEdit=null;st.draft="";st.att=[]}
   const N=D.news.slice().sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.ts-a.ts),cp=canPostAt(lvl,dist,tal);
   const pend=(st.att||[]).map((a,i)=>`<span class="pill d" style="font-size:13px;display:inline-flex;align-items:center;gap:6px;margin:4px 6px 0 0">${a.t==="pdf"?"📄":"🖼️"} ${esc(a.n)} <button type="button" data-mnx="${i}" aria-label="काढा" style="border:0;background:none;color:var(--r);font-weight:800;cursor:pointer;font-size:15px;padding:0 2px">✕</button></span>`).join("");
-  return `<details class="card" style="border:2px solid var(--p);margin:0 0 14px" open><summary style="cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:24px">📂</span><b style="font-size:18px">📢 ${boardTitle(lvl,dist,tal)}</b><span class="pill p" style="font-size:12px">${mr(N.length)} संदेश</span><span style="margin-left:auto">▾</span></summary>
+  return `<details class="card mtNw" style="border:2px solid var(--p);margin:0 0 14px" open><summary style="cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:24px">📂</span><b style="font-size:18px">📢 ${boardTitle(lvl,dist,tal)}</b><span class="pill p" style="font-size:12px">${mr(N.length)} संदेश</span><span style="margin-left:auto">▾</span></summary>
    <div style="margin-top:8px">${N.length?N.map(n=>`<div style="padding:10px 0;border-bottom:1px dashed var(--line)">${n.pin?`<span class="pill p" style="font-size:11px">📌 महत्त्वाचे</span> `:""}${lvl==="state"&&n.org!=null&&n.org!==""?`<span class="pill d" style="font-size:11px">🤝 ${esc(orgN(n.org))}</span>`:""}${n.txt?`<div style="white-space:pre-wrap;font-size:15px">${esc(n.txt)}</div>`:""}${attHTML(n.id,n.att)}<div style="font-size:12px;color:var(--mute);margin-top:4px">— ${esc(n.nm)} (${esc(n.post)}) · ${esc(n.at)}</div>${canMod(n)?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn o sm" data-mnp="${esc(n.id)}">${n.pin?"सामान्य करा":"📌 वर ठेवा"}</button><button type="button" class="btn o sm" data-mne="${esc(n.id)}">बदला</button><button type="button" class="btn o sm" data-mnd="${esc(n.id)}">काढा</button></div>`:""}</div>`).join(""):`<p style="color:var(--mute);margin:0">अजून एकही संदेश नाही.</p>`}
    ${cp?`<div class="card" style="margin:12px 0 0;background:var(--g2)"><b>${st.newsEdit?"✏️ संदेश बदला":"✍️ नवीन संदेश"}</b>
     <textarea id="mtNT" rows="4" style="width:100%;box-sizing:border-box;margin-top:6px;font:16px Mukta;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)" placeholder="${lvl==="state"?"राज्यातील सर्व सदस्यांसाठी संदेश टाइप करा":lvl==="dist"?"जिल्ह्यातील सदस्यांसाठी संदेश टाइप करा":"तालुक्यातील सदस्यांसाठी संदेश टाइप करा"}">${esc(st.draft||"")}</textarea>
@@ -2770,7 +2770,27 @@ window.newProc=(()=>{
  const mrBar=()=>`<label style="display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:14px;font-weight:600;background:var(--g2);padding:8px 10px;border-radius:10px;cursor:pointer"><input type="checkbox" id="mtMr" ${mrOn()?"checked":""} style="width:20px;height:20px;margin:0;flex:0 0 auto"> <span>✍️ इंग्रजीत टाइप करा — खाली मराठी पर्याय दिसतील <small style="font-weight:400;color:var(--mute)">(उदा. ramesh टाइप करा → “रमेश” निवडा. Space दाबल्यास निळा पर्याय येतो)</small></span></label>`;
  const roleOpts=f=>{const cur=f.rsel!==undefined?f.rsel:(f.role&&f.role.lvl?f.role.lvl+"|"+f.role.post:"");const o=(lvl,list,lab)=>`<optgroup label="${lab}">${list.map(p=>{const v=lvl+"|"+p;return `<option value="${esc(v)}" ${v===cur?"selected":""}>${esc(LVLN[lvl]+" "+p)}</option>`}).join("")}</optgroup>`;
   return `<option value="">सभासद (कोणतेही पद नाही)</option>`+o("tal",TP,"तालुका कार्यकारिणी (आपला तालुका)")+o("dist",DP,"जिल्हा कार्यकारिणी (आपला जिल्हा)")+o("state",SP,"राज्य कार्यकारिणी")};
- const formHTML=()=>{const f=st.form,mo=f.type==="मंडळ अधिकारी";if(!mo&&f.saja&&tbVilFixReady(f.dist,f.tal,()=>window.mtRender&&mtRender()))f.saja=tbVilFix(f.dist,f.tal,f.saja);
+ /* सजा व सजा अंतर्गत गावे : गावे place मध्ये "गाव१, गाव२" अशी ; जुन्या नोंदीत फक्त सजा असल्यास तलाठी लॉग इनमधील गावे */
+ const plVils=(pl,sj)=>{const L=[...new Set(String(pl||"").split(/[,/]/).map(x=>x.trim()).filter(Boolean))];return L.includes(sj)?L:sj?[sj]:[]};
+ const formVils=f=>{if(f.vils)return;f.vils=plVils(f.place,f.saja);const u=talU(),c=u&&f.sid===mySid()?TS[u.mob]:null;
+  if(c&&c.vils&&c.vils.length&&f.vils.length<2&&(!f.saja||(c.ta===f.tal&&c.ji===f.dist&&c.vils.includes(f.saja)))&&(!f.dist||c.ji===f.dist)&&(!f.tal||c.ta===f.tal)){f.vils=c.vils.slice();f.saja=f.saja||c.saja||c.vils[0];f.dist=c.ji;f.tal=c.ta}};
+ const vilAdd=(f,v)=>{v=norm(toMr(v));if(!v)return;const F=!f.vils.length&&smFind(v,f.tal,f.dist);
+  if(F&&F.ta===f.tal&&F.ji===f.dist&&F.vils&&F.vils.length){f.vils=F.vils.slice();f.saja=F.vils.includes(F.saja)?F.saja:F.vils[0]}else{if(!f.vils.includes(v))f.vils.push(v);if(!f.saja)f.saja=v}};
+ const sajaHTMLm=f=>`<div style="grid-column:1/-1"><label for="mtSs">सजा व सजा अंतर्गत गावे</label>${tbVilSelect("mtSs",f.dist,f.tal,"",f.vils.length?"— आणखी गाव निवडा —":"— गाव निवडा —",f.vils,()=>window.mtRender&&mtRender())}
+   <div id="mtSo" hidden style="display:flex;gap:8px;margin-top:6px"><input id="mtSi" lang="mr" placeholder="गावाचे नाव लिहा" style="flex:1;min-width:0"><button type="button" class="btn g sm" id="mtSa">जोडा</button></div>
+   ${f.vils.length?`<div class="sjC">${f.vils.map((v,k)=>`<span class="${v===f.saja?"on":""}"><button type="button" data-mvs="${k}" title="हे गाव सजा म्हणून ठेवा">${v===f.saja?"सजा : ":""}${esc(v)}</button><button type="button" data-mvx="${k}" aria-label="${esc(v)} काढा">✕</button></span>`).join("")}</div>`:""}</div>`;
+ /* महसूल मंडळे (mandal-mh.json) : फक्त मंडळ अधिकारी नोंदणीत लागते, म्हणून तेव्हाच आणली जाते. null = येत आहे, [] = यादी नाही → स्वतः लिहा */
+ let MND=null,mndB=0,mndE=0;
+ const mndL=(d,t)=>{if(!d||!t)return[];if(MND)return String((MND[norm(d)]||{})[norm(t)]||"").split(";").filter(Boolean);if(mndE)return[];
+  if(!mndB){mndB=1;const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),12000);fetch("mandal-mh.json?v=1",{signal:ac.signal}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{MND=j}).catch(()=>{mndE=1}).then(()=>{clearTimeout(tm);mndB=0;if(st.form&&document.getElementById("mtSave")){readF();mtRender()}})}
+  return null};
+ const mndNm=s=>norm(s).replace(/\s*(महसूल\s*)?मंडळ$/,"");
+ const mndHTML=f=>{const d=f.dist,t=f.tal,no=!d||!t,L=no?[]:mndL(d,t),cur=norm(f.saja||"");
+  if(L===null)return`<select id="mtMs" disabled><option>⏳ मंडळांची यादी येत आहे…</option></select><input id="mtS" value="${esc(cur)}" hidden>`;
+  if(!no&&!L.length)return`<input id="mtS" value="${esc(cur)}" placeholder="मंडळाचे नाव लिहा">`;
+  const hit=cur?L.find(x=>norm(x)===mndNm(cur)):"";
+  return`<select id="mtMs" ${no?"disabled":""}><option value="">${no?"आधी जिल्हा व तालुका निवडा":"— मंडळ निवडा —"}</option>${cur&&!hit?`<option value="${esc(cur)}" selected>${esc(cur)}</option>`:""}${L.map(x=>`<option value="${esc(x)}" ${x===hit?"selected":""}>${esc(x)}</option>`).join("")}<option value="__o">इतर (यादीत नाही — स्वतः लिहा)</option></select><input id="mtS" value="${esc(hit||cur)}" placeholder="मंडळाचे नाव लिहा" hidden style="margin-top:6px">`};
+ const formHTML=()=>{const f=st.form,mo=f.type==="मंडळ अधिकारी";if(!mo){formVils(f);if(f.saja&&tbVilFixReady(f.dist,f.tal,()=>window.mtRender&&mtRender())){const F=x=>tbVilFix(f.dist,f.tal,x);f.saja=F(f.saja);f.vils=[...new Set(f.vils.map(F))]}}
   return `<div class="card" style="border:2px solid var(--p)"><h3 style="margin:0 0 4px">${f.edit?"माहिती बदला":`📝 ${esc(f.type)} नोंदणी`}</h3><p style="font-size:14px;color:var(--mute);margin:0 0 8px">सेवार्थ ID : <b>${esc(f.sid)}</b>${f.edit?"":" — आपली माहिती भरा. ती आपल्या संघटनेच्या जिल्हा व तालुक्याच्या फोल्डरमध्ये सदस्यांना दिसेल."}</p>${mrBar()}
    <label style="margin-top:0">फोटो <small>(हाच फोटो कार्यकारिणीत आपल्या पदाच्या जागी दिसेल)</small></label><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">${avF(f,64)}<label class="btn g sm" style="margin:0;cursor:pointer">📷 कॅमेरा (सेल्फी)<input id="mtPc" type="file" accept="image/*" capture="user" hidden></label><span class="or2">किंवा</span><input id="mtP" type="file" accept="image/*" style="flex:1 1 200px;min-height:40px;padding:6px">${f.pic?`<button type="button" class="btn o sm" id="mtPx">फोटो काढा</button>`:""}</div>
    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 10px">
@@ -2780,15 +2800,14 @@ window.newProc=(()=>{
     <div><label>जिल्हा</label><select id="mtD">${f.dist?"":`<option value="" selected>— जिल्हा निवडा —</option>`}${DIST.map(d=>`<option ${d===f.dist?"selected":""}>${d}</option>`).join("")}</select></div>
     <div><label>तालुका ${f.dist?`<small>(${mr(talsOf(f.dist).length)} तालुके)</small>`:""}</label>${(()=>{const T=talsOf(f.dist),oth=f.talO||(f.tal&&!T.includes(f.tal));
      return `<select id="mtT" ${f.dist?"":"disabled"}><option value="">${f.dist?"— तालुका निवडा —":"आधी जिल्हा निवडा"}</option>${T.map(t=>`<option ${t===f.tal&&!oth?"selected":""}>${esc(t)}</option>`).join("")}${f.dist?`<option value="__o" ${oth?"selected":""}>इतर (यादीत नाही — स्वतः लिहा)</option>`:""}</select>${oth?`<input id="mtTo" value="${esc(T.includes(f.tal)?"":f.tal||"")}" placeholder="तालुक्याचे नाव लिहा" style="margin-top:6px">`:""}`})()}</div>
-    <div><label>${mo?"मंडळ":"सजा / गाव"}</label>${mo?"":tbVilSelect("mtSs",f.dist,f.tal,f.saja||"","— सजा / गाव निवडा —",null,()=>window.mtRender&&mtRender())}<input id="mtS" value="${esc(f.saja||"")}" placeholder="${mo?"उदा. बेलवंडी मंडळ":"गावाचे नाव लिहा"}" ${mo?"":"hidden"} style="${mo?"":"margin-top:6px"}"></div>
+    ${mo?`<div><label>महसूल मंडळ</label>${mndHTML(f)}</div>`:sajaHTMLm(f)}
     <div><label>संघटना</label><select id="mtO">${f.org==null||f.org===""?`<option value="" selected>— निवडा —</option>`:""}${D.orgs.map((o,i)=>`<option value="${i}" ${+f.org===i&&f.org!==""&&f.org!=null?"selected":""}>${esc(o)}</option>`).join("")}</select></div>
     <div><label>📁 संघटनेतील आपले पद</label><select id="mtR">${roleOpts(f)}</select></div>
    </div>
    <p style="font-size:13px;color:var(--mute);margin:6px 0 0">पद नसल्यास (साधे सदस्य) नोंदणी लगेच पूर्ण होते; अध्यक्षांनी मंजुरी दिल्यावर इतर सदस्य दिसतात. पद निवडल्यास ते “मान्यता प्रलंबित” राहते — तालुका कार्यकारिणीला तालुकाध्यक्ष, तालुकाध्यक्ष व जिल्हा कार्यकारिणीला जिल्हाध्यक्ष, जिल्हाध्यक्ष व राज्य कार्यकारिणीला राज्याध्यक्ष मान्यता देतात.</p>
-   <label>पत्ता</label><textarea id="mtA" rows="2" style="width:100%;box-sizing:border-box">${esc(f.addr||"")}</textarea>
    <div class="err" id="mtE"></div>
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn g" id="mtSave">${f.edit?"बदल जतन करा":"नोंदणी करा"}</button><button type="button" class="btn o" id="mtCancel">रद्द करा</button></div></div>`};
- const readF=()=>{const f=st.form,g=id=>(document.getElementById(id)||{}).value||"";Object.assign(f,{nm:g("mtN").trim(),mob:en(g("mtM")).trim(),post:g("mtPo"),place:g("mtS").trim(),dist:g("mtD"),talO:g("mtT")==="__o",tal:(g("mtT")==="__o"?g("mtTo"):g("mtT")).trim(),saja:g("mtS").trim(),org:g("mtO")===""?"":+g("mtO"),addr:g("mtA").trim(),rsel:g("mtR")})};
+ const readF=()=>{const f=st.form,g=id=>(document.getElementById(id)||{}).value||"";Object.assign(f,{nm:g("mtN").trim(),mob:en(g("mtM")).trim(),post:g("mtPo"),dist:g("mtD"),talO:g("mtT")==="__o",tal:(g("mtT")==="__o"?g("mtTo"):g("mtT")).trim(),org:g("mtO")===""?"":+g("mtO"),rsel:g("mtR")});if(f.type==="मंडळ अधिकारी")f.place=f.saja=g("mtS").trim();else f.place=(f.vils||[]).join(", ")};
  /* सर्व्हरच्या नियमांप्रमाणे (okMem) : प्रत्येक क्षेत्र योग्य प्रकारात; पदात फक्त lvl, post, self */
  const memRole=r=>{if(!r||!r.lvl)return null;const o={lvl:r.lvl,post:String(r.post||"")};if(r.self!==undefined)o.self=r.self?1:0;return o};
  const memData=f=>({sid:f.sid,type:["तलाठी","मंडळ अधिकारी"].includes(f.type)?f.type:"तलाठी",nm:String(f.nm||""),mob:String(f.mob||""),post:f.post,place:f.place,dist:String(f.dist||""),tal:String(f.tal||""),saja:f.saja,org:+f.org,addr:String(f.addr||""),role:memRole(f.role),ts:f.ts||Date.now()});
@@ -2854,7 +2873,7 @@ window.newProc=(()=>{
   catch(x){if(mySid()){st.busy=0;mtAuthChanged()}else stop(mtErr(x))}}
  /* संघटनेत भरलेली माहिती तलाठी कामकाजातही : नाव, सजा व गाव पुन्हा विचारू नये */
  function toWork(r){const u=talU();if(!u||r.type!=="तलाठी"||r.mob!==u.mob)return;if(!FB.nm){FB.nm=r.nm;FB.staffNm(u.uid,r.nm).catch(e=>console.warn("nm",e&&e.code))}
-  if(!(TS[u.mob]&&TS[u.mob].vils&&TS[u.mob].vils.length)){TS[u.mob]={saja:r.saja,ta:r.tal,ji:r.dist,vils:[r.saja]};saveTS();applyTS()}}
+  if(!(TS[u.mob]&&TS[u.mob].vils&&TS[u.mob].vils.length)){TS[u.mob]={saja:r.saja,ta:r.tal,ji:r.dist,vils:plVils(r.place,r.saja)};saveTS();applyTS()}}
  function mtAuth(b){const tu=talU();if(tu&&!au.full)return mtQuick(b,tu);const go=()=>mtAuth(b),t=au.tab;
   const tabs=`<div class="tabs" role="tablist" style="grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 14px">${[["reg","📝 नवीन खाते"],["in","🔐 लॉग इन"],["fp","🔑 पासवर्ड विसरलात?"]].map(([k,l])=>`<button type="button" class="tab ${t===k?"on":""}" data-au="${k}" style="font-size:15px;line-height:1.2;padding:4px 6px">${l}</button>`).join("")}</div>`;
   let body="";
@@ -2941,20 +2960,25 @@ window.newProc=(()=>{
   const top=`${st.flash?`<div class="ok" style="margin:0 0 10px">${esc(st.flash)}</div>`:""}`+(m&&!D.ok?`<div class="card" style="border:2px solid #d97706;margin:0 0 14px"><b>⏳ सदस्यत्वाची मंजुरी प्रलंबित</b><p style="font-size:15px;margin:4px 0 8px">आपले तालुकाध्यक्ष, जिल्हाध्यक्ष, राज्याध्यक्ष किंवा मास्टर यांनी मंजुरी दिल्यावर इतर सदस्य, पदाधिकारी व संदेश दिसतील. तोपर्यंत येथे फक्त आपलीच माहिती दिसते.</p><button type="button" class="btn o sm" id="mtOkCk">मंजुरी मिळाली का ते पहा</button></div>`:"");st.flash="";
   /* लॉग इन माहिती व लॉग आउट — सर्वात खाली (क्वचित लागते) */
   const bot=`${mySid()&&!talU()&&!isMaster()?mailFoldHTML("mq"):""}<div class="who" style="margin:22px 0 0"><span>${mySid()?`लॉग इन : सेवार्थ ID ${esc(mySid())}${m?` — ${esc(m.nm)}${m.role&&m.role.lvl?` (${esc(m.role.post)}${m.role.self?" ⏳":""})`:""}`:" — अजून आपली माहिती भरलेली नाही (वर नोंदणी करा)"}`:"👑 मास्टर लॉगिन"}</span>${mySid()?`<button class="btn o sm" id="mtOut">लॉग आउट</button>`:""}</div>`;
-  const kamkaj=`<a class="btn o" href="#talathi" style="text-decoration:none;display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 14px">🔐 तलाठी कामकाज लॉगिन <small style="font-weight:400">(उत्पन्न दाखले, पंचनामे, जावक)</small></a>`;
+  const kamkaj=`<a class="btn o mtKk" href="#talathi"><span>🔐 तलाठी कामकाज लॉगिन</span><small>(उत्पन्न दाखले, पंचनामे, जावक)</small></a>`;
   const orgTabs=`<div style="margin:0 0 12px"><div style="font-size:13px;color:var(--mute);margin:0 0 4px">संघटना निवडा — प्रत्येक संघटनेची स्वतंत्र कार्यकारिणी व संदेश फलक</div><div class="tabs many" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:0">${D.orgs.map((o,i)=>`<button type="button" class="tab ${st.org===i?"on":""}" data-mto="${i}" style="font-size:14px;line-height:1.2;padding:4px 6px">🤝 ${esc(o)}</button>`).join("")}</div>${canRename(st.org)?`<button type="button" class="btn o sm" id="mtRen" style="margin-top:6px">✏️ “${esc(orgN(st.org))}” चे नाव बदला</button>`:""}</div>`;
   /* नोंदणी / बदल फॉर्म */
   if(st.form){b.innerHTML=formHTML();const f=st.form;
-   window.mrIME&&mrIME(...["mtN","mtPl","mtS","mtA","mtTo"].map(id=>document.getElementById(id)));
+   window.mrIME&&mrIME(...["mtN","mtPl","mtS","mtTo"].map(id=>document.getElementById(id)));
    {const k=document.getElementById("mtMr");if(k)k.onchange=()=>{try{localStorage.setItem(MRK,k.checked?"1":"0")}catch(e){}}}
-   document.getElementById("mtD").onchange=()=>{mrAll();readF();f.tal="";go()};
-   document.getElementById("mtT").onchange=()=>{const o=document.getElementById("mtT").value==="__o";mrAll();readF();f.saja="";go();if(o)setTimeout(()=>{const i=document.getElementById("mtTo");if(i)i.focus()},0)};
-   {const ss=document.getElementById("mtSs");if(ss)ss.onchange=()=>{const o=ss.value==="__o",i=document.getElementById("mtS");i.hidden=!o;i.value=o?"":ss.value;if(o)i.focus()}}
+   document.getElementById("mtD").onchange=()=>{mrAll();readF();f.tal="";if(f.vils){f.vils=[];f.saja=""}go()};
+   document.getElementById("mtT").onchange=()=>{const o=document.getElementById("mtT").value==="__o";mrAll();readF();f.saja="";if(f.vils)f.vils=[];go();if(o)setTimeout(()=>{const i=document.getElementById("mtTo");if(i)i.focus()},0)};
+   {const ms=document.getElementById("mtMs");if(ms)ms.onchange=()=>{const o=ms.value==="__o",i=document.getElementById("mtS");i.hidden=!o;i.value=o?"":ms.value;if(o)i.focus()}}
+   {const ss=document.getElementById("mtSs"),O=document.getElementById("mtSo"),I=document.getElementById("mtSi");if(ss){window.mrIME&&mrIME(I);O.style.display="none";
+     ss.onchange=()=>{const o=ss.value==="__o";O.style.display=o?"flex":"none";O.hidden=!o;if(o)return I.focus();if(ss.value){readF();vilAdd(f,ss.value);go()}};
+     document.getElementById("mtSa").onclick=()=>{if(!I.value.trim())return;readF();vilAdd(f,I.value);go()};
+     b.querySelectorAll("[data-mvs]").forEach(x=>x.onclick=()=>{readF();f.saja=f.vils[+x.dataset.mvs];go()});
+     b.querySelectorAll("[data-mvx]").forEach(x=>x.onclick=()=>{readF();const v=f.vils.splice(+x.dataset.mvx,1)[0];if(f.saja===v)f.saja=f.vils[0]||"";go()})}}
    const onPic=async e=>{readF();const fl=e.target.files[0];if(!fl)return;try{f.pic=await fileFit(fl,240,50*1024);f.picCh=1}catch(x){}go()};document.getElementById("mtP").onchange=onPic;document.getElementById("mtPc").onchange=onPic;
    const px=document.getElementById("mtPx");if(px)px.onclick=()=>{readF();f.pic="";f.picCh=1;go()};
    document.getElementById("mtCancel").onclick=()=>{st.form=null;go();scrollTo(0,0)};
-   document.getElementById("mtSave").onclick=async()=>{mrAll();readF();const E=document.getElementById("mtE"),B=document.getElementById("mtSave");
-    if(!f.nm)return E.textContent="पूर्ण नाव लिहा.";if(!okMob(f.mob))return E.textContent="योग्य १० अंकी मोबाईल नंबर लिहा.";if(!f.dist)return E.textContent="जिल्हा निवडा.";if(!f.tal)return E.textContent=f.talO?"तालुक्याचे नाव लिहा.":"तालुका निवडा.";if(!f.saja)return E.textContent=f.type==="मंडळ अधिकारी"?"मंडळ लिहा.":"सजा / गाव निवडा.";
+   document.getElementById("mtSave").onclick=async()=>{mrAll();{const I=document.getElementById("mtSi"),O=document.getElementById("mtSo");if(I&&!O.hidden&&I.value.trim())vilAdd(f,I.value)}readF();const E=document.getElementById("mtE"),B=document.getElementById("mtSave");
+    if(!f.nm)return E.textContent="पूर्ण नाव लिहा.";if(!okMob(f.mob))return E.textContent="योग्य १० अंकी मोबाईल नंबर लिहा.";if(!f.dist)return E.textContent="जिल्हा निवडा.";if(!f.tal)return E.textContent=f.talO?"तालुक्याचे नाव लिहा.":"तालुका निवडा.";if(!f.saja)return E.textContent=f.type==="मंडळ अधिकारी"?"महसूल मंडळ निवडा.":"सजा व गाव निवडा.";
     if(f.org===""||f.org==null)return E.textContent="संघटना निवडा.";
     const self=f.sid===mySid(),old=f.edit?(D.mem[f.sid]||(D.me&&D.me.sid===f.sid?D.me:null)):null,prevR=old&&old.role&&old.role.lvl?old.role.lvl+"|"+old.role.post:"";
     const sameScope=old&&old.org===f.org&&old.dist===f.dist&&old.tal===f.tal;
@@ -3009,7 +3033,7 @@ window.newProc=(()=>{
   if(st.dist){const T=talsOf(st.dist),cnt=t=>memList().filter(x=>x.org===st.org&&x.dist===st.dist&&x.tal===t).length;
    b.innerHTML=top+`<button type="button" class="btn o sm" id="mtBk" style="margin:0 0 10px">← राज्य</button><h2 style="margin:0 0 10px">📁 ${esc(st.dist)} जिल्हा</h2>${orgTabs}
     ${newsHTML("dist",st.dist,"")}<h3 style="margin:0 0 8px">जिल्हा कार्यकारिणी — ${esc(orgN(st.org))}</h3><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 16px">${DP.map((p,i)=>postCard("dist",p,st.dist,"",i===0)).join("")}</div>
-    <h3 style="margin:0 0 8px">तालुके</h3>${T.length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px">${T.map(t=>`<button type="button" class="card" data-mtl="${esc(t)}" style="margin:0;cursor:pointer;font:inherit;color:inherit;text-align:center;padding:12px 6px"><div style="font-size:26px">📁</div><b>${esc(t)}</b><div style="font-size:12px;color:var(--mute)">${mr(cnt(t))} सदस्य</div></button>`).join("")}</div>`:`<p style="color:var(--mute)">या जिल्ह्यात अजून नोंदणी नाही.</p>`}`+bot;
+    <h3 style="margin:0 0 8px">तालुके</h3>${T.length?`<div class="mtFG">${T.map(t=>`<button type="button" class="card" data-mtl="${esc(t)}"><i>📁</i><b>${esc(t)}</b><small>${mr(cnt(t))} सदस्य</small></button>`).join("")}</div>`:`<p style="color:var(--mute)">या जिल्ह्यात अजून नोंदणी नाही.</p>`}`+bot;
    document.getElementById("mtBk").onclick=()=>{st.dist="";go();scrollTo(0,0)};
    b.querySelectorAll("[data-mtl]").forEach(x=>x.onclick=()=>{st.tal=x.dataset.mtl;go();scrollTo(0,0)});bindBoard(b,"dist",st.dist,"");bindCommon(b);return}
   /* राज्य — मुख्य पान */
@@ -3032,13 +3056,12 @@ window.newProc=(()=>{
     <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
     <button type="button" class="btn g" data-mtr="तलाठी" style="min-height:60px;flex-direction:column;gap:2px;line-height:1.2"><span style="font-size:22px">📝</span>तलाठी नोंदणी</button>
     <button type="button" class="btn" data-mtr="मंडळ अधिकारी" style="min-height:60px;flex-direction:column;gap:2px;line-height:1.2;background:#1f6f3a;color:#fff"><span style="font-size:22px">📝</span>मंडळ अधिकारी नोंदणी</button></div></div>`:""}
-   ${m?`<div class="card" style="display:flex;gap:10px;align-items:center;margin:0 0 14px">${av(m,48)}<div style="flex:1"><b>माझी माहिती</b><div style="font-size:13px;color:var(--mute)">${esc(m.type)} · ${esc(m.saja)} · ता. ${esc(m.tal)}, जि. ${esc(m.dist)} · ${esc(orgN(m.org))}</div></div><button type="button" class="btn o sm" data-mte="${esc(m.sid)}">बदला</button></div>`:""}
-   ${kamkaj}
+   <div class="mtTop">${m?`<button type="button" class="card mtMe" data-mte="${esc(m.sid)}" title="माझी माहिती पहा / बदला">${av(m,26)}<b>माझी माहिती</b></button>`:""}${kamkaj}</div>
    ${orgTabs}
    <div style="display:flex;align-items:center;gap:8px;margin:0 0 8px"><h3 style="margin:0;flex:1 1 auto;min-width:0">🏛️ राज्य कार्यकारिणी — ${esc(orgN(st.org))}</h3>${orgTotHTML()}</div>
    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 18px">${SP.map((p,i)=>postCard("state",p,"","",i===0)).join("")}</div>
    <h3 style="margin:0 0 8px">📁 जिल्हे <small style="font:400 14px Mukta;color:var(--mute)">(सर्व संघटना मिळून एकूण ${mr(tot)} सदस्य)</small></h3>
-   <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px">${Ds.map(d=>`<button type="button" class="card" data-mtdi="${esc(d)}" style="margin:0;cursor:pointer;font:inherit;color:inherit;text-align:center;padding:12px 6px"><div style="font-size:26px">📁</div><b>${esc(d)}</b><div style="font-size:12px;color:var(--mute)">${mr(cntD(d))} सदस्य</div></button>`).join("")}</div>
+   <div class="mtFG">${Ds.map(d=>`<button type="button" class="card" data-mtdi="${esc(d)}"><i>📁</i><b>${esc(d)}</b><small>${mr(cntD(d))} सदस्य</small></button>`).join("")}</div>
    <p style="font-size:12px;color:var(--mute);margin:14px 0 0">प्रत्येक संघटनेची राज्य, जिल्हा व तालुका कार्यकारिणी स्वतंत्र आहे. पदांना मान्यता व नेमणूक : राज्याध्यक्ष → राज्य कार्यकारिणी व जिल्हाध्यक्ष; सध्याचे अध्यक्ष (तालुका / जिल्हा / राज्य) नवीन अध्यक्षाची निवड झाल्यावर आपले अध्यक्षपद त्यांना देऊ शकतात — मास्टर लॉगिनमधूनही सर्व पदे बदलता येतात; जिल्हाध्यक्ष → आपल्या जिल्ह्याची कार्यकारिणी व तालुकाध्यक्ष; तालुकाध्यक्ष → आपल्या तालुक्याची कार्यकारिणी; राज्याध्यक्षांना मान्यता मास्टर लॉगिनमधून. पद नसलेल्या सदस्यांना (तलाठी, मंडळ अधिकारी) अध्यक्ष किंवा मास्टर मंजुरी देतात. सदस्यांची माहिती व संदेश फक्त मंजूर सदस्यांनाच दिसतात.</p>`+bot;
   b.querySelectorAll("[data-mtdi]").forEach(x=>x.onclick=()=>{st.dist=x.dataset.mtdi;go();scrollTo(0,0)});
   b.querySelectorAll("[data-mtr]").forEach(x=>x.onclick=()=>{const ty=x.dataset.mtr;st.form={sid:mySid(),type:ty,post:ty==="मंडळ अधिकारी"?"मंडळ अधिकारी":"तलाठी (ग्राम महसूल अधिकारी)",dist:"",tal:"",org:"",mob:(talU()||{}).mob||"",nm:(talU()&&FB.nm)||""};go();scrollTo(0,0)});
