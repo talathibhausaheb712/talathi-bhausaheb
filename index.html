@@ -598,7 +598,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="app.js?v=vq20261226e" defer></script>
+<script src="app.js?v=vq20261226f" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -879,6 +879,8 @@ try{
   staffNm(uid,nm){return Fs.updateDoc(d("staff",uid),{nm})},
   /* संघटनेचा सेवार्थ ID स्वतःच्या खात्यात — दुसऱ्या मोबाईलवर पुन्हा विचारावा लागू नये (सर्व्हरने नाकारले तर फक्त पुन्हा विचारला जातो) */
   svSave(sid){const u=auth.currentUser;FB.sv=sid;return u?Fs.updateDoc(d("staff",u.uid),{sv:sid}).catch(e=>console.warn("sv",e&&e.code)):null},
+  /* मास्टरने निवडलेला सजा + मंजुरी एकाच वेळी ; दरम्यान तलाठींनी स्वतः सजा निवडला असेल तर तो बदलत नाही */
+  async staffTsOk(uid,ts,ok){const r=d("staff",uid),s=await Fs.getDocFromServer(r),t=s.exists()&&s.data().ts;if(!s.exists())throw{code:"not-found"};if(t&&Array.isArray(t.vils)&&t.vils.length)return{own:t,ok:s.data().ok||null};await Fs.updateDoc(r,{ts:clean(ts),ok:clean(ok)});return{}},
   staffOk(uid,o){return Fs.updateDoc(d("staff",uid),{ok:o?clean(o):null})},
   fprofSave(m,o){return Fs.setDoc(d("fprof",m),{dist:o.ji||"",tal:o.ta||"",vil:o.v||"",at:Date.now()})},
   /* ===== 🔔 नोटिफिकेशन : तलाठीच्या फोनची नोंद (push/{uid}) ===== */
