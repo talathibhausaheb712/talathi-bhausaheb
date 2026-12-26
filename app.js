@@ -728,11 +728,15 @@ const sgSwapHTML=a=>{const L=Array.isArray(a.sgLog)?a.sgLog:[],log=L.length?`<p 
  return `<div style="margin-top:12px;border-top:1px dashed #ccc;padding-top:10px"><b>या दाखल्यावर जुना सही-शिक्का आहे</b><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0">${im(a.sign,"दाखल्यावरील जुना")}${im(SG.img,"अपलोड केलेला नवीन")}</div>
   <button type="button" class="btn g" id="sgSwap">🔄 या दाखल्यावर नवीन सही-शिक्का लावा</button></div>${log}`};
 const stamp=()=>{const d=new Date(),p2=x=>String(x).padStart(2,"0");return mr(`${p2(d.getDate())}/${p2(d.getMonth()+1)}/${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}`)};
+/* तलाठी (ऐच्छिक) : शेतकऱ्याच्या WhatsApp वर तयार संदेश — पाठवायचा की नाही ते तलाठी ठरवतात */
+const waCert=a=>{const m=en(String(a.mob||a.by||"")).replace(/\D/g,"");if(role!=="talathi"||!/^[6-9]\d{9}$/.test(m)||!(needSig(a)||isCert(a)))return"";
+ const L="https://talathibhausaheb.com/#mycerts",t=needSig(a)?`नमस्कार, ${a.nm} यांच्या उत्पन्नाच्या दाखल्यासाठी (अर्ज क्र. ${a.no}) आपली नवीन सही बाकी आहे. “माझे दाखले” उघडा, याच मोबाईल नंबरने लॉग इन करा व सही करा : ${L}`:`नमस्कार, ${a.nm} यांचा उत्पन्नाचा दाखला (अर्ज क्र. ${a.no}) तयार झाला आहे. “माझे दाखले” उघडा, याच मोबाईल नंबरने लॉग इन करा व दाखला डाऊनलोड करा : ${L}`;
+ return `<a class="btn noprint" id="waCert" target="_blank" rel="noopener" href="https://wa.me/91${m}?text=${encodeURIComponent(t)}" style="display:flex;justify-content:center;margin:10px 0;background:#128C4B;color:#fff;text-decoration:none">💬 शेतकऱ्याला WhatsApp वर कळवा (ऐच्छिक)</a>`};
 function certHTML(a,mode){
- return (role==="talathi"?needSig(a)?`<div class="note noprint" style="margin:0 0 10px;border:2px solid #f59e0b"><b>✍️ अर्जदाराची नवीन सही बाकी आहे.</b> ${a.sgBad?"आधीची सही स्पष्ट नसल्याने आपण पुन्हा सही मागवली आहे.":"आपण उत्पन्न बदलल्याने स्वयंघोषणापत्रातही नवीन रक्कम घेतली व जुनी सही काढली."} शेतकऱ्याने “माझे दाखले” मध्ये सही केल्यावरच त्याला दाखला मिळेल. (शेतकरी समोर असल्यास प्रिंट काढून त्यावर हाताने सही / अंगठा घेता येईल.)</div>`
+ return (role==="talathi"?needSig(a)?`<div class="note noprint" style="margin:0 0 10px;border:2px solid #f59e0b"><b>✍️ अर्जदाराची नवीन सही बाकी आहे.</b> ${a.sgBad?"आधीची सही स्पष्ट नसल्याने आपण पुन्हा सही मागवली आहे.":"आपण उत्पन्न बदलल्याने स्वयंघोषणापत्रातही नवीन रक्कम घेतली व जुनी सही काढली."} शेतकऱ्याने “माझे दाखले” मध्ये सही केल्यावरच त्याला दाखला मिळेल. (शेतकरी समोर असल्यास प्रिंट काढून त्यावर हाताने सही / अंगठा घेता येईल.)${waCert(a)}</div>`
   :oldDiff(a)?`<div class="note noprint" style="margin:0 0 10px;border:2px solid #f59e0b"><b>स्वयंघोषणापत्र व अहवालातील उत्पन्न वेगळे आहे.</b> स्वयंघोषणापत्रातही अहवालाचे उत्पन्न घ्यायचे असल्यास अर्जदाराची नवीन सही लागेल.<br><button type="button" class="btn g sm" id="rsAsk" style="margin-top:8px">नवीन रक्कम घ्या व अर्जदाराची सही मागवा</button></div>`:"":"")+`<div class="tabs noprint" role="tablist" style="margin:4px 0 10px" ${a.jb?"hidden":""}><button class="tab ${mode===1?"on":""}" data-m="1">१ वर्षाचा उत्पन्न दाखला</button><button class="tab ${mode===3?"on":""}" data-m="3">३ वर्षांचा उत्पन्न दाखला</button></div>
  <p class="noprint" style="margin:0 0 8px;font-size:14px;color:var(--mute)">${mode===1?`फक्त चालू वर्ष (${esc(a.inc[2].y)}) चे उत्पन्न`:`चालू वर्ष व मागील २ वर्षे (${esc(a.inc[0].y)} ते ${esc(a.inc[2].y)})`}</p>
- ${isCert(a)?`<div class="ok noprint" style="margin:6px 0 0"><b>✓ हा दाखला प्रमाणित आहे</b> — तलाठींनी डिजिटल सही-शिक्क्याने प्रमाणित केला (${esc(a.certAt||a.dt)}). ${role==="farmer"?"खालील बटणाने PDF डाऊनलोड करता येईल.":"शेतकऱ्याला तो त्याच्या लॉग इनमध्ये लगेच दिसेल."}</div>`:a.st==="d"&&role==="farmer"?`<div class="note noprint" style="margin:6px 0 0">हा दाखला डिजिटल सहीने प्रमाणित केलेला नाही — प्रत तलाठी कार्यालयातून सही-शिक्का करून घ्या.</div>`:""}
+ ${isCert(a)?`<div class="ok noprint" style="margin:6px 0 0"><b>✓ हा दाखला प्रमाणित आहे</b> — तलाठींनी डिजिटल सही-शिक्क्याने प्रमाणित केला (${esc(a.certAt||a.dt)}). ${role==="farmer"?"खालील बटणाने PDF डाऊनलोड करता येईल.":"शेतकऱ्याला तो त्याच्या लॉग इनमध्ये लगेच दिसेल."}</div>${waCert(a)}`:a.st==="d"&&role==="farmer"?`<div class="note noprint" style="margin:6px 0 0">हा दाखला डिजिटल सहीने प्रमाणित केलेला नाही — प्रत तलाठी कार्यालयातून सही-शिक्का करून घ्या.</div>`:""}
  ${role==="talathi"&&!a.jb?`<div class="tabs noprint" role="tablist" style="margin:0 0 10px"><button type="button" class="tab ${a.rah!==false?"on":""}" data-rh2="1">🏠 रहिवासी अहवालासह (२ सही-शिक्के)</button><button type="button" class="tab ${a.rah===false?"on":""}" data-rh2="0">📄 फक्त उत्पन्न अहवाल (१ सही-शिक्का)</button></div>`:""}
  <div class="a4wrap" id="doc">${pageHTML(a,mode)}</div>
   ${role==="talathi"?`<div class="card noprint" style="margin:16px 0 0"><h4 style="margin:0 0 4px">डिजिटल सहीचा दाखला द्यायचा आहे का?</h4><p style="margin:0 0 8px;font-size:14px;color:var(--mute)">“होय” दाबताच दाखला प्रमाणित होतो${a.jb?"":" (१ व ३ वर्षांचे दोन्ही)"}. डाऊनलोड करणे आवश्यक नाही.</p>
@@ -1244,11 +1248,15 @@ function tsPush(){if(typeof FBU==="undefined"||!FBU||FBU.kind!=="staff"||!window
 const sgRe=()=>{if(role==="talathi"&&tmode==="sign"&&!view&&document.getElementById("sgF"))render()};
 function sgClear(){SG.img="";delete SG.by;delete SG.at;delete SG.srv;saveSG()}
 /* लॉग आउट केल्यावर, किंवा त्याच मोबाईलवर दुसरे तलाठी लॉग इन झाल्यास आधीच्यांचा सही-शिक्का राहू नये */
-function sgOwner(){if(!SG.by)return;const me=FBU&&FBU.kind==="staff"?FBU.mob:"";if(me===SG.by)return;if(me||SG.srv)sgClear()}
+/* सर्व्हरवर न पोहोचलेला शिक्का पुसायचा नाही : त्याच तलाठींच्या नावाने बाजूला ठेवणे व ते पुन्हा लॉग इन झाल्यावर परत आणणे (दुसऱ्यांना दिसत नाही) */
+const SGP="tb-sign-p1",sgParked=()=>{try{return JSON.parse(localStorage.getItem(SGP)||"{}")||{}}catch(e){return{}}};
+function sgOwner(){const me=FBU&&FBU.kind==="staff"?FBU.mob:"";
+ if(SG.by&&me!==SG.by&&(me||SG.srv)){if(!SG.srv&&SG.img){const P=sgParked();P[SG.by]={img:SG.img,at:SG.at};try{localStorage.setItem(SGP,JSON.stringify(P))}catch(e){}}sgClear()}
+ if(me){const P=sgParked(),x=P[me];if(x){if(!SG.img&&okImg(x.img)){SG.img=x.img;SG.by=me;SG.at=x.at;SG.srv=0;saveSG()}delete P[me];try{localStorage.setItem(SGP,JSON.stringify(P))}catch(e){}}}}
 let sgT="",sgErrMsg="";
 function sgPush(){if(!FBU||FBU.kind!=="staff"||!window.FB||!FB.sgSave||SG.by!==FBU.mob)return Promise.resolve(false);const at=SG.at,uid=FBU.uid;
  return FB.sgSave({img:SG.img||"",at}).then(()=>{if(SG.at===at&&FBU&&FBU.uid===uid){SG.srv=1;saveSG()}sgErrMsg="";sgRe();return true})
-  .catch(e=>{console.warn("stamp",e);sgErrMsg="सही-शिक्का या मोबाईलमध्ये जतन आहे, पण सर्व्हरवर गेला नाही. म्हणून तो दुसऱ्या मोबाईलवर दिसणार नाही.";sgRe();return false})}
+  .catch(e=>{console.warn("stamp",e);sgErrMsg="सही-शिक्का या मोबाईलमध्ये जतन आहे, पण सर्व्हरवर गेला नाही ("+(e&&e.code==="permission-denied"?"Firebase नियम बाकी":"इंटरनेट तपासा")+"). म्हणून तो दुसऱ्या मोबाईलवर दिसणार नाही.";sgRe();return false})}
 const sgSet=img=>{SG.img=img;SG.by=FBU&&FBU.kind==="staff"?FBU.mob:String(sess.talathi||"");SG.at=Date.now();SG.srv=0;const ok=saveSG();sgPush();return ok};
 function sgPull(){if(!FBU||FBU.kind!=="staff"||!window.FB||!FB.sgGet)return;const uid=FBU.uid,m=FBU.mob;if(sgT===uid)return;sgT=uid;
  Promise.resolve(FB.sgGet()).then(o=>{sgT="";if(!FBU||FBU.uid!==uid)return;const mine=SG.by===m;
@@ -1335,7 +1343,7 @@ function render(){vdSync();refreshV();window._dirty=0;kindRender();
    <p style="font-size:24px;font-weight:800;line-height:1.5;margin:0 0 18px">खाली दिलेले <span style="color:var(--p)">“माझे दाखले”</span> फोल्डर थोड्या वेळाने चेक करा. तलाठी भाऊसाहेब यांनी दाखल्यावर सही केली की तुम्हाला या फोल्डरमध्ये दाखला मिळेल.</p>
    ${v.dOk?"":`<p class="err" style="font-size:16px">काही कागदपत्रे सर्व्हरवर पोहोचली नाहीत — ती तलाठी कार्यालयात प्रत्यक्ष द्या.</p>`}
    ${v.jb?`<p style="margin:0 0 14px">${jobAppBtn(v)}</p>`:""}
-   ${mailHas()?"":mailCardHTML("md")}
+   ${window.tbFpCard?tbFpCard():""}${mailHas()?"":mailCardHTML("md")}
    <button type="button" class="btn g" id="doneOk" style="width:100%;min-height:54px;font-size:22px">ठीक आहे</button>
    <button type="button" id="doneMine" style="margin:18px auto 0;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:2px dashed var(--p);border-radius:16px;padding:14px 28px;cursor:pointer;color:var(--p);font:800 19px Mukta,sans-serif"><span style="font-size:58px;line-height:1">📁</span>🔒 माझे दाखले</button>
   </div>`;
@@ -2587,13 +2595,13 @@ window.newProc=(()=>{
    +(A.length?"":none("अजून एकही अर्ज केलेला नाही."));
   const oth=(L,t)=>wt(L.map(x=>({nm:esc(x.d&&x.d.nm||"अर्ज"),sub:esc(x.d&&x.d.dt||"")})),t);
   const C=window.tahCerts?tahCerts():[],cert=C.map((c,i)=>item("तहसीलदार उत्पन्न दाखला",[c.id?"क्र. "+esc(c.id):"",esc(c.at||"")].filter(Boolean).join(" · "),"✅ तयार",`<button type="button" class="btn g" data-mct="${i}">📥 दाखला डाउनलोड करा</button>`)).join("");
-  b.innerHTML=`<div class="who"><span>लॉग इन : शेतकरी — ${esc(me)}</span><button class="btn o sm" id="mcOut">लॉग आउट</button></div>
+  b.innerHTML=`<div class="who"><span>लॉग इन : शेतकरी — ${esc(me)}</span><button class="btn o sm" id="mcOut">लॉग आउट</button></div>${P.length&&window.tbFpCard?tbFpCard():""}
    ${sec("inc","💰","तलाठी उत्पन्नाचा दाखला",incHTML,D.length,P.length,R.length)}
    ${sec("tah","🏛️","तहसीलदार उत्पन्नाचा दाखला",cert+oth(tah,"अर्ज तयार केलेला आहे.")+`${cert?"":none("तयार झालेला दाखला येथे दिसेल.")}<a class="btn o" href="#tahsil">तहसीलदार उत्पन्न दाखला उघडा</a>`,C.length,tah.length)}
    ${sec("ncl","📜","नॉन क्रीमी लेयर दाखला",oth(ncl,"अर्ज तयार केलेला आहे.")+`${none("आपले सरकार वेबसाईटवरून मिळतो.")}<a class="btn o" href="#ncl">नॉन क्रीमी लेयर दाखला उघडा</a>`,0,ncl.length)}
    ${sec("rah","🏠","रहिवासी दाखला",oth(rah,"अर्ज तयार केलेला आहे.")+`${none("आपले सरकार वेबसाईटवरून मिळतो.")}<a class="btn o" href="#rahiwasi">रहिवासी व इतर दाखले उघडा</a>`,0,rah.length)}
    <div class="mcB"><a class="btn g" href="#income" style="text-decoration:none">+ नवीन उत्पन्न दाखल्यासाठी अर्ज</a><a class="btn o" href="#home" style="text-decoration:none">सर्व दाखले व सेवा</a></div>${mailFoldHTML("mk")}`;
-  mailFoldBind("mk");b.querySelectorAll("[data-mcf]").forEach(x=>x.addEventListener("toggle",()=>{OP[x.dataset.mcf]=x.open}));
+  window.tbSeenCert&&tbSeenCert();mailFoldBind("mk");b.querySelectorAll("[data-mcf]").forEach(x=>x.addEventListener("toggle",()=>{OP[x.dataset.mcf]=x.open}));
   b.querySelectorAll("[data-mct]").forEach(x=>x.onclick=()=>tahCertSave(+x.dataset.mct).catch(()=>{}));
   if(window.tahCertLoad&&!window._mcC){window._mcC=1;tahCertLoad().then(n=>{if(n)mcRender()})}
   document.getElementById("mcOut").onclick=()=>{fOkSet("");sess.farmer=null;mcRender()};
@@ -4288,7 +4296,7 @@ const PUSHW="https://red-lab-82a8.talathibhausaheb712.workers.dev";
 function pushPing(id){try{fetch(PUSHW+"/new",{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify({id}),keepalive:true}).catch(()=>{})}catch(e){}}
 const pushCan=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window&&location.protocol==="https:";
 const pushMst=()=>!!(FBU&&FBU.kind==="staff"&&FBU.role==="master");
-function pushCtx(){if(!FBU||FBU.kind!=="staff"||(!sess.talathi&&!pushMst())||typeof myTS!=="function")return null;const t=myTS();if(tPend())return null;
+function pushCtx(){if(FBU&&FBU.kind==="farmer")return{f:FBU.mob,ji:"",ta:"",vils:[]};if(!FBU||FBU.kind!=="staff"||(!sess.talathi&&!pushMst())||typeof myTS!=="function")return null;const t=myTS();if(tPend())return null;
  /* मास्टर : सजा नसली तरी घंटा — नवीन तलाठ्याच्या मंजुरीची सूचना येण्यासाठी */
  if(pushMst()&&!(t&&t.ji&&t.ta))return{ji:"",ta:"",vils:[]};
  return t&&t.ji&&t.ta?{ji:norm(t.ji),ta:norm(t.ta),vils:t.vils.map(norm).filter(Boolean)}:null}
@@ -4301,6 +4309,13 @@ async function pushReg(ask){const o=pushCtx();if(!o||!window.FB||!FB.pushToken)r
  const tok=await FB.pushToken(reg);if(!tok)return{err:"nosup"};window.pushTok=tok;
  const key=tok+"|"+JSON.stringify(o);if(key!==pushDone){await FB.pushSave(o,tok);pushDone=key}try{localStorage.setItem("tb-push-ok",JSON.stringify(o))}catch(e){}return{ok:1}}
 let BADGE=0,pushBoot=0;
+/* शेतकरी : दाखला तयार झाल्यावर या मोबाईलवर सूचना (fpush/<मोबाईल>) */
+const pushFar=()=>!!(FBU&&FBU.kind==="farmer");
+const fpCard=()=>pushFar()&&pushCan()?`<div data-fp style="margin:0 0 14px">${fpIn()}</div>`:"";
+const fpIn=()=>Notification.permission==="granted"&&pushSt.s==="ok"?`<div class="ok" style="margin:0;font-size:16px">🔔 दाखला तयार झाल्यावर या मोबाईलवर सूचना येईल.</div>`:`<button type="button" class="btn y" data-fpb style="width:100%;min-height:50px;font-size:18px">🔔 दाखला तयार झाल्यावर मला कळवा</button>`;
+const fpPaint=()=>document.querySelectorAll("[data-fp]").forEach(x=>{const h=fpIn(),k=h.includes("data-fpb")?"b":"o";if(x.dataset.fp!==k){x.dataset.fp=k;x.innerHTML=h}});
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-fpb]");if(b)pushClick()});
+window.tbSeenCert=()=>{if(BADGE>0&&pushFar())badgeSeen(x=>/^cert-/.test(x.g))};window.tbFpCard=fpCard;
 /* घंटेवरील नंबर : sw.js नोटिफिकेशन आले की मोजतो; इथे वाचून दाखवणे / शून्य करणे */
 function badgeRead(){try{caches.open("tb-badge").then(c=>c.match("/__badge")).then(r=>r?r.text():"0").then(t=>{const n=+t||0;if(n!==BADGE){BADGE=n;pushUI()}}).catch(()=>{})}catch(e){}}
 function badgeClear(){BADGE=0;try{caches.open("tb-badge").then(c=>c.put("/__badge",new Response("0"))).catch(()=>{})}catch(e){}
@@ -4338,7 +4353,7 @@ async function ntOpen(){let L=await nlGet();
  o.onclick=e=>{if(e.target===o)shut()};paint();const SV=L.map(x=>x.r);badgeSeen(()=>1,1);L.forEach((x,i)=>x.r=SV[i]);
  if(pushMst()&&L.some(x=>/^staff-/.test(x.g))&&window.apStat)try{S=await apStat();if(o.isConnected)paint()}catch(e){console.warn("apStat",e)}}
 let pushSt={s:"",e:""};
-function pushUI(){let b=document.getElementById("pushBtn");const o=pushCtx();
+function pushUI(){let b=document.getElementById("pushBtn");const o=pushCtx();fpPaint();
  if(!o){if(b)b.remove();return}
  const can=pushCan(),perm=can?Notification.permission:"nosup";
  /* वेग : आधी नोंदणी झालेली असेल तर घंटा लगेच हिरवी; खात्री मागून शांतपणे */
@@ -4360,12 +4375,12 @@ function pushUI(){let b=document.getElementById("pushBtn");const o=pushCtx();
   b.title=lbl;b.setAttribute("aria-label",lbl)};
  if(perm==="granted"){if(pushSt.s==="ok")st("#16a34a",0,"नोटिफिकेशन चालू आहे");else if(pushSt.s==="err")st("#dc2626",0,"नोटिफिकेशन नोंदणी झाली नाही — दाबा");else st("#9ca3af",0,"नोटिफिकेशन नोंदणी होत आहे")}
  else if(perm==="denied")st("#dc2626",1,"नोटिफिकेशन बंद आहेत — दाबा");
- else st("",0,pushMst()?"मंजुरीच्या विनंतीचे नोटिफिकेशन चालू करा":"नवीन अर्जाचे नोटिफिकेशन चालू करा")}
+ else st("",0,pushFar()?"दाखला तयार झाल्याचे नोटिफिकेशन चालू करा":pushMst()?"मंजुरीच्या विनंतीचे नोटिफिकेशन चालू करा":"नवीन अर्जाचे नोटिफिकेशन चालू करा")}
 async function pushClick(tst){const b=document.getElementById("pushBtn");const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),inst=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
  if(!pushCan()){alert(ios&&!inst?"iPhone वर नोटिफिकेशनसाठी : आधी Safari मध्ये Share ⬆️ → \"Add to Home Screen\" करा, मग होम स्क्रीनवरील तलाठी भाऊसाहेब ॲप उघडून हे बटण दाबा. (iOS 16.4 किंवा नवीन लागते)":"या ब्राउझरमध्ये नोटिफिकेशन चालत नाहीत. Android वर Chrome मधून वेबसाईट उघडा.");return}
  if(Notification.permission==="denied"){alert("नोटिफिकेशन बंद (Block) केलेले आहेत.\nचालू करण्यासाठी : Chrome मध्ये पत्त्याजवळील 🔒/⚙️ चिन्ह → Permissions / Notifications → Allow.\nॲप म्हणून इंस्टॉल असल्यास : फोन Settings → Apps → तलाठी भाऊसाहेब → Notifications → चालू करा.");return}
  if(!tst&&(pushSt.s==="ok"||BADGE>0))return ntOpen();
- if(pushSt.s==="ok"){if(confirm("✅ या फोनवर नोटिफिकेशन चालू आहे."+(pushMst()?"\n🛡️ नवीन तलाठ्याने मंजुरी मागितली की सूचना येईल.":"")+((pushCtx()||{vils:[]}).vils.length?"\nगावे : "+pushCtx().vils.join(", ")+"\nया गावांचा नवीन अर्ज आला की ॲप बंद असतानाही सूचना येईल.":"")+"\n\nचाचणी नोटिफिकेशन पाठवून पाहायचे का? (OK दाबा)")){
+ if(pushSt.s==="ok"){if(confirm("✅ या फोनवर नोटिफिकेशन चालू आहे."+(pushFar()?"\nदाखला तयार झाल्यावर सूचना येईल.":pushMst()?"\n🛡️ नवीन तलाठ्याने मंजुरी मागितली की सूचना येईल.":"")+((pushCtx()||{vils:[]}).vils.length?"\nगावे : "+pushCtx().vils.join(", ")+"\nया गावांचा नवीन अर्ज आला की ॲप बंद असतानाही सूचना येईल.":"")+"\n\nचाचणी नोटिफिकेशन पाठवून पाहायचे का? (OK दाबा)")){
    try{pushDone="";await pushReg(false)}catch(e){}
    try{const reg=await navigator.serviceWorker.ready,L=[],ok=x=>x?"✅":"❌",tail=t=>t?"…"+t.slice(-8):"नाही";
     fbToast&&fbToast("⏳ तपासणी चालू आहे — ३० सेकंद ॲप उघडे ठेवा, बंद करू नका…");
@@ -4396,19 +4411,19 @@ async function pushClick(tst){const b=document.getElementById("pushBtn");const i
     L.push(ok(got)+" Google चा संदेश या फोनपर्यंत पोहोचला"+(got?" (\"🛰️ सर्व्हर चाचणी\" दिसले पाहिजे)":" — २५ सेकंदांत आला नाही"));
     const why=!shown||Notification.permission!=="granted"?"➡ फोन नोटिफिकेशन दाखवत नाही : Settings → Apps → Chrome / तलाठी भाऊसाहेब → Notifications चालू करा.":
      swv!=="sw-7"?"➡ फोनवर जुनी आवृत्ती आहे : ॲप पूर्ण बंद करून दोनदा उघडा, मग पुन्हा चाचणी करा.":
-     saved===false?"➡ या फोनची चावी सर्व्हरवर नव्हती — आत्ता जतन केली. शेतकरी अर्ज करून पुन्हा पाहा.":
+     saved===false?"➡ या फोनची चावी सर्व्हरवर नव्हती — आत्ता जतन केली. पुन्हा चाचणी करा.":
      !gok?"➡ Google ने संदेश नाकारला — हा फोटो पाठवा.":
      !got?"➡ Google ने पाठवले, पण फोनला मिळाले नाही : फोन Google चे संदेश घेऊ देत नाही (Chrome ची बॅटरी / डेटा मर्यादा, Google Play services).":
      "➡ सर्व ठीक ✅ — ॲप उघडे असताना नोटिफिकेशन येतात. ॲप बंद असताना येत नसतील तर फक्त फोनची बॅटरी-सेटिंग (Chrome : Allow background activity / Auto launch) बाकी.";
     alert("🔎 नोटिफिकेशन तपासणी\n\n"+L.join("\n")+"\n\n"+why+"\n\n(या संदेशाचा फोटो पाठवा)")}
    catch(e){alert("चाचणी नोटिफिकेशन दाखवता आले नाही : "+(e&&e.message||e))}}
   return}
- if(pushSt.s==="err"&&pushSt.e)alert("मागील प्रयत्नातील अडचण : "+pushSt.e+"\nआता पुन्हा प्रयत्न करत आहे.");
- b.disabled=true;b.textContent="⏳";b.dataset.k="";
+ if(pushSt.s==="err"&&pushSt.e&&!pushFar())alert("मागील प्रयत्नातील अडचण : "+pushSt.e+"\nआता पुन्हा प्रयत्न करत आहे.");
+ if(!b)return;b.disabled=true;b.textContent="⏳";b.dataset.k="";
  try{const r=await pushReg(true);pushSt=r.ok?{s:"ok",e:""}:{s:r.err==="ask"?"":"err",e:r.err};
-  if(r.ok)fbToast&&fbToast(pushMst()?"✅ नोटिफिकेशन चालू झाले — नवीन तलाठ्याने मंजुरी मागितली की या फोनवर सूचना येईल.":"✅ नोटिफिकेशन चालू झाले — आपल्या सजेत नवीन अर्ज आला की या फोनवर सूचना येईल.");
+  if(r.ok)fbToast&&fbToast(pushFar()?"✅ दाखला तयार झाल्यावर या मोबाईलवर सूचना येईल.":pushMst()?"✅ नोटिफिकेशन चालू झाले — नवीन तलाठ्याने मंजुरी मागितली की या फोनवर सूचना येईल.":"✅ नोटिफिकेशन चालू झाले — आपल्या सजेत नवीन अर्ज आला की या फोनवर सूचना येईल.");
   else if(r.err==="ctx")alert("आधी आपली सजा व गावे निवडा (तलाठी माहिती), मग पुन्हा हे बटण दाबा.")}
- catch(e){console.error(e);pushSt={s:"err",e:e&&(e.code||e.message)||"net"};alert("नोटिफिकेशन चालू झाले नाही : "+pushSt.e)}
+ catch(e){console.error(e);pushSt={s:"err",e:e&&(e.code||e.message)||"net"};alert(pushFar()&&pushSt.e==="permission-denied"?"सूचनांची सोय अजून सुरू झालेली नाही. दाखला “माझे दाखले” मध्ये नेहमीप्रमाणे मिळेल.":"नोटिफिकेशन चालू झाले नाही : "+pushSt.e)}
  b.disabled=false;pushUI()}
 setInterval(pushUI,1000);setInterval(badgeRead,5000);badgeRead();addEventListener("hashchange",()=>setTimeout(pushUI,300));
 addEventListener("hashchange",route);route();render();
