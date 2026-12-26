@@ -4447,7 +4447,7 @@ async function pushClick(tst){const b=document.getElementById("pushBtn");const i
     L.push(ok(shown)+" फोनमधील चाचणी नोटिफिकेशन दाखवले (वरच्या पट्टीत \"🔔 चाचणी नोटिफिकेशन\" दिसले का ते पाहा)");
     /* २) नोटिफिकेशन दाखवणारा भाग (sw.js) नवीन आहे का */
     const swv=await new Promise(r=>{try{const ch=new MessageChannel();ch.port1.onmessage=e=>r(e.data&&e.data.v||"?");(navigator.serviceWorker.controller||reg.active).postMessage({tb:"ver"},[ch.port2])}catch(x){r("उत्तर नाही")}setTimeout(()=>r("जुनी आवृत्ती"),3000)});
-    L.push(ok(swv==="sw-7")+" नोटिफिकेशनचा भाग (sw.js) : "+swv+(swv==="sw-7"?"":" → ॲप पूर्ण बंद करून पुन्हा उघडा"));
+    L.push(ok(swv==="sw-8")+" नोटिफिकेशनचा भाग (sw.js) : "+swv+(swv==="sw-8"?"":" → ॲप पूर्ण बंद करून पुन्हा उघडा"));
     /* ३) या फोनची नोंद सर्व्हरवर आहे का */
     const sub=await reg.pushManager.getSubscription().catch(()=>null);
     L.push(ok(!!sub)+" फोनची नोंदणी (subscription) : "+(sub?new URL(sub.endpoint).host:"नाही"));
@@ -4462,7 +4462,7 @@ async function pushClick(tst){const b=document.getElementById("pushBtn");const i
     navigator.serviceWorker.removeEventListener("message",lis);
     L.push(ok(got)+" Google चा संदेश या फोनपर्यंत पोहोचला"+(got?" (\"🛰️ सर्व्हर चाचणी\" दिसले पाहिजे)":" — २५ सेकंदांत आला नाही"));
     const why=!shown||Notification.permission!=="granted"?"➡ फोन नोटिफिकेशन दाखवत नाही : Settings → Apps → Chrome / तलाठी भाऊसाहेब → Notifications चालू करा.":
-     swv!=="sw-7"?"➡ फोनवर जुनी आवृत्ती आहे : ॲप पूर्ण बंद करून दोनदा उघडा, मग पुन्हा चाचणी करा.":
+     swv!=="sw-8"?"➡ फोनवर जुनी आवृत्ती आहे : ॲप पूर्ण बंद करून दोनदा उघडा, मग पुन्हा चाचणी करा.":
      saved===false?"➡ या फोनची चावी सर्व्हरवर नव्हती — आत्ता जतन केली. पुन्हा चाचणी करा.":
      !gok?"➡ Google ने संदेश नाकारला — हा फोटो पाठवा.":
      !got?"➡ Google ने पाठवले, पण फोनला मिळाले नाही : फोन Google चे संदेश घेऊ देत नाही (Chrome ची बॅटरी / डेटा मर्यादा, Google Play services).":
