@@ -601,7 +601,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="app.js?v=vq20261226q" defer></script>
+<script src="app.js?v=vq20261227a" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -1143,6 +1143,27 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 #dmBox .btn{min-height:36px!important;padding:3px 14px!important;font-size:15px!important;line-height:1.25!important;margin-top:5px!important}
 #dmBox .dmS4>label{padding:8px 10px!important;margin-top:6px!important;font-size:15px!important;line-height:1.35!important}
 #dmBox .err:empty{min-height:0!important;margin:0!important}
+/* ===== 👑 मास्टर लॉगिन : फोल्डर, आकड्यांच्या चौकटी व मोकळी जागा कमी ===== */
+#p-master h1{font-size:24px!important;margin:0 0 4px!important}
+#mstBox>.who{margin-bottom:4px}#mstBox>.who .btn{min-height:36px!important;padding:2px 14px!important}
+#mstBox>.card{padding:7px 12px!important;margin:6px 0!important}
+#mstBox>details.card>summary{display:flex!important;align-items:center;flex-wrap:wrap;gap:2px 8px!important;min-height:36px!important;padding:0!important;font-size:16.5px!important;line-height:1.3!important;list-style:none}
+#mstBox>details.card>summary::-webkit-details-marker{display:none}
+#mstBox>details.card>summary{position:relative;padding-right:22px!important}#mstBox>details.card>summary::after{content:"▼";position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:13px;color:var(--p)}#mstBox>details.card[open]>summary::after{content:"▲"}
+#mstBox>details.card>summary>span:first-child:not([id]){font-size:20px!important;line-height:1}
+#mstBox>details.card>summary .pill{font-size:13px!important;padding:1px 8px!important}
+#mstBox>details.card>summary>span[id]:empty{display:none}
+#mstBox>details.card>summary>span[id]>span{font-size:13px!important}
+#mstBox>#subFold.card>summary{font-size:15.5px!important;gap:2px 6px!important;padding-right:16px!important}
+#mstBox .err:empty{min-height:0!important;margin:0!important}
+#mstBox>.note{padding:6px 10px;margin:6px 0;line-height:1.35}
+#mstBox>h3{color:#fff!important;font-size:17px!important;margin:10px 0 6px!important}
+#mstBox>.grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+#mstBox>.grid>.card{padding:6px 4px!important}
+#mstBox>.grid>.card>div{line-height:1.25!important}
+#mstBox>.grid>.card>div:nth-child(1){font-size:18px!important}
+#mstBox>.grid>.card>div:nth-child(2){font-size:20px!important}
+#mstBox>.grid>.card>div:nth-child(3){font-size:13px!important}
 </style>
 <script>
 /* 📲 ॲप डाउनलोड बॉक्स : ॲपमध्ये व आयफोनवर दिसत नाही; दाबल्यावर पुढची पायरी सांगतो */
