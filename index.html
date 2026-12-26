@@ -184,6 +184,8 @@ main{min-height:100vh} /* वेगासाठी : पान तयार ह�
 <style>/* ॲप १.१४ च्या खिडकीत : फक्त कागदपत्रे, नोंदणी व लॉग इन */html.tbWV header,html.tbWV footer,html.tbWV #appPanel{display:none!important}</style>
 </head>
 <body>
+<script>/* ॲप (Play Store / APK किंवा होम स्क्रीनवर बसवलेले) की वेबसाईट : ॲपमध्ये मुख्य पानावरील चावडीचे चित्र नसते */
+try{if(sessionStorage.getItem("tbApp")==="1"||/[?&](src=twa|src=webview|app=android)/.test(location.search)||/^android-app:\/\/com\.talathibhausaheb/.test(document.referrer)||matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)document.documentElement.classList.add("inApp")}catch(e){}</script>
 <header><div class="top">
   <a class="logo" href="#home"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#ffd166"/><path d="M10 11.5h14M17 11.5v12" stroke="#8B2990" stroke-width="4.2" stroke-linecap="round" fill="none"/></svg>तलाठी भाऊसाहेब</a>
   <button type="button" id="backBtn" hidden onclick="window.goBack&&goBack()" style="margin-left:auto;background:rgba(255,255,255,.18);color:#fff;border:1.5px solid rgba(255,255,255,.7);border-radius:99px;padding:6px 14px;font:700 15px Mukta,sans-serif;cursor:pointer;line-height:1.2;white-space:nowrap">← मागे जा</button>
@@ -510,8 +512,8 @@ main{min-height:100vh} /* वेगासाठी : पान तयार ह�
     <div class="box"><h3>३. नॉन क्रीमी लेयर दाखल्यासाठी अर्ज</h3><ul><li>जात प्रमाणपत्र</li><li>तहसीलदारांचा मागील ३ वर्षांचा उत्पन्नाचा दाखला</li><li>रहिवासी दाखला किंवा आधार कार्ड</li><li>शाळा सोडल्याचा दाखला किंवा बोनाफाईड सर्टिफिकेट</li><li>आधार कार्ड</li><li>रेशन कार्ड</li><li>७/१२ किंवा ८-अ उतारा (उपलब्ध असल्यास)</li><li>पासपोर्ट आकाराचा फोटो</li><li>सही केलेला अर्ज व स्वयंघोषणापत्र</li></ul></div>
     <div class="box"><h3>९. इतर दाखले — रहिवासी दाखला</h3><ul><li>तलाठी रहिवासी अहवाल किंवा ग्रामपंचायत रहिवासी दाखला (ऐच्छिक)</li><li>रेशन कार्ड</li><li>आधार कार्ड</li><li>वीज बिल / घरपट्टी पावती</li><li>शाळा सोडल्याचा दाखला / जन्म दाखला</li><li>पासपोर्ट आकाराचा फोटो</li><li>सही केलेला अर्ज व स्वयंघोषणापत्र</li></ul></div>
     <div class="box"><h3>४. ७/१२ उतारा व ५. नवीन फेरफाराची नोटीस</h3><ul><li>कागदपत्रे लागत नाहीत</li><li>फक्त गावाचे नाव व गट / सर्व्हे क्रमांक माहित असावा</li><li>शासकीय वेबसाईटवर मोफत पाहता येते</li></ul></div>
-    <div class="box"><h3>६. फार्मर आयडी / आयुष्मान कार्ड / आभा कार्ड</h3><ul><li>आधार कार्ड</li><li>आधारला जोडलेला मोबाईल (OTP साठी)</li><li>फार्मर आयडीसाठी : ७/१२ किंवा ८-अ</li><li>आयुष्मान कार्डसाठी : रेशन कार्ड</li></ul></div>
-    <div class="box"><h3>८. दुष्काळ मदत 2026-27</h3><ul><li>आधार कार्ड</li><li>बँक पासबुक (बँकेचे नाव, बचत खाते क्र., IFSC कोड)</li><li>गट क्रमांक व बाधित क्षेत्र (हेक्टर)</li><li>फार्मर आय.डी.</li><li>मोबाईल नंबर</li></ul></div>
+    <div class="box"><h3>६. दुष्काळ मदत 2026-27</h3><ul><li>आधार कार्ड</li><li>बँक पासबुक (बँकेचे नाव, बचत खाते क्र., IFSC कोड)</li><li>गट क्रमांक व बाधित क्षेत्र (हेक्टर)</li><li>फार्मर आय.डी.</li><li>मोबाईल नंबर</li></ul></div>
+    <div class="box"><h3>७. फार्मर आयडी / आयुष्मान कार्ड / आभा कार्ड</h3><ul><li>आधार कार्ड</li><li>आधारला जोडलेला मोबाईल (OTP साठी)</li><li>फार्मर आयडीसाठी : ७/१२ किंवा ८-अ</li><li>आयुष्मान कार्डसाठी : रेशन कार्ड</li></ul></div>
     <div class="box"><h3>फेरफार नक्कल</h3><ul><li>फेरफार क्रमांक</li><li>गाव व गट क्रमांक</li><li>नक्कल मिळण्यासाठी अर्ज</li></ul></div>
     <div class="box"><h3>हयातीचा दाखला</h3><ul><li>आधार कार्ड</li><li>पेन्शन आदेश (PPO) / योजनेचा लाभार्थी क्रमांक</li><li>बँक पासबुक</li><li>पासपोर्ट आकाराचा फोटो</li><li>लाभार्थीने स्वतः हजर राहणे</li></ul></div>
   </div>
@@ -601,7 +603,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="app.js?v=vq20261227d" defer></script>
+<script src="app.js?v=vq20261227g" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -854,6 +856,9 @@ try{
   async tlSet(ji,ta,L){const v={};for(const x of L)v[x.id||await FB.vdKey(ji,ta,x.vil)]={vil:x.vil,t:x.t?1:0};return Fs.setDoc(d("vidx",await FB.vxKey(ji,ta)),{dist:FB._vn(ji),tal:FB._vn(ta),v},{merge:true})},
   async tlMark(){const s=await Fs.getDoc(d("vidx",await FB.vxKey(...FB.TLK)));return s.exists()&&(s.data().v||{}).s||null},
   async tlDone(L){return Fs.setDoc(d("vidx",await FB.vxKey(...FB.TLK)),{dist:FB.TLK[0],tal:FB.TLK[1],v:{s:{at:Date.now(),L}}})},
+  /* 📊 अंतिम एक्सेल शीट अहवाल : याच अनुक्रमणिकेत गावाच्या नोंदीत dm = {तलाठी uid : {शीट : {a तारीख, n ओळी, c शेतकरी, p उपलब्ध केली, s गाव}}} (नावे / मोबाईल नाहीत) */
+  async dmPut(ji,ta,v,k,o){return Fs.setDoc(d("vidx",await FB.vxKey(ji,ta)),{dist:FB._vn(ji),tal:FB._vn(ta),v:{[await FB.vdKey(ji,ta,v)]:{vil:v,dm:{[auth.currentUser.uid]:{[k]:clean(o)}}}}},{merge:true})},
+  async dmGet(ji,ta){const s=await Fs.getDoc(d("vidx",await FB.vxKey(ji,ta))),L=[];if(s.exists())Object.values(s.data().v||{}).forEach(x=>Object.entries(x.dm||{}).forEach(([u,m])=>Object.values(m||{}).forEach(o=>L.push({u,ji,ta,v:o.s||x.vil,a:+o.a||0,n:+o.n||0,c:+o.c||0,p:o.p?1:0}))));return L},
   async vdMine(){if(!auth.currentUser)return[];const s=await Fs.getDocs(Fs.query(Fs.collection(db,"vlist"),Fs.where("by","==",auth.currentUser.uid)));return s.docs.map(x=>({id:x.id,...x.data()}))},
   async vdRows(id,parts){const L=await Promise.all(Array.from({length:Math.max(1,+parts||1)},(_,i)=>Fs.getDoc(d("vdata",id+"_"+i))));
    const out=[];L.forEach(x=>{if(!x.exists())return;try{JSON.parse(x.data().rows).forEach(r=>out.push(r))}catch(e){}});return out},
@@ -1122,7 +1127,14 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
  #p-home .hero+.band{padding-top:10px}
  #p-home .hero+.band h2{margin-top:0;margin-bottom:8px}
 }
+/* मुख्य पान : क्रमांक व नाव एकाच ओळीत, अक्षरे मोठी */
 @media(max-width:345px){#p-home .hero .fig{display:none}}
+#p-home .cH{display:flex;align-items:center;gap:9px}#p-home .cH .n{flex:none}#p-home .cH h3{flex:1;min-width:0;margin:0;text-wrap:balance}
+@media(max-width:600px){#p-home .cert .cH h3{font-size:21.5px;line-height:1.22}#p-home .cH .n{width:30px;height:30px;font-size:15px}}
+/* फक्त ॲपमध्ये : चित्र नाही व त्याची मोकळी जागाही नाही */
+.inApp #p-home .hero .fig{display:none}
+@media(max-width:760px){.inApp #p-home .hero{padding-bottom:0}.inApp #p-home .hero+.band{padding-top:4px;position:relative;z-index:2}}
+@media(min-width:761px){.inApp #p-home .hero{grid-template-columns:minmax(0,1fr)}.inApp #p-home .hero .hTop{flex-direction:row;align-items:center!important}.inApp #p-home .hero .hTiles>a.apkD{margin-top:0;min-height:102px!important}}
 /* ===== 📲 अँड्रॉइड ॲप डाउनलोड बॉक्स : मोबाईलवर अर्जाच्या बटणाखाली, कॉम्प्युटरवर बटणाशेजारील मोकळ्या जागेत ===== */
 .apkBox{display:flex;align-items:center;gap:10px;box-sizing:border-box;background:#ffd166;color:#4a148c;border:3px solid #fff;border-radius:16px;padding:9px 14px;text-decoration:none;box-shadow:0 8px 22px rgba(0,0,0,.28);line-height:1.25}
 .apkBox:hover{background:#ffdc85;color:#4a148c}.apkBox .apkI{font-size:28px;line-height:1;flex:none}.apkBox b{font-size:18px;display:block}.apkBox i{display:block;font-style:normal;color:#a3123f}.apkBox small{display:block;font-size:14px;font-weight:600;color:#2b0b52;margin-top:4px}.apkBox [hidden]{display:none}
@@ -1168,6 +1180,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .mtFG{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}@media(min-width:640px){.mtFG{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}}
 .mtFG>.card{margin:0;padding:6px 3px;cursor:pointer;font:inherit;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;min-width:0}
 .mtFG i{font-style:normal;font-size:21px;line-height:1.15}.mtFG b{font-size:15px;line-height:1.2;overflow-wrap:anywhere}.mtFG small{font-size:12px;line-height:1.3;color:var(--mute)}
+#rpB table{font-size:14px;min-width:0;width:100%}#rpB th,#rpB td{padding:6px 4px}#rpB td:last-child{white-space:nowrap}
 .mrB{display:flex!important;align-items:center;gap:5px;margin:0 0 6px!important;font-size:12px!important;line-height:1.2;font-weight:500!important;color:var(--mute);cursor:pointer}#mtMr{width:15px;height:15px;min-height:0;margin:0;flex:none}
 .mtPh{display:flex;align-items:center;gap:6px;margin:0}.mtPhW{position:relative;flex:none}#mtBox .mtPh .btn{flex:1 1 0;min-width:0;min-height:40px;margin:0;padding:0 4px;font-size:14px;white-space:nowrap;cursor:pointer;gap:3px}#mtPx{position:absolute;top:-6px;right:-6px;width:22px;height:22px;padding:0;border:2px solid #fff;border-radius:50%;background:#c62828;color:#fff;font:700 11px/1 sans-serif;cursor:pointer}#mtPx[hidden]{display:none}.mtPm{font-size:13px;font-weight:600;margin:4px 0 0;color:var(--mute)}.mtPm:empty{display:none}.mtPm.good{color:light-dark(#156c3b,#7be0a3)}.mtPm.bad{color:light-dark(#b3261e,#ffb4ab)}
 .mtTop{display:flex;gap:6px;margin:0 0 8px}.mtMe{flex:none;display:flex;align-items:center;gap:6px;margin:0;padding:4px 9px;font:inherit;cursor:pointer;border-radius:12px}.mtMe b{font-size:15px;white-space:nowrap}

@@ -6,16 +6,16 @@ const CERTS=[
  ["नॉन क्रीमी लेयर दाखला","आपले सरकार वेबसाईटवरून — नोंदणी व अर्ज",1,"#ncl","अर्ज करा →"],
  ["७/१२ उतारा व फेरफार नक्कल","७/१२, ८-अ, मालमत्ता पत्रक व डिजिटल फेरफार नक्कल — याच वेबसाईटवर पहा",1,"#satbara","७/१२ पहा →"],
  ["नवीन फेरफाराची नोटीस","७/१२, मालमत्ता पत्रक व मोजणीच्या नोटीसा — आपली चावडीवर",1,"#ferfar","नोटीस पहा →"],
+ ["दुष्काळ मदत 2026-27","",1,"#panchname","माहिती भरा →"],
  ["फार्मर आयडी / आयुष्मान कार्ड (आभा कार्ड) काढा","शासनाच्या अधिकृत वेबसाईटवरून — मोफत",1,"#idcard","कार्ड काढा →"],
  ["पीक पाहणी पहा","गावातील पीक पाहणीची माहिती — आपली चावडीवर",1,"#pikpahani","पीक पाहणी पहा →"],
- ["दुष्काळ मदत 2026-27","",1,"#panchname","माहिती भरा →"],
  ["इतर दाखले","अधिवास, रहिवासी, जात, जन्म-मृत्यू, रेशन कार्ड व इतर सेवा",1,"#rahiwasi","दाखले पहा →"],
  ["हयातीचा दाखला","पेन्शन / योजनांसाठी हयात दाखला",-1]];
 const mr=n=>String(n).replace(/\d/g,d=>"०१२३४५६७८९"[d]);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 document.getElementById("certs").innerHTML=CERTS.filter(c=>c[2]!==-1).map((c,i)=>c[2]===1
- ?`<a class="cert live" href="${c[3]}"><span class="n">${mr(i+1)}</span><h3>${c[0]}</h3><p>${c[1]}</p><span class="st">${c[4]}</span></a>`
- :`<div class="cert soon"><span class="n">${mr(i+1)}</span><h3>${c[0]}</h3><p>${c[1]}</p><span class="st">लवकरच सुरू</span></div>`).join("");
+ ?`<a class="cert live" href="${c[3]}"><div class="cH"><span class="n">${mr(i+1)}</span><h3>${c[0]}</h3></div>${c[1]?`<p>${c[1]}</p>`:""}<span class="st">${c[4]}</span></a>`
+ :`<div class="cert soon"><div class="cH"><span class="n">${mr(i+1)}</span><h3>${c[0]}</h3></div>${c[1]?`<p>${c[1]}</p>`:""}<span class="st">लवकरच सुरू</span></div>`).join("");
 /* "पीक पाहणी पहा" कार्ड : थेट शासकीय आपली चावडी — पीक पाहणी (फेरफार नोटीस पानावरील पीक पाहणीचे बटणच वापरले जाते) */
 document.getElementById("certs").addEventListener("click",e=>{const a=e.target.closest('a[href="#pikpahani"]');if(!a)return;e.preventDefault();const b=document.querySelector('[data-fnt="pp"]');if(b)b.click();setTimeout(()=>{const m=document.getElementById("chMsg");if(m)m.hidden=true},150)});
 
@@ -1272,7 +1272,7 @@ function tsPull(){if(!FBU||FBU.kind!=="staff"||!window.FB||!FB.tsGet)return;cons
    if(ts&&Array.isArray(ts.vils)&&ts.vils.length){const n={saja:ts.saja||"",ta:ts.ta||"",ji:ts.ji||"",vils:ts.vils.slice()};
     if(JSON.stringify(n)!==JSON.stringify(TS[m]||null)){TS[m]=n;saveTSl();tsDraft=null;if(view&&view.k==="tsEdit")view=null}}
    else if(TS[m]&&TS[m].vils&&TS[m].vils.length)tsPush(); /* आधी फक्त या मोबाईलमध्ये होते — आता सर्व्हरवरही */
-   applyTS();fbWatch();fbRefresh(true);fmPull()})
+   applyTS();fbWatch();fbRefresh(true);fmPull();window.dmRep&&dmRep()})
   .catch(e=>{console.error(e);if(FBU&&FBU.uid===uid){window._tsPull=uid;render()}})}
 /* सर्व्हरवरून सजा येईपर्यंत "पहिल्यांदा निवडा" फॉर्म दाखवू नये */
 function tsWait(){if(window.FB_FAIL)return false;if(!window.FB||typeof FBU==="undefined"||!FBU)return Date.now()-(window._tsBoot||(window._tsBoot=Date.now()))<15000;
@@ -3216,6 +3216,25 @@ window.newProc=(()=>{
  window.nvPaint=()=>{const f=document.getElementById("nvF");if(!f)return;const b=f.querySelector("#nvB"),op=new Set([...b.querySelectorAll(".nvR[open]")].map(x=>x.dataset.nv));b.innerHTML=nvIn();b.querySelectorAll(".nvR").forEach(x=>{if(op.has(x.dataset.nv))x.open=true});
   const D=nvData(),n=D?nvSum(D.N):0;f.querySelector("#nvN").innerHTML=n?` <span style="background:#dc2626;color:#fff;border-radius:12px;padding:1px 10px;font-size:15px;white-space:nowrap">${mr(D.N.length)} ${D.N.length===1?"गाव":"गावे"} · ${mr(n)} अर्ज</span>`:"";
   f.ontoggle=()=>{window._nvOpen=f.open;if(f.open&&!AP&&!apErr)apLoad()}};
+ /* ===== 📊 अंतिम एक्सेल शीट अहवाल (फोल्डर उघडल्यावरच सर्व्हरवरून येतो) ===== */
+ let RP=null,rpErr="",rpB=0;const rpD=t=>t?new Date(t).toLocaleDateString("en-GB"):"-";
+ const rpLoad=async()=>{if(rpB||!window.FB||!FB.dmGet)return;rpB=1;RP=null;rpErr="";rpPaint();
+  try{const W=AP||await FB.staffAll(),T=new Set();W.forEach(x=>[x.ok,x.ts].forEach(t=>{if(t&&t.ji&&t.ta)T.add(norm(t.ji)+"|"+norm(t.ta))}));const K=[...T],L=[];
+   for(let i=0;i<K.length;i+=12)(await Promise.all(K.slice(i,i+12).map(k=>FB.dmGet(...k.split("|"))))).forEach(r=>L.push(...r));
+   const by=new Map(W.map(x=>[x.id,x]));RP=L.map(r=>({...r,nm:(by.get(r.u)||{}).nm||"—",mob:(by.get(r.u)||{}).mob||""})).sort((a,b)=>b.a-a.a)}catch(e){console.warn("rp",e);rpErr=fbErr(e&&e.code||"net")}rpB=0;rpPaint()};
+ const rpIn=()=>{if(rpErr)return `<p class="err">${esc(rpErr)}</p><button type="button" class="btn o sm" id="rpR">पुन्हा प्रयत्न करा</button>`;if(!RP)return `<p style="color:var(--mute);margin:0">⏳ अहवाल सर्व्हरवरून येत आहे…</p>`;
+  if(!RP.length)return `<p style="margin:0 0 8px">अजून एकही नोंद आलेली नाही. तलाठ्यांनी नवीन आवृत्ती उघडल्यावर नोंदी येऊ लागतील.</p><button type="button" class="btn o sm" id="rpR">🔄 ताजा करा</button>`;
+  const V=new Set(RP.map(r=>[r.ji,r.ta,r.v].join("|"))),P=new Set(RP.filter(r=>r.p).map(r=>[r.ji,r.ta,r.v].join("|"))),G=new Map();RP.forEach(r=>{const k=`ता. ${r.ta}, जि. ${r.ji}`;G.set(k,(G.get(k)||[]).concat(r))});
+  const bx=(n,t)=>`<div style="flex:1 1 0;text-align:center;background:var(--g2);border-radius:10px;padding:6px 4px"><b style="display:block;font-size:24px;line-height:1.2;color:#4a148c">${mr(n)}</b><small style="font-size:13px">${t}</small></div>`;
+  return `<div style="display:flex;gap:6px;margin:0 0 8px">${bx(new Set(RP.map(r=>r.u)).size,"तलाठी")}${bx(V.size,"गावे")}${bx(P.size,"शेतकऱ्यांना उपलब्ध")}</div>
+   ${[...G].map(([k,L])=>`<h4 style="margin:10px 0 4px">${esc(k)} <small style="color:var(--mute)">${mr(L.length)} शीट</small></h4><div class="scroll"><table><thead><tr><th>गाव</th><th>तलाठी</th><th>तारीख</th><th>शेतकरी</th><th>उपलब्ध</th></tr></thead><tbody>${L.map(r=>`<tr><td>${esc(r.v)}</td><td>${esc(r.nm)}${r.mob?`<br><a href="tel:+91${esc(r.mob)}" style="font-size:13px;white-space:nowrap">📞 ${esc(mr(r.mob))}</a>`:""}</td><td style="white-space:nowrap">${mr(rpD(r.a))}</td><td>${r.c?mr(r.c):`${mr(r.n)} ओळी`}</td><td>${r.p?"✅":"नाही"}</td></tr>`).join("")}</tbody></table></div>`).join("")}
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn g sm" id="rpX">⬇️ एक्सेल डाउनलोड करा</button><button type="button" class="btn o sm" id="rpR">🔄 ताजा करा</button></div><div class="err" id="rpE"></div>`};
+ const rpHTML=()=>`<details id="rpF" class="card" style="margin:6px 0;border:2px solid #d97706" ${window._rpOpen?"open":""}><summary style="cursor:pointer;font-weight:800;font-size:18px">📊 अंतिम एक्सेल शीट अहवाल<span id="rpN"></span></summary><div id="rpB" style="margin-top:10px"></div></details>`;
+ const rpPaint=()=>{const f=document.getElementById("rpF");if(!f)return;const b=f.querySelector("#rpB");b.innerHTML=rpIn();f.querySelector("#rpN").innerHTML=RP&&RP.length?` <span style="background:#d97706;color:#fff;border-radius:12px;padding:1px 10px;font-size:15px;white-space:nowrap">${mr(new Set(RP.map(r=>r.u)).size)} तलाठी</span>`:"";
+  const r=b.querySelector("#rpR"),x=b.querySelector("#rpX");if(r)r.onclick=rpLoad;
+  if(x)x.onclick=async()=>{x.disabled=true;try{await loadXLSX();const w=XLSX.utils.book_new(),s=XLSX.utils.aoa_to_sheet([["अ.क्र.","जिल्हा","तालुका","गाव","तलाठी","मोबाईल","तारीख","ओळी","शेतकरी","शेतकऱ्यांना उपलब्ध"],...RP.map((r,i)=>[i+1,r.ji,r.ta,r.v,r.nm,r.mob,rpD(r.a),r.n,r.c||"",r.p?"हो":"नाही"])]);s["!cols"]=[6,14,14,18,28,13,12,8,9,18].map(wch=>({wch}));XLSX.utils.book_append_sheet(w,s,"अहवाल");
+   await saveFile(new Blob([XLSX.write(w,{type:"array",bookType:"xlsx"})],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),"Antim_Excel_Sheet_Ahwal.xlsx")}catch(e){console.warn(e);b.querySelector("#rpE").textContent="एक्सेल बनवता आली नाही. इंटरनेट तपासून पुन्हा दाबा."}x.disabled=false};
+  f.ontoggle=()=>{window._rpOpen=f.open;if(f.open&&!RP&&!rpErr)rpLoad()}};
  const apPaint=()=>{nvPaint();apBadge();const x=document.getElementById("apB");if(!x)return;apKeep();const op=x.querySelector("details");const was=op&&op.open;x.innerHTML=apIn();if(was){const d2=x.querySelector("details");if(d2)d2.open=true}
   const by=id=>AP.find(z=>z.id===id);if(window.mrIME)x.querySelectorAll("[data-apv]").forEach(i=>{const y=by(i.dataset.apv);mrIME(i);i._pa=i.parentElement;mrPick(i,y&&y._w||[],1)});
   x.querySelectorAll("[data-ape]").forEach(b=>b.onclick=()=>{const y=by(b.dataset.ape);if(y){y._ed=1;y._mr=y.nm||"";apPaint();const i=x.querySelector(`[data-apv="${y.id}"]`);if(i)i.focus()}});
@@ -3234,7 +3253,7 @@ window.newProc=(()=>{
  const apLoad=async()=>{if(apBusy||!window.FB||!FB.staffAll)return;apBusy=1;apAt=Date.now();AP=null;apPaint();try{AP=await FB.staffAll();apErr="";tlSync(AP);setTimeout(apSug,50);if(location.hash==="#master"&&window.tbSeenStaff)tbSeenStaff()}catch(e){apErr=fbErr(e&&e.code||"net")}apBusy=0;apPaint();const f=document.getElementById("apF");if(f&&!f.open&&apNew&&apCnt()){f.open=true;f.scrollIntoView({block:"start"})}apNew=0};
  /* घंटेतील सूचनेपुढे आत्ताची स्थिती दाखवण्यासाठी */
  window.apStat=async()=>{const L=AP||await FB.staffAll();return id=>{const x=L.find(z=>z.id===id);return!x?"":apOk(x)?"ok":apReg(x)?"wait":"none"}};
- const apBind=()=>{const f=document.getElementById("apF");if(!f)return;f.addEventListener("toggle",()=>{window._apOpen=f.open;if(f.open&&!AP&&!apErr)apLoad()});apPaint();if(!AP&&!apErr&&location.hash==="#master")apLoad()};
+ const apBind=()=>{const f=document.getElementById("apF");if(!f)return;f.addEventListener("toggle",()=>{window._apOpen=f.open;if(f.open&&!AP&&!apErr)apLoad()});apPaint();rpPaint();if(!AP&&!apErr&&location.hash==="#master")apLoad()};
  /* मंजुरीची सूचना आली किंवा मास्टर पान पुन्हा उघडले : यादी ताजी */
  window.apFresh=now=>{if(!pushMst())return;if(now)apNew=1;if(now||Date.now()-apAt>60000){apErr="";if(document.getElementById("apF")&&location.hash==="#master")apLoad();else AP=null}};
  addEventListener("hashchange",()=>{if(location.hash==="#master")setTimeout(()=>{const n=!AP;apFresh(0);if(n&&!apBusy&&document.getElementById("apF"))apLoad()},200)});
@@ -3302,6 +3321,7 @@ window.newProc=(()=>{
    <p class="note" style="font-size:14px">“अर्ज + कागदपत्रे PDF” मध्ये अर्ज, स्वयंघोषणापत्र, तलाठींचा प्रमाणित उत्पन्न अहवाल व शेतकऱ्याने अपलोड केलेली सर्व कागदपत्रे एकाच PDF मध्ये येतात.</p>
    ${apHTML()}
    ${nvHTML()}
+   ${rpHTML()}
    ${muHTML()}
    ${window.pnVilHTML?pnVilHTML():""}
    ${window.bzMasterHTML?bzMasterHTML():""}
@@ -4006,13 +4026,20 @@ return{merge,SP,mm,em,tk,holders,khate,read1,read2,read3,build,write,sameVil,mat
    const old=e&&e.n?await vdEntryRows(e):[];if(e&&e.n&&!old.length)throw{code:"net"};
    const M=DMAD.merge(old,x.list),r=await vdPush(M.rows.map(y=>({...y,v})));PB="";
    if(r.bad.length){folds();return say(r.bad.join("<br>"))}
-   x.pub={v,dt:now()};await keepF();say(`“${esc(v)}” गावाची यादी उपलब्ध झाली. एकूण ${mr(M.rows.length)} नोंदी${M.keep?`, त्यात आधीच्या यादीतील या शीटमध्ये नसलेल्या ${mr(M.keep)} नोंदी तशाच ठेवल्या`:""}.`,{ok:1})}
+   x.pub={v,dt:now()};await keepF();say(`“${esc(v)}” गावाची यादी उपलब्ध झाली. एकूण ${mr(M.rows.length)} नोंदी${dmRep(),M.keep?`, त्यात आधीच्या यादीतील या शीटमध्ये नसलेल्या ${mr(M.keep)} नोंदी तशाच ठेवल्या`:""}.`,{ok:1})}
   catch(e){console.error(e);PB="";say(esc(e&&e.code?fbErr(e.code):"यादी पाठवता आली नाही. इंटरनेट तपासून पुन्हा दाबा."))}}
+ /* 📊 शीट तयार केल्याची नोंद मास्टरच्या अहवालासाठी : फक्त गाव, तारीख, संख्या. लॉग इन / मंजुरी नसेल तर ती मिळाल्यावर ; या मोबाईलमधील जुन्या शीटचीही */
+ let rB=0;window.dmRep=async()=>{if(rB||!window.FB||!FB.dmPut||typeof FBU==="undefined"||!FBU||FBU.kind!=="staff"||FBU.role!=="talathi"||tPend())return;const ts=myTS();if(!ts||!ts.vils||!ts.vils.length)return;const u=FBU.uid;rB=1;
+  try{for(const x of FL.slice()){const g=x.pub?1:0,sig=u+"|"+x.at+"|"+g;if(x.rp===sig)continue;if(!FBU||FBU.uid!==u)break;
+   const c=x.vil?ts.vils.filter(z=>DMAD.sameVil(x.vil,z)):[],v=x.rv&&ts.vils.includes(x.rv)?x.rv:c.length===1?c[0]:ts.saja||ts.vils[0];
+   const fr=new Set((x.list||[]).map(r=>r.fid||r.nm)).size;
+   await FB.dmPut(ts.ji,ts.ta,v,"s_"+x.name.replace(/^Antim_Excel_Sheet_|_Dushkal_Madat.*$/g,"").replace(/[^A-Za-z0-9]+/g,"_"),{a:x.at,n:x.n,...(fr?{c:fr}:{}),...(g?{p:1}:{}),s:norm(x.pub?x.pub.v:c.length===1?c[0]:x.vil||v)});
+   x.rv=v;x.rp=sig;await db("readwrite",s=>s.put(x)).catch(()=>{})}}catch(e){console.warn("dmRep",e&&e.code||e)}rB=0};
  const now=()=>{const d=new Date(),p=n=>String(n).padStart(2,"0");return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}, ${p(d.getHours())}:${p(d.getMinutes())}`};
  const vname=()=>{const v=(ST[0]&&ST[0].ok&&ST[0].d.vil||"").replace(/[^A-Za-z0-9]+/g,"_");return v||"gav"};
  const draw=()=>{const o=box.querySelector("details"),op=o?o.open:true;/* सध्या आपोआप उघडे; बंद ठेवायचे असल्यास true ऐवजी false */
   box.innerHTML=`<details class="card" style="margin:12px 0 16px;border:2px solid #f2c200" ${op?"open":""}><summary style="cursor:pointer;font-weight:800;font-size:20px;min-height:44px;display:flex;align-items:center;gap:10px;list-style:none"><span aria-hidden="true">📁</span><span style="flex:1">दुष्काळ मदत 2026-27 (एक्सेल शीट इथे तयार करून मिळेल)</span><span aria-hidden="true">▾</span></summary>
-   <p style="font-size:15px;margin:8px 0 12px">खालील ३ एक्सेल शीट द्या व चौथे बटण दाबा. तयार झालेली शीट पाचव्या फोल्डरमध्ये मिळेल. या तीन फाईली याच मोबाईल / कॉम्प्युटरमध्ये वाचल्या जातात.</p>${[0,1,2].map(slot).join("")}${fin()}</details>`;
+   <p style="font-size:15px;margin:8px 0 12px">खालील ३ एक्सेल शीट द्या व चौथे बटण दाबा. तयार झालेली शीट पाचव्या फोल्डरमध्ये मिळेल. या तीन फाईली याच मोबाईल / कॉम्प्युटरमध्ये वाचल्या जातात. शीट तयार झाल्यावर फक्त गाव, तारीख व संख्या मास्टरच्या अहवालात जाते.</p>${[0,1,2].map(slot).join("")}${fin()}</details>`;
   box.querySelectorAll("[data-dm]").forEach(x=>x.onchange=()=>{const f=x.files[0];if(f)take(+x.dataset.dm,f)});
   box.querySelector("#dmGo").onclick=go;const k=box.querySelector("#dmC");if(k)k.onchange=()=>{CON=k.checked;draw()};folds()};
  async function take(i,f){if(busy)return;if(OUT)CON=true;OUT=null;ST[i]={name:f.name};draw();
@@ -4028,10 +4055,10 @@ return{merge,SP,mm,em,tk,holders,khate,read1,read2,read3,build,write,sameVil,mat
     x={name:`Antim_Excel_Sheet_${vname()}_Dushkal_Madat_2026-27.xlsx`,vil:ST[0].d.vil,n:O.rows.length,at:Date.now(),dt:now(),con:CON?1:0,list:O.list,blob};
    GOT="";delete MS[x.name];NEW=x;OUT=O;FL=FL.filter(y=>y.name!==x.name).concat(x);sortF();try{await db("readwrite",s=>s.put(x))}catch(e){console.warn(e)}}
   catch(e){console.error(e);er=e&&e.m||"अंतिम शीट तयार करताना अडचण आली. तिन्ही फाईली तपासून पुन्हा प्रयत्न करा."}
-  busy=false;draw();if(er)box.querySelector("#dmE").textContent=er;else{box.querySelector("#dmOk").scrollIntoView({behavior:"smooth",block:"center"});if(NEW&&NEW.con)await pub(NEW,"")}}
+  busy=false;draw();if(er)box.querySelector("#dmE").textContent=er;else{box.querySelector("#dmOk").scrollIntoView({behavior:"smooth",block:"center"});if(NEW&&NEW.con)await pub(NEW,"");dmRep()}}
  async function down(n){const x=FL.find(y=>y.name===n);if(!x)return;try{await saveFile(x.blob,x.name);GOT=n;folds()}catch(e){document.querySelectorAll("[data-dme]").forEach(z=>z.textContent="डाउनलोड झाले नाही. बटण पुन्हा दाबा.")}}
  async function del(n){if(!confirm("ही अंतिम एक्सेल शीट या फोल्डरमधून काढायची?\n\nशेतकऱ्यांना उपलब्ध केलेली यादी तशीच राहील."))return;try{await db("readwrite",s=>s.delete(n))}catch(e){}FL=FL.filter(y=>y.name!==n);delete MS[n];folds()}
- if(box){draw();db("readonly",s=>s.getAll()).then(a=>{if(a&&a.length){FL=a.filter(x=>!FL.some(y=>y.name===x.name)).concat(FL);sortF();folds()}}).catch(()=>{})}}
+ if(box){draw();db("readonly",s=>s.getAll()).then(a=>{if(a&&a.length){FL=a.filter(x=>!FL.some(y=>y.name===x.name)).concat(FL);sortF();folds();dmRep()}}).catch(()=>{})}}
 /* ===== Firebase : लॉगिन व अर्ज सर्व्हरवर ===== */
 var FBU=null,fbUnsub=null,SYNC={},RDOCS={};
 function fbOn(){return !!(window.FB&&FBU)}
