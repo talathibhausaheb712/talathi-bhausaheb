@@ -11,6 +11,8 @@ self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V && k !== "tb-badge").map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
+/* आवृत्ती (?v=...) असलेली फाईल जतन करताना त्याच फाईलच्या जुन्या आवृत्त्या काढणे, म्हणजे फोनमधील जागा वाढत नाही */
+const putV = (req, res) => { if (res && res.ok) { const c = res.clone(), p = new URL(req.url).pathname; caches.open(V).then(async ca => { for (const k of await ca.keys()) if (new URL(k.url).pathname === p && k.url !== req.url) await ca.delete(k); await ca.put(req, c); }).catch(() => {}); } return res; };
 const put = (req, res) => { if (res && (res.ok || res.type === "opaque")) { const c = res.clone(); caches.open(V).then(ca => ca.put(req, c)).catch(() => {}); } return res; };
 
 self.addEventListener("fetch", e => {
@@ -19,6 +21,17 @@ self.addEventListener("fetch", e => {
   const u = r.url;
   const same = new URL(u).origin === self.location.origin;
 
+  /* खरेदी-विक्री फोल्डरचे पान : इंटरनेट ०.८ सेकंदांत उत्तर देत नसेल तर जतन केलेले पान लगेच */
+  if (same && /\/pakharya\.html$/.test(new URL(u).pathname)) {
+    const net = fetch(r).then(res => { if (res.ok) { const c = res.clone(); caches.open(V).then(ca => ca.put("/pakharya.html", c)).catch(() => {}); } return res; });
+    e.waitUntil(net.catch(() => {}));
+    e.respondWith(new Promise(resolve => {
+      let done = false; const end = x => { if (!done && x) { done = true; resolve(x); } }, old = () => caches.match("/pakharya.html");
+      const t = setTimeout(() => old().then(end), 800);
+      net.then(res => { clearTimeout(t); end(res); }).catch(() => old().then(m => end(m || Response.error())));
+    }));
+    return;
+  }
   /* मुख्य पान : आधी इंटरनेट, नसल्यास जतन केलेले */
   if (r.mode === "navigate" || (same && /\/(index\.html)?$/.test(new URL(u).pathname))) {
     /* वेग : इंटरनेट २ सेकंदांत उत्तर देत नसेल तर मोबाईलमधील जतन केलेले पान लगेच दाखवा; नवीन पान मागून जतन होते (पुढच्या वेळी दिसते) */
@@ -34,8 +47,8 @@ self.addEventListener("fetch", e => {
     return;
   }
   /* मुख्य प्रोग्राम (app.js?v=...) व आपले फॉन्ट : आवृत्ती बदलली की नवीन नाव — म्हणून जतन केलेलेच वापरा (खूप जलद) */
-  if (same && (/\/app\.js$/.test(new URL(u).pathname) && new URL(u).search || /\/mukta-[a-z]+-\d+-normal\.woff2$/.test(new URL(u).pathname))) {
-    e.respondWith(caches.match(r).then(m => m || fetch(r).then(res => put(r, res))));
+  if (same && (/\/(app|pakharya)\.js$|\.webp$/.test(new URL(u).pathname) && new URL(u).search || /\/mukta-[a-z]+-\d+-normal\.woff2$/.test(new URL(u).pathname))) {
+    e.respondWith(caches.match(r).then(m => m || fetch(r).then(res => putV(r, res))));
     return;
   }
   /* गावांची यादी व इतर स्वतःच्या फाईल्स : जतन केलेली लगेच, मागून नवीन आणून ठेवा */
@@ -96,7 +109,7 @@ self.addEventListener("push", e => {
     clients.matchAll({ type: "window", includeUncontrolled: true }).then(L => L.forEach(c => c.postMessage({ tb: "push", tag: d.tag || "", t: Date.now() }))).catch(() => {})
   ]));
 });
-const SWV = "sw-7";
+const SWV = "sw-8";
 self.addEventListener("message", e => {
   if (e.data && e.data.tb === "ver" && e.ports && e.ports[0]) { e.ports[0].postMessage({ v: SWV }); return; }
   if (e.data && e.data.tb === "badge0") e.waitUntil(badgeSet(0).then(() => { try { return self.navigator.clearAppBadge && self.navigator.clearAppBadge(); } catch (x) {} }));
