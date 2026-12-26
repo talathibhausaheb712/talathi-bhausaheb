@@ -2407,6 +2407,8 @@ window.newProc=(()=>{
  const adTxt=it=>it?(GEN[it]?`आपल्या ${GEN[it]} जाहिरात करा`:`आपल्या मालाची (${it}) जाहिरात करा`):(CGEN[st.cat]?`आपल्या ${CGEN[st.cat]} जाहिरात करा`:"आपल्या मालाची जाहिरात करा");
  window.bzBackStep=()=>{if(st.form){st.form=null;bzRender();return true}if(st.vform){st.vform=null;bzRender();return true}if(st.mine){st.mine="";bzRender();return true}if(st.all){st.all=false;st.q="";st.vil="";st.open="";bzRender();return true}if(st.cat){st.cat="";st.item="";st.q="";st.vil="";st.open="";bzRender();return true}if(st.pick){st.pick=false;bzRender();return true}return false};
  window.bzVyProfile=()=>{st.form=null;st.retAll=st.all;st.all=false;if(sess.vy&&V.some(r=>r.by===sess.vy)){st.vform=null;st.mine="buy"}else{st.mine="";newBuy()}bzRender();scrollTo(0,0)};
+ /* 🐂 पाखऱ्या : मुख्य पानावरचे मोठे फोल्डर — आत “जनावरे” हाच विभाग उघडतो (जाहिराती व व्यापारी तेच) */
+ const BULL=`<img class="pkB" src="/pakharya.webp?v=1" width="373" height="280" alt="">`;
  window.bzRender=()=>{const b=document.getElementById("bzBox");if(!b)return;if(st.retAll&&!st.vform&&!st.mine){st.all=true;st.retAll=false}const go=()=>bzRender();
   bzStart();const note=(bzErr&&!st.form&&!st.vform?`<div class="note" style="font-size:14px;margin:0 0 10px;border-color:#BD395C">⚠️ सर्व्हरशी जोडणी झाली नाही — दिसणारी माहिती जुनी असू शकते. इंटरनेट चालू करून पान पुन्हा उघडा.</div>`:"")+(!bzErr&&!(bzGot.sell&&bzGot.vy)&&!st.form&&!st.vform?`<div style="font-size:14px;color:#fff;margin:0 0 8px">⏳ जाहिराती व व्यापारी सर्व्हरवरून येत आहेत…</div>`:"")+`<div class="note" id="bzInfo" style="font-size:14px;margin:0 0 12px">ℹ️ ही <b>खासगी सेवा</b> आहे — शासकीय बाजार नाही. व्यवहार शेतकरी व व्यापारी / खरेदीदार यांच्यात थेट होतो; पैसे देण्यापूर्वी माल व दर प्रत्यक्ष तपासा. ही वेबसाईट पैसे घेत नाही.</div>`;
   /* --- शेतकरी: विक्री फॉर्म --- */
@@ -2493,8 +2495,9 @@ window.newProc=(()=>{
   const mS=(k,it)=>B.filter(r=>r.cat===k&&(!it||r.item===it)&&!r.sold).length,mB=(k,it)=>V.filter(r=>!r.off&&(r.rows||[]).some(z=>(!it||z.item===it)&&rcat(z,r)===k)).length;
   /* --- मुख्य पान: दोन फोल्डर + OLX प्रमाणे शेतकऱ्यांचा माल --- */
   if(!st.cat&&!st.pick){const L=B.filter(r=>!r.sold||(sess.farmer&&r.by===sess.farmer)).sort((a,b)=>((sess.farmer&&b.by===sess.farmer)-(sess.farmer&&a.by===sess.farmer))||b.ts-a.ts);
-   b.innerHTML=note+acts+(L.length?`<div class="card" style="padding:0 14px;max-width:680px">${L.map(card).join("")}</div>`:`<div class="card" style="text-align:center;color:var(--mute)"><div style="font-size:40px">🌾</div>अजून एकही जाहिरात नाही — “📢 आपल्या मालाची जाहिरात करा” दाबून पहिली जाहिरात टाका!</div>`);
+   b.innerHTML=note+`<button type="button" id="bzPk">${BULL}<b>पाखऱ्या</b></button>`+acts+(L.length?`<div class="card" style="padding:0 14px;max-width:680px">${L.map(card).join("")}</div>`:`<div class="card" style="text-align:center;color:var(--mute)"><div style="font-size:40px">🌾</div>अजून एकही जाहिरात नाही — “📢 आपल्या मालाची जाहिरात करा” दाबून पहिली जाहिरात टाका!</div>`);
    document.getElementById("bzPick").onclick=()=>{st.pick=true;st.q="";st.vil="";st.open="";go();scrollTo(0,0)};
+   document.getElementById("bzPk").onclick=()=>{st.pick=false;st.cat="jana";st.item="";st.tab="sell";st.q="";st.vil="";st.open="";go();scrollTo(0,0)};
    document.getElementById("vyAll").onclick=()=>{st.all=true;st.q="";st.vil="";st.open="";go();scrollTo(0,0)};bind();return}
   /* --- जाहिरात करा: मुख्य पिके व सर्व प्रकार --- */
   if(!st.cat){b.innerHTML=note+`<button type="button" class="btn o sm" id="bzBack" style="margin:0 0 10px">← शेतकरी उत्पादने</button>
@@ -2518,8 +2521,8 @@ window.newProc=(()=>{
   const used=new Set((buy?V.flatMap(r=>(r.rows||[]).filter(z=>rcat(z,r)===st.cat).map(z=>z.item)):B.filter(r=>r.cat===st.cat).map(r=>r.item)));
   const IT=c[3].filter(x=>x!=="इतर"&&used.has(x)).concat([...used].filter(x=>!c[3].includes(x)));if(st.item&&!IT.includes(st.item))IT.unshift(st.item);
   const cntI=x=>(buy?V.filter(r=>!r.off&&(r.rows||[]).some(z=>z.item===x&&rcat(z,r)===st.cat)):B.filter(r=>r.cat===st.cat&&!r.sold&&r.item===x)).length;
-  b.innerHTML=note+`<button type="button" class="btn o sm" id="bzBack" style="margin:0 0 10px">← सर्व प्रकार</button>
-   <h2 style="margin:0 0 10px">${c[1]} ${c[2]}</h2>
+  b.innerHTML=note+`<button type="button" class="btn o sm" id="bzBack" style="margin:0 0 10px">← ${st.pick?"सर्व प्रकार":"शेतकरी उत्पादने"}</button>
+   <h2 style="margin:0 0 10px">${!st.pick&&st.cat==="jana"?"🐂 पाखऱ्या — ":c[1]+" "}${c[2]}</h2>
    <div class="tabs" role="tablist" style="margin:0 0 10px"><button type="button" class="tab ${buy?"":"on"}" data-bzt="sell">🌾 विक्रीसाठी माल (${mr(nS(st.cat))})</button><button type="button" class="tab ${buy?"on":""}" data-bzt="buy">🏪 व्यापाऱ्यांची यादी (${mr(nB(st.cat))})</button></div>
    ${IT.length?`<div style="display:flex;gap:6px;overflow-x:auto;padding:0 0 8px;margin:0 0 6px">${[["","सर्व"]].concat(IT.map(x=>[x,x])).map(([k,t])=>`<button type="button" class="btn ${st.item===k?"g":"o"} sm" data-bzi="${esc(k)}" style="white-space:nowrap;flex:0 0 auto">${esc(t)}${k?` (${mr(cntI(k))})`:""}</button>`).join("")}</div>`:""}
    ${buy?"":`<button type="button" class="btn g" id="bzNew" style="width:100%;min-height:52px;margin:0 0 12px;font-size:17px">📢 ${esc(adTxt(st.item))}</button>`}
