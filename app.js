@@ -2181,7 +2181,8 @@ window.newProc=(()=>{
   ["avjar","🚜","अवजारे / ट्रॅक्टर",["ट्रॅक्टर","रोटाव्हेटर","नांगर","कल्टीव्हेटर","पेरणी यंत्र","फवारणी पंप","थ्रेशर","हार्वेस्टर","ट्रॉली","पाईप / ठिबक संच","इतर"],["तास","एकर","दिवस","नग"],["भाड्याने","विक्री"]],
   ["biyane","🌱","बियाणे / रोपे",["कांद्याचे रोप","कांदा बी","भाजीपाला रोपे","फळझाड रोपे","ऊस बेणे","सोयाबीन बियाणे","हरभरा बियाणे","इतर"],["किलो","नग","टन"],["विक्री"]],
   ["chara","🌿","चारा / कडबा / ऊस",["कडबा","मका चारा","घास (लसूणघास)","हिरवा चारा","भुसा","मुरघास","ऊस","इतर"],["टन","पेंढी","किलो","गुंठा"],["विक्री"]],
-  ["majur","👷","शेतमजूर / कामे",["काढणी","खुरपणी","फवारणी","ऊसतोड","कांदा लागवड","पेरणी","सर्व शेतीकामे","इतर"],["दिवस","एकर","तास"],["मजूर उपलब्ध","मजूर हवे"]]];
+  ["majur","👷","शेतमजूर / कामे",["काढणी","खुरपणी","फवारणी","ऊसतोड","कांदा लागवड","पेरणी","सर्व शेतीकामे","इतर"],["दिवस","एकर","तास"],["मजूर उपलब्ध","मजूर हवे"]],
+  ["itar","🧺","इतर",["शेणखत","गांडूळ खत","ठिबक संच","पाण्याची मोटर","रोपे व कलमे","वाहने","गूळ","इतर"],["नग","किलो","क्विंटल","टन","ट्रॉली","दिवस"],["विक्री","भाड्याने"]]];
  const C=k=>CAT.find(c=>c[0]===k)||CAT[0];
  let st={pick:false,all:false,cat:"",tab:"sell",item:"",q:"",vil:"",sort:"new",sold:false,mine:"",form:null,vform:null,open:""};
  const verified=r=>!!(r.fid&&typeof master!=="undefined"&&master.some(x=>x.fid&&(String(x.fid)===String(r.fid)||(fidMk(x.fid)&&fidEq(x.fid,r.fid)&&norm(x.nm)===norm(r.nm)))));
@@ -2416,9 +2417,15 @@ window.newProc=(()=>{
  window.bzBackStep=()=>{if(st.form){st.form=null;bzRender();return true}if(st.vform){st.vform=null;bzRender();return true}if(st.mine){st.mine="";bzRender();return true}if(st.all){st.all=false;st.q="";st.vil="";st.open="";bzRender();return true}if(st.cat){st.cat="";st.item="";st.q="";st.vil="";st.open="";bzRender();return true}if(st.pick){st.pick=false;bzRender();return true}return false};
  window.bzVyProfile=()=>{st.form=null;st.retAll=st.all;st.all=false;if(sess.vy&&V.some(r=>r.by===sess.vy)){st.vform=null;st.mine="buy"}else{st.mine="";newBuy()}bzRender();scrollTo(0,0)};
  /* 🐂 पाखऱ्या : मुख्य पानावरचे मोठे फोल्डर — आत “जनावरे” हाच विभाग उघडतो (जाहिराती व व्यापारी तेच) */
+ let vyQ=(location.search.match(/[?&]vy=([a-z]+)/)||[])[1]||"";
+ /* पाखऱ्याखालील ६ फोल्डर : [बाजार, नाव, ओळ] — पान एकच (pakharya.html?m=...), फोटो bajar-folder.webp */
+ const FOLD=[["kanda","कांदा, मका व कांद्याचे रोप","चारा, बियाणे, धान्य, भाजीपाला"],["phal","फळांची खरेदी विक्री","लिंबू, द्राक्ष, पेरू, केळी, संत्रा"],["dudh","पनीर व दूध","दही, तूप, ताक, लोणी, खवा"],["avjar","ट्रॅक्टर व शेती अवजारे","ट्रॉली, नांगर, टिपण, रोटर"],["itar","शेती संबंधी इतर खरेदी विक्री","जे विकायचे असेल ते टाका"],["gadi","ड्रायव्हर / गाडी भाड्याने मिळवा","टेम्पो, पिकअप, कार, ट्रक, JCB"]];
  const BULL=`<img class="pkB" src="/pakharya.webp?v=1" width="373" height="280" alt="">`;
  window.bzRender=()=>{const b=document.getElementById("bzBox");if(!b)return;if(st.retAll&&!st.vform&&!st.mine){st.all=true;st.retAll=false}const go=()=>bzRender();
-  bzStart();const note=(bzErr&&!st.form&&!st.vform?`<div class="note" style="font-size:14px;margin:0 0 10px;border-color:#BD395C">⚠️ सर्व्हरशी जोडणी झाली नाही — दिसणारी माहिती जुनी असू शकते. इंटरनेट चालू करून पान पुन्हा उघडा.</div>`:"")+(!bzErr&&!(bzGot.sell&&bzGot.vy)&&!st.form&&!st.vform?`<div style="font-size:14px;color:#fff;margin:0 0 8px">⏳ जाहिराती व व्यापारी सर्व्हरवरून येत आहेत…</div>`:"")+`<div class="note" id="bzInfo" style="font-size:14px;margin:0 0 12px">ℹ️ ही <b>खासगी सेवा</b> आहे — शासकीय बाजार नाही. व्यवहार शेतकरी व व्यापारी / खरेदीदार यांच्यात थेट होतो; पैसे देण्यापूर्वी माल व दर प्रत्यक्ष तपासा. ही वेबसाईट पैसे घेत नाही.</div>`;
+  /* फोल्डरच्या पानावरील "व्यापारी नोंदणी करा" (/?vy=प्रकार#bazar) : थेट नोंदणी उघडणे */
+  if(vyQ){const k=vyQ;vyQ="";b.innerHTML=`<p style="color:#fff">⏳ उघडत आहे…</p>`;history.replaceState(history.state,"",location.pathname+location.hash);bzStart();let n=0;const g=()=>{if(sess.vy&&!bzGot.vy&&!V.some(r=>r.by===sess.vy)&&n++<20)return setTimeout(g,250);st.cat=CAT.some(c=>c[0]===k)?k:"";bzVyProfile();st.cat=""};return g()}
+  /* मुख्य पानावर फक्त ७ फोल्डर : जाहिराती तिथे लागत नाहीत, त्यामुळे सर्व्हरवरून मागवत नाही (पान लवकर उघडते) */
+  if(st.form||st.vform||st.cat||st.pick||st.all||st.mine)bzStart();const note=(bzErr&&!st.form&&!st.vform?`<div class="note" style="font-size:14px;margin:0 0 10px;border-color:#BD395C">⚠️ सर्व्हरशी जोडणी झाली नाही — दिसणारी माहिती जुनी असू शकते. इंटरनेट चालू करून पान पुन्हा उघडा.</div>`:"")+(!bzErr&&!(bzGot.sell&&bzGot.vy)&&!st.form&&!st.vform?`<div style="font-size:14px;color:#fff;margin:0 0 8px">⏳ जाहिराती व व्यापारी सर्व्हरवरून येत आहेत…</div>`:"")+`<div class="note" id="bzInfo" style="font-size:14px;margin:0 0 12px">ℹ️ ही <b>खासगी सेवा</b> आहे — शासकीय बाजार नाही. व्यवहार शेतकरी व व्यापारी / खरेदीदार यांच्यात थेट होतो; पैसे देण्यापूर्वी माल व दर प्रत्यक्ष तपासा. ही वेबसाईट पैसे घेत नाही.</div>`;
   /* --- शेतकरी: विक्री फॉर्म --- */
   if(st.form){if(!sess.farmer){b.innerHTML=note;const d=document.createElement("div");b.appendChild(d);return login(d,"farmer","माल विक्रीला टाकण्यासाठी शेतकरी लॉग इन",()=>{st.form=null;go()})}
    b.innerHTML=note+formHTML();termsBind();const f=st.form;
@@ -2434,7 +2441,7 @@ window.newProc=(()=>{
    document.getElementById("bfSave").onclick=()=>{readF();const E=document.getElementById("bfE");
     if(!f.item)return E.textContent="माल / सेवेचे नाव लिहा.";if(!f.dist||!f.tal)return E.textContent="जिल्हा व तालुका निवडा.";if(!f.vil)return E.textContent="गाव निवडा / लिहा.";if(!f.nm)return E.textContent="आपले नाव लिहा.";
     if(f.qty&&isNaN(parseFloat(f.qty)))return E.textContent="प्रमाण अंकात लिहा.";    if(!fixMap(f))return E.textContent="Google Maps ची लिंक https:// ने सुरू होणारी असावी (किंवा “📍 माझे सध्याचे ठिकाण घ्या” दाबा / लिंकचा बॉक्स रिकामा ठेवा).";
-    const r={uid:f.uid||undefined,id:f.id||("b"+Date.now()+Math.random().toString(36).slice(2,6)),cat:f.cat,type:f.type,item:f.item,qty:f.qty,unit:f.unit,rate:f.rate,avail:f.avail,dist:f.dist,lat:f.lat||null,lng:f.lng||null,map:f.map||"",vil:f.vil,tal:f.tal,nm:f.nm,fid:f.fid,note:f.note,ph:f.ph||[],sp:f.sp||"",by:sess.farmer,at:f.at||today(),sold:!!f.sold,ts:f.ts||Date.now()};if(f.x&&f.cat==="jana")r.x=f.x;
+    const r={uid:f.uid||undefined,id:f.id||("b"+Date.now()+Math.random().toString(36).slice(2,6)),cat:f.cat,type:f.type,item:f.item,qty:f.qty,unit:f.unit,rate:f.rate,avail:f.avail,dist:f.dist,lat:f.lat||null,lng:f.lng||null,map:f.map||"",vil:f.vil,tal:f.tal,nm:f.nm,fid:f.fid,note:f.note,ph:f.ph||[],sp:f.sp||"",by:sess.farmer,at:f.at||today(),sold:!!f.sold,ts:f.ts||Date.now()};if(f.x&&f.cat==="jana")r.x=f.x;else{const o=f.id&&B.find(y=>y.id===f.id);if(o&&o.x&&o.cat===r.cat&&o.item===r.item)r.x=o.x}
     if(!termsGo(E))return;
     if(JSON.stringify(r).length>900000)return E.textContent="फोटो खूप मोठे आहेत — एखादा फोटो काढून पुन्हा प्रयत्न करा.";
     E.textContent="";bzBusy("bfSave","⏳ जतन होत आहे…");
@@ -2460,9 +2467,6 @@ window.newProc=(()=>{
     bzPut("vy",r).then(()=>{const i=V.findIndex(x=>x.id===r.id);if(i>=0)V[i]=r;else V.push(r);saveV();
      st.vform=null;st.mine="buy";go();scrollTo(0,0)}).catch(e=>{console.warn(e);bzBusy("vfSave");E.textContent=bzMsg(e)})};return}
   const nS=k=>B.filter(r=>(!k||r.cat===k)&&!r.sold).length,nB=k=>V.filter(r=>vHas(r,k)&&!r.off).length;
-  const acts=`<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px">
-    <button type="button" class="btn g" id="bzPick" style="min-height:64px;line-height:1.3;text-align:center;flex-direction:column;gap:2px"><span style="font-size:24px;line-height:1">📢</span>आपल्या मालाची जाहिरात करा</button>
-    <button type="button" class="btn" id="vyAll" style="min-height:64px;line-height:1.3;text-align:center;flex-direction:column;gap:2px;background:#1f6f3a;color:#fff"><span style="font-size:24px;line-height:1">🏪</span>व्यापाऱ्यांशी संपर्क साधा</button></div>`;
   const myS=sess.farmer?B.filter(r=>r.by===sess.farmer).length:0,myB=sess.vy?V.filter(r=>r.by===sess.vy).length:0;
   const mineBar=myS?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px;font-size:14px"><button type="button" class="btn o sm" data-mine="sell">माझ्या जाहिराती (${mr(myS)})</button></div>`:"";
   const bind=()=>{document.querySelectorAll("#bzNew").forEach(x=>x.onclick=()=>{newSell();go();scrollTo(0,0)});document.querySelectorAll("#vyNew").forEach(x=>x.onclick=()=>{newBuy();go();scrollTo(0,0)});
@@ -2502,11 +2506,10 @@ window.newProc=(()=>{
   const MAIN=[["🌽","मका","dhanya","मका"],["🧅","कांदा","bhaji","कांदा"],["🍋","लिंबू","phal","लिंबू"],["🌿","चारा","chara",""],["🐄","जनावरे","jana",""],["🌱","कांद्याचे रोप","biyane","कांद्याचे रोप"],["🍇","द्राक्ष","phal","द्राक्ष"],["🍐","पेरू","phal","पेरू"]];
   const mS=(k,it)=>B.filter(r=>r.cat===k&&(!it||r.item===it)&&!r.sold).length,mB=(k,it)=>V.filter(r=>!r.off&&(r.rows||[]).some(z=>(!it||z.item===it)&&rcat(z,r)===k)).length;
   /* --- मुख्य पान: दोन फोल्डर + OLX प्रमाणे शेतकऱ्यांचा माल --- */
-  if(!st.cat&&!st.pick){const L=B.filter(r=>!r.sold||(sess.farmer&&r.by===sess.farmer)).sort((a,b)=>((sess.farmer&&b.by===sess.farmer)-(sess.farmer&&a.by===sess.farmer))||b.ts-a.ts);
-   b.innerHTML=note+`<button type="button" id="bzPk">${BULL}<span><b>पाखऱ्या</b><small>जनावरे खरेदी विक्री</small></span></button>`+acts+(L.length?`<div class="card" style="padding:0 14px;max-width:680px">${L.map(card).join("")}</div>`:`<div class="card" style="text-align:center;color:var(--mute)"><div style="font-size:40px">🌾</div>अजून एकही जाहिरात नाही — “📢 आपल्या मालाची जाहिरात करा” दाबून पहिली जाहिरात टाका!</div>`);
-   document.getElementById("bzPick").onclick=()=>{st.pick=true;st.q="";st.vil="";st.open="";go();scrollTo(0,0)};
-   document.getElementById("bzPk").onclick=()=>{location.href="pakharya.html"};
-   document.getElementById("vyAll").onclick=()=>{st.all=true;st.q="";st.vil="";st.open="";go();scrollTo(0,0)};bind();return}
+  if(!st.cat&&!st.pick){
+   b.innerHTML=`<button type="button" id="bzPk">${BULL}<span><b>पाखऱ्या</b><small>जनावरे खरेदी विक्री</small></span></button>`+FOLD.map((x,i)=>`<button type="button" class="bzFo" data-bzm="${x[0]}"><i style="background-position:0 ${i*20}%"></i><span><b>${x[1]}</b><small>${x[2]}</small></span></button>`).join("")+`<div class="note" id="bzInfo" style="font-size:14px;margin:14px 0 12px">ℹ️ ही <b>खासगी सेवा</b> आहे — शासकीय बाजार नाही. व्यवहार शेतकरी व व्यापारी / खरेदीदार यांच्यात थेट होतो; पैसे देण्यापूर्वी माल व दर प्रत्यक्ष तपासा. ही वेबसाईट पैसे घेत नाही.</div>`;
+   document.getElementById("bzPk").onclick=()=>{location.href="pakharya.html"};b.querySelectorAll("[data-bzm]").forEach(x=>x.onclick=()=>{location.href="pakharya.html?m="+x.dataset.bzm});
+   bind();return}
   /* --- जाहिरात करा: मुख्य पिके व सर्व प्रकार --- */
   if(!st.cat){b.innerHTML=note+`<button type="button" class="btn o sm" id="bzBack" style="margin:0 0 10px">← शेतकरी उत्पादने</button>
     <h2 style="margin:0 0 4px">📢 आपल्या मालाची जाहिरात करा</h2><p style="font-size:14px;color:var(--mute);margin:0 0 12px">आपला माल कोणत्या पिकाचा / प्रकारचा आहे ते निवडा.</p>

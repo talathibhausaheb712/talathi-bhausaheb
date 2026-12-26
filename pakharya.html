@@ -28,7 +28,7 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .bk{border:0;background:rgba(255,255,255,.18);color:#fff;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;text-decoration:none;flex:none}
 .br{display:flex;align-items:center;gap:8px;font-weight:700;font-size:25px;line-height:1.2;white-space:nowrap}
 .br i{width:42px;height:42px;border-radius:50%;background:#fff url(pakharya.webp?v=1) 30% 60%/auto 92% no-repeat;border:2px solid var(--y)}
-.lc{margin-left:auto;min-width:0;min-height:44px;border:0;background:none;color:#fff;display:flex;align-items:center;gap:4px;font-weight:500;font-size:16px;padding:0 2px}.lc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lc .i{width:20px;height:20px}
+.br.ln{font-size:18px;line-height:1.22;white-space:normal;min-width:0}.br i{flex:none}.br.ln+.lc{flex:none;max-width:38%}.lc{margin-left:auto;min-width:0;min-height:44px;border:0;background:none;color:#fff;display:flex;align-items:center;gap:4px;font-weight:500;font-size:16px;padding:0 2px}.lc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lc .i{width:20px;height:20px}
 /* शोध : वर चिकटून राहतो */
 .sb{position:sticky;top:0;z-index:15;height:var(--sb);background:#fff;border-bottom:1px solid var(--line)}
 .sb .w{height:100%;display:flex;align-items:center;gap:6px;padding:0 10px}
@@ -45,13 +45,13 @@ svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke
 .pi{display:block;background-image:url(pakharya-prani.webp?v=2);background-size:1100% 100%;aspect-ratio:6/5;border-radius:10px}
 .ag .t{display:grid;place-items:center;aspect-ratio:6/5;border-radius:14px;background:var(--soft);overflow:hidden;border:1.5px solid #dccfe9}.ag .pi{width:100%;height:100%;border-radius:0}.ag button:active .t{border-color:var(--p)}
 .ag .t .i{width:34px;height:34px;color:var(--p)}
-h2{font-size:20px;line-height:1.3;margin:0}.hh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px 2px}.hh button{border:0;background:none;color:var(--p);font-weight:700;min-height:40px;padding:0 4px;white-space:nowrap}
+h2{font-size:20px;line-height:1.3;margin:0}.hh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px 2px}.vb{display:flex;align-items:center;gap:6px;background:#1f6f3a;color:#fff;border-radius:12px;min-height:46px;padding:4px 12px;font-weight:700;font-size:15.5px;line-height:1.2;text-decoration:none;text-align:center}.vb .i{width:24px;height:24px}.hh h2{white-space:nowrap}.hh button{border:0;background:none;color:var(--p);font-weight:700;min-height:40px;padding:0 4px;white-space:nowrap}
 /* जाहिराती : एका स्क्रीनवर ४ */
 .g{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);padding:var(--gap)}
 .c{position:relative;height:var(--ch);background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;scroll-snap-align:start;content-visibility:auto;contain-intrinsic-size:auto 300px}
 .c>a{display:flex;flex-direction:column;flex:1;min-height:0;color:inherit;text-decoration:none}
 .c .ph{flex:1;min-height:0;background:var(--soft);display:grid;place-items:center;overflow:hidden}.ph img{width:100%;height:100%;object-fit:cover;display:block}.np{display:grid;justify-items:center;gap:2px;color:#8a80a0;font-size:14.5px}.np .i{width:44px;height:44px;stroke-width:1.5}
-.c .tx{padding:5px 9px 7px;line-height:1.32}.pr{font-weight:700;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.c .nm{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c .tx{padding:5px 9px 7px;line-height:1.32}.pr{font-weight:700;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pr small{font-size:14px;font-weight:500;color:var(--mute)}.dp small{font-size:18px;font-weight:500;color:var(--mute)}.c .nm{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sm{font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hb{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;padding:0;background:none;display:grid;place-items:center;color:var(--ink)}.hb::before{content:"";position:absolute;inset:3px;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(0,0,0,.22)}.hb .i{position:relative;width:21px;height:21px}.on.hb,.on>.i.h{color:var(--r)}.on .i.h{fill:currentColor;color:var(--r)}
 .tg{position:absolute;top:9px;left:8px;background:var(--y);color:#3a2300;font-weight:700;font-size:13px;line-height:1;padding:6px 8px 4px;border-radius:8px}.tg.s{background:#37303f;color:#fff}
@@ -67,7 +67,7 @@ h2{font-size:20px;line-height:1.3;margin:0}.hh{display:flex;align-items:center;j
 .cn{position:absolute;right:12px;bottom:26px;background:rgba(0,0,0,.65);color:#fff;border-radius:8px;padding:3px 10px 1px;font-size:15px}
 .dt{position:relative;background:#fff;border-radius:20px 20px 0 0;margin-top:-16px;padding:16px 14px 8px}
 .dt h1{font-size:22px;line-height:1.3;margin:0}.dp{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:2px}.dp b{font-size:30px;line-height:1.25}
-.fx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.fx div{background:var(--soft);border-radius:10px;padding:7px 11px 5px;line-height:1.3}.fx small{display:block;color:var(--mute);font-size:14px}.fx b{font-size:17px}
+.dt{overflow-wrap:anywhere}.fx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.fx div{background:var(--soft);border-radius:10px;padding:7px 11px 5px;line-height:1.3}.fx small{display:block;color:var(--mute);font-size:14px}.fx b{font-size:17px}
 .rw{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:10px 0;margin:0}.rw .i{color:var(--p)}.rw>span:not(.av){flex:1;min-width:0}.rw a{font-weight:700;white-space:nowrap;padding:8px 0}
 .av{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--grad);color:#fff;display:grid;place-items:center;font-weight:700;font-size:20px;flex:none}
 .lk{border:0;background:none;color:var(--mute);text-decoration:underline;min-height:44px;padding:0;font-size:15px}
@@ -99,7 +99,7 @@ label{display:block;font-weight:700;margin:12px 0 3px;font-size:16px}label small
 .dm{background:#fff3cf;color:#5a3d00;text-align:center;font-size:14.5px;padding:5px 10px 3px}
 .sk{background:linear-gradient(100deg,#ebe3f3 40%,#f8f4fc 50%,#ebe3f3 60%) 0/300% 100%;animation:sk 1.3s infinite linear}@keyframes sk{from{background-position:100% 0}to{background-position:0 0}}
 @media(prefers-reduced-motion:reduce){.sk{animation:none}html.snap{scroll-snap-type:none}}
-@media(max-width:345px){.ba .w{gap:5px}.ba .bn{padding:0 3px;font-size:14.5px}.br{font-size:21px}.bn{font-size:15px;gap:4px}.fl .bd{grid-template-columns:98px 1fr}.pr,.l .pr{font-size:18px}}
+@media(max-width:345px){nav a{font-size:12.5px}.ba .w{gap:5px}.ba .bn{padding:0 3px;font-size:14.5px}.br{font-size:21px}.bn{font-size:15px;gap:4px}.fl .bd{grid-template-columns:98px 1fr}.pr,.l .pr{font-size:18px}}
 @media(min-width:760px){:root{--ch:330px}html.snap{scroll-snap-type:none}.g{grid-template-columns:repeat(4,1fr);gap:14px;padding:12px}.ag{grid-template-rows:auto;grid-auto-columns:minmax(80px,1fr)}.ag button{order:var(--o)}.l{grid-template-columns:1fr 1fr}.ad .dv{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);padding-top:16px;align-items:start}.ad .dt{margin:0;border-radius:0}.sw{height:460px}#sh{align-items:center}#sh>div{border-radius:20px}}
 </style>
 </head>
@@ -110,21 +110,24 @@ label{display:block;font-weight:700;margin:12px 0 3px;font-size:16px}label small
 /* =====================================================================
    ⚙️ सेटिंग — पुढे वेगळे ॲप बनवताना फक्त हाच भाग बदलायचा.
    (बाकी सर्व काम pakharya.js मध्ये आहे ; ते "तलाठी भाऊसाहेब" च्या कोणत्याही फाईलवर अवलंबून नाही)
+   नवीन ॲप बनवताना : market मध्ये बाजार लिहा, name मध्ये ॲपचे नाव व parent:null करा.
+   market : "pakharya" जनावरे | "kanda" कांदा, मका | "phal" फळे | "dudh" पनीर, दूध | "avjar" ट्रॅक्टर, अवजारे | "itar" इतर | "gadi" ड्रायव्हर, गाडी
+   (आता market रिकामे आहे, त्यामुळे pakharya.html?m=kanda अशा लिंकवरून बाजार ठरतो)
    ===================================================================== */
 window.PK_CFG={
- name:"पाखऱ्या",
+ market:"",
+ name:"",
  parent:{url:"/#bazar",label:"तलाठी भाऊसाहेब"},   /* वेगळ्या ॲपमध्ये : parent:null  → मागे जाण्याचे बटण आपोआप जाईल */
- traderReg:"/#bazar",                               /* व्यापारी नोंदणीचे पान ; नको असल्यास "" */
+ traderReg:"/?vy={cat}#bazar",                               /* व्यापारी नोंदणीचे पान ; नको असल्यास "" */
  terms:"/terms.html",
  help:"8600202237",
  villages:"vil-{n}.json?v=20261214",
  app:"bz",                                          /* सध्याच्या "शेतकरी उत्पादने" चेच लॉगिन — आपली जाहिरात दोन्हीकडून बदलता येते */
  col:{ads:"bzsell",traders:"bzvy",reports:"bzrep",bans:"bzban"},
- cat:"jana",
  firebase:{apiKey:"AIzaSyC4iblEg-sHv7ePtIlJ0pkOKDHHfa4-ejs",authDomain:"talathi-bhausaheb.firebaseapp.com",projectId:"talathi-bhausaheb",storageBucket:"talathi-bhausaheb.firebasestorage.app",messagingSenderId:"446442365716",appId:"1:446442365716:web:c59f0a30ea2829e3005801"},
  fbase:"https://www.gstatic.com/firebasejs/13.5.0/"
 };
 </script>
-<script src="pakharya.js?v=pk20261226b"></script>
+<script src="pakharya.js?v=pk20261226c"></script>
 </body>
 </html>
