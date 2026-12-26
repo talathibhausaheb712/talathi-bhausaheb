@@ -374,6 +374,7 @@ const Fx=()=>role==="farmer"?farF():F;
 const fmSet=(ji,ta,X)=>{VXF={key:norm(ji)+"|"+norm(ta),L:(X||[]).filter(x=>fmOk(x.f))}};
 /* तलाठी लॉग इन : सर्व्हरवरील सूत्र घेणे ; सर्व्हरवर नसल्यास या मोबाईलमध्ये आधी जतन केलेले पाठवणे */
 async function fmPull(){const c=myTS();if(!c||tPend()||!window.FB||!FB.fmSave||!FBU)return;const u=FBU.uid;try{const X=await FB.vxGet(c.ji,c.ta)||[];if(!FBU||FBU.uid!==u)return;
+  if(FB.tlSet){const nt=c.vils.map(norm).filter(v=>v&&!X.some(x=>x.t&&norm(x.vil)===v)).map(v=>({id:(X.find(x=>norm(x.vil)===v)||{}).id,vil:v,t:1}));if(nt.length)FB.tlSet(c.ji,c.ta,nt).catch(e=>console.warn("tlSet",e&&e.code))}
   const e=X.find(x=>fmOk(x.f)&&norm(x.vil)===norm(c.saja))||X.find(x=>fmOk(x.f)&&c.vils.some(v=>norm(v)===norm(x.vil)));
   if(e){const n={...FDEF,...e.f};if(JSON.stringify(n)!==JSON.stringify({...FDEF,...F})){F=n;saveF();if(role==="talathi"&&tmode==="formula"&&!view&&!window._dirty)render()}
    /* नंतर जोडलेल्या गावांनाही तेच सूत्र */const no=c.vils.filter(v=>!X.some(x=>x.f&&norm(x.vil)===norm(v)));if(no.length)await FB.fmSave(c.ji,c.ta,no,n)}
@@ -1340,7 +1341,8 @@ function render(){vdSync();refreshV();window._dirty=0;kindRender();
    <div style="font-size:46px;line-height:1">✅</div>
    <h2 style="margin:8px 0 4px;color:var(--g)">अर्ज सादर झाला</h2>
    <p style="margin:0 0 14px;font-size:16px;color:var(--mute)">अर्ज क्रमांक <b>${esc(mr(v.no))}</b>${v.a4?` · आधार XXXX-XXXX-${esc(v.a4)}`:""}</p>
-   <p style="font-size:24px;font-weight:800;line-height:1.5;margin:0 0 18px">खाली दिलेले <span style="color:var(--p)">“माझे दाखले”</span> फोल्डर थोड्या वेळाने चेक करा. तलाठी भाऊसाहेब यांनी दाखल्यावर सही केली की तुम्हाला या फोल्डरमध्ये दाखला मिळेल.</p>
+   ${v.noT?tlBoxHTML(v):""}
+   <p style="font-size:${v.noT?18:24}px;font-weight:800;line-height:1.5;margin:0 0 18px">खाली दिलेले <span style="color:var(--p)">“माझे दाखले”</span> फोल्डर ${v.noT?"नंतर":"थोड्या वेळाने"} चेक करा. तलाठी भाऊसाहेब यांनी दाखल्यावर सही केली की तुम्हाला या फोल्डरमध्ये दाखला मिळेल.</p>
    ${v.dOk?"":`<p class="err" style="font-size:16px">काही कागदपत्रे सर्व्हरवर पोहोचली नाहीत — ती तलाठी कार्यालयात प्रत्यक्ष द्या.</p>`}
    ${v.jb?`<p style="margin:0 0 14px">${jobAppBtn(v)}</p>`:""}
    ${window.tbFpCard?tbFpCard():""}${mailHas()?"":mailCardHTML("md")}
@@ -1529,7 +1531,7 @@ function bindForm(){if(!document.getElementById("fApp"))return;
    if(f4){try{await FB.setPinKey(rec.mob,f4)}catch(x){}}
    if(oth){view={k:"see",a:apps.find(y=>y._id===r.id)||{...rec,_id:r.id,no:r.no,an:r.an}};render();return}
    if(jb)JLAST={...rec,no:r.no};
-   if(role==="farmer"){window._dirty=0;view={k:"done",no:r.no,a4:rec.aadhaar4||"",dOk,jb:!!jb};render();scrollTo(0,0);return}
+   if(role==="farmer"){const noT=await tlNone(rec.ji,rec.ta,rec.v);window._dirty=0;view={k:"done",no:r.no,a4:rec.aadhaar4||"",dOk,jb:!!jb,noT,v:rec.v,ta:rec.ta||""};render();scrollTo(0,0);return}
    render();document.getElementById("msg").innerHTML=`<div class="ok">अर्ज क्रमांक <b>${esc(r.no)}</b> नोंदवला. तलाठी भाऊसाहेबांच्या पडताळणीनंतर दाखला येथेच मिळेल.${rec.aadhaar4?`<br>आधार क्रमांक : XXXX-XXXX-${esc(rec.aadhaar4)}`:""}${dOk?"":"<br><b>काही कागदपत्रे सर्व्हरवर पोहोचली नाहीत — ती तलाठी कार्यालयात प्रत्यक्ष द्या.</b>"}</div>`}
   catch(x){console.error(x);B.disabled=false;B.textContent=bt;er.textContent="अर्ज सर्व्हरवर पोहोचला नाही — "+fbErr(x&&x.code||"net")}})()};
 }
@@ -3151,22 +3153,44 @@ window.newProc=(()=>{
  /* मंजुरी बाकी असलेल्यांची संख्या फोल्डरच्या नावापुढे */
  const apCnt=()=>AP?AP.filter(x=>x.role==="talathi"&&apReg(x)&&!apOk(x)).length:0;
  const apBadge=()=>{const s=document.getElementById("apN"),n=apCnt();if(s)s.innerHTML=n?` <span style="background:#dc2626;color:#fff;border-radius:12px;padding:1px 10px;font-size:15px">${mr(n)} बाकी</span>`:""};
- const apPaint=()=>{apBadge();const x=document.getElementById("apB");if(!x)return;apKeep();const op=x.querySelector("details");const was=op&&op.open;x.innerHTML=apIn();if(was){const d2=x.querySelector("details");if(d2)d2.open=true}
+ /* ===== 📭 तलाठी नसलेल्या गावांतील अर्ज (गावनिहाय) ===== */
+ const nvData=()=>{if(!AP)return null;const has=AP.filter(x=>x.ts&&Array.isArray(x.ts.vils)&&x.ts.vils.length),G=new Map();
+  apps.filter(a=>a.st!=="d"&&a.st!=="r"&&!a.other&&!isGone(a)).forEach(a=>{const j=norm(a.ji),t=norm(a.ta),v=norm(a.v);
+   const M=has.filter(x=>(!j||!t||(norm(x.ts.ji)===j&&norm(x.ts.ta)===t))&&fbInVils({vils:x.ts.vils},v));
+   if(M.some(x=>x.role!=="talathi"||apOk(x)))return;
+   const k=j+"|"+t+"|"+v,g=G.get(k)||{j,t,v,L:[],W:M};g.L.push(a);G.set(k,g)});
+  const old=g=>Math.min(...g.L.map(a=>{const d=recBase(a);return d?d.getTime():Infinity}));
+  const L=[...G.values()].map(g=>({...g,o:old(g)})).sort((a,b)=>b.L.length-a.L.length||a.o-b.o);
+  return{N:L.filter(g=>!g.W.length),W:L.filter(g=>g.W.length)}};
+ const nvSum=L=>L.reduce((n,g)=>n+g.L.length,0);
+ const nvTxt=g=>`नमस्कार,\n“तलाठी भाऊसाहेब” ॲपवर आपल्या गावातील शेतकऱ्यांनी उत्पन्नाच्या दाखल्यासाठी अर्ज केले आहेत.\nगाव : ${g.v}${g.t?`, ता. ${g.t}`:""}${g.j?`, जि. ${g.j}`:""}\nप्रलंबित अर्ज : ${mr(g.L.length)}\nआपण ॲपवर नोंदणी केल्यावर हे सर्व अर्ज आपल्याला दिसतील व निकाली काढता येतील.\n${tlHow}`;
+ const nvRow=g=>{const dd=g.o<Infinity?Math.max(0,Math.floor((Date.now()-g.o)/864e5)):-1;return `<details class="nvR" data-nv="${esc(g.j+"|"+g.t+"|"+g.v)}" style="border:1px solid var(--line,#ddd);border-radius:12px;padding:8px 10px;margin:6px 0"><summary style="cursor:pointer;font-size:17px"><b>${esc(g.v||"गाव लिहिलेले नाही")}</b> <span style="background:#d97706;color:#fff;border-radius:12px;padding:1px 10px;font-size:15px;white-space:nowrap">${mr(g.L.length)} अर्ज</span>${dd>=0?` <small style="color:var(--mute)">सर्वात जुना : ${dd?mr(dd)+" दिवसांपूर्वी":"आज"}</small>`:""}</summary>
+   <div class="scroll" style="margin-top:8px"><table><thead><tr><th>क्रमांक</th><th>शेतकरी</th><th>तारीख</th></tr></thead><tbody>${g.L.map(a=>`<tr><td>${esc(mr(a.no||""))}</td><td>${esc(a.nm||"")}</td><td>${esc(mr(String(a.ad||"").split(/[ ,]/)[0]))}</td></tr>`).join("")}</tbody></table></div></details>
+   ${g.W.length?`<p style="margin:0 0 10px;font-size:15px">⏳ नोंदणी झाली, मंजुरी बाकी : ${g.W.map(x=>`<b>${esc(x.nm||x.mob||"")}</b>${x.mob?` (${esc(x.mob)})`:""}`).join(", ")}</p>`:`<a class="btn g sm" target="_blank" rel="noopener" href="${esc(tlWa(nvTxt(g)))}" style="text-decoration:none;margin:0 0 10px">WhatsApp वर तलाठ्यांना कळवा</a>`}`};
+ const nvGrp=L=>{const T=new Map();L.forEach(g=>{const k=g.t?`ता. ${g.t}, जि. ${g.j}`:"तालुका नोंदलेला नाही (जुने अर्ज)";T.set(k,(T.get(k)||[]).concat(g))});
+  return[...T].sort((a,b)=>nvSum(b[1])-nvSum(a[1])).map(([k,x])=>`<h4 style="margin:12px 0 2px">${esc(k)} <small style="color:var(--mute)">${mr(x.length)} ${x.length===1?"गाव":"गावे"}, ${mr(nvSum(x))} अर्ज</small></h4>${x.map(nvRow).join("")}`).join("")};
+ const nvIn=()=>{if(apErr)return `<p class="err">${esc(apErr)}</p>`;const D=nvData();if(!D)return `<p style="color:var(--mute)">⏳ यादी सर्व्हरवरून येत आहे…</p>`;
+  return `${D.N.length?nvGrp(D.N):`<p style="color:var(--mute);margin:0">तलाठी नसलेल्या गावांतून एकही प्रलंबित अर्ज नाही.</p>`}${D.W.length?`<h4 style="margin:16px 0 0;border-top:2px dashed #d97706;padding-top:10px">🛡️ तलाठ्यांनी नोंदणी केली आहे, आपली मंजुरी बाकी</h4>${nvGrp(D.W)}`:""}`};
+ const nvHTML=()=>`<details id="nvF" class="card" style="margin:6px 0;border:2px solid #d97706" ${window._nvOpen?"open":""}><summary style="cursor:pointer;font-weight:800;font-size:18px">📭 तलाठी नसलेल्या गावांतील अर्ज<span id="nvN"></span></summary><div id="nvB" style="margin-top:10px">${nvIn()}</div></details>`;
+ window.nvPaint=()=>{const f=document.getElementById("nvF");if(!f)return;const b=f.querySelector("#nvB"),op=new Set([...b.querySelectorAll(".nvR[open]")].map(x=>x.dataset.nv));b.innerHTML=nvIn();b.querySelectorAll(".nvR").forEach(x=>{if(op.has(x.dataset.nv))x.open=true});
+  const D=nvData(),n=D?nvSum(D.N):0;f.querySelector("#nvN").innerHTML=n?` <span style="background:#dc2626;color:#fff;border-radius:12px;padding:1px 10px;font-size:15px;white-space:nowrap">${mr(D.N.length)} ${D.N.length===1?"गाव":"गावे"} · ${mr(n)} अर्ज</span>`:"";
+  f.ontoggle=()=>{window._nvOpen=f.open;if(f.open&&!AP&&!apErr)apLoad()}};
+ const apPaint=()=>{nvPaint();apBadge();const x=document.getElementById("apB");if(!x)return;apKeep();const op=x.querySelector("details");const was=op&&op.open;x.innerHTML=apIn();if(was){const d2=x.querySelector("details");if(d2)d2.open=true}
   const by=id=>AP.find(z=>z.id===id);if(window.mrIME)x.querySelectorAll("[data-apv]").forEach(i=>{const y=by(i.dataset.apv);mrIME(i);i._pa=i.parentElement;mrPick(i,y&&y._w||[],1)});
   x.querySelectorAll("[data-ape]").forEach(b=>b.onclick=()=>{const y=by(b.dataset.ape);if(y){y._ed=1;y._mr=y.nm||"";apPaint();const i=x.querySelector(`[data-apv="${y.id}"]`);if(i)i.focus()}});
   x.querySelectorAll("[data-aps]").forEach(b=>b.onclick=async()=>{const y=by(b.dataset.aps),i=x.querySelector(`[data-apv="${b.dataset.aps}"]`);if(!y||!i)return;if(window.mrInto)await mrInto(i);y._mr=i.value;b.disabled=true;try{await apSave(y);apPaint()}catch(e){b.disabled=false;alert(fbErr(e&&e.code||"net"))}});
   {const b=x.querySelector("[data-apall]");if(b)b.onclick=async()=>{apKeep();const L=AP.filter(z=>z.role==="talathi"&&apLat(z)&&z._mr&&!/[A-Za-z]/.test(z._mr));if(!L.length)return alert("मराठी पर्याय अजून तयार नाहीत — इंटरनेट तपासून थोड्या वेळाने पुन्हा दाबा.");if(!confirm(`${L.length} नावे मराठीत जतन करायची?\n\n${L.slice(0,20).map(z=>z.nm+" → "+z._mr).join("\n")}`))return;b.disabled=true;let bad=0;for(const y of L){try{await apSave(y)}catch(e){bad++}}apPaint();if(bad)alert(`${bad} नावे जतन झाली नाहीत — पुन्हा प्रयत्न करा.`)}}
   x.querySelectorAll("[data-apr]").forEach(b=>b.onclick=()=>{apErr="";apLoad()});
-  const set=async(b,o,q)=>{if(!confirm(q))return;const id=b.dataset.apy||b.dataset.apn;b.disabled=true;try{await FB.staffOk(id,o);const y=AP.find(z=>z.id===id);if(y)y.ok=o;apPaint()}catch(e){b.disabled=false;alert(fbErr(e&&e.code||"net"))}};
+  const set=async(b,o,q)=>{if(!confirm(q))return;const id=b.dataset.apy||b.dataset.apn;b.disabled=true;try{await FB.staffOk(id,o);const y=AP.find(z=>z.id===id);if(y)y.ok=o;tlSync(AP);apPaint()}catch(e){b.disabled=false;alert(fbErr(e&&e.code||"net"))}};
   x.querySelectorAll("[data-apy]").forEach(b=>b.onclick=()=>{const y=AP.find(z=>z.id===b.dataset.apy);if(y)set(b,apOkO(y.ts),`${y.nm||y.mob} (${y.mob}) यांना ता. ${y.ts.ta}, जि. ${y.ts.ji} साठी मंजुरी द्यायची?\nत्यांना या तालुक्यातील अर्ज व आधार कागदपत्रे दिसतील.`)});
   x.querySelectorAll("[data-apz]").forEach(b=>b.onclick=()=>{AP.forEach(z=>delete z._sd);const y=by(b.dataset.apz);if(y){y._sd={ji:"",ta:"",saja:"",vils:[]};apPaint()}});
   x.querySelectorAll("[data-apx]").forEach(b=>b.onclick=()=>{const y=by(b.dataset.apx);if(y)delete y._sd;window._dirty=0;apPaint()});
   x.querySelectorAll("[data-apgo]").forEach(b=>{const y=by(b.dataset.apgo),E=x.querySelector("#apSE");if(!y)return;sjMount(x.querySelector("#apSL"),y._sd,"apS");
    b.onclick=async()=>{const c=y._sd,m=sjBad(c);E.textContent=m;if(m)return;const t={saja:c.saja||c.vils[0],ta:c.ta,ji:c.ji,vils:c.vils.slice()};
     if(!confirm(`${y.nm||y.mob} (${y.mob})\n\nसजा : ${t.saja}\nगावे : ${t.vils.join(", ")}\nता. ${t.ta}, जि. ${t.ji}\n\nहा सजा जतन करून मंजुरी द्यायची? त्यांना या तालुक्यातील अर्ज व आधार कागदपत्रे दिसतील.`))return;
-    b.disabled=true;try{const o=apOkO(t),r=await FB.staffTsOk(y.id,t,o);delete y._sd;window._dirty=0;if(r.own){y.ts=r.own;y.ok=r.ok;apPaint();alert(`${y.nm||y.mob} यांनी स्वतःच सजा निवडला आहे : ${r.own.saja}, ता. ${r.own.ta}. तो तपासून “मंजूर करा” दाबा.`)}else{y.ts=t;y.ok=o;apPaint();sjFix(t)}}catch(e){b.disabled=false;E.textContent=fbErr(e&&e.code||"net")}}});
+    b.disabled=true;try{const o=apOkO(t),r=await FB.staffTsOk(y.id,t,o);delete y._sd;window._dirty=0;if(r.own){y.ts=r.own;y.ok=r.ok;apPaint();alert(`${y.nm||y.mob} यांनी स्वतःच सजा निवडला आहे : ${r.own.saja}, ता. ${r.own.ta}. तो तपासून “मंजूर करा” दाबा.`)}else{y.ts=t;y.ok=o;apPaint();sjFix(t);tlSync(AP)}}catch(e){b.disabled=false;E.textContent=fbErr(e&&e.code||"net")}}});
   x.querySelectorAll("[data-apn]").forEach(b=>b.onclick=()=>{const y=AP.find(z=>z.id===b.dataset.apn);if(y)set(b,null,`${y.nm||y.mob} यांची मंजुरी रद्द करायची? त्यांना अर्ज दिसणे बंद होईल.`)})};
- const apLoad=async()=>{if(apBusy||!window.FB||!FB.staffAll)return;apBusy=1;apAt=Date.now();AP=null;apPaint();try{AP=await FB.staffAll();apErr="";setTimeout(apSug,50);if(location.hash==="#master"&&window.tbSeenStaff)tbSeenStaff()}catch(e){apErr=fbErr(e&&e.code||"net")}apBusy=0;apPaint();const f=document.getElementById("apF");if(f&&!f.open&&apNew&&apCnt()){f.open=true;f.scrollIntoView({block:"start"})}apNew=0};
+ const apLoad=async()=>{if(apBusy||!window.FB||!FB.staffAll)return;apBusy=1;apAt=Date.now();AP=null;apPaint();try{AP=await FB.staffAll();apErr="";tlSync(AP);setTimeout(apSug,50);if(location.hash==="#master"&&window.tbSeenStaff)tbSeenStaff()}catch(e){apErr=fbErr(e&&e.code||"net")}apBusy=0;apPaint();const f=document.getElementById("apF");if(f&&!f.open&&apNew&&apCnt()){f.open=true;f.scrollIntoView({block:"start"})}apNew=0};
  /* घंटेतील सूचनेपुढे आत्ताची स्थिती दाखवण्यासाठी */
  window.apStat=async()=>{const L=AP||await FB.staffAll();return id=>{const x=L.find(z=>z.id===id);return!x?"":apOk(x)?"ok":apReg(x)?"wait":"none"}};
  const apBind=()=>{const f=document.getElementById("apF");if(!f)return;f.addEventListener("toggle",()=>{window._apOpen=f.open;if(f.open&&!AP&&!apErr)apLoad()});apPaint();if(!AP&&!apErr&&location.hash==="#master")apLoad()};
@@ -3236,6 +3260,7 @@ window.newProc=(()=>{
    ${window.subFoldHTML?subFoldHTML():""}
    <p class="note" style="font-size:14px">“अर्ज + कागदपत्रे PDF” मध्ये अर्ज, स्वयंघोषणापत्र, तलाठींचा प्रमाणित उत्पन्न अहवाल व शेतकऱ्याने अपलोड केलेली सर्व कागदपत्रे एकाच PDF मध्ये येतात.</p>
    ${apHTML()}
+   ${nvHTML()}
    ${muHTML()}
    ${window.pnVilHTML?pnVilHTML():""}
    ${window.bzMasterHTML?bzMasterHTML():""}
@@ -4241,6 +4266,30 @@ window.fbAuth=fb=>{const u=fb&&fb.user;if(fb&&(!u||fb.kind!=="staff"))try{localS
  fbWatch();
  fbRefresh(true);if(!FBU||now!==was)setTimeout(mailAsk,1200)};
 /* अर्जांची यादी : शेतकरी → स्वतःचे; तहसीलदार / master → सर्व; तलाठी → फक्त आपल्या सजातील गावांचे (तालुक्यानुसार सर्व्हरवरून, गावानुसार येथे) */
+/* ===== 📭 तलाठी नसलेली गावे ===== */
+/* गाव → नोंदणीकृत तलाठी आहे का. खात्री नसेल (जुळवणी झालेली नाही / इंटरनेट नाही) तर false — चुकीचा संदेश जाऊ नये */
+async function tlNone(ji,ta,v){if(!ji||!ta||!v||!window.FB||!FB.tlMark)return false;
+ try{return await Promise.race([(async()=>{const[m,X]=await Promise.all([FB.tlMark(),FB.vxGet(ji,ta)]);if(!m||!m.at)return false;
+  return!fbInVils({vils:(X||[]).filter(x=>x.t||x.f).map(x=>x.vil)},v)})(),new Promise(r=>setTimeout(()=>r(false),6000))])}catch(e){console.warn("tlNone",e&&e.code);return false}}
+const TLURL="https://talathibhausaheb.com";
+const tlWa=t=>"https://wa.me/?text="+encodeURIComponent(t);
+const tlHow=`नोंदणी : ${TLURL} उघडा → “तलाठी लॉगिन” → “नवीन तलाठी नोंदणी”`;
+const tlFarTxt=v=>`नमस्कार तलाठी भाऊसाहेब,\nमी “तलाठी भाऊसाहेब” ॲपवर उत्पन्नाच्या दाखल्यासाठी अर्ज केला आहे.\nगाव : ${v.v}${v.ta?`, ता. ${v.ta}`:""}\nअर्ज क्रमांक : ${v.no}\nआपण ॲपवर नोंदणी केल्यावर माझा अर्ज आपल्याला दिसेल व निकाली काढता येईल.\n${tlHow}`;
+const tlBoxHTML=v=>`<div id="tlBox" style="border:3px solid #d97706;background:#fff7e6;border-radius:14px;padding:14px;margin:0 0 16px;color:#7c2d12">
+   <p style="font-size:22px;font-weight:800;line-height:1.45;margin:0 0 10px">आपल्या गावचे (${esc(v.v)}) तलाठी अजून “तलाठी भाऊसाहेब” ॲपवर रजिस्टर नाहीत.</p>
+   <p style="font-size:20px;font-weight:700;line-height:1.5;margin:0 0 12px">त्यांना ॲपवर रजिस्टर व्हायला सांगा, म्हणजे तुमचा अर्ज निकाली निघेल. तुमचा अर्ज जतन झाला आहे, पुन्हा अर्ज करू नका.</p>
+   <a class="btn g" id="tlWa" target="_blank" rel="noopener" href="${esc(tlWa(tlFarTxt(v)))}" style="width:100%;min-height:52px;font-size:19px;text-decoration:none">WhatsApp वर तलाठ्यांना कळवा</a></div>`;
+/* मास्टर : सर्व तलाठ्यांच्या गावांच्या खुणा सर्व्हरवर ; फक्त बदललेल्या खुणाच लिहिल्या जातात */
+let tlBusy=0;
+async function tlSync(all){if(!pushMst()||!FB.tlSet)return;if(tlBusy){tlBusy=2;return}tlBusy=1;
+ try{const T=new Map(),add=(j,t)=>{const k=norm(j)+"|"+norm(t);if(!T.has(k))T.set(k,new Set());return T.get(k)};
+  all.forEach(x=>{const t=x.ts;if(t&&t.ji&&t.ta&&Array.isArray(t.vils)){const S=add(t.ji,t.ta);t.vils.map(norm).filter(Boolean).forEach(v=>S.add(v))}});
+  const now=[...T.keys()],old=await FB.tlMark();(old&&old.L||[]).forEach(k=>{if(!T.has(k))T.set(k,new Set())});
+  let bad=0;for(const[k,S]of T){const[j,t]=k.split("|");try{const X=await FB.vxGet(j,t)||[],ch=[];
+    S.forEach(v=>{if(!X.some(x=>x.t&&norm(x.vil)===v)){const e=X.find(x=>norm(x.vil)===v);ch.push({id:e&&e.id,vil:v,t:1})}});
+    X.forEach(x=>{if(x.t&&!S.has(norm(x.vil)))ch.push({id:x.id,vil:x.vil,t:0})});
+    if(ch.length)await FB.tlSet(j,t,ch)}catch(e){bad++;console.warn("tlSync",k,e&&e.code)}}
+  if(!bad)await FB.tlDone(now)}catch(e){console.warn("tlSync",e&&e.code)}const re=tlBusy===2;tlBusy=0;if(re)tlSync(all)}
 function fbWOpts(){if(!FBU||FBU.kind!=="staff"||["admin","master"].includes(FBU.role))return null;const t=sess.talathi?myTS():null;
  return t&&!tPend()?{ji:FB.ok.ji,ta:FB.ok.ta,vils:t.vils.slice(),okv:FB.ok.vils||[]}:{ji:"",ta:"",vils:[]}}
 /* ===== तलाठी मंजुरी : मास्टरने मंजूर करेपर्यंत अर्ज दिसत नाहीत (सर्व्हरचे नियमही हेच तपासतात) ===== */
@@ -4265,7 +4314,7 @@ window.fbRewatch=()=>{if(FBU&&FBU.kind==="staff")fbWatch()};
 window._dirty=0;box.addEventListener("input",()=>window._dirty=1);
 function fbRefresh(force){const pg=(location.hash||"#home").slice(1),call=f=>{try{typeof window[f]==="function"&&window[f]()}catch(e){console.error(e)}};
  if(force||!window._dirty)render();else if(pg==="income"&&!document.getElementById("fbNew")){box.insertAdjacentHTML("afterbegin",`<div class="note noprint" id="fbNew" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">सर्व्हरवर नवीन माहिती आली आहे. <button type="button" class="btn o sm" id="fbNewB">यादी ताजी करा</button></div>`);document.getElementById("fbNewB").onclick=()=>render()}
- {const pm=document.getElementById("prM");if(force||!(window._hubBusy||(pm&&pm.value)))call("talHub")}call("mcRender");if(force){call("admRender");call("mstRender");call("pnTalBox")}}
+ {const pm=document.getElementById("prM");if(force||!(window._hubBusy||(pm&&pm.value)))call("talHub")}call("mcRender");call("nvPaint");if(force){call("admRender");call("mstRender");call("pnTalBox")}}
 /* तलाठी / ॲडमिनने केलेले बदल सर्व्हरवर */
 function fbPush(){if(!FBU||FBU.kind!=="staff")return;apps.forEach(a=>{if(!a._id)return;const{_id,...dd}=a,c=canon(dd);if(SYNC[_id]===c)return;SYNC[_id]=c;
  FB.saveApp(_id,dd).catch(e=>{delete SYNC[_id];fbToast("बदल सर्व्हरवर जतन झाला नाही: "+fbErr(e&&e.code||"net"))})})}
