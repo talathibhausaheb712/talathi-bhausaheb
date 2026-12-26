@@ -2503,7 +2503,7 @@ window.newProc=(()=>{
   const mS=(k,it)=>B.filter(r=>r.cat===k&&(!it||r.item===it)&&!r.sold).length,mB=(k,it)=>V.filter(r=>!r.off&&(r.rows||[]).some(z=>(!it||z.item===it)&&rcat(z,r)===k)).length;
   /* --- मुख्य पान: दोन फोल्डर + OLX प्रमाणे शेतकऱ्यांचा माल --- */
   if(!st.cat&&!st.pick){const L=B.filter(r=>!r.sold||(sess.farmer&&r.by===sess.farmer)).sort((a,b)=>((sess.farmer&&b.by===sess.farmer)-(sess.farmer&&a.by===sess.farmer))||b.ts-a.ts);
-   b.innerHTML=note+`<button type="button" id="bzPk">${BULL}<b>पाखऱ्या</b></button>`+acts+(L.length?`<div class="card" style="padding:0 14px;max-width:680px">${L.map(card).join("")}</div>`:`<div class="card" style="text-align:center;color:var(--mute)"><div style="font-size:40px">🌾</div>अजून एकही जाहिरात नाही — “📢 आपल्या मालाची जाहिरात करा” दाबून पहिली जाहिरात टाका!</div>`);
+   b.innerHTML=note+`<button type="button" id="bzPk">${BULL}<span><b>पाखऱ्या</b><small>जनावरे खरेदी विक्री</small></span></button>`+acts+(L.length?`<div class="card" style="padding:0 14px;max-width:680px">${L.map(card).join("")}</div>`:`<div class="card" style="text-align:center;color:var(--mute)"><div style="font-size:40px">🌾</div>अजून एकही जाहिरात नाही — “📢 आपल्या मालाची जाहिरात करा” दाबून पहिली जाहिरात टाका!</div>`);
    document.getElementById("bzPick").onclick=()=>{st.pick=true;st.q="";st.vil="";st.open="";go();scrollTo(0,0)};
    document.getElementById("bzPk").onclick=()=>{location.href="pakharya.html"};
    document.getElementById("vyAll").onclick=()=>{st.all=true;st.q="";st.vil="";st.open="";go();scrollTo(0,0)};bind();return}
