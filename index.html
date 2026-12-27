@@ -603,7 +603,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="app.js?v=vq20261227i" defer></script>
+<script src="app.js?v=vq20261227m" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -859,6 +859,23 @@ try{
   /* 📊 अंतिम एक्सेल शीट अहवाल : याच अनुक्रमणिकेत गावाच्या नोंदीत dm = {तलाठी uid : {शीट : {a तारीख, n ओळी, c शेतकरी, p उपलब्ध केली, s गाव}}} (नावे / मोबाईल नाहीत) */
   async dmPut(ji,ta,v,k,o){return Fs.setDoc(d("vidx",await FB.vxKey(ji,ta)),{dist:FB._vn(ji),tal:FB._vn(ta),v:{[await FB.vdKey(ji,ta,v)]:{vil:v,dm:{[auth.currentUser.uid]:{[k]:clean(o)}}}}},{merge:true})},
   async dmGet(ji,ta){const s=await Fs.getDoc(d("vidx",await FB.vxKey(ji,ta))),L=[];if(s.exists())Object.values(s.data().v||{}).forEach(x=>Object.entries(x.dm||{}).forEach(([u,m])=>Object.values(m||{}).forEach(o=>L.push({u,ji,ta,v:o.s||x.vil,a:+o.a||0,n:+o.n||0,c:+o.c||0,p:o.p?1:0}))));return L},
+  /* 📁 बहुवार्षिक / फळपिके : bhv = गाव, bhs = शोधाचे भाग (शेतकरी एकेक भाग वाचतो), bhx = मूळ एक्सेल (फक्त तलाठी), bhe = शेतकऱ्यांनी भरलेली माहिती */
+  async bhList(ji,ta){const s=await Fs.getDocs(Fs.query(Fs.collection(db,"bhv"),Fs.where("ji","==",ji),Fs.where("ta","==",ta)));return s.docs.map(x=>({id:x.id,...x.data()}))},
+  async bhShard(id,c){const s=await Fs.getDoc(d("bhs",id+"_"+c));return s.exists()?JSON.parse(s.data().rows):[]},
+  async bhSave(ji,ta,v,m,S,X){const id=await FB.vdKey(ji,ta,v),o=await Fs.getDoc(d("bhv",id)),was=o.exists()?o.data():null,K=Object.keys(S).sort(),n={ji,ta,v,n:m.n,f:m.f,sk:K.join(","),parts:X.length,by:auth.currentUser.uid,at:Date.now()},run=async(L,f)=>{for(let i=0;i<L.length;i+=10)await Promise.all(L.slice(i,i+10).map(f))};
+   await Fs.setDoc(d("bhv",id),n);await run(K,k=>Fs.setDoc(d("bhs",id+"_"+k),{key:id,c:k,rows:JSON.stringify(S[k])}));for(let i=0;i<X.length;i++)await Fs.setDoc(d("bhx",id+"_"+i),{key:id,i,z:X[i]});
+   if(was){await run(String(was.sk||"").split(",").filter(k=>k&&!S[k]),k=>Fs.deleteDoc(d("bhs",id+"_"+k)).catch(()=>{}));for(let i=X.length;i<(+was.parts||0);i++)await Fs.deleteDoc(d("bhx",id+"_"+i)).catch(()=>{})}return{id,...n}},
+  async bhSheet(v){const L=await Promise.all(Array.from({length:+v.parts||1},(_,i)=>Fs.getDoc(d("bhx",v.id+"_"+i))));if(L.some(x=>!x.exists()))throw{code:"net"};return L.map(x=>x.data().z).join("")},
+  async bhDel(v){for(const k of String(v.sk||"").split(",").filter(Boolean))await Fs.deleteDoc(d("bhs",v.id+"_"+k)).catch(()=>{});for(let i=0;i<(+v.parts||0);i++)await Fs.deleteDoc(d("bhx",v.id+"_"+i)).catch(()=>{});return Fs.deleteDoc(d("bhv",v.id))},
+  async bhEnt(v){const s=await Fs.getDocs(Fs.query(Fs.collection(db,"bhe"),Fs.where("ji","==",v.ji),Fs.where("ta","==",v.ta),Fs.where("v","==",v.v)));return s.docs.map(x=>({id:x.id,...x.data()}))},
+  async bhMine(){const s=await Fs.getDocs(Fs.query(Fs.collection(db,"bhe"),Fs.where("mob","==",FB.mob)));return s.docs.map(x=>({id:x.id,...x.data()}))},
+  bhPut(e){return Fs.setDoc(d("bhe",e.k+"_"+e.pid),{...clean(e),mob:FB.mob})},
+  bhRm(id){return Fs.deleteDoc(d("bhe",id))},
+  /* 📂 तलाठ्यांच्या पंचनामा शीट : pnx = माहिती, pnxd = शीट (फक्त master वाचू शकतात) */
+  async pxPut(k,m,z){const u=auth.currentUser.uid,id=u+"_"+k,b=Fs.writeBatch(db);b.set(d("pnx",id),{...clean(m),by:u});b.set(d("pnxd",id),{by:u,z});return b.commit()},
+  async pxList(){const s=await Fs.getDocs(Fs.collection(db,"pnx"));return s.docs.map(x=>({id:x.id,...x.data()}))},
+  async pxGet(id){const s=await Fs.getDoc(d("pnxd",id));if(!s.exists())throw{code:"net"};return s.data().z},
+  async pxDel(id){const b=Fs.writeBatch(db);b.delete(d("pnx",id));b.delete(d("pnxd",id));return b.commit()},
   async vdMine(){if(!auth.currentUser)return[];const s=await Fs.getDocs(Fs.query(Fs.collection(db,"vlist"),Fs.where("by","==",auth.currentUser.uid)));return s.docs.map(x=>({id:x.id,...x.data()}))},
   async vdRows(id,parts){const L=await Promise.all(Array.from({length:Math.max(1,+parts||1)},(_,i)=>Fs.getDoc(d("vdata",id+"_"+i))));
    const out=[];L.forEach(x=>{if(!x.exists())return;try{JSON.parse(x.data().rows).forEach(r=>out.push(r))}catch(e){}});return out},
