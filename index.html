@@ -205,6 +205,7 @@ try{if(sessionStorage.getItem("tbApp")==="1"||/[?&](src=twa|src=webview|app=andr
      <div class="hTxt" style="flex:1;min-width:0"><h1 style="margin:0">गावातील दाखले आता मोबाईलवरून मिळणार</h1>
       <a class="btn hBtn" href="#income"><span>तलाठी उत्पन्नाचा दाखला</span> <span>शेतकरी अर्ज करा →</span></a>
       <a class="btn hBtn hTl" data-tl href="#income" onclick="window._tlGo=1"><span>🔐 तलाठी लॉगिन →</span></a>
+      <p class="pvtL">खासगी मदत ॲप · शासकीय नाही</p>
       <a class="apkBox apkM" href="talathi-bhausaheb.apk" download="talathi-bhausaheb.apk"><span class="apkI" aria-hidden="true">📲</span><span><b><i>इथे क्लिक करा आणि</i>आमचे अँड्रॉइड ॲप डाउनलोड करा</b><small data-apkn hidden></small></span></a></div>
      <div class="hTiles" style="flex:0 0 auto;display:flex;flex-direction:column;gap:10px">
       <a href="#mitalathi" aria-label="तलाठी संघटना" style="width:124px;min-height:124px;border:3px solid #ffd166;box-sizing:border-box;padding:8px 4px;border-radius:18px;background:#fff;color:#8B2990;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 8px 22px rgba(0,0,0,.25);text-align:center;line-height:1.15"><span style="font-size:33px;line-height:1">👤</span><b style="font-size:19px">तलाठी<br>संघटना</b></a>
@@ -531,7 +532,7 @@ try{if(sessionStorage.getItem("tbApp")==="1"||/[?&](src=twa|src=webview|app=andr
 </div></div></section>
 </main>
 
-<footer class="band" style="padding-block:24px"><div class="wrap"><div style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:12px 14px;margin:0 0 14px;line-height:1.7"><div style="font-size:17px;font-weight:800;color:#fff">📞 तक्रार निवारण</div><div>तक्रार निवारण अधिकारी : <b style="color:#fff">सारिका ढेंबरे</b></div><div>तक्रार निवारण क्रमांक : <a href="tel:+918600202237" style="color:#ffd84d;font-weight:800;font-size:18px;text-decoration:none">८६००२०२२३७</a> <small>(8600202237)</small></div></div><div><a href="/privacy.html" style="color:#ffd84d;font-weight:700;display:inline-block;padding:8px 14px 8px 0">गोपनीयता धोरण</a><a href="/privacy.html#delete" style="color:#ffd84d;font-weight:700;display:inline-block;padding:8px 14px 8px 0">खाते व माहिती काढणे</a><a href="/terms.html" style="color:#ffd84d;font-weight:700;display:inline-block;padding:8px 14px 8px 0">वापराच्या अटी</a></div>© तलाठी भाऊसाहेब — शेतकरी सेवा पोर्टल. हे खासगी सेवा पोर्टल आहे, शासकीय नाही; दाखला तलाठी भाऊसाहेबांच्या स्वाक्षरीनंतरच वैध.</div></footer>
+<footer class="band" style="padding-block:24px"><div class="wrap"><div style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:12px 14px;margin:0 0 14px;line-height:1.7"><div style="font-size:17px;font-weight:800;color:#fff">📞 तक्रार निवारण</div><div>तक्रार निवारण अधिकारी : <b style="color:#fff">सारिका ढेंबरे</b></div><div>तक्रार निवारण क्रमांक : <a href="tel:+918600202237" style="color:#ffd84d;font-weight:800;font-size:18px;text-decoration:none">८६००२०२२३७</a> <small>(8600202237)</small></div></div><div><a href="/privacy.html" style="color:#ffd84d;font-weight:700;display:inline-block;padding:8px 14px 8px 0">गोपनीयता धोरण</a><a href="/privacy.html#delete" style="color:#ffd84d;font-weight:700;display:inline-block;padding:8px 14px 8px 0">खाते व माहिती काढणे</a><a href="/terms.html" style="color:#ffd84d;font-weight:700;display:inline-block;padding:8px 14px 8px 0">वापराच्या अटी</a></div>© तलाठी भाऊसाहेब — हे खासगी मदत ॲप आहे, शासकीय नाही. दाखले सक्षम शासकीय अधिकारीच देतात. हे ॲप कोणतेही शासकीय दाखले स्वतः देत नाही.</div></footer>
 
 <script>
 /* ===== ७/१२ (मराठी नावे) व फार्मर आयडी (इंग्रजी नावे) जुळवणी ===== */
@@ -1145,6 +1146,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
  #p-home .hero+.band{padding-top:10px}
  #p-home .hero+.band h2{margin-top:0;margin-bottom:8px}
 }
+/* मुख्य पान : तलाठी लॉगिन व "सर्व दाखले व सेवा" यांमधील एका ओळीची सूचना */
+#p-home .hero .pvtL{margin:8px 0 0;font-size:15px;line-height:1.3;font-weight:700;color:#ffd84d!important;white-space:nowrap}
 /* मुख्य पान : क्रमांक व नाव एकाच ओळीत, अक्षरे मोठी */
 @media(max-width:345px){#p-home .hero .fig{display:none}}
 #p-home .cH{display:flex;align-items:center;gap:9px}#p-home .cH .n{flex:none}#p-home .cH h3{flex:1;min-width:0;margin:0;text-wrap:balance}
