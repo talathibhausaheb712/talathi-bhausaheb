@@ -3730,9 +3730,9 @@ return{readB,writeB,merge,SP,mm,em,tk,holders,khate,read1,read2,read3,build,writ
  const tile=(f,i)=>`<div class="pnf"><label><span class="step" style="width:26px;height:26px;font-size:13px">${mr(i+2)}</span>${f[2]} <small>(${f[1]})</small></label>${inp(f)}</div>`;
  s.innerHTML=`<div class="band"><div class="wrap" style="max-width:900px">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h1 style="margin:0;color:#fff">दुष्काळ मदत 2026-27</h1><button type="button" class="btn" id="pnTalBtn" style="background:var(--grad);color:#fff">तलाठी लॉग इन</button></div>
+  <div id="byBox"></div>
   <div id="dmBox"></div>
   <div class="card" id="pnTalCard" hidden style="margin:0 0 16px;border:2px solid var(--p)"><h3 style="margin:0 0 6px">तलाठी लॉग इन <small style="font:400 15px Mukta;color:var(--mute)">— पंचनाम्यांची एक्सेल शीट</small></h3><div id="pnTal"></div></div>
-  <div id="byBox"></div>
   <details class="card tbF" id="pnAll"><summary><span aria-hidden="true">📁</span><span style="flex:1">सर्व प्रकारचे पंचनामे (इथे करता येतील)</span><span aria-hidden="true">▾</span></summary>
   <p class="note" style="font-size:16px"><b>पंचनाम्याची माहिती खालीलप्रमाणे लिहा.</b> खालील १५ मुद्दे भरा व “जतन करा” दाबा. सर्व नोंदी खालील यादीत दिसतात व त्याच क्रमाने एक्सेल शीट तलाठी लॉग इनमधून डाउनलोड करता येते.</p>
   <div class="card"><h4 style="margin:0 0 6px">शेतकरी शोधा <small style="font-weight:400;color:var(--mute)">(नाव, फार्मर आयडी किंवा गट क्र. — गट, क्षेत्र, फार्मर आय.डी. आपोआप भरतात)</small></h4>
