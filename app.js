@@ -4624,12 +4624,12 @@ function fbInVils(o,v){if(!o)return true;v=norm(v);if(!v)return false;if(o.vils.
 function fbWatch(){if(fbUnsub){try{fbUnsub()}catch(e){}fbUnsub=null}apps.splice(0);if(!FBU)return;if(tPend())return;const o=fbWOpts();
  fbUnsub=FB.watchApps(list=>{
    apps.splice(0,apps.length,...list.filter(x=>fbInVils(o,x.data.v)).map(x=>{SYNC[x.id]=canon(x.data);return{...x.data,_id:x.id}}).sort((a,b)=>String(a.ay||"").localeCompare(String(b.ay||""))||(+a.an||0)-(+b.an||0)));
-   if(view&&view.a&&view.a._id){const n=apps.find(y=>y._id===view.a._id);if(n)view.a=n}
+   if(view&&view.a&&view.a._id){const n=apps.find(y=>y._id===view.a._id);if(n&&!(view.k==="see"&&view.a.saja&&!n.saja))view.a=n}
    fbRefresh(false);try{purgeOld()}catch(x){}},e=>{console.error(e);fbToast("अर्जांची यादी सर्व्हरवरून आली नाही: "+fbErr(e&&e.code||"net"))},o)}
 window.fbRewatch=()=>{if(FBU&&FBU.kind==="staff")fbWatch()};
 window._dirty=0;box.addEventListener("input",()=>window._dirty=1);
 function fbRefresh(force){const pg=(location.hash||"#home").slice(1),call=f=>{try{typeof window[f]==="function"&&window[f]()}catch(e){console.error(e)}};
- if(force||!window._dirty)render();else if(pg==="income"&&!document.getElementById("fbNew")){box.insertAdjacentHTML("afterbegin",`<div class="note noprint" id="fbNew" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">सर्व्हरवर नवीन माहिती आली आहे. <button type="button" class="btn o sm" id="fbNewB">यादी ताजी करा</button></div>`);document.getElementById("fbNewB").onclick=()=>render()}
+ if(force||!window._dirty){/* "अर्ज माघारी पाठवला / डिलीट केला" अशी सूचना सर्व्हरचे उत्तर येताच पुसली जाऊ नये */const m0=force?null:document.getElementById("msg"),h0=m0&&!view?m0.innerHTML:"";render();if(h0){const m1=document.getElementById("msg");if(m1&&!view&&!m1.innerHTML)m1.innerHTML=h0}}else if(pg==="income"&&!document.getElementById("fbNew")){box.insertAdjacentHTML("afterbegin",`<div class="note noprint" id="fbNew" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">सर्व्हरवर नवीन माहिती आली आहे. <button type="button" class="btn o sm" id="fbNewB">यादी ताजी करा</button></div>`);document.getElementById("fbNewB").onclick=()=>render()}
  {const pm=document.getElementById("prM");if(force||!(window._hubBusy||(pm&&pm.value)))call("talHub")}call("mcRender");call("nvPaint");if(force){call("admRender");call("mstRender");call("pnTalBox")}}
 /* तलाठी / ॲडमिनने केलेले बदल सर्व्हरवर */
 function fbPush(){if(!FBU||FBU.kind!=="staff")return;apps.forEach(a=>{if(!a._id)return;const{_id,...dd}=a,c=canon(dd);if(SYNC[_id]===c)return;SYNC[_id]=c;

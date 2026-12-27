@@ -603,7 +603,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="app.js?v=vq20261227q" defer></script>
+<script src="app.js?v=vq20261227r" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -801,9 +801,9 @@ try{
    if(FB.kind==="farmer")return Fs.onSnapshot(Fs.query(c,Fs.where("mob","==",FB.mob)),s=>cb(M(s)),er);
    if(!o)return Fs.onSnapshot(c,s=>cb(M(s)),er);
    /* तलाठी : आपल्या तालुक्याचे नवीन अर्ज (ji/ta) + जुने अर्ज (गावाच्या नावानुसार) */
-   const P={a:[],b:[]},emit=()=>{const m=new Map();P.a.concat(P.b).forEach(x=>m.set(x.id,x));cb([...m.values()])},U=[];
-   if(o.ji&&o.ta)U.push(Fs.onSnapshot(Fs.query(c,Fs.where("ji","==",o.ji),Fs.where("ta","==",o.ta)),s=>{P.a=M(s);emit()},er));
-   const vs=[...new Set(o.okv||o.vils||[])].slice(0,30);if(vs.length)U.push(Fs.onSnapshot(Fs.query(c,Fs.where("v","in",vs)),s=>{P.b=M(s);emit()},er));
+   /* एकच अर्ज दोन्ही यादीत असल्यास नुकतीच आलेली (ताजी) प्रत वापरणे */const P={a:[],b:[]},emit=k=>{const m=new Map();P[k==="a"?"b":"a"].concat(P[k]).forEach(x=>m.set(x.id,x));cb([...m.values()])},U=[];
+   if(o.ji&&o.ta)U.push(Fs.onSnapshot(Fs.query(c,Fs.where("ji","==",o.ji),Fs.where("ta","==",o.ta)),s=>{P.a=M(s);emit("a")},er));
+   const vs=[...new Set(o.okv||o.vils||[])].slice(0,30);if(vs.length)U.push(Fs.onSnapshot(Fs.query(c,Fs.where("v","in",vs)),s=>{P.b=M(s);emit("b")},er));
    if(!U.length)setTimeout(()=>cb([]),0);return()=>U.forEach(f=>{try{f()}catch(e){}})},
   /* नवीन अर्ज : वर्षनिहाय क्रमांक (1, 2, 3 ...) सर्व्हरवरच ठरतो */
   createApp(rec){rec=clean(rec);const ay=rec.ay,cr=d("ctr","app-"+ay);
@@ -912,7 +912,8 @@ try{
   /* मास्टरने निवडलेला सजा + मंजुरी एकाच वेळी ; दरम्यान तलाठींनी स्वतः सजा निवडला असेल तर तो बदलत नाही */
   async staffTsOk(uid,ts,ok){const r=d("staff",uid),s=await Fs.getDocFromServer(r),t=s.exists()&&s.data().ts;if(!s.exists())throw{code:"not-found"};if(t&&Array.isArray(t.vils)&&t.vils.length)return{own:t,ok:s.data().ok||null};await Fs.updateDoc(r,{ts:clean(ts),ok:clean(ok)});return{}},
   staffOk(uid,o){return Fs.updateDoc(d("staff",uid),{ok:o?clean(o):null})},
-  fprofSave(m,o){return Fs.setDoc(d("fprof",m),{dist:o.ji||"",tal:o.ta||"",vil:o.v||"",at:Date.now()})},
+  /* जिल्हा / तालुका निवडलेला नसेल (उदा. नवीन फोनवर पासवर्ड रीसेट) तर आधीची नोंद रिकामी करू नये — नाहीतर तलाठी पुन्हा कोड देऊ शकत नाहीत */
+  fprofSave(m,o){if(!o||!o.ji||!o.ta)return Promise.resolve();return Fs.setDoc(d("fprof",m),{dist:o.ji||"",tal:o.ta||"",vil:o.v||"",at:Date.now()})},
   /* ===== 🔔 नोटिफिकेशन : तलाठीच्या फोनची नोंद (push/{uid}) ===== */
   async pushToken(reg){const M=await import(FBASE+"firebase-messaging.js");if(!(await M.isSupported()))return null;
    return M.getToken(M.getMessaging(app),{vapidKey:"BGnXXjJ0tq7-Lkv2EzFowSIBsQ04x4I4xl1s3rlFkg8saF0nq1i9lubV4z3Sh0hqachONljMElDHVgtdd5x5xL8",serviceWorkerRegistration:reg})},
