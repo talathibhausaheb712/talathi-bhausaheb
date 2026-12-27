@@ -47,7 +47,7 @@ self.addEventListener("fetch", e => {
     return;
   }
   /* मुख्य प्रोग्राम (app.js?v=...) व आपले फॉन्ट : आवृत्ती बदलली की नवीन नाव — म्हणून जतन केलेलेच वापरा (खूप जलद) */
-  if (same && (/\/(app|pakharya)\.js$|\.webp$/.test(new URL(u).pathname) && new URL(u).search || /\/mukta-[a-z]+-\d+-normal\.woff2$/.test(new URL(u).pathname))) {
+  if (same && (/\/(app|pakharya|khoj)\.js$|\.webp$/.test(new URL(u).pathname) && new URL(u).search || /\/mukta-[a-z]+-\d+-normal\.woff2$/.test(new URL(u).pathname))) {
     e.respondWith(caches.match(r).then(m => m || fetch(r).then(res => putV(r, res))));
     return;
   }

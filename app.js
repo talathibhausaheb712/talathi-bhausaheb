@@ -95,6 +95,11 @@ function nmScore(W,r){if(!W.length)return 0;const c=r._nw&&r._nw[0]===r.nm?r._nw
   if(lo){const t=lo*10+sum/W.length;if(t>best)best=t}}return best}
 function nmFind(raw,L){const W=nmSplit(norm(raw)),R=[];L.forEach((r,i)=>{const s=nmScore(W,r);if(s)R.push([s,i,r])});
  const X=R.some(x=>x[0]>=10)?R.filter(x=>x[0]>=10):R;return X.sort((a,b)=>b[0]-a[0]||a[1]-b[1]).map(x=>x[2])}
+/* 🔍 शेतकरी शोध : नाव / आडनाव / गट नंबर / फार्मर आयडी — ७/१२, तहसीलदार अर्ज, पंचनामा व उत्पन्न दाखला सर्वांसाठी हाच */
+const fmFind=raw=>{const t=en(raw).toLowerCase();return/\d/.test(t)&&/^[0-9\/\-अबकड]+$/.test(t)?master.filter(r=>String(r.gat||"").split(",").some(k=>{k=en(k).toLowerCase().trim();return k===t||k.startsWith(t+"/")})||(t.length>=4&&String(r.fid).includes(t))):nmFind(raw,master)};
+function fmBox(q,out,pick,more){let tm=0;q.placeholder="🔍 नाव, आडनाव किंवा गट नंबर";q.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{const raw=norm(q.value);if(!raw){out.innerHTML="";return}const w=vqAsk(raw,()=>{if(norm(q.value)===raw)q.oninput()});if(w){out.innerHTML=`<p style="margin:8px 0 0">${w}</p>`;return}
+  const r=fmFind(raw).slice(0,20),m=more?more(raw):null;out.innerHTML=(r.length?r.map((x,i)=>`<div class="hit"><div><b>${esc(x.nm)}</b></div><div class="m">${esc(x.v||"")} · गट ${esc(x.gat||"-")} · क्षेत्र ${esc(x.area||"-")} हे.आर.</div><button type="button" class="btn g sm" data-fm="${i}">निवडा</button></div>`).join(""):m&&m.h?"":`<p style="margin:8px 0 0">${master.length||VQ.on?"सापडले नाही.":noListMsg()}</p>`)+(m?m.h:"");
+  if(m&&m.b)m.b();out.querySelectorAll("[data-fm]").forEach(b=>b.onclick=()=>{const h=pick(r[+b.dataset.fm]);if(h!==undefined)out.innerHTML=h})},200)}}
 window.nmNames=(raw,L)=>nmFind(raw,L.map(nm=>({nm}))).map(r=>r.nm);
 /* packed rows → {भागाचे नाव : [[नाव, इंग्रजी नाव, आयडीचे शेवटचे ४ अंक (झाकलेला), गट, क्षेत्र, जुळणी]]} */
 window.vqShards=rows=>{const G=new Map();vdUnpack("",rows).forEach(r=>{const k=r.nm+"|"+r.fid;let g=G.get(k);if(!g)G.set(k,g={nm:r.nm,en:r.en!==r.nm?r.en:"",fid:r.fid,q:r.q,gat:[],ar:[]});if(r.gat&&!g.gat.includes(r.gat))g.gat.push(r.gat);if(norm(r.area))g.ar.push(r.area)});
@@ -159,6 +164,11 @@ const talsOfD=d=>{const T=(window._TALS||{})[norm(d)]||[];const M=(typeof MHT!==
 const distOpts=(cur,ph)=>`<option value="">${ph||"— जिल्हा निवडा —"}</option>`+[...new Set(allDist().concat(cur&&!allDist().includes(cur)?[cur]:[]))].map(d=>`<option ${d===cur?"selected":""}>${esc(d)}</option>`).join("");
 const talOpts=(d,cur)=>{const T=talsOfD(d);return `<option value="">${d?"— तालुका निवडा —":"आधी जिल्हा निवडा"}</option>`+T.concat(cur&&!T.includes(cur)?[cur]:[]).map(t=>`<option ${t===cur?"selected":""}>${esc(t)}</option>`).join("")};
 window.tbDistOpts=distOpts;window.tbTalOpts=talOpts;
+/* जिल्हा + तालुका : सर्व फॉर्ममध्ये हेच. to = जिल्हा बदलल्यावर आपोआप बदलणाऱ्या तालुक्याचा id */
+const jiBox=(id,cur,to,dis)=>`<select id="${id}" data-kh="ji" ${to?"data-to=1":""} ${dis?"disabled":""}>${distOpts(cur||"")}</select>`,
+ taBox=(id,ji,cur,dis,more)=>`<select id="${id}" data-kh="ta" ${ji&&!dis?"":"disabled"}>${talOpts(ji||"",cur||"")}${more||""}</select>`,
+ locRow=(D,T,ji,ta,o={})=>`<div class="row lr"><div><label for="${D}" style="margin-top:0">${o.a||""}जिल्हा</label>${jiBox(D,ji,o.own?"":T,o.dis)}</div><div><label for="${T}" style="margin-top:0">${o.b||""}तालुका</label>${taBox(T,ji,ta,o.dis)}</div></div>`;
+document.addEventListener("change",e=>{const d=e.target,T=d&&d.dataset&&d.dataset.to&&d.closest(".row").querySelector("[data-kh=ta]");if(T){T.innerHTML=talOpts(d.value,"");T.disabled=!d.value}},true);
 /* ===== शेतकरी : आपले गाव निवडा (जिल्हा → तालुका → गाव → यादीतून नाव) ===== */
 let FV={key:"",list:[],loading:0,err:""};
 /* महाराष्ट्रातील सर्व महसुली गावे — LGD (lgdirectory.gov.in) यादी, villages-mh.json (तालुका निवडल्यावरच एकदा येते) */
@@ -196,9 +206,9 @@ let LGDD=null;const lgdSync=(ji,ta,cb)=>{if(!LGDD||!lgdOK(ji)){lgdLoad(ji).then(
 window.tbLgdSync=lgdSync;
 /* गावांची निवड-यादी (select) : LGD गावे + "इतर" ; निवडलेले नाव यादीत नसल्यास ते वर दाखवले जाते */
 const LGD_O="__o";
-window.tbVilSelect=(id,ji,ta,cur,ph,skip,cb)=>{const L=lgdSync(ji,ta,cb);if(L===null)return `<select id="${id}" disabled><option>⏳ गावांची यादी येत आहे…</option></select>`;
+window.tbVilSelect=(id,ji,ta,cur,ph,skip,cb)=>{const L=lgdSync(ji,ta,cb);if(L===null)return `<select id="${id}" data-kh="v" disabled><option value="">⏳ गावांची यादी येत आहे…</option></select>`;
  const sk=(skip||[]).map(norm),inL=cur&&L.some(x=>norm(x.v)===norm(cur));
- return `<select id="${id}" ${ji&&ta?"":"disabled"}><option value="">${ji&&ta?(ph||"— गाव निवडा —"):"आधी जिल्हा व तालुका निवडा"}</option>${cur&&!inL?`<option value="${esc(cur)}" selected>${esc(cur)}</option>`:""}${L.filter(x=>!sk.includes(norm(x.v))).map(x=>`<option value="${esc(x.v)}" ${inL&&norm(x.v)===norm(cur)?"selected":""}>${esc(x.l)}</option>`).join("")}<option value="${LGD_O}">इतर (यादीत नाही — स्वतः लिहा)</option></select>`};
+ return `<select id="${id}" data-kh="v" ${ji&&ta?"":"disabled"}><option value="">${ji&&ta?(ph||"— गाव निवडा —"):"आधी जिल्हा व तालुका निवडा"}</option>${cur&&!inL?`<option value="${esc(cur)}" selected>${esc(cur)}</option>`:""}${L.filter(x=>!sk.includes(norm(x.v))).map(x=>`<option value="${esc(x.v)}" ${inL&&norm(x.v)===norm(cur)?"selected":""}>${esc(x.l)}</option>`).join("")}<option value="${LGD_O}">इतर (यादीत नाही — स्वतः लिहा)</option></select>`};
 /* आधी जतन केलेले जुने/चुकीचे गावाचे नाव (उदा. कोलगाव) → यादीतील दुरुस्त नाव (कोळगांव). दुरुस्त्या (vname) आल्यानंतरच — नाहीतर तलाठींनी बरोबर लिहिलेले नाव LGD च्या चुकीच्या नावात बदलू नये */
 window.tbVilFix=(ji,ta,name)=>{if(!name||!ji||!ta||!VNC[vnKey(ji,ta)])return name;const L=lgdSync(ji,ta);if(!L||!L.length)return name;const t=norm(name);
  if(L.some(x=>norm(x.v)===t)||!/[ऀ-ॿ]/.test(t))return name;const best=vnBest(L,t);return best?best.v:name};
@@ -231,39 +241,14 @@ function fvHTML(){fvEnsure();const has=FLOC.ji&&FLOC.ta,L=FV.list,cur=FLOC.v==="
  return `<div class="card" id="fvCard" style="border:2px solid var(--p);margin:8px 0 6px;padding:8px 12px 10px">
   <h4 style="margin:0 0 2px"><span class="step">१</span>गाव निवडा</h4>
   ${has?`<p style="font-size:15px;margin:0 0 4px">जिल्हा : <b>${esc(FLOC.ji)}</b> · तालुका : <b>${esc(FLOC.ta)}</b> <button type="button" class="btn o sm" id="fvCh" style="margin-left:6px;min-height:32px;padding:0 12px">बदला</button></p>`:""}
-  <div id="fvLoc" ${has?"hidden":""}><div class="row"><div><label for="fvD" style="margin-top:0">जिल्हा</label><select id="fvD">${distOpts(FLOC.ji)}</select></div><div><label for="fvT" style="margin-top:0">तालुका</label><select id="fvT" ${FLOC.ji?"":"disabled"}>${talOpts(FLOC.ji,FLOC.ta)}</select></div></div>
+  <div id="fvLoc" ${has?"hidden":""}>${locRow("fvD","fvT",FLOC.ji,FLOC.ta)}
    <div class="err" id="fvE"></div><button type="button" class="btn g sm" id="fvS" style="margin-top:8px">जतन करा</button></div>
-  ${has?`<select id="v" aria-label="गाव" ${FV.loading?"disabled":""}><option value="">— गाव निवडा —</option>${L.map(x=>`<option value="${esc(x.vil)}" ${inList&&norm(x.vil)===norm(cur)?"selected":""}>${esc(x.label||x.vil)}${x.src!=="l"&&x.n?" ✓ यादी उपलब्ध":""}</option>`).join("")}<option ${cur===FV_O?"selected":""}>${FV_O}</option></select>
+  ${has?`<select id="v" data-kh="v" aria-label="गाव" ${FV.loading?"disabled":""}><option value="">— गाव निवडा —</option>${L.map(x=>`<option value="${esc(x.vil)}" ${inList&&norm(x.vil)===norm(cur)?"selected":""}>${esc(x.label||x.vil)}${x.src!=="l"&&x.n?" ✓ यादी उपलब्ध":""}</option>`).join("")}<option ${cur===FV_O?"selected":""}>${FV_O}</option></select>
   <input id="vOther" placeholder="गावाचे नाव लिहा" ${cur===FV_O?"":"hidden"} style="margin-top:8px">`:`<select id="v" hidden><option value=""></option></select><input id="vOther" hidden>`}
   <div id="fvInfo">${info}</div></div>`}
 function vdPick(){const c=document.getElementById("fvCard");if(!c)return;const vo=document.getElementById("vOther"),keep=vo?vo.value:"";
  const t=document.createElement("div");t.innerHTML=fvHTML();c.replaceWith(t.firstElementChild);const n=document.getElementById("vOther");if(n&&keep)n.value=keep;fvBind();minSync()}
-/* ===== गाव शोधण्याचा बॉक्स : कोणत्याही गावांच्या select ला टाइप करून शोधता येणारा बॉक्स बनवतो =====
-   मूळ select लपवलेला राहतो (बाकी कोड तोच वापरतो); निवडल्यावर त्याचे value बदलून change घडवले जाते.
-   "H" किंवा "ह" टाइप केल्यास त्या अक्षराने सुरू होणारी गावे वर दिसतात. */
-(()=>{const css=document.createElement("style");css.textContent=`.tbc{position:relative}.tbc input{width:100%;box-sizing:border-box}
- .tbcL{position:absolute;left:0;right:0;top:100%;z-index:60;background:var(--bg,#fff);color:var(--ink,#111);border:1.5px solid var(--p,#8B2990);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);max-height:320px;overflow:auto;margin-top:4px}
- .tbcL button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line,#eee);padding:9px 12px;font:inherit;font-size:16px;color:inherit;cursor:pointer;min-height:40px}
- .tbcL button.on,.tbcL button:hover{background:var(--p,#8B2990);color:#fff}.tbcL .x{padding:10px 12px;color:var(--mute,#777);font-size:14px}`;document.head.appendChild(css)})();
-window.tbCombo=(sel,ph)=>{if(!sel||sel.dataset.combo||sel.disabled&&!sel.options.length)return;sel.dataset.combo="1";
- const all=[...sel.options].map(o=>({v:o.value,t:o.textContent.trim()})).filter(o=>o.v!=="");const first=sel.options[0]&&sel.options[0].value===""?sel.options[0].textContent.trim():"";
- const w=document.createElement("div");w.className="tbc";const inp=document.createElement("input");inp.type="search";inp.autocomplete="off";inp.setAttribute("autocorrect","off");inp.spellcheck=false;
- inp.placeholder="🔍 "+(ph||first.replace(/^—\s*|\s*—$/g,"")||"गाव निवडा")+" — नाव टाइप करा";const L=document.createElement("div");L.className="tbcL";L.hidden=true;
- w.appendChild(inp);w.appendChild(L);sel.hidden=true;sel.insertAdjacentElement("afterend",w);if(sel.disabled){inp.disabled=true;inp.placeholder=first||"आधी जिल्हा व तालुका निवडा"}
- const curT=()=>{const o=all.find(x=>x.v===sel.value);return o?o.t:""};inp.value=curT();let hits=[],ix=0;
- const en=t=>{const m=t.match(/\(([^()]*)\)\s*$/);return(m?m[1]:"").toLowerCase()};
- const show=()=>{const q=inp.value.trim().toLowerCase(),qm=q&&/[a-z]/.test(q)&&window.toMr?String(toMr(q)):"";
-  if(!q||q===curT().toLowerCase()){hits=all.slice()}else{const st=[],ct=[];all.forEach(o=>{const t=o.t.toLowerCase(),e=en(o.t);
-    if(t.startsWith(q)||e.startsWith(q)||(qm&&t.startsWith(qm)))st.push(o);else if(t.includes(q)||e.includes(q)||(qm&&qm.length>1&&t.includes(qm)))ct.push(o)});
-   hits=st.concat(ct);const oth=all.find(o=>/इतर/.test(o.t));if(oth&&!hits.includes(oth))hits.push(oth)}
-  ix=0;L.innerHTML=hits.length?hits.slice(0,150).map((o,i)=>`<button type="button" data-i="${i}" class="${i===ix?"on":""}">${o.t.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}</button>`).join("")+(hits.length>150?`<div class="x">आणखी ${hits.length-150} गावे — नाव आणखी टाइप करा</div>`:""):`<div class="x">गाव सापडले नाही</div>`;L.hidden=false};
- const pick=o=>{if(!o)return;inp.value=o.t;L.hidden=true;if(sel.value!==o.v){sel.value=o.v;sel.dispatchEvent(new Event("change",{bubbles:true}))}};
- inp.addEventListener("focus",()=>{inp.select();show()});inp.addEventListener("input",show);
- L.addEventListener("mousedown",e=>e.preventDefault());L.addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(b)pick(hits[+b.dataset.i])});
- inp.addEventListener("keydown",e=>{if(L.hidden)return;const n=Math.min(hits.length,150);if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();ix=(ix+(e.key==="ArrowDown"?1:-1)+n)%n;
-   L.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("on",i===ix));const b=L.querySelectorAll("button")[ix];if(b)b.scrollIntoView({block:"nearest"})}
-  else if(e.key==="Enter"){e.preventDefault();pick(hits[ix])}else if(e.key==="Escape"){L.hidden=true;inp.value=curT()}});
- inp.addEventListener("blur",()=>setTimeout(()=>{L.hidden=true;if(inp.value.trim()!==curT()){const q=inp.value.trim();const ex=all.find(o=>o.t===q||o.v===q);if(ex)pick(ex);else inp.value=curT()}},150))};
+/* 🔍 शोध-बॉक्स (जिल्हा, तालुका, गाव, मंडळ, शेतकरी) : khoj.js मध्ये — सर्व ठिकाणी तोच */
 /* ⌨️ मोबाईल कीबोर्ड (Gboard) उघडल्यावर : सर्व शोध-बॉक्स (गाव, शेतकरी, ७/१२ नाव शोध, पंचनामे, बाजार, संघटना…) लगेच वर सरकतात
    म्हणजे खाली येणारी नावांची यादी कीबोर्डखाली लपत नाही; Back दाबून कीबोर्ड बंद केला की पान लगेच पूर्वीच्या जागी.
    वेग : वाट न पाहता बॉक्सवर दाबताच एका झटक्यात (smooth नाही) सरकते; कीबोर्ड उघडल्यानंतर फक्त यादीची उंची जुळवली जाते. */
@@ -286,28 +271,8 @@ window.tbCombo=(sel,ph)=>{if(!sel||sel.dataset.combo||sel.disabled&&!sel.options
  const onR=()=>{const h=H();if(h>base)base=h;if(h<base*0.8){if(!open){open=true;document.body.classList.add("kbOpen")}soon()}
   else if(open){const el=document.activeElement;kbOff();if(typ(el)&&isSrch(el))el.blur()}};
  (vv||window).addEventListener("resize",onR,{passive:true});addEventListener("orientationchange",()=>{base=0;barH=-1;setTimeout(()=>{base=H()},500)})})();
-/* लिहिता येणारे बॉक्स (input + datalist) : मोबाईलवर खाली आडव्या पट्टीत सूचना येण्याऐवजी बॉक्सखालीच शोध-यादी. स्वतःचे नावही लिहिता येते. */
-window.tbComboInput=inp=>{if(!inp||inp.dataset.combo)return;const dl=document.getElementById(inp.getAttribute("list"));if(!dl)return;inp.dataset.combo="1";inp.removeAttribute("list");inp.setAttribute("autocomplete","off");
- const w=document.createElement("div");w.className="tbc";inp.parentNode.insertBefore(w,inp);w.appendChild(inp);const L=document.createElement("div");L.className="tbcL";L.hidden=true;w.appendChild(L);
- if(!inp.placeholder)inp.placeholder="🔍 नाव टाइप करा किंवा यादीतून निवडा";let hits=[],ix=0;
- const show=()=>{const all=[...new Set([...dl.options].map(o=>o.value).filter(Boolean))],q=inp.value.trim().toLowerCase(),qm=q&&/[a-z]/.test(q)&&window.toMr?String(toMr(q)):"";
-  hits=!q?all:dl.id==="dlN"&&window.nmNames&&!/\d/.test(q)?nmNames(q,all).filter(t=>t.toLowerCase()!==q):(()=>{const st=[],ct=[];all.forEach(t=>{const l=t.toLowerCase();if(l===q)return;if(l.startsWith(q)||(qm&&l.startsWith(qm)))st.push(t);else if(l.includes(q)||(qm&&qm.length>1&&l.includes(qm)))ct.push(t)});return st.concat(ct)})();
-  ix=-1;if(!hits.length){L.hidden=true;return}L.innerHTML=hits.slice(0,100).map((t,i)=>`<button type="button" data-i="${i}">${t.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}</button>`).join("");L.hidden=false};
- const pick=t=>{inp.value=t;L.hidden=true;inp.dispatchEvent(new Event("input",{bubbles:true}));inp.dispatchEvent(new Event("change",{bubbles:true}))};
- inp.addEventListener("focus",show);inp.addEventListener("input",e=>{if(e.isTrusted)show()});inp.addEventListener("tbshow",()=>{if(document.activeElement===inp)show()});
- L.addEventListener("mousedown",e=>e.preventDefault());L.addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(b)pick(hits[+b.dataset.i])});
- inp.addEventListener("keydown",e=>{if(L.hidden)return;const n=Math.min(hits.length,100);if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();ix=(ix+(e.key==="ArrowDown"?1:-1)+n)%n;L.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("on",i===ix))}
-  else if(e.key==="Enter"&&ix>=0){e.preventDefault();pick(hits[ix])}else if(e.key==="Escape")L.hidden=true});
- inp.addEventListener("blur",()=>setTimeout(()=>{L.hidden=true},150))};
-/* संपूर्ण वेबसाईटवर गावांच्या निवडी आपोआप शोध-बॉक्समध्ये बदलणे (नवीन पान / फॉर्म आला तरी) */
-(()=>{const SEL={"v":"गाव निवडा","mtSs":"सजा / गाव निवडा","mtMs":"मंडळ निवडा","pnFVp":"गाव निवडा","pnFVo":"गाव निवडा"};
- const run=()=>{Object.entries(SEL).forEach(([id,ph])=>{const el=document.getElementById(id);if(el&&el.tagName==="SELECT"&&!el.dataset.combo&&!el.hidden&&el.options.length>2)tbCombo(el,ph)});
-  document.querySelectorAll("input[list]").forEach(i=>tbComboInput(i))};
- let q=0;const mo=new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;run()})});
- const start=()=>{mo.observe(document.body,{childList:true,subtree:true});run()};document.readyState==="loading"?document.addEventListener("DOMContentLoaded",start):start()})();
 function fvBind(){const $=id=>document.getElementById(id);if(!$("fvCard"))return;
  const ch=$("fvCh");if(ch)ch.onclick=()=>{$("fvLoc").hidden=!$("fvLoc").hidden};
- $("fvD").onchange=()=>{$("fvT").innerHTML=talOpts($("fvD").value,"");$("fvT").disabled=!$("fvD").value};
  $("fvS").onclick=()=>{const ji=$("fvD").value,ta=$("fvT").value;if(!ji)return $("fvE").textContent="जिल्हा निवडा.";if(!ta)return $("fvE").textContent="तालुका निवडा.";
   window.tbSetFloc({ji,ta});if(window.FB&&FBU&&FBU.kind==="farmer")FB.fprofSave(FBU.mob,FLOC).catch(()=>{});vdPick()};
  /* "इतर" मध्ये लिहिलेले नाव यादीतील गावाशी (उच्चारानुसार) जुळले तर तेच गाव आपोआप निवडणे */
@@ -560,7 +525,7 @@ function pnTalHTML(){const L=window.pnList?pnList():[];return `<h3 style="margin
 function formHTML(){
  return `<form id="fApp" novalidate>
   ${role==="farmer"?"":`<label for="v">तलाठी सजेचे गाव (मौजे)</label>
-  <select id="v">${VILLAGES.map(v=>`<option>${esc(v)}</option>`).join("")}</select>
+  <select id="v" data-kh="v">${VILLAGES.map(v=>`<option>${esc(v)}</option>`).join("")}</select>
   <input id="vOther" placeholder="गावाचे नाव लिहा" hidden style="margin-top:8px">`}
   <label for="nm">${isJob()?"अर्जदाराचे":"शेतकऱ्याचे"} पूर्ण नाव <small>${master.length||VQ.on?"(नाव टाइप करा — यादीतून निवडा)":""}</small></label><input id="nm" list="dlN" autocomplete="off" placeholder="उदा. रामेश्वर भागवत गोरे">
   <datalist id="dlN">${nameOpts()}</datalist>
@@ -1146,7 +1111,6 @@ window.toMr=R2D;
 const SMKEY="tb-sajamaster-v1";let SM=[];try{SM=JSON.parse(localStorage.getItem(SMKEY)||"[]")}catch(e){SM=[]}
 const saveSM=()=>{try{localStorage.setItem(SMKEY,JSON.stringify(SM));return true}catch(e){return false}};
 const smDists=()=>[...new Set(SM.map(r=>r.ji))];
-const smTals=ji=>[...new Set(SM.filter(r=>!ji||r.ji===ji).map(r=>r.ta))];
 const smSajas=(ji,ta)=>SM.filter(r=>(!ji||r.ji===ji)&&(!ta||r.ta===ta));
 const smFind=(saja,ta,ji)=>SM.find(r=>r.saja===saja&&(!ta||r.ta===ta)&&(!ji||r.ji===ji))||SM.find(r=>r.saja===saja);
 /* लॉग इन मोबाईल यादीत असल्यास सजा आपोआप */
@@ -1286,15 +1250,13 @@ function stp(n){return `<span class="step stN">${mr(n)}</span>`}
 function sjMount(el,c,p){const again=()=>{if(el.isConnected)paint()},$=i=>el.querySelector("#"+p+i);
  const add=v=>{v=norm(toMr(v));if(!v)return;const F=!c.vils.length&&smFind(v,c.ta,c.ji);
   if(F&&F.ta===c.ta&&F.ji===c.ji&&F.vils&&F.vils.length){c.vils=F.vils.slice();c.saja=F.saja}else{if(!c.vils.includes(v))c.vils.push(v);if(!c.saja)c.saja=v}window._dirty=1;paint()};
- function paint(){const T=[...new Set(talsOfD(c.ji).concat(smTals(c.ji),c.ta?[c.ta]:[]))].filter(Boolean),L=c.vils;
-  el.innerHTML=`<div class="sjG"><div><label for="${p}Rd">${stp(1)}जिल्हा</label><select id="${p}Rd">${distOpts(c.ji)}</select></div>
-   <div><label for="${p}Rt">${stp(2)}तालुका</label><select id="${p}Rt" ${c.ji?"":"disabled"}><option value="">${c.ji?"— तालुका निवडा —":"आधी जिल्हा निवडा"}</option>${c.ji?T.map(t=>`<option ${t===c.ta?"selected":""}>${esc(t)}</option>`).join(""):""}</select></div></div>
+ function paint(){const L=c.vils;
+  el.innerHTML=`${locRow(p+"Rd",p+"Rt",c.ji,c.ta,{own:1,a:stp(1),b:stp(2)})}
    <label for="${p}Rv">${stp(3)}सजा व सजा अंतर्गत गावे</label>${tbVilSelect(p+"Rv",c.ji,c.ta,"",c.vils.length?"— आणखी गाव निवडा —":"— गाव निवडा —",c.vils,again)}
    <div id="${p}Ro" hidden style="display:flex;gap:8px;margin-top:6px"><input id="${p}Ri" lang="mr" placeholder="गावाचे नाव लिहा" style="flex:1"><button type="button" class="btn g sm" id="${p}Ra">जोडा</button></div>
    ${L.length?`<div class="sjC">${L.map((v,k)=>`<span class="${v===c.saja?"on":""}"><button type="button" data-sjs="${k}" title="हे गाव सजा म्हणून ठेवा">${v===c.saja?"सजा : ":""}${esc(v)}</button><button type="button" data-sjx="${k}" aria-label="${esc(v)} काढा">✕</button></span>`).join("")}</div>`:""}${c.saja&&!c.vils.includes(c.saja)?`<p class="tfN">सजा : <b>${esc(c.saja)}</b></p>`:""}`;
   $("Rd").onchange=e=>{c.ji=e.target.value;c.ta="";c.saja="";c.vils=[];paint()};$("Rt").onchange=e=>{c.ta=e.target.value;c.saja="";c.vils=[];paint()};
   const V=$("Rv"),I=$("Ri");V.onchange=()=>{if(V.value===LGD_O){$("Ro").hidden=false;I.focus()}else add(V.value)};
-  if(!V.disabled&&V.options.length>2)tbCombo(V,c.vils.length?"आणखी गाव निवडा":"गाव निवडा");
   $("Ra").onclick=()=>add(I.value);I.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();add(I.value)}};if(window.mrIME)mrIME(I);
   el.querySelectorAll("[data-sjs]").forEach(b=>b.onclick=()=>{c.saja=c.vils[+b.dataset.sjs];paint()});
   el.querySelectorAll("[data-sjx]").forEach(b=>b.onclick=()=>{const v=c.vils.splice(+b.dataset.sjx,1)[0];if(c.saja===v)c.saja=c.vils[0]||"";paint()})}
@@ -1400,7 +1362,7 @@ function render(){vdSync();refreshV();window._dirty=0;kindRender();
  box.innerHTML=`${role==="talathi"?mtFoldHTML(me,"mtF"):""}<div class="who"><span>${role==="farmer"?"📱 मोबाईल : "+esc(me):"लॉग इन : तलाठी — "+esc(me)}</span><span style="display:flex;gap:8px;flex-wrap:wrap">${role==="farmer"?`<button class="btn g sm" id="mine">${fOK(me)?"":"🔒 "}माझे दाखले</button>`:""}<button class="btn o sm" id="out">लॉग आउट</button></span></div>
   ${mailHas()?"":mailFoldHTML("mt")}${role==="farmer"?fvHTML():""}
   <div class="srch" ${(role==="talathi"&&["formula","data","sign","pn"].includes(tmode))?"hidden":""}><label for="q" style="margin-top:0">${role==="farmer"?`<span class="step" style="width:26px;height:26px;font-size:13px;display:inline-grid;margin-right:6px">२</span>`:""}शेतकरी शोधा</label>
-   <input id="q" type="search" autocomplete="off" placeholder="${role==="farmer"?"नाव किंवा आडनाव टाका (उदा. भाऊसाहेब / bhau)":"नाव, फार्मर आयडी किंवा गट क्रमांक टाका"}">
+   <input id="q" type="search" autocomplete="off" placeholder="🔍 ${role==="farmer"?"नाव किंवा आडनाव":"नाव, आडनाव किंवा गट नंबर"}">
    <div id="qinfo" style="font-size:14px;color:var(--mute);margin-top:6px;${role==="talathi"?"display:none":""}">${role==="farmer"?"पहिले नाव, वडिलांचे नाव किंवा आडनाव — काहीही टाका, मराठी किंवा इंग्रजीत. उदा. “दरेकर”, “शांतीलाल दरेकर” किंवा “Shantilal”":"उदा. “दरेकर”, “Shantilal”, “4619” (फार्मर आयडीचा भाग) किंवा “235” (गट क्र.)"}</div>
    <div class="res" id="qres"></div></div>
   <div id="msg"></div>
@@ -1464,8 +1426,7 @@ function bindForm(){if(!document.getElementById("fApp"))return;
   {const w=vqAsk(raw,()=>{if(norm(q.value)===raw)search()});if(w){qres.innerHTML=`<p style="margin:0">${w}</p>`;return}}
   if(!master.length&&!VQ.on){qres.innerHTML=`<p style="margin:0">${noListMsg()}</p>`;return}
   const t=en(raw).toLowerCase(),num=/\d/.test(t)&&/^[0-9\/\-अबकड]+$/.test(t),words=raw.toLowerCase().split(" ");
-  const rows=num?master.filter(r=>{const toks=String(r.gat||"").split(",").map(x=>en(x).toLowerCase());
-    return toks.some(k=>k===t||k.startsWith(t+"/"))||(t.length>=4&&String(r.fid).includes(t))}):nmFind(raw,master);
+  const rows=fmFind(raw);
   const g={};rows.forEach(r=>{const k=r.nm+"|"+r.fid;(g[k]=g[k]||[]).push(r)});
   /* वेग : एकूण संख्या सर्व गटांची, पण तपशील (गट क्र., क्षेत्र) फक्त दाखवायच्या पहिल्या ४० चा */
   const GL=Object.values(g),total=GL.length;
@@ -1936,14 +1897,8 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","idca
   $t("tnm").value=a.nm;$t("tv").value=a.v;$t("tfam").value=a.fam||"";$t("tland").value=a.land||"";$t("trc").value=a.rc||"";$t("tmob").value=a.fm||"";
   (a.inc||[]).forEach((r,i)=>{$t("ti"+i).value=r.amt||"";upW(i)});if(a.inc&&a.inc[2])$t("tsrc").value=a.inc[2].src||"शेती"};
  /* शेतकरी शोध */
- {const q=$t("tq"),out=$t("tres");let tm=0;
-  q.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{const raw=norm(q.value);if(!raw){out.innerHTML="";return}{const w=vqAsk(raw,()=>{if(norm(q.value)===raw)q.oninput()});if(w){out.innerHTML=`<p style="margin:8px 0 0">${w}</p>`;return}}
-   const t=en(raw).toLowerCase(),num=/\d/.test(t)&&/^[0-9\/\-अबकड]+$/.test(t),w=raw.toLowerCase().split(" ");
-   const r=(num?master.filter(x=>String(x.gat||"").split(",").some(k=>{k=en(k).toLowerCase();return k===t||k.startsWith(t+"/")})||(t.length>=4&&String(x.fid).includes(t))):nmFind(raw,master)).slice(0,20);
-   out.innerHTML=r.length?r.map((x,i)=>`<div class="hit"><div><b>${esc(x.nm)}</b></div><div class="m">${esc(x.v||"")} · गट ${esc(x.gat||"-")} · क्षेत्र ${esc(x.area||"-")} हे.आर.</div><button type="button" class="btn g sm" data-ts="${i}">निवडा</button></div>`).join(""):`<p style="margin:8px 0 0">${master.length||VQ.on?"सापडले नाही.":noListMsg()}</p>`;
-   out.querySelectorAll("[data-ts]").forEach(b=>b.onclick=()=>{const x=r[+b.dataset.ts],gs=groupsBy("nm",x.nm).find(g=>g.fid===x.fid)||{land:x.area};
-    $t("tnm").value=x.nm;$t("tv").value=x.v||"";$t("tland").value=gs.land||x.area||"";tno="";$t("trep").value="";q.value="";
-    out.innerHTML=`<div class="ok" style="margin:8px 0 0">निवडले: <b>${esc(x.nm)}</b> — ${esc(x.v||"")}, क्षेत्र ${esc(gs.land||x.area||"-")} हे.आर.</div>`})},200)}}
+ {const q=$t("tq");fmBox(q,$t("tres"),x=>{const gs=groupsBy("nm",x.nm).find(g=>g.fid===x.fid)||{land:x.area};$t("tnm").value=x.nm;$t("tv").value=x.v||"";$t("tland").value=gs.land||x.area||"";tno="";$t("trep").value="";q.value="";
+    return `<div class="ok" style="margin:8px 0 0">निवडले: <b>${esc(x.nm)}</b> — ${esc(x.v||"")}, क्षेत्र ${esc(gs.land||x.area||"-")} हे.आर.</div>`})}
  /* अर्जाचा मजकूर (A4) */
  function tBody(d){const rows=d.mode===1?d.inc.slice(2):d.inc,S=saja,loc=`ता. ${esc(S.ta)}, जि. ${esc(S.ji)}`,F=d.g==="f",Sh=F?"श्रीमती":"श्री.",K=F?"करते":"करतो";
   const B="border:1px solid #333;padding:.3em .45em;vertical-align:middle",TH=B+";background:#f3f3f3;font-weight:700;text-align:center",C=B+";text-align:center";
@@ -2003,15 +1958,11 @@ const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","idca
   $t("tedit").onclick=()=>$t("tForm").scrollIntoView({behavior:"smooth",block:"start"})};
 }
 /* ७/१२ पानावरील शोध */
-{const q=document.getElementById("sq"),out=document.getElementById("sres");let tm=0,cur=null;
+{const q=document.getElementById("sq"),out=document.getElementById("sres");let cur=null;
  const pick=x=>{cur=x;document.getElementById("sv").textContent=x.v||"हिरडगाव / घोडेगाव";document.getElementById("sg").textContent=x.gat||"—";document.getElementById("sgc").hidden=!x.gat;
   out.innerHTML=`<div class="ok" style="margin:8px 0 0">निवडले: <b>${esc(x.nm)}</b> — ${esc(x.v||"")}, गट ${esc(x.gat||"-")}</div>`};
  document.getElementById("sgc").onclick=async e=>{try{await navigator.clipboard.writeText(cur.gat.split(",")[0].trim());e.target.textContent="कॉपी झाले ✓"}catch(err){e.target.textContent="कॉपी झाले नाही"}};
- q.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{const raw=norm(q.value);if(!raw){out.innerHTML="";return}{const w=vqAsk(raw,()=>{if(norm(q.value)===raw)q.oninput()});if(w){out.innerHTML=`<p style="margin:8px 0 0">${w}</p>`;return}}
-  const t=en(raw).toLowerCase(),num=/\d/.test(t)&&/^[0-9\/\-अबकड]+$/.test(t),w=raw.toLowerCase().split(" ");
-  const r=(num?master.filter(x=>String(x.gat||"").split(",").some(k=>{k=en(k).toLowerCase();return k===t||k.startsWith(t+"/")})||(t.length>=4&&String(x.fid).includes(t))):nmFind(raw,master)).slice(0,20);
-  out.innerHTML=r.length?r.map((x,i)=>`<div class="hit"><div><b>${esc(x.nm)}</b></div><div class="m">${esc(x.v||"")} · गट ${esc(x.gat||"-")} · क्षेत्र ${esc(x.area||"-")} हे.आर.</div><button type="button" class="btn g sm" data-s="${i}">निवडा</button></div>`).join(""):`<p style="margin:8px 0 0">सापडले नाही.</p>`;
-  out.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>pick(r[+b.dataset.s]))},200)}}
+ fmBox(q,out,x=>{pick(x)})}
 /* ===== पंचनाम्याची माहिती — गावनिहाय (ॲडमिन / तहसीलदार) ===== */
 {const n2=v=>{const x=parseFloat(String(v??"").replace(/[०-९]/g,d=>"०१२३४५६७८९".indexOf(d)));return isNaN(x)?0:x};
  const crops=r=>r.pmode==="multi"&&r.crops?r.crops.map(x=>x.crop).filter(Boolean).join(", "):(r.crop||"");
@@ -2198,11 +2149,9 @@ window.newProc=(()=>{
 
  /* जिल्हा → तालुका → गाव (LGD यादीतून, टाइप करून शोधा) */
  const lgdVil=(id,ji,ta,cur,cb)=>{const L=ji&&ta&&window.tbLgdSync?tbLgdSync(ji,ta,cb):[];
-  return `<input id="${id}" list="${id}L" value="${esc(cur||"")}" autocomplete="off" placeholder="${!ji||!ta?"आधी जिल्हा व तालुका निवडा":(L===null?"⏳ गावांची यादी येत आहे…":"गावाचे नाव टाइप करा व निवडा")}"><datalist id="${id}L">${(L||[]).map(x=>`<option value="${esc(x.v)}">${x.en&&x.mr?esc(x.en):""}</option>`).join("")}</datalist>`};
- const placeHTML=(p,f,who)=>`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 10px">
-    <div><label>जिल्हा</label><select id="${p}D">${tbDistOpts(f.dist||"")}</select></div>
-    <div><label>तालुका</label><select id="${p}Ta" ${f.dist?"":"disabled"}>${tbTalOpts(f.dist||"",f.tal||"")}</select></div>
-    <div><label>गाव</label>${lgdVil(p+"V",f.dist,f.tal,f.vil,()=>{const o=document.getElementById(p+"V");if(o&&document.getElementById(p+"D").value===f.dist){(p==="bf"?readF:readV)();bzRender()}})}</div></div>
+  return `<input id="${id}" list="${id}L" value="${esc(cur||"")}" autocomplete="off" placeholder="${!ji||!ta?"आधी जिल्हा व तालुका निवडा":(L===null?"⏳ गावांची यादी येत आहे…":"🔍 गाव निवडा")}"><datalist id="${id}L">${(L||[]).map(x=>`<option value="${esc(x.v)}">${x.en&&x.mr?esc(x.en):""}</option>`).join("")}</datalist>`};
+ const placeHTML=(p,f,who)=>`${locRow(p+"D",p+"Ta",f.dist,f.tal,{own:1})}<div>
+    <div><label for="${p}V">गाव</label>${lgdVil(p+"V",f.dist,f.tal,f.vil,()=>{const o=document.getElementById(p+"V");if(o&&document.getElementById(p+"D").value===f.dist){(p==="bf"?readF:readV)();bzRender()}})}</div></div>
    <div style="background:var(--g2);border-radius:12px;padding:10px;margin-top:10px">
     <b style="font-size:15px">Google Map लोकेशन</b> <small style="color:var(--mute)">(ऐच्छिक — ${who} नकाशावरून थेट पोहोचता येते)</small>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn g sm" id="${p}Gps">📍 माझे सध्याचे ठिकाण घ्या</button><a class="btn o sm" href="https://www.google.com/maps" target="_blank" rel="noopener" style="text-decoration:none">Google Maps उघडा</a></div>
@@ -2495,7 +2444,7 @@ window.newProc=(()=>{
     <button type="button" id="vyProf" style="width:100%;display:flex;align-items:center;gap:12px;border:2px solid #1f6f3a;border-radius:14px;background:var(--card);color:#1f6f3a;cursor:pointer;font:inherit;padding:10px 14px;margin:0 0 14px;text-align:left;box-shadow:0 4px 12px rgba(0,0,0,.06)"><span style="font-size:32px;line-height:1">🏪</span><span style="flex:1"><b style="font-size:17px;display:block">व्यापारी यांनी येथे नोंदणी करा</b><small style="color:var(--mute)">${sess.vy&&V.some(r=>r.by===sess.vy)?"आपले प्रोफाइल पाहा, भाव अद्ययावत करा":"व्यापाऱ्यांनी आपले नाव, फोटो व खरेदी भाव येथे टाका"}</small></span><span style="font-size:20px">›</span></button>
     <h2 style="margin:0 0 4px">🏪 व्यापाऱ्यांची यादी <small style="font:400 16px Mukta;color:var(--mute)">(${mr(L.length)})</small></h2>
     <p style="font-size:14px;color:var(--mute);margin:0 0 10px">सर्व उपलब्ध व्यापारी — त्यांचे भाव पाहा व थेट कॉल / WhatsApp करा. एखाद्या पिकाचे सर्वाधिक भाव पाहायचे असल्यास मागील पानावरील “मुख्य पिके” मधून पीक निवडा.</p>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 6px"><input id="bzQ" style="grid-column:1/-1" type="search" placeholder="शोधा — व्यापारी, माल (उदा. कांदा), गाव" value="${esc(st.q)}"><select id="bzV" style="grid-column:1/-1"><option value="">सर्व गावे</option>${vl.map(v=>`<option ${v===st.vil?"selected":""}>${esc(v)}</option>`).join("")}</select></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 6px"><input id="bzQ" style="grid-column:1/-1" type="search" placeholder="शोधा — व्यापारी, माल (उदा. कांदा), गाव" value="${esc(st.q)}"><select id="bzV" data-kh="v" style="grid-column:1/-1"><option value="">सर्व गावे</option>${vl.map(v=>`<option ${v===st.vil?"selected":""}>${esc(v)}</option>`).join("")}</select></div>
     <label style="display:flex;gap:6px;align-items:center;font-weight:400;font-size:14px;margin:0 0 12px"><input type="checkbox" id="bzSo" ${st.sold?"checked":""} style="width:auto"> सध्या खरेदी बंद असलेलेही दाखवा</label>
     ${L.length?`<div class="card" style="padding:4px 14px;max-width:640px">${L.map(r=>vcard(r,-1)).join("")}<p style="font-size:12px;color:var(--mute);margin:8px 0">फोटो किंवा नावावर टॅप केल्यास पूर्ण माहिती दिसते.</p></div>`:`<div class="card" style="text-align:center;color:var(--mute)"><div style="font-size:40px">🏪</div>${V.length?"या शोधात एकही व्यापारी नाही.":"अजून एकही व्यापारी नोंदलेला नाही."}</div>`}
 `;
@@ -2541,7 +2490,7 @@ window.newProc=(()=>{
    ${buy?"":`<button type="button" class="btn g" id="bzNew" style="width:100%;min-height:52px;margin:0 0 12px;font-size:17px">📢 ${esc(adTxt(st.item))}</button>`}
    ${st.item?`<h3 style="margin:0 0 6px">${buy?`🏪 ${esc(st.item)} — व्यापाऱ्यांची यादी`:`🌾 ${esc(st.item)} — विक्रीसाठी उपलब्ध`}</h3>`:""}
    <p style="font-size:14px;color:var(--mute);margin:0 0 8px">${buy?"हे व्यापारी हा माल विकत घेतात — जास्त भाव देणारे व्यापारी सर्वात वर दिसतात. थेट कॉल करा.":"शेतकऱ्यांनी विक्रीसाठी टाकलेला माल — थेट शेतकऱ्याला कॉल करा."}</p>
-   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 6px"><input id="bzQ" style="grid-column:1/-1" type="search" placeholder="${buy?"शोधा — व्यापारी, माल, गाव":"शोधा — माल, गाव, नाव"}" value="${esc(st.q)}"><select id="bzV"><option value="">सर्व गावे</option>${vl.map(v=>`<option ${v===st.vil?"selected":""}>${esc(v)}</option>`).join("")}</select><select id="bzS"><option value="hi" ${srt==="hi"?"selected":""}>जास्त ${buy?"भाव":"दर"} आधी</option><option value="new" ${srt==="new"?"selected":""}>नवीन आधी</option><option value="lo" ${srt==="lo"?"selected":""}>कमी ${buy?"भाव":"दर"} आधी</option></select></div>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 6px"><input id="bzQ" style="grid-column:1/-1" type="search" placeholder="${buy?"शोधा — व्यापारी, माल, गाव":"शोधा — माल, गाव, नाव"}" value="${esc(st.q)}"><select id="bzV" data-kh="v"><option value="">सर्व गावे</option>${vl.map(v=>`<option ${v===st.vil?"selected":""}>${esc(v)}</option>`).join("")}</select><select id="bzS"><option value="hi" ${srt==="hi"?"selected":""}>जास्त ${buy?"भाव":"दर"} आधी</option><option value="new" ${srt==="new"?"selected":""}>नवीन आधी</option><option value="lo" ${srt==="lo"?"selected":""}>कमी ${buy?"भाव":"दर"} आधी</option></select></div>
    <label style="display:flex;gap:6px;align-items:center;font-weight:400;font-size:14px;margin:0 0 12px"><input type="checkbox" id="bzSo" ${st.sold?"checked":""} style="width:auto"> ${buy?"सध्या खरेदी बंद असलेलेही दाखवा":"विकले गेलेले / पूर्ण झालेलेही दाखवा"}</label>
    ${L.length?(buy?`<div class="card" style="padding:4px 14px;max-width:640px">${L.map((r,i)=>vcard(r,srt==="hi"?i:-1)).join("")}<p style="font-size:12px;color:var(--mute);margin:8px 0">फोटो किंवा नावावर टॅप केल्यास पूर्ण माहिती दिसते.</p></div>`:`<div class="card" style="padding:0 14px;max-width:680px">${L.map(card).join("")}</div>`)
     :`<div class="card" style="text-align:center;color:var(--mute)"><div style="font-size:40px">${buy?"🏪":c[1]}</div>${buy?"या प्रकारात अजून एकही व्यापारी नाही.":"या प्रकारात अजून एकही जाहिरात नाही."}</div>`}
@@ -2799,10 +2748,10 @@ window.newProc=(()=>{
   return null};
  const mndNm=s=>norm(s).replace(/\s*(महसूल\s*)?मंडळ$/,"");
  const mndHTML=f=>{const d=f.dist,t=f.tal,no=!d||!t,L=no?[]:mndL(d,t),cur=norm(f.saja||"");
-  if(L===null)return`<select id="mtMs" disabled><option>⏳ मंडळांची यादी येत आहे…</option></select><input id="mtS" value="${esc(cur)}" hidden>`;
+  if(L===null)return`<select id="mtMs" data-kh="mn" disabled><option value="">⏳ मंडळांची यादी येत आहे…</option></select><input id="mtS" value="${esc(cur)}" hidden>`;
   if(!no&&!L.length)return`<input id="mtS" value="${esc(cur)}" placeholder="मंडळाचे नाव लिहा">`;
   const hit=cur?L.find(x=>norm(x)===mndNm(cur)):"";
-  return`<select id="mtMs" ${no?"disabled":""}><option value="">${no?"आधी जिल्हा व तालुका निवडा":"— मंडळ निवडा —"}</option>${cur&&!hit?`<option value="${esc(cur)}" selected>${esc(cur)}</option>`:""}${L.map(x=>`<option value="${esc(x)}" ${x===hit?"selected":""}>${esc(x)}</option>`).join("")}<option value="__o">इतर (यादीत नाही — स्वतः लिहा)</option></select><input id="mtS" value="${esc(hit||cur)}" placeholder="मंडळाचे नाव लिहा" hidden style="margin-top:6px">`};
+  return`<select id="mtMs" data-kh="mn" ${no?"disabled":""}><option value="">${no?"आधी जिल्हा व तालुका निवडा":"— मंडळ निवडा —"}</option>${cur&&!hit?`<option value="${esc(cur)}" selected>${esc(cur)}</option>`:""}${L.map(x=>`<option value="${esc(x)}" ${x===hit?"selected":""}>${esc(x)}</option>`).join("")}<option value="__o">इतर (यादीत नाही — स्वतः लिहा)</option></select><input id="mtS" value="${esc(hit||cur)}" placeholder="मंडळाचे नाव लिहा" hidden style="margin-top:6px">`};
  const formHTML=()=>{const f=st.form,mo=f.type==="मंडळ अधिकारी";if(!mo){formVils(f);if(f.saja&&tbVilFixReady(f.dist,f.tal,()=>window.mtRender&&mtRender())){const F=x=>tbVilFix(f.dist,f.tal,x);f.saja=F(f.saja);f.vils=[...new Set(f.vils.map(F))]}}
   return `<div class="card" style="border:2px solid var(--p)"><h3 style="margin:0 0 4px">${f.edit?"माहिती बदला":`📝 ${esc(f.type)} नोंदणी`}</h3><p style="font-size:14px;color:var(--mute);margin:0 0 8px">सेवार्थ ID : <b>${esc(f.sid)}</b>${f.edit?"":" — आपली माहिती भरा. ती आपल्या संघटनेच्या जिल्हा व तालुक्याच्या फोल्डरमध्ये सदस्यांना दिसेल."}</p>${mrBar()}
    <div class="mtPh"><span class="mtPhW"><span id="mtPhA">${avF(f,44)}</span><button type="button" id="mtPx" aria-label="फोटो काढा" title="फोटो काढा" ${f.pic?"":"hidden"}>✕</button></span><label class="btn g">📷 कॅमेरा<input id="mtPb" type="file" accept="image/*" capture="environment" hidden></label><label class="btn g">🤳 सेल्फी<input id="mtPc" type="file" accept="image/*" capture="user" hidden></label><label class="btn g">📁 अपलोड<input id="mtP" type="file" accept="image/*" hidden></label></div><div class="mtPm" id="mtPm" role="status"></div>
@@ -2810,10 +2759,10 @@ window.newProc=(()=>{
     <div><label>पूर्ण नाव</label><input id="mtN" value="${esc(f.nm||"")}" placeholder="उदा. रामेश्वर भागवत गोरे"></div>
     <div><label>मोबाईल नंबर</label><input id="mtM" type="tel" inputmode="numeric" maxlength="20" value="${esc(f.mob||"")}"></div>
     <div><label>सध्या कार्यरत पद</label><select id="mtPo">${(mo?["मंडळ अधिकारी","अतिरिक्त कार्यभार — मंडळ अधिकारी","निवृत्त"]:["तलाठी (ग्राम महसूल अधिकारी)","अतिरिक्त कार्यभार — तलाठी","निवृत्त"]).map(x=>`<option ${x===f.post?"selected":""}>${x}</option>`).join("")}</select></div>
-    <div><label>जिल्हा</label><select id="mtD">${f.dist?"":`<option value="" selected>— जिल्हा निवडा —</option>`}${DIST.map(d=>`<option ${d===f.dist?"selected":""}>${d}</option>`).join("")}</select></div>
-    <div><label>तालुका ${f.dist?`<small>(${mr(talsOf(f.dist).length)} तालुके)</small>`:""}</label>${(()=>{const T=talsOf(f.dist),oth=f.talO||(f.tal&&!T.includes(f.tal));
-     return `<select id="mtT" ${f.dist?"":"disabled"}><option value="">${f.dist?"— तालुका निवडा —":"आधी जिल्हा निवडा"}</option>${T.map(t=>`<option ${t===f.tal&&!oth?"selected":""}>${esc(t)}</option>`).join("")}${f.dist?`<option value="__o" ${oth?"selected":""}>इतर (यादीत नाही — स्वतः लिहा)</option>`:""}</select>${oth?`<input id="mtTo" value="${esc(T.includes(f.tal)?"":f.tal||"")}" placeholder="तालुक्याचे नाव लिहा" style="margin-top:6px">`:""}`})()}</div>
-    ${mo?`<div><label>महसूल मंडळ</label>${mndHTML(f)}</div>`:sajaHTMLm(f)}
+    <div><label for="mtD">जिल्हा</label>${jiBox("mtD",f.dist)}</div>
+    <div><label for="mtT">तालुका</label>${(()=>{const T=talsOf(f.dist),oth=f.talO||(f.tal&&!T.includes(f.tal));
+     return `${taBox("mtT",f.dist,oth?"":f.tal,0,f.dist?`<option value="__o" ${oth?"selected":""}>इतर (यादीत नाही — स्वतः लिहा)</option>`:"")}${oth?`<input id="mtTo" value="${esc(T.includes(f.tal)?"":f.tal||"")}" placeholder="तालुक्याचे नाव लिहा" style="margin-top:6px">`:""}`})()}</div>
+    ${mo?`<div><label for="mtMs">महसूल मंडळ</label>${mndHTML(f)}</div>`:sajaHTMLm(f)}
     <div><label>संघटना</label><select id="mtO">${f.org==null||f.org===""?`<option value="" selected>— निवडा —</option>`:""}${D.orgs.map((o,i)=>`<option value="${i}" ${+f.org===i&&f.org!==""&&f.org!=null?"selected":""}>${esc(o)}</option>`).join("")}</select></div>
     <div><label>📁 संघटनेतील आपले पद</label><select id="mtR">${roleOpts(f)}</select></div>
    </div>
@@ -3285,7 +3234,7 @@ window.newProc=(()=>{
    <div class="scroll" style="max-height:340px;overflow:auto;margin-top:8px"><table><thead><tr><th>गाव</th><th>नोंदी</th><th>स्थिती</th></tr></thead><tbody>${L.map((x,i)=>`<tr><td>${esc(x.v)}</td><td>${mr(x.R.length)}</td><td data-mu="${i}">${T[x.st]}${x.e?` — ${esc(x.e)}`:""}</td></tr>`).join("")}</tbody></table></div>`}
  function muIn(){return `<p style="font-size:15px;margin:8px 0">पोर्टलवरील गावनिहाय एक्सेल फाईलींची <b>ZIP</b>, एकाच वेळी अनेक <b>एक्सेल</b>, किंवा सर्व गावांची <b>एकत्रित एक्सेल</b> (गाव, शेतकऱ्याचे नाव, फार्मर आयडी, सर्व्हे नं., क्षेत्र) निवडा.</p>
    <p class="note" style="font-size:14px">ज्या गावाची यादी तलाठींनी आधीच टाकली आहे ती बदलली जात नाही. येथून टाकलेली यादी त्या गावाचे मंजूर तलाठी नंतर स्वतःच्या यादीने बदलू शकतात.</p>
-   <div class="row"><div><label for="muD">जिल्हा</label><select id="muD" ${MU.busy?"disabled":""}>${distOpts(MU.ji)}</select></div><div><label for="muT">तालुका</label><select id="muT" ${MU.busy?"disabled":""}>${talOpts(MU.ji,MU.ta)}</select></div></div>
+   ${locRow("muD","muT",MU.ji,MU.ta,{own:1,dis:MU.busy})}
    <label for="muF">फाईल निवडा (ZIP / एक्सेल)</label><input type="file" id="muF" accept=".zip,.xlsx,.xls" multiple ${MU.busy?"disabled":""}>
    <div id="muM" style="margin-top:8px;font-size:15px">${MU.msg}</div>
    ${MU.err.length?`<div class="err" style="margin-top:6px">${MU.err.map(esc).join("<br>")}</div>`:""}${muTable()}`}
@@ -3713,6 +3662,7 @@ return{readB,writeB,merge,SP,mm,em,tk,holders,khate,read1,read2,read3,build,writ
   if(k==="nm")return list1(v,nameEn);
   return hasDev(v)?dg(tl(v)).toUpperCase():dg(v)};
  const inp=f=>{const[k,,mlab,t,def]=f;const v=`name="${k}" value="${esc(def)}"`;
+  if(k==="dist"||k==="tal")return `<input ${v} list="pn_${k}" autocomplete="off"><datalist id="pn_${k}"></datalist>`;
   if(k==="nm")return `<input ${v} autocomplete="off" lang="en" placeholder="इंग्रजीमध्ये — उदा. RAMESHWAR BHAGWAT GORE" style="text-transform:uppercase">`;
   if(k==="bank")return `<input ${v} lang="en" placeholder="इंग्रजीमध्ये — उदा. STATE BANK OF INDIA" style="text-transform:uppercase">`;
   if(k==="fid")return `<input ${v} lang="en" placeholder="इंग्रजी अक्षरे / अंक" style="text-transform:uppercase">`;
@@ -3736,7 +3686,7 @@ return{readB,writeB,merge,SP,mm,em,tk,holders,khate,read1,read2,read3,build,writ
   <details class="card tbF" id="pnAll"><summary><span aria-hidden="true">📁</span><span style="flex:1">सर्व प्रकारचे पंचनामे (इथे करता येतील)</span><span aria-hidden="true">▾</span></summary>
   <p class="note" style="font-size:16px"><b>पंचनाम्याची माहिती खालीलप्रमाणे लिहा.</b> खालील १५ मुद्दे भरा व “जतन करा” दाबा. सर्व नोंदी खालील यादीत दिसतात व त्याच क्रमाने एक्सेल शीट तलाठी लॉग इनमधून डाउनलोड करता येते.</p>
   <div class="card"><h4 style="margin:0 0 6px">शेतकरी शोधा <small style="font-weight:400;color:var(--mute)">(नाव, फार्मर आयडी किंवा गट क्र. — गट, क्षेत्र, फार्मर आय.डी. आपोआप भरतात)</small></h4>
-   <input id="pnq" type="search" autocomplete="off" placeholder="उदा. रामेश्वर भागवत गोरे"><div class="res" id="pnres"></div><div id="pnPrevS" style="font-size:14px;margin-top:8px"></div></div>
+   <input id="pnq" type="search" autocomplete="off"><div class="res" id="pnres"></div><div id="pnPrevS" style="font-size:14px;margin-top:8px"></div></div>
   <div id="pnMsg2"></div>
   <form id="pnF" novalidate class="card"><input type="hidden" name="id">
    <div class="pnf"><label><span class="step" style="width:26px;height:26px;font-size:13px">१</span>अनुक्रमांक <small>(Sr No)</small></label><input id="pnSr" disabled></div>
@@ -3862,17 +3812,15 @@ return{readB,writeB,merge,SP,mm,em,tk,holders,khate,read1,read2,read3,build,writ
   const bad=Object.entries(dupA).filter(([a,s])=>s.size>1);
   return (bad.length?`<div class="note" style="margin:10px 0 0"><b>तपासा :</b> एकच आधार क्रमांक वेगवेगळ्या नावांसाठी भरला आहे — ${bad.map(([a,s])=>`XXXX ${esc(a.slice(-4))} : ${[...s].map(esc).join(", ")}`).join("; ")}. ही नावे वेगवेगळ्या नोंदी म्हणून धरली आहेत.</div>`:"")+
   `<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">शेतकरीनिहाय यादी येथे पहा (${mr(R.length)} शेतकरी)</summary><div class="scroll"><table><thead><tr><th>Sr</th><th>शेतकरी</th><th>गट</th><th>पिके</th><th>क्षेत्र (हे.)</th><th>अनुदान ₹</th><th>नोंदी</th></tr></thead><tbody>${R.map(r=>`<tr><td>${mr(r.sr)}</td><td>${esc(r.nm)}</td><td>${esc(r.gat)}</td><td>${esc(r.crop)}</td><td>${esc(mr(r.area))}</td><td>${esc(mr(r.amt))}</td><td>${mr(r.n)}</td></tr>`).join("")}</tbody></table></div></details>`};
- {const q=document.getElementById("pnq"),out=document.getElementById("pnres");let tm=0;
-  q.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{const raw=norm(q.value);if(!raw){out.innerHTML="";return}{const w=vqAsk(raw,()=>{if(norm(q.value)===raw)q.oninput()});if(w){out.innerHTML=`<p style="margin:8px 0 0">${w}</p>`;return}}
-   const t=en(raw).toLowerCase(),num=/\d/.test(t)&&/^[0-9\/\-अबकड]+$/.test(t),w=raw.toLowerCase().split(" ");
-   const r=(num?master.filter(x=>String(x.gat||"").split(",").some(k=>{k=en(k).toLowerCase();return k===t||k.startsWith(t+"/")})||(t.length>=4&&String(x.fid).includes(t))):nmFind(raw,master)).slice(0,20);
-   const pv=window.pnPrevSearch?pnPrevSearch(raw):[];
-   out.innerHTML=(r.length?r.map((x,i)=>`<div class="hit"><div><b>${esc(x.nm)}</b></div><div class="m">${esc(x.v||"")} · गट ${esc(x.gat||"-")} · क्षेत्र ${esc(x.area||"-")} हे.आर.</div><button type="button" class="btn g sm" data-pq="${i}">निवडा</button></div>`).join(""):pv.length?"":`<p style="margin:8px 0 0">${master.length||VQ.on?"सापडले नाही.":noListMsg()}</p>`)+
-    (pv.length?`<p style="margin:10px 0 2px;font-weight:700;color:var(--p)">📁 “संपूर्ण गावाची माहिती” मधील पूर्वीची माहिती</p>`+pv.map((x,i)=>`<div class="hit"><div><b>${esc(x.nm)}</b></div><div class="m">${esc(x.vil||"")}${x.gat?` · गट ${esc(x.gat)}`:""}${x.bank?` · ${esc(x.bank)}`:""}${x.adh?` · आधार ${esc(mask(x.adh))}`:""}</div><button type="button" class="btn g sm" data-pvx="${i}">निवडा</button></div>`).join(""):"");
-   out.querySelectorAll("[data-pvx]").forEach(b=>b.onclick=()=>{const x=pv[+b.dataset.pvx];pnFillPrev(x);if(x.gat&&!String(E("gat").value).trim())E("gat").value=x.gat;q.value="";out.innerHTML=`<div class="ok" style="margin:8px 0 0">निवडले: <b>${esc(x.nm)}</b> — बँक व इतर माहिती पूर्वीच्या माहितीतून भरली. गट, क्षेत्र व नुकसान तपासा.</div>`});
-   out.querySelectorAll("[data-pq]").forEach(b=>b.onclick=()=>{const x=r[+b.dataset.pq];E("nm").value=x.en||pnEn.nameEn(x.nm);if(x.v)E("vil").value=x.v;E("gat").value=x.gat||"";E("fid").value=fidMk(x.fid)?"":x.fid||"";q.value="";
-    out.innerHTML=`<div class="ok" style="margin:8px 0 0">निवडले: <b>${esc(x.nm)}</b> — गट ${esc(x.gat||"-")}. बाधित क्षेत्र, नुकसान व बँक माहिती भरा.</div>`;if(window.pnPrevHint)pnPrevHint()})},200)}}
- window.pnPrep=()=>{refreshV();document.getElementById("pnV").innerHTML=VILLAGES.slice(0,-1).map(v=>`<option value="${esc(v)}">`).join("");if(!E("id").value)document.getElementById("pnSr").value=mr(srNext())};
+ {const q=document.getElementById("pnq"),out=document.getElementById("pnres");
+  fmBox(q,out,x=>{E("nm").value=x.en||pnEn.nameEn(x.nm);if(x.v)E("vil").value=x.v;E("gat").value=x.gat||"";E("fid").value=fidMk(x.fid)?"":x.fid||"";q.value="";if(window.pnPrevHint)setTimeout(pnPrevHint,0);
+    return `<div class="ok" style="margin:8px 0 0">निवडले: <b>${esc(x.nm)}</b> — गट ${esc(x.gat||"-")}. बाधित क्षेत्र, नुकसान व बँक माहिती भरा.</div>`},
+   raw=>{const pv=window.pnPrevSearch?pnPrevSearch(raw):[];return{h:pv.length?`<p style="margin:10px 0 2px;font-weight:700;color:var(--p)">📁 “संपूर्ण गावाची माहिती” मधील पूर्वीची माहिती</p>`+pv.map((x,i)=>`<div class="hit"><div><b>${esc(x.nm)}</b></div><div class="m">${esc(x.vil||"")}${x.gat?` · गट ${esc(x.gat)}`:""}${x.bank?` · ${esc(x.bank)}`:""}${x.adh?` · आधार ${esc(mask(x.adh))}`:""}</div><button type="button" class="btn g sm" data-pvx="${i}">निवडा</button></div>`).join(""):"",
+    b:()=>out.querySelectorAll("[data-pvx]").forEach(b=>b.onclick=()=>{const x=pv[+b.dataset.pvx];pnFillPrev(x);if(x.gat&&!String(E("gat").value).trim())E("gat").value=x.gat;q.value="";out.innerHTML=`<div class="ok" style="margin:8px 0 0">निवडले: <b>${esc(x.nm)}</b> — बँक व इतर माहिती पूर्वीच्या माहितीतून भरली. गट, क्षेत्र व नुकसान तपासा.</div>`})}})}
+ /* जिल्हा → तालुका → गाव : यादी इतर फॉर्मसारखीच ; गावांत आधी आपल्या सजातील गावे */
+ const pnLoc=()=>{const o=(i,L)=>{document.getElementById(i).innerHTML=[...new Set(L.filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join("")},j=norm(E("dist").value),t=norm(E("tal").value);o("pn_dist",allDist());o("pn_tal",talsOfD(j));o("pnV",VILLAGES.slice(0,-1).concat((lgdSync(j,t,pnLoc)||[]).map(x=>x.v)))};
+ E("dist").addEventListener("change",()=>{E("tal").value=E("vil").value="";pnLoc()});E("tal").addEventListener("change",()=>{E("vil").value="";pnLoc()});
+ window.pnPrep=()=>{refreshV();pnLoc();if(!E("id").value)document.getElementById("pnSr").value=mr(srNext())};
  document.querySelectorAll("[data-ct]").forEach(b=>b.onclick=()=>setCat(b.dataset.ct));f.querySelectorAll("[data-pm]").forEach(b=>b.onclick=()=>setPM(b.dataset.pm));f.querySelector("[data-addrow]").onclick=()=>addRow();E("crop").onchange=()=>{E("cropo").hidden=E("crop").value!=="__o"};
  /* ===== संपूर्ण गावाची माहिती : शेतकऱ्यांची पूर्वीची माहिती व इतर माहिती ===== */
  const PKEY="tb-pn-prev-v1";let PREV={files:[],rows:[]};try{PREV=Object.assign({files:[],rows:[]},JSON.parse(localStorage.getItem(PKEY)||"{}"))}catch(e){}
@@ -3934,7 +3882,7 @@ return{readB,writeB,merge,SP,mm,em,tk,holders,khate,read1,read2,read3,build,writ
  /* फोल्डर २ व ३ : गावनिहाय — आधी गाव निवडा, मग त्या गावाची माहिती अपलोड */
  const pnVils=()=>{const c=typeof myTS==="function"&&sess.talathi?myTS():null;return c?c.vils.slice():VILLAGES.filter(v=>!/इतर/.test(v))};
  const pnSel=()=>{const v=pnVils();return window._pnFV||(v.length===1?v[0]:"")};
- const vSel=k=>`<select class="pnFV" id="pnFV${k}" aria-label="गाव निवडा"><option value="">— गाव निवडा —</option>${pnVils().map(v=>`<option ${v===pnSel()?"selected":""}>${esc(v)}</option>`).join("")}${PREV.files.some(m=>!m.vil)||window._pnOld?`<option value="__none" ${pnSel()==="__none"?"selected":""}>जुन्या फाईली (गाव ठरवलेले नाही)</option>`:""}</select>`;
+ const vSel=k=>`<select class="pnFV" data-kh="v" id="pnFV${k}" aria-label="गाव निवडा"><option value="">— गाव निवडा —</option>${pnVils().map(v=>`<option ${v===pnSel()?"selected":""}>${esc(v)}</option>`).join("")}${PREV.files.some(m=>!m.vil)||window._pnOld?`<option value="__none" ${pnSel()==="__none"?"selected":""}>जुन्या फाईली (गाव ठरवलेले नाही)</option>`:""}</select>`;
  const HERE='<p class="tfN">फक्त याच मोबाईल / कॉम्प्युटरमध्ये जतन होते.</p>';
  const folderHTML=()=>tfF("p","📁","४. शेतकऱ्यांची पूर्वीची माहिती",'<span class="pill p" id="pnPrevN" hidden></span>',`${vSel("p")}
    <div class="tfBt"><label class="btn g sm">⬆️ एक्सेल / CSV<input type="file" id="pnPrevU" accept=".xlsx,.xls,.csv,.ods" multiple hidden></label><button type="button" class="btn o sm" id="pnPrevT">⬇️ नमुना एक्सेल</button></div>
@@ -4162,7 +4110,7 @@ async function pxUnzip(z){const b=atob(z),u=new Uint8Array(b.length);for(let i=0
  /* ----- लॉग इन ----- */
  const loginH=()=>stp4(0,"शेतकरी लॉग इन",`<form id="bfF" novalidate style="margin-top:6px">${locMobHTML("bf")}<label for="bfP">४ अंकी पासवर्ड <small>(नवीन असल्यास तयार करा)</small></label>${pinInp("bfP")}${PINW}${pinChk("bf")}<div class="err" id="bfE"></div><button class="btn g" style="width:100%" id="bfB">माहिती भरा →</button><p style="margin:8px 0 0"><a href="#" id="bfFg">पासवर्ड विसरलात?</a></p></form>${fResetHTML("bf")}`)
    +stp4(0,"तलाठी",`<button type="button" class="btn o" id="byTl" style="width:100%;margin-top:6px">🔐 तलाठी लॉग इन : एक्सेल शीट अपलोड व डाउनलोड</button>`);
- function loginBind(){const $=i=>$b("bf"+i),f=$("F");$b("byTl").onclick=()=>{window._dmGo="by:1";location.hash="talathi"};if(!f)return;locBind("bf");pinShow("bf","P");svFill($("M"),$("P"));
+ function loginBind(){const $=i=>$b("bf"+i),f=$("F");$b("byTl").onclick=()=>{window._dmGo="by:1";location.hash="talathi"};if(!f)return;pinShow("bf","P");svFill($("M"),$("P"));
   const fin=m=>{fOkSet(m);try{FB.fprofSave(m,tbFloc()).catch(()=>{})}catch(z){}},reset=fResetBind("bf",f,()=>en($("M").value),fin);$("Fg").onclick=e=>{e.preventDefault();reset()};
   f.onsubmit=async e=>{e.preventDefault();const E=$("E"),B=$("B"),m=en($("M").value).trim(),p=en($("P").value),kp=svKeep("bf");E.textContent=locBad("bf",m)||(/^\d{4}$/.test(p)?"":"पासवर्ड ४ अंकी असावा.");if(E.textContent||!fbUp(E))return;
    locSave("bf");const t=B.textContent;B.disabled=true;B.textContent="थांबा…";let r,old=true;
@@ -4193,21 +4141,19 @@ async function pxUnzip(z){const b=atob(z),u=new Uint8Array(b.length);for(let i=0
  let AVk=null,AV=[];const allV=()=>{if(AVk&&AVk[0]===VL&&AVk[1]===LG&&AVk[2]===XL)return AV;AVk=[VL,LG,XL];const K=(VL||[]).map(v=>MATCH.devSkel(norm(v.v))),nx=XL.filter(x=>{const k=MATCH.devSkel(norm(x.vil));return!K.some(z=>MATCH.sim(k,z)>=.9)});
   /* नाव LGD यादीतील (दुरुस्त) : तलाठ्यांच्या नोंदणीतही तेच असते */
   return AV=fvMerge((VL||[]).map(v=>({vil:v.v,id:v.id})).concat(nx.map(x=>({vil:x.vil,xn:x.vil}))),LG).map(x=>{const g=!x.id&&x.code&&LG.find(z=>z.code===x.code);return{v:g?g.mr||g.en:x.vil,id:x.id||"",xn:x.xn||"",en:(/\(([^)]*)\)$/.exec(x.label)||[])[1]||""}}).sort((p,q)=>(q.id||q.xn?1:0)-(p.id||p.xn?1:0))};
- const vBt2=v=>`<button type="button" class="btn o" ${v.id?`data-byv="${esc(v.id)}"`:`data-bym="${esc(v.v)}"`} style="display:block;line-height:1.25;padding:6px 8px;text-align:center;overflow-wrap:anywhere">${esc(v.v)}${v.id||v.xn?`<br><small style="font-weight:400">यादी उपलब्ध</small>`:""}</button>`;
- const vList=()=>{const A=allV(),t=norm(vq),l=t.toLowerCase();let L;if(t){const S=new Set(nmFind(t,A.map(v=>({nm:v.v,v}))).map(z=>z.v));L=A.filter(v=>S.has(v)||norm(v.v).includes(t)||l.length>1&&v.en.toLowerCase().startsWith(l)).sort((p,q)=>(norm(q.v).startsWith(t)||q.en.toLowerCase().startsWith(l)?1:0)-(norm(p.v).startsWith(t)||p.en.toLowerCase().startsWith(l)?1:0))}else L=A;
-  return L.length?`<div style="max-height:46vh;overflow:auto;margin-top:2px;padding:0 2px 4px">${vGrid((t?L.slice(0,12):L).map(vBt2).join(""))}</div>`:t?`<p style="margin:6px 0 0">गाव सापडले नाही. वेगळ्या पद्धतीने टाइप करून पहा.</p>`:""};
+ const vBox=()=>`<select id="byVs" data-kh="v" aria-label="गाव"><option value="">— गाव निवडा —</option>${allV().map(v=>`<option value="${esc(v.id||"m:"+v.v)}">${esc(v.v)}${v.en?` (${esc(v.en)})`:""}${v.id||v.xn?" ✓ यादी उपलब्ध":""}</option>`).join("")}</select>`;
  const typH=()=>`${PK?`<p style="margin:6px 0 0;font-size:17px"><b>${esc(PK.nm)}</b>${PK.alt.length?`<br><small>(${PK.alt.map(esc).join(", ")})</small>`:""}</p><button type="button" class="btn o sm" id="byFx" style="margin:6px 0 0">दुसरा शेतकरी निवडा</button>${PK.gl.length>1?`<p style="margin:8px 0 0"><b>आपला गट निवडा</b></p><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px">${PK.gl.map(z=>`<button type="button" class="btn ${z===T0.g?"g":"o"} sm" data-bypg="${esc(z)}">${(MINE||[]).some(e=>e.k===cur&&norm(e.nm)===norm(PK.nm)&&gt(e.gat)===gt(z))?"✅ ":""}गट ${esc(mr(z))}</button>`).join("")}</div>`:""}`:`<label for="byTn" style="margin-top:4px">शेतकऱ्याचे पूर्ण नाव</label><input id="byTn" maxlength="150" autocomplete="off" value="${esc(T0.nm)}" placeholder="नाव, वडिलांचे / पतीचे नाव, आडनाव">`}
    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end"><div><label for="byTg">गट नंबर</label><input id="byTg" maxlength="60" autocomplete="off" value="${esc(T0.g)}" placeholder="उदा. 125/2"></div><div><label for="byTr">गटाचे क्षेत्र (हे.)</label><input id="byTr" inputmode="decimal" autocomplete="off" value="${esc(T0.ar)}" placeholder="उदा. 0.80"></div></div>${PK&&PK.gl.length>1&&PK.ar?`<p style="margin:4px 0 0">सर्व गटांचे एकूण क्षेत्र : <b>${esc(mr(PK.ar))}</b> हे.</p>`:""}
    <div class="err" id="byTE" role="alert"></div><button type="button" class="btn g" id="byTo" style="width:100%;margin-top:4px">पुढे →</button>${TY&&!PK?`<button type="button" class="btn o sm" id="byTx" style="margin-top:8px">यादीतून नाव शोधा</button>`:""}`;
  const farH=()=>{const L=FLOC,x=V(),G=F?F.rows:[];
   return `<div class="who" style="margin:0 0 8px"><span>📱 ${esc(mr(FBU.mob))}</span><button type="button" class="btn o sm" id="byOut">लॉग आउट</button></div>`
-   +stp4(1,x?"आपले गाव":"आपले गाव निवडा",loc||!L.ji||!L.ta?`<div class="row" style="margin-top:6px"><div><label for="byLd">जिल्हा</label><select id="byLd">${distOpts(L.ji)}</select></div><div><label for="byLt">तालुका</label><select id="byLt" ${L.ji?"":"disabled"}>${tbTalOpts(L.ji,L.ta)}</select></div></div>`
+   +stp4(1,x?"आपले गाव":"आपले गाव निवडा",loc||!L.ji||!L.ta?`<div style="margin-top:6px">${locRow("byLd","byLt",L.ji,L.ta)}</div>`
      :x?`<p style="margin:4px 0 0;font-size:17px">✅ <b>${esc(x.v)}</b><br><small>ता. ${esc(x.ta)}, जि. ${esc(x.ji)}</small></p><button type="button" class="btn o sm" id="byVx" style="margin-top:6px">दुसरे गाव निवडा</button>`
-     :`<p style="margin:4px 0 0">ता. ${esc(L.ta)}, जि. ${esc(L.ji)} <a href="#" id="byLc">बदला</a></p>${vE?errH(vE,"byVr"):!VL?wait("गावे येत आहेत…"):!allV().length?errH("गावांची यादी आली नाही. इंटरनेट तपासा.","byVr"):`<input id="byVq" type="search" value="${esc(vq)}" autocomplete="off" placeholder="गाव शोधा किंवा खाली निवडा" aria-label="गाव शोधा" style="margin-top:6px"><div id="byVg">${vList()}</div>`}`,x)
+     :`<p style="margin:4px 0 0">ता. ${esc(L.ta)}, जि. ${esc(L.ji)} <a href="#" id="byLc">बदला</a></p>${vE?errH(vE,"byVr"):!VL?wait("गावे येत आहेत…"):!allV().length?errH("गावांची यादी आली नाही. इंटरनेट तपासा.","byVr"):`<div style="margin-top:6px">${vBox()}</div>`}`,x)
    +(okM?`<div class="ok" role="status" id="byOk" style="margin:0 0 8px">${okM}</div>`:"")
    +(!x?"":F?stp4(2,F.ty?"शेतकरी व गट":"शेतकरी निवडा",`<p style="margin:6px 0 0;font-size:17px"><b>${esc(F.nm)}</b>${F.alt.length?`<br><small>(${F.alt.map(esc).join(", ")})</small>`:""}${F.ty?`<br>गट <b>${esc(mr(R.gatT))}</b> · गटाचे क्षेत्र <b>${f4(R.ar)}</b> हे.`:""}</p><button type="button" class="btn o sm" id="${F.ty?"byTb":"byFx"}" style="margin-top:6px">${F.ty?"✏️ बदला":"दुसरा शेतकरी निवडा"}</button>`,F)
      :PK||!hasL(x)||TY?stp4(2,PK?"गट व क्षेत्र":"शेतकरी व गटाची माहिती भरा",typH())
-     :stp4(2,"शेतकरी निवडा",`<input id="byQ" type="search" autocomplete="off" value="${esc(q)}" placeholder="${x.man?"नाव किंवा आडनाव":"नाव, आडनाव किंवा गट नंबर"}" aria-label="शेतकरी शोधा" style="margin-top:6px"><div class="res" id="byRes"></div><button type="button" class="btn o sm" id="byTm" style="margin-top:8px">यादीत नाव नाही? स्वतः टाइप करा</button>`))
+     :stp4(2,"शेतकरी निवडा",`<input id="byQ" type="search" autocomplete="off" value="${esc(q)}" placeholder="🔍 ${x.man?"नाव किंवा आडनाव":"नाव, आडनाव किंवा गट नंबर"}" aria-label="शेतकरी शोधा" style="margin-top:6px"><div class="res" id="byRes"></div><button type="button" class="btn o sm" id="byTm" style="margin-top:8px">यादीत नाव नाही? स्वतः टाइप करा</button>`))
    +(F&&!F.ty?stp4(3,"गट नंबर निवडा",`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin-top:6px">${G.map((r,i)=>{const du=G.some((z,j)=>j!==i&&z.gatT===r.gatT);return `<button type="button" class="btn ${R===r?"g":"o"}" data-byg="${i}" aria-pressed="${R===r}" style="display:block;line-height:1.25;padding:6px 8px;text-align:center">${mineOf(r)?"✅ ":""}गट ${esc(mr(r.gatT))}<br><small style="font-weight:400">${f4(r.ar)} हे.${du?`<br>Farm ID …${esc(r.farm)}`:""}</small></button>`}).join("")}</div>
      ${R?`<p style="margin:8px 0 0;font-size:17px">निवडलेला गट : <b>${esc(mr(R.gatT))}</b><br>गटाचे क्षेत्र : <b>${f4(R.ar)} हे.</b>${R.av<R.ar?`<br>जिरायत / बागायत क्षेत्र वजा जाता : <b>${f4(R.av)} हे.</b>`:""}</p>`:""}`,R):"")
    +(R?stp4(F.ty?3:4,"फळपिके व बाधित क्षेत्र",`<p style="margin:4px 0 0">33% किंवा त्यापेक्षा जास्त नुकसान झालेले क्षेत्र लिहा.</p>${C.map(cropH).join("")}<button type="button" class="btn g" id="byAdd" style="width:100%;margin-top:8px">+ याच गटातील दुसरे पीक नोंदवा</button><div class="err" id="byAE" role="alert"></div>
@@ -4293,9 +4239,9 @@ async function pxUnzip(z){const b=atob(z),u=new Uint8Array(b.length);for(let i=0
   el.innerHTML=L.map(([m])=>`<button type="button" class="btn o sm" data-m="${m}">${m}</button>`).join("");el.querySelectorAll("[data-m]").forEach(b=>{b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{C[i].n=b.dataset.m;$b("byN"+i).value=b.dataset.m;el.innerHTML="";paintS();if(!C[i].a)$b("byA"+i).focus()}})}
  function farB(){const rst=()=>{VL=null;MV=null;vE="";cur="";vq="";clrF();okM=""};
   on("byOut",()=>{if(dirty()&&!confirm("भरलेली माहिती अजून सबमिट केलेली नाही. लॉग आउट करायचे?"))return;sess.farmer=null});on("byVr",()=>{vE="";VL=null;MINE=null;render()});on("byLc",e=>{e.preventDefault();loc=1;render()});
-  const Ld=$b("byLd"),Lt=$b("byLt");if(Ld){Ld.onchange=()=>{Lt.innerHTML=tbTalOpts(Ld.value,"");Lt.disabled=!Ld.value};Lt.onchange=()=>{if(!Lt.value)return;tbSetFloc({ji:Ld.value,ta:Lt.value});loc=0;rst();render()}}
-  const Vq=$b("byVq"),vb=()=>{byB.querySelectorAll("[data-byv]").forEach(b=>b.onclick=()=>goV(b.dataset.byv));byB.querySelectorAll("[data-bym]").forEach(b=>b.onclick=async()=>{b.disabled=true;const m=await mkMV(b.dataset.bym);if(!b.isConnected)return;MV=m;goV(m.id)})};if(Vq)Vq.oninput=()=>{vq=Vq.value;$b("byVg").innerHTML=vList();vb()};
-  const goV=id=>{cur=id;clrF();okM="";render();go4(V()&&!hasL(V())?"byTn":"byQ")};vb();
+  const Ld=$b("byLd"),Lt=$b("byLt");if(Ld){Lt.onchange=()=>{if(!Lt.value)return;tbSetFloc({ji:Ld.value,ta:Lt.value});loc=0;rst();render()}}
+  {const Vs=$b("byVs");if(Vs)Vs.onchange=async()=>{const y=Vs.value;if(!y)return;if(!y.startsWith("m:"))return goV(y);Vs.disabled=true;const m=await mkMV(y.slice(2));if(!Vs.isConnected)return;MV=m;goV(m.id)}}
+  const goV=id=>{cur=id;clrF();okM="";render();go4(V()&&!hasL(V())?"byTn":"byQ")};
   /* टाइप करून भरणे */
   on("byTm",()=>{TY=true;okM="";PK=null;T0={nm:/^\d/.test(en(q))?"":q,g:/^\d/.test(en(q))?q:"",ar:""};render();go4("byTn")});on("byTx",()=>{TY=false;render();go4("byQ")});
   on("byTb",()=>{if(dirty()&&!confirm("या गटाची फळपिके अजून सबमिट केलेली नाहीत. नाव किंवा गट बदलायचा?"))return;const t={nm:F.nm,g:R.gatT,ar:String(R.ar)},p=PK;clrF();T0=t;PK=p;TY=hasL(V())&&!p;okM="";render();go4("byTg")});
@@ -4374,9 +4320,8 @@ function fOK(m){if(!m)return false;try{return sessionStorage.getItem(FOKK)===m}c
 function fOkSet(m){window._fok=m||"";try{if(m)sessionStorage.setItem(FOKK,m);else sessionStorage.removeItem(FOKK)}catch(e){}}
 const SETPIN_NOTE='<div class="note" style="font-size:16px;margin:0 0 10px">🔐 <b>सुरक्षेसाठी बदल :</b> मोबाईल नंबरचे शेवटचे ४ अंक हा पासवर्ड आता बंद केला आहे. एकदाच स्वतःचा नवीन पासवर्ड ठेवा. आपले जुने अर्ज व दाखले तसेच आहेत.</div>';
 /* जिल्हा, तालुका, मोबाईल — याच क्रमाने (अर्ज व "माझे दाखले" दोन्हीकडे) */
-const locMobHTML=p=>{const L=window.tbFloc?tbFloc():{ji:"",ta:""};return `<div class="row"><div><label for="${p}D" style="margin-top:0">जिल्हा</label><select id="${p}D">${window.tbDistOpts?tbDistOpts(L.ji):""}</select></div><div><label for="${p}T">तालुका</label><select id="${p}T" ${L.ji?"":"disabled"}>${window.tbTalOpts?tbTalOpts(L.ji,L.ta):""}</select></div></div>
+const locMobHTML=p=>{const L=window.tbFloc?tbFloc():{ji:"",ta:""};return `${locRow(p+"D",p+"T",L.ji,L.ta)}
   <label for="${p}M">मोबाईल क्रमांक</label><input id="${p}M" type="tel" inputmode="numeric" maxlength="20" placeholder="१० अंकी मोबाईल नंबर" value="${esc(window.FB_SETPIN||TEST_MOB)}" autocomplete="username">`};
-const locBind=p=>{const $=i=>document.getElementById(p+i);$("D").onchange=()=>{$("T").innerHTML=window.tbTalOpts?tbTalOpts($("D").value,""):"";$("T").disabled=!$("D").value}};
 const locBad=(p,m)=>{const v=i=>document.getElementById(p+i).value;return !v("D")?"आपला जिल्हा निवडा.":!v("T")?"आपला तालुका निवडा.":!okMob(m)?"कृपया योग्य १० अंकी मोबाईल नंबर टाका.":""};
 const locSave=p=>{const v=i=>document.getElementById(p+i).value;if(window.tbSetFloc){const L=tbFloc();if(L.ji!==v("D")||L.ta!==v("T"))tbSetFloc({ji:v("D"),ta:v("T")})}};
 function fqHTML(){return `<h3 style="margin-bottom:6px">उत्पन्नाच्या दाखल्यासाठी अर्ज</h3>
@@ -4386,7 +4331,7 @@ function fqHTML(){return `<h3 style="margin-bottom:6px">उत्पन्ना
   <button class="btn g" style="width:100%" id="fqB">पुढे अर्ज करा</button>
   <p style="margin:12px 0 0;font-size:15px;display:flex;justify-content:space-between;gap:6px 14px;flex-wrap:wrap"><a href="#mycerts">🔒 माझे दाखले पहा</a><a href="#" id="fqFg">पासवर्ड विसरलात?</a></p>
  </form>${fResetHTML("fq")}`}
-function fqBind(){const $=id=>document.getElementById(id),f=$("fqF");if(!f)return;locBind("fq");pinShow("fq","P");svFill($("fqM"),$("fqP"));
+function fqBind(){const $=id=>document.getElementById(id),f=$("fqF");if(!f)return;pinShow("fq","P");svFill($("fqM"),$("fqP"));
  const fin=m=>{fOkSet(m);try{FB.fprofSave(m,tbFloc()).catch(()=>{})}catch(z){}};
  const reset=fResetBind("fq",f,()=>en($("fqM").value),fin);$("fqFg").onclick=e=>{e.preventDefault();reset()};
  f.onsubmit=async e=>{e.preventDefault();const E=$("fqE"),B=$("fqB"),m=en($("fqM").value).trim(),p=en($("fqP").value),keep=svKeep("fq");
@@ -4517,7 +4462,7 @@ function fLoginHTML(p){return `<form id="${p}F" novalidate>${locMobHTML(p)}
   <button class="btn g" style="width:100%" id="${p}B">लॉग इन करा</button>
   <p style="margin:12px 0 0;font-size:16px"><a href="#" id="${p}Fg">पासवर्ड विसरलात?</a></p>
  </form>${fResetHTML(p)}`}
-function fLoginBind(p,done){const $=id=>document.getElementById(p+id),f=$("F");if(!f)return;locBind(p);pinShow(p,"P");svFill($("M"),$("P"));
+function fLoginBind(p,done){const $=id=>document.getElementById(p+id),f=$("F");if(!f)return;pinShow(p,"P");svFill($("M"),$("P"));
  const fin=m=>{try{FB.fprofSave(m,tbFloc()).catch(()=>{})}catch(x){}done&&done(m)};
  const reset=fResetBind(p,f,()=>en($("M").value),fin);$("Fg").onclick=e=>{e.preventDefault();reset()};
  if(window.FB_SETPIN&&en($("M").value)===window.FB_SETPIN)reset(1);

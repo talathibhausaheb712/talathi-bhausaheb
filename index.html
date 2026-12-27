@@ -320,7 +320,7 @@ try{if(sessionStorage.getItem("tbApp")==="1"||/[?&](src=twa|src=webview|app=andr
    </ol></details></div>
   <div class="card"><h4>गट क्रमांक माहीत नसेल तर इथे सर्च करा</h4>
    <p style="font-size:15px;margin:4px 0 8px;color:var(--mute)">नाव, फार्मर आयडी किंवा गट क्रमांक टाका.</p>
-   <input id="sq" type="search" autocomplete="off" placeholder="उदा. भास्कर आबासाहेब भुजबळ">
+   <input id="sq" type="search" autocomplete="off" >
    <div class="res" id="sres"></div></div>
   <!-- (शासकीय पानावरील निवडीची माहिती : दिसत नाही, पण ॲपला गाव व गट क्रमांक कळवण्यासाठी ठेवली आहे) -->
   <div hidden><b id="sk">७/१२</b><span id="sgL"></span><b id="sv">हिरडगाव / घोडेगाव</b><b id="sg"></b><button id="sgc" type="button" hidden></button><span id="bhuT">७/१२</span></div>
@@ -460,7 +460,7 @@ try{if(sessionStorage.getItem("tbApp")==="1"||/[?&](src=twa|src=webview|app=andr
    <form id="tForm" novalidate>
     <div id="trepW" hidden><label for="trep" style="margin-top:0">तलाठी उत्पन्नाच्या दाखल्यातील माहिती आणा</label><select id="trep"></select></div>
     <label for="tq">किंवा शेतकरी शोधा <small>(नाव, फार्मर आयडी किंवा गट क्र.)</small></label>
-    <input id="tq" type="search" autocomplete="off" placeholder="उदा. रामेश्वर भागवत गोरे">
+    <input id="tq" type="search" autocomplete="off">
     <div class="res" id="tres"></div>
     <label for="tnm">अर्जदाराचे पूर्ण नाव</label><input id="tnm" placeholder="उदा. रामेश्वर भागवत गोरे">
     <div class="row">
@@ -603,7 +603,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="app.js?v=vq20261227s" defer></script>
+<script src="khoj.js?v=kh1" defer></script><script src="app.js?v=vq20261227t" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -1080,7 +1080,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 #upBox{margin-top:6px;scroll-margin-top:100px}#upBox summary{cursor:pointer;font-weight:700;color:var(--p);padding:5px 0}#upBox small{display:block;color:var(--mute);font-size:13px;line-height:1.35}
 .upS{margin-top:8px}.upS .step{width:22px;height:22px;font-size:13px;margin-right:6px}.upS input{margin-top:3px}#upErr,#xlErr{min-height:0;margin-top:4px}
 .rgF .stN{display:none}.rgF.new .stN,#fTS .stN{display:inline-grid;width:24px;height:24px;font-size:13px;margin-right:6px}.rgF>label:first-of-type{margin-top:0}.rgF.new label,#fTS label{margin:8px 0 3px}.rgF.new :is(input:not([type=checkbox]),select),#fTS :is(input,select){min-height:42px;padding:5px 10px}
-.sjG{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}.sjC{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.sjC>span{display:inline-flex;border:1.5px solid var(--g);border-radius:99px;overflow:hidden;background:#fff}.sjC>.on{background:#fff1cc;border-color:#e8a317}.sjC button{border:0;background:none;font:700 15px Mukta;color:var(--ink);padding:5px 4px 5px 12px;cursor:pointer;min-height:34px}.sjC button+button{color:var(--r);padding:5px 12px 5px 6px}
+.sjC{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.sjC>span{display:inline-flex;border:1.5px solid var(--g);border-radius:99px;overflow:hidden;background:#fff}.sjC>.on{background:#fff1cc;border-color:#e8a317}.sjC button{border:0;background:none;font:700 15px Mukta;color:var(--ink);padding:5px 4px 5px 12px;cursor:pointer;min-height:34px}.sjC button+button{color:var(--r);padding:5px 12px 5px 6px}
 .pinC{display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:8px}.pinC label{display:flex;align-items:center;gap:8px;margin:0;font-size:16px;font-weight:500}.pinC input{width:22px;min-height:22px;margin:0;padding:0;flex:none;accent-color:#006EB6}
 .fG{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;align-items:end}.fG .w{grid-column:1/-1}.fG label{margin:0 0 2px;font-size:14px;line-height:1.3}.fG :is(input,select){min-height:40px;padding:4px 10px}#fErr{min-height:0;margin-top:4px}#fF{margin-bottom:10px}
 .fT th,.fT td{padding:4px 6px;text-align:right}.fT :is(th,td):first-child{text-align:left}
@@ -1220,7 +1220,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 </script>
 <script>/* वेग : पान पूर्ण उघडल्यावर, मोकळ्या वेळेत फोल्डरचे फोटो व खरेदी-विक्रीचा प्रोग्राम आणून ठेवणे (डेटा सेव्हर किंवा 2G असेल तर नाही) */
 addEventListener("load",()=>{const c=navigator.connection||{},D={},im=u=>{if(!D[u]){D[u]=1;new Image().src=u}},idle=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:4000}):setTimeout(f,1500);
-if(!c.saveData&&!/2g/.test(c.effectiveType||""))setTimeout(()=>idle(()=>{im("/pakharya.webp?v=1");im("/bajar-folder.webp?v=2");const l=document.createElement("link");l.rel="prefetch";l.href="/pakharya.js?v=pk20261226d";document.head.appendChild(l)}),1200);
+if(!c.saveData&&!/2g/.test(c.effectiveType||""))setTimeout(()=>idle(()=>{im("/pakharya.webp?v=1");im("/bajar-folder.webp?v=2");const l=document.createElement("link");l.rel="prefetch";l.href="/pakharya.js?v=pk20261227a";document.head.appendChild(l)}),1200);
 /* फोल्डरवर बोट ठेवताच त्याचे फोटो मागवणे */
 document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest("#bzPk,.bzFo");if(b){const m=b.dataset.bzm;im(m?"/bajar-"+m+".webp?v=1":"/pakharya-prani.webp?v=2")}},{passive:true})})</script>
 </body>
