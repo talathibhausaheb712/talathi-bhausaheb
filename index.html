@@ -186,6 +186,15 @@ main{min-height:100vh} /* वेगासाठी : पान तयार ह�
 <body>
 <script>/* ॲप (Play Store / APK किंवा होम स्क्रीनवर बसवलेले) की वेबसाईट : ॲपमध्ये मुख्य पानावरील चावडीचे चित्र नसते */
 try{if(sessionStorage.getItem("tbApp")==="1"||/[?&](src=twa|src=webview|app=android)/.test(location.search)||/^android-app:\/\/com\.talathibhausaheb/.test(document.referrer)||matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)document.documentElement.classList.add("inApp")}catch(e){}</script>
+<script>/* 📲 ॲप डाउनलोड बॉक्स फक्त वेबसाईट व वेब ॲपवर : अँड्रॉइड ॲपमध्ये (चिन्ह, सूचना किंवा लिंक — कुठूनही उघडले तरी) दिसत नाही.
+   वेब ॲप स्वतःची ओळख ?source=app ने देते; ओळख नसलेल्या खिडकीत फोनमध्ये आपले अँड्रॉइड ॲप आहे का ते पाहून ठरते */
+(function(){var C=document.documentElement.classList,S=sessionStorage,P="com.talathibhausaheb.app";try{var q=location.search,ua=navigator.userAgent||"";
+ if(/iPhone|iPad|iPod/.test(ua))return C.add("apkOff");
+ if(S.getItem("tbApp")==="1"||S.getItem("tbApk")==="1"||window.TB||/[?&](src=twa|src=webview|app=android)/.test(q)||document.referrer.indexOf("android-app://"+P)===0){C.add("apkOff");S.setItem("tbApk","1");return}
+ if(/[?&]source=app/.test(q))S.setItem("tbPwa","1");
+ if(S.getItem("tbPwa")==="1"||!/Android/i.test(ua)||!matchMedia("(display-mode: standalone)").matches||!navigator.getInstalledRelatedApps)return;
+ C.add("apkOff");navigator.getInstalledRelatedApps().then(function(L){if(L.some(function(x){return x.id===P}))S.setItem("tbApk","1");else C.remove("apkOff")}).catch(function(){C.remove("apkOff")})
+}catch(e){}})()</script>
 <header><div class="top">
   <a class="logo" href="#home"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#ffd166"/><path d="M10 11.5h14M17 11.5v12" stroke="#8B2990" stroke-width="4.2" stroke-linecap="round" fill="none"/></svg>तलाठी भाऊसाहेब</a>
   <button type="button" id="backBtn" hidden onclick="window.goBack&&goBack()" style="margin-left:auto;background:rgba(255,255,255,.18);color:#fff;border:1.5px solid rgba(255,255,255,.7);border-radius:99px;padding:6px 14px;font:700 15px Mukta,sans-serif;cursor:pointer;line-height:1.2;white-space:nowrap">← मागे जा</button>
@@ -1217,8 +1226,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 #mtBox .btn.sm{min-height:36px;padding:0 12px}#mtBox .err:empty{min-height:0;margin:0}#mtBox>.who{margin-top:12px!important}
 </style>
 <script>
-/* 📲 ॲप डाउनलोड बॉक्स : ॲपमध्ये व आयफोनवर दिसत नाही; दाबल्यावर पुढची पायरी सांगतो */
-(function(){try{var ua=navigator.userAgent||"";if(sessionStorage.getItem("tbApp")==="1"||/[?&](src=twa|app=android)/.test(location.search)||/^android-app:\/\/com\.talathibhausaheb/.test(document.referrer)||/iPhone|iPad|iPod/.test(ua))document.documentElement.classList.add("apkOff")}catch(e){}
+/* 📲 ॲप डाउनलोड बॉक्स : दाबल्यावर पुढची पायरी सांगतो */
+(function(){
  document.querySelectorAll(".apkBox").forEach(function(a){a.addEventListener("click",function(){var n=a.querySelector("[data-apkn]");n.textContent=/Android/i.test(navigator.userAgent)?"डाउनलोड झाल्यावर फाईल उघडा व “Install” दाबा. परवानगी विचारल्यास “Allow” द्या.":"फाईल डाउनलोड होत आहे. ती अँड्रॉइड मोबाईलवर पाठवून तेथे उघडा.";n.hidden=false;a.classList.add("on")})})})();
 </script>
 <script>/* वेग : पान पूर्ण उघडल्यावर, मोकळ्या वेळेत फोल्डरचे फोटो व खरेदी-विक्रीचा प्रोग्राम आणून ठेवणे (डेटा सेव्हर किंवा 2G असेल तर नाही) */
