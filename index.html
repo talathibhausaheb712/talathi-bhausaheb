@@ -613,7 +613,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="khoj.js?v=kh1" defer></script><script src="app.js?v=vq20261227t" defer></script>
+<script src="khoj.js?v=kh1" defer></script><script src="app.js?v=vq20261228b" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -916,6 +916,8 @@ try{
   /* ===== मंजुरी (२३ डिसें. २०२६) : मास्टरने मंजूर केलेल्या तालुक्याचेच अर्ज तलाठ्याला दिसतात ===== */
   async okGet(){const u=auth.currentUser;if(!u)return null;const s=await Fs.getDocFromServer(d("staff",u.uid));FB.ok=s.exists()?s.data().ok||null:null;return FB.ok},
   async staffAll(){const s=await Fs.getDocs(Fs.collection(db,"staff"));return s.docs.map(x=>({id:x.id,...x.data()}))},
+  /* स्वतःच्या खात्यात नाव नसल्यासच भरणे ; खात्यातील अंतिम नाव परत */
+  async nmFix(nm){const u=auth.currentUser,s=await Fs.getDoc(d("staff",u.uid)),o=s.exists()&&s.data().nm||"";if(!o)await Fs.updateDoc(d("staff",u.uid),{nm});return FB.nm=o||nm},
   staffNm(uid,nm){return Fs.updateDoc(d("staff",uid),{nm})},
   /* संघटनेचा सेवार्थ ID स्वतःच्या खात्यात — दुसऱ्या मोबाईलवर पुन्हा विचारावा लागू नये (सर्व्हरने नाकारले तर फक्त पुन्हा विचारला जातो) */
   svSave(sid){const u=auth.currentUser;FB.sv=sid;return u?Fs.updateDoc(d("staff",u.uid),{sv:sid}).catch(e=>console.warn("sv",e&&e.code)):null},
