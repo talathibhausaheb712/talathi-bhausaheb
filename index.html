@@ -613,7 +613,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="khoj.js?v=kh1" defer></script><script src="app.js?v=vq20261229b" defer></script>
+<script src="khoj.js?v=kh1" defer></script><script src="app.js?v=vq20261229c" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -796,13 +796,16 @@ try{
    catch(e){await FB._undo();throw e}
    return{ok:1}})},
   async staffLogin(m,pw){const job=(async()=>{try{await Au.signInWithEmailAndPassword(auth,sEmail(m),pw)}catch(e){throw{code:BADPW.includes(e.code)?"pw":e.code}}
-    const r=d("staff",auth.currentUser.uid),s=await Fs.getDoc(r);if(!s.exists()){window.tsDrop&&tsDrop(m);await Fs.setDoc(r,{role:"talathi",mob:m});return"talathi"}return s.data().role})();
+    const r=d("staff",auth.currentUser.uid),s=await Fs.getDoc(r);/* नोंद नाही (डिलीट केलेली / अर्धवट) : नुसत्या लॉग इनवरून रिकामी नोंद बनवायची नाही — पुन्हा पूर्ण नोंदणी */if(!s.exists()){window.tsDrop&&tsDrop(m);await Au.signOut(auth);throw{code:"noreg"}}return s.data().role})();
    FB._pending=job;try{const role=await job;return{ok:1,role,mob:m}}catch(e){return{err:e.code||"net"}}finally{FB._pending=null}},
-  async staffRegister(m,pw,nm){const job=(async()=>{try{await Au.createUserWithEmailAndPassword(auth,sEmail(m),pw)}catch(e){if(e.code!=="auth/email-already-in-use")throw{code:e.code};
+  /* x = {sv,ts} : सेवार्थ ID व सजा नावासोबत एकाच नोंदीत — मध्येच इंटरनेट गेले तरी अर्धी नोंद राहत नाही */
+  async staffRegister(m,pw,nm,x){const job=(async()=>{try{await Au.createUserWithEmailAndPassword(auth,sEmail(m),pw)}catch(e){if(e.code!=="auth/email-already-in-use")throw{code:e.code};
      /* डिलीट केलेली नोंदणी पुन्हा करताना : खाते आहे पण नोंद नाही — तोच पासवर्ड असल्यास नवीन नोंद */
      if(auth.currentUser)throw{code:"exists"};try{await Au.signInWithEmailAndPassword(auth,sEmail(m),pw)}catch(x){throw{code:"exists"}}
      let has=1;try{has=(await Fs.getDoc(d("staff",auth.currentUser.uid))).exists()}catch(x){}if(has){await Au.signOut(auth);throw{code:"exists"}}}
-    await Fs.setDoc(d("staff",auth.currentUser.uid),{role:"talathi",mob:m,...(nm?{nm}:{})});ST.inc("talathi");return"talathi"})();
+    const R=d("staff",auth.currentUser.uid),o={role:"talathi",mob:m,...(nm?{nm}:{})},X=x&&x.sv&&x.ts?clean({sv:x.sv,ts:x.ts}):null;
+    try{await Fs.setDoc(R,{...o,...X})}catch(e){if(!X||e.code!=="permission-denied")throw e;await Fs.setDoc(R,o);await Fs.updateDoc(R,X)}
+    FB.nm=nm||"";if(X)FB.sv=X.sv;ST.inc("talathi");return"talathi"})();
    FB._pending=job;try{const role=await job;return{ok:1,role,mob:m}}catch(e){return{err:e.code||"net"}}finally{FB._pending=null}},
 /* तलाठी (आपल्या तालुक्यातील शेतकरी) / मास्टर : ६ अंकी कोड — ४८ तास, एकदाच. शेतकरी तो टाकून स्वतःचा नवीन PIN ठेवतो */
   async staffPinCode(m){const v=await FB.pinVer(m);if(v===null)return{err:"nouser"};const code=String(crypto.getRandomValues(new Uint32Array(1))[0]%900000+100000),b=Fs.writeBatch(db);
