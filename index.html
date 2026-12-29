@@ -630,7 +630,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="khoj.js?v=kh2" defer></script><script src="app.js?v=vw20261229i" defer></script>
+<script src="khoj.js?v=kh2" defer></script><script src="app.js?v=vw20261229j" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -950,6 +950,10 @@ try{
   /* नोंदणी माघारी (k:r) / रद्द (k:x) : ok मध्ये कधीही लिहायचे नाही — ok असणे म्हणजेच मंजुरी. k:s = तलाठ्याने दुरुस्त करून पुन्हा पाठवले */
   staffRj(uid,o){return Fs.updateDoc(d("staff",uid),{ok:null,rj:clean(o)})},
   staffDel(uid){return Fs.deleteDoc(d("staff",uid))},
+  /* मास्टरने संघटनेत थेट नोंदणी : mk = संघटना खात्याचा तात्पुरता गुप्त पासवर्ड (फक्त तो तलाठी व मास्टर वाचू शकतात) ; पहिल्या लॉग इनला तलाठ्याचाच पासवर्ड बसतो व mk पुसला जातो */
+  staffMk(uid,o){return Fs.updateDoc(d("staff",uid),o)},
+  async mkGet(){const u=auth.currentUser;if(!u)return"";const s=await Fs.getDoc(d("staff",u.uid));return s.exists()&&s.data().mk||""},
+  mkClr(){const u=auth.currentUser;return u?Fs.updateDoc(d("staff",u.uid),{mk:null}).catch(e=>console.warn("mk",e&&e.code)):null},
   async staffRe(nm){const u=auth.currentUser,o={...(FB.rj||{}),k:"s",at:Date.now()};await Fs.updateDoc(d("staff",u.uid),{nm,rj:o});FB.nm=nm;FB.rj=o},
   /* जिल्हा / तालुका निवडलेला नसेल (उदा. नवीन फोनवर पासवर्ड रीसेट) तर आधीची नोंद रिकामी करू नये — नाहीतर तलाठी पुन्हा कोड देऊ शकत नाहीत */
   fprofSave(m,o){if(!o||!o.ji||!o.ta)return Promise.resolve();return Fs.setDoc(d("fprof",m),{dist:o.ji||"",tal:o.ta||"",vil:o.v||"",at:Date.now()})},
@@ -1007,6 +1011,11 @@ try{
   async login(s,pw){const v=await MT.ver(s);if(v===null)return{err:"noacc"};
    try{await Au.signInWithEmailAndPassword(mAuth,mEmail(s,v),pw);return{ok:1}}catch(e){if(!BADPW.includes(e.code))return{err:e.code||"net"};
     try{await Au.createUserWithEmailAndPassword(mAuth,mEmail(s,v),pw);return{ok:1,newpw:1}}catch(e2){return{err:e2.code==="auth/email-already-in-use"?"pw":(e2.code||"net")}}}},
+  /* मास्टर : दुसऱ्या तलाठ्यासाठी खाते (वेगळ्या जोडणीत — मास्टरचे स्वतःचे लॉग इन बदलत नाही). आधीचे खाते असल्यास नवीन आवृत्ती. */
+  async mkAcc(s,pw){const X=MT._x||(MT._x=(()=>{const p=A.initializeApp(firebaseConfig,"mtx");return{a:Au.initializeAuth(p,{persistence:Au.inMemoryPersistence}),f:Fs.getFirestore(p)}})()),o=await MT.ver(s),v=o===null?0:o+1;
+   if(o!==null)await Fs.setDoc(Fs.doc(MT._db(),"mtver",s),{v});
+   try{await Au.createUserWithEmailAndPassword(X.a,mEmail(s,v),pw)}catch(e){if(e.code!=="auth/email-already-in-use")throw e;await Au.signInWithEmailAndPassword(X.a,mEmail(s,v),pw)}
+   try{if(o===null)await Fs.setDoc(Fs.doc(X.f,"mtver",s),{v:0})}finally{await Au.signOut(X.a).catch(()=>{})}},
   out(){try{sessionStorage.setItem("tbMtOut","1")}catch(e){}return Au.signOut(mAuth)},
   async idTok(){const u=mAuth.currentUser;return u?u.getIdToken():null},
   setPw(pw){return Au.updatePassword(mAuth.currentUser,pw)},
