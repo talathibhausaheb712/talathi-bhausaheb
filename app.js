@@ -1412,6 +1412,8 @@ const okNm=v=>/[\p{L}\p{M}]{2}/u.test(norm(v));
 /* सेवार्थ ID : दोन्ही नोंदणींत (तलाठी कामकाज व संघटना) आवश्यक, आणि REV ने सुरू होणाराच. नवीन रुजू झालेल्यांना तो लगेच मिळत नाही : त्यांच्यासाठी DEMO ने सुरू होणारा */
 const revN=v=>String(v||"").toUpperCase().replace(/[०-९]/g,d=>"०१२३४५६७८९".indexOf(d)).replace(/[^A-Z0-9]/g,""),okRev=v=>/^[A-Z0-9]{6,20}$/.test(v)&&(/^REV.*[0-9]/.test(v)||/^DEMO/.test(v));
 const REVE="योग्य सेवार्थ ID टाका.";
+/* ब्राउझरने सेवार्थ ID च्या रकान्यात स्वतःहून मोबाईल नंबर भरल्यास लगेच रिकामा (स्वतः टाइप केलेले तसेच राहते) */
+document.addEventListener("input",e=>{const i=e.target;if(!e.inputType&&i&&i.matches&&i.matches('input[name="sv-new"],#tsSv,#lgSv,#thSv,#pnTSv,[data-tps],[data-drs]')&&okMob(i.value.trim()))i.value=""},true);
 /* अपूर्ण माहिती : काय काय राहिले ते एकदाच सांगणे ; सर्व भरल्याशिवाय नोंदणी सर्व्हरवर जात नाही. L = [नाव, अपूर्ण आहे का] */
 const misL=L=>L.filter(x=>x[1]).map(x=>x[0]),misT=L=>`माहिती अपूर्ण आहे, म्हणून नोंदणी सादर झाली नाही. हे पूर्ण करा : ${L.join(", ")}.`;
 const misE=(E,L)=>{E.textContent=misT(L);E.scrollIntoView({block:"center",behavior:"smooth"})};
@@ -2831,7 +2833,7 @@ window.newProc=(()=>{
    <form id="auF" novalidate><label for="auS" style="margin-top:0">सेवार्थ ID</label><input id="auS" autocomplete="off" autocapitalize="characters" value="${esc(sid)}" >
     ${nm?"":`<label for="auN">पूर्ण नाव</label><input id="auN" autocomplete="off" placeholder="उदा. रामेश्वर भागवत गोरे">`}
     <label for="auO">संघटना</label><select id="auO">${D.orgs.map((o,i)=>`<option value="${i}" ${i===orgOf(c.ji)?"selected":""}>${esc(o)}</option>`).join("")}</select>
-    ${K.k?"":pwRow("auP","तलाठी लॉग इनचा पासवर्ड")+AUV}
+    ${K.k?"":`<input type="text" autocomplete="username" value="${esc(u.mob)}" readonly tabindex="-1" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0;padding:0;border:0;pointer-events:none">`+pwRow("auP","तलाठी लॉग इनचा पासवर्ड")+AUV}
     <div id="auOld" hidden>${pwRow("auQ","या सेवार्थ ID चा जुना पासवर्ड")}</div>
     <div class="err" id="auE"></div><button class="btn g" style="width:100%" id="auB">लॉग इन करा</button></form>
    <p style="margin:10px 0 0;font-size:15px"><a href="#" id="auFull">मंडळ अधिकारी / दुसरे खाते</a></p></div>`;
@@ -2883,8 +2885,8 @@ window.newProc=(()=>{
    <p style="font-size:15px;margin:10px 0 0"><a href="#income" data-tnew>नवीन तलाठी नोंदणी</a></p>`;
   else if(t==="reg")body=`<form id="auF" class="rgF" novalidate><label for="auN">पूर्ण नाव</label><input id="auN" autocomplete="off" value="${esc(au.nm||"")}" placeholder="उदा. रामेश्वर भागवत गोरे">
    <label for="auM">मोबाईल क्रमांक</label><input id="auM" type="tel" inputmode="numeric" maxlength="20" autocomplete="tel" value="${esc(au.mob||(tu&&tu.mob)||"")}" placeholder="१० अंकी मोबाईल नंबर">
-   <label for="auS">सेवार्थ ID</label><input id="auS" name="sv-new" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters" value="${esc(au.sid)}">
-   <label for="auT">आपण कोण?</label><select id="auT">${["तलाठी","मंडळ अधिकारी"].map(x=>`<option ${x===au.ty?"selected":""}>${x}</option>`).join("")}</select>
+   <label for="auS">सेवार्थ ID</label><input id="auS" name="sv-new" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters" value="${esc(au.rsv||"")}">
+   <label for="auT">आपले पदनाम (तलाठी / मंडळाधिकारी)</label><select id="auT">${["तलाठी","मंडळ अधिकारी"].map(x=>`<option ${x===au.ty?"selected":""}>${x}</option>`).join("")}</select>
    <div id="auL" style="margin-top:10px"></div>
    <label for="auO">संघटना</label><select id="auO">${D.orgs.map((o,i)=>`<option value="${i}">${esc(o)}</option>`).join("")}</select>
    <label for="auR">संघटनेतील आपले पद</label><select id="auR">${roleOpts({rsel:au.rs||""})}</select>
@@ -2893,7 +2895,7 @@ window.newProc=(()=>{
   else body=`<div id="auX"></div><div class="note" id="auH" hidden style="font-size:15px;margin:0">ईमेल नोंदवलेला नसल्यास आपल्या संघटनेच्या <b>तालुकाध्यक्ष</b> किंवा <b>जिल्हाध्यक्षांना</b> (किंवा मास्टर लॉगिनला) “🔑 पासवर्ड रीसेट” करण्यास सांगा. ते आपल्या नावासमोरील बटण दाबतील.<br><br>त्यानंतर <a href="#" data-au="in">“लॉग इन”</a> मध्ये आपला सेवार्थ ID व <b>नवीन पासवर्ड</b> टाका — तोच आपला नवीन पासवर्ड होईल. आपली सर्व माहिती व पद तसेच राहील.</div>`;
   b.innerHTML=`<div class="card" style="max-width:520px;margin:0 auto;border:2px solid var(--p)"><h3 style="margin:0 0 4px">${t==="reg"?"📝 तलाठी संघटना — नवीन खाते":"🔐 तलाठी संघटना — लॉग इन"}</h3>${tabs}${body}</div><p style="text-align:center;margin:16px 0 0"><a class="btn o sm" href="#talathi" style="text-decoration:none">🔐 तलाठी कामकाज लॉगिन</a></p>`;
   const E=m=>{const e=document.getElementById("auE");if(e)e.textContent=m},V=id=>(document.getElementById(id)||{}).value||"";
-  b.querySelectorAll("[data-au]").forEach(x=>x.onclick=e=>{e.preventDefault();const s=document.getElementById("auS"),q=document.getElementById("auM"),n=document.getElementById("auN");if(s)au.sid=sidN(s.value);if(q)au.mob=q.value;if(n){au.nm=n.value;au.ty=document.getElementById("auT").value;au.rs=document.getElementById("auR").value}au.tab=x.dataset.au;go()});
+  b.querySelectorAll("[data-au]").forEach(x=>x.onclick=e=>{e.preventDefault();const s=document.getElementById("auS"),q=document.getElementById("auM"),n=document.getElementById("auN");/* लॉग इनच्या रकान्यातील (सेव्ह केलेला) मोबाईल नंबर नोंदणीच्या सेवार्थ ID मध्ये जाऊ नये */if(s){const v=sidN(s.value);if(!n)au.sid=v;else{au.rsv=v;if(okRev(v))au.sid=v}}if(q)au.mob=q.value;if(n){au.nm=n.value;au.ty=document.getElementById("auT").value;au.rs=document.getElementById("auR").value}au.tab=x.dataset.au;go()});
   b.querySelectorAll("[data-eye]").forEach(x=>x.onclick=()=>{const i=document.getElementById(x.dataset.eye);i.type=i.type==="password"?"text":"password"});
   const sI=document.getElementById("auS");if(sI)sI.addEventListener("input",()=>{const p=sI.selectionStart,v=sidN(sI.value);if(v!==sI.value){sI.value=v;try{sI.setSelectionRange(p,p)}catch(e){}}});
   if(t==="fp"){const X=document.getElementById("auX"),H=document.getElementById("auH");mailUrl().then(u=>{if(!X.isConnected)return;if(!u){H.hidden=false;return}
@@ -2908,7 +2910,7 @@ window.newProc=(()=>{
      if(window.mrIME)mrIME(i);i.oninput=()=>{lc.saja=i.value.trim()};if(ms)ms.onchange=()=>{const o=ms.value==="__o";i.hidden=!o;lc.saja=i.value=o?"":ms.value;if(o)i.focus()}};
    T.onchange=()=>{lc.saja="";lc.vils=[];paintL()};O.onchange=()=>{au.org=+O.value};Lb.addEventListener("change",()=>setTimeout(setO,0));paintL();setO()}
   const F=document.getElementById("auF");if(!F)return;if(t==="in")svFill(sI,document.getElementById("auP"),SVT);
-  F.onsubmit=async e=>{e.preventDefault();mailAgain();const sid=sidN(V("auS")),pw=V("auP"),B=document.getElementById("auB"),bt=B.textContent,keep=svKeep("au");au.sid=sid;
+  F.onsubmit=async e=>{e.preventDefault();mailAgain();const sid=sidN(V("auS")),pw=V("auP"),B=document.getElementById("auB"),bt=B.textContent,keep=svKeep("au");if(t==="reg")au.rsv=sid;else au.sid=sid;
    if(t==="in"&&okMob(sid)){if(pw.length<6)return E("पासवर्ड किमान ६ अक्षरांचा असतो.");if(!window.FB)return E("थोडे थांबा — सर्व्हरशी जोडणी होत आहे…");B.disabled=true;B.textContent="थांबा…";
     /* मोबाईल : तलाठी लॉग इन → मग संघटना आपोआप */
     const k=await mtKey(pw).catch(()=>""),r=await FB.staffLogin(sid,pw);if(r.err){B.disabled=false;B.textContent=bt;return E(r.err==="pw"?"मोबाईल नंबर किंवा तलाठी लॉग इनचा पासवर्ड चुकीचा आहे.":mtErr(r.err))}
@@ -4669,7 +4671,7 @@ function fbBindLogin(p,kind,done){const $=id=>document.getElementById(p+id),f=$(
  const fg=()=>{if(loc)mailUrl().then(u=>{const a=$("Fg");if(a)a.hidden=!u||mode==="new";const q=$("Em");if(q)q.hidden=!u||mode!=="new"})};fg();
  $("Fg").onclick=e=>{e.preventDefault();const X=$("X");f.hidden=true;X.hidden=false;mailRst(X,"s",{id:en($("M").value),back(){X.hidden=true;X.innerHTML="";f.hidden=false},
   done:async r=>{const x=await mailIn(r);if(x)return x;if(!r.mob){location.hash="mitalathi";return""}done&&done({ok:1,mob:r.mob});return""}})};
- const setMode=m=>{mode=m;if(SV){if(m==="new")SV.clear();else SV.fill()}$("Nm").hidden=m!=="new";$("L").hidden=m!=="new"||!loc;f.classList.toggle("new",m==="new"&&loc);if(m==="new"&&loc)sjMount($("L"),LC,p);fg();$("B").textContent=m==="new"?"तलाठी नोंदणी करा":"लॉग इन करा";
+ const setMode=m=>{mode=m;if(SV){if(m==="new")SV.clear();else SV.fill()}$("P").autocomplete=m==="new"?"new-password":"current-password";$("Nm").hidden=m!=="new";$("L").hidden=m!=="new"||!loc;f.classList.toggle("new",m==="new"&&loc);if(m==="new"&&loc)sjMount($("L"),LC,p);fg();$("B").textContent=m==="new"?"तलाठी नोंदणी करा":"लॉग इन करा";
   {const h=f.previousElementSibling;if(h&&h.tagName==="H3"&&/तलाठी/.test(h.textContent))h.textContent=m==="new"?"नवीन तलाठी नोंदणी":"तलाठी लॉग इन"}
   $("Rg").textContent=m==="new"?"आधीच नोंदणी केली आहे? लॉग इन करा":"नवीन तलाठी नोंदणी";$("E").textContent=""};
  f.onsubmit=async e=>{e.preventDefault();const E=$("E"),B=$("B"),m=en($("M").value),pw=$("P").value;E.textContent="";
