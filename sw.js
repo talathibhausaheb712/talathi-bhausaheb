@@ -33,7 +33,8 @@ self.addEventListener("fetch", e => {
     return;
   }
   /* मुख्य पान : आधी इंटरनेट, नसल्यास जतन केलेले */
-  if (r.mode === "navigate" || (same && /\/(index\.html)?$/.test(new URL(u).pathname))) {
+  /* PDF / फोटो उघडताना नाही : मंद इंटरनेटवर त्याऐवजी मुख्य पान दिसत असे */
+  if ((r.mode === "navigate" && !(same && /\.(pdf|jpe?g|png)$/.test(new URL(u).pathname))) || (same && /\/(index\.html)?$/.test(new URL(u).pathname))) {
     /* वेग : इंटरनेट २ सेकंदांत उत्तर देत नसेल तर मोबाईलमधील जतन केलेले पान लगेच दाखवा; नवीन पान मागून जतन होते (पुढच्या वेळी दिसते) */
     const net = fetch(r).then(res => put(r, res));
     e.waitUntil(net.catch(() => {}));

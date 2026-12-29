@@ -242,7 +242,7 @@ try{if(sessionStorage.getItem("tbApp")==="1"||/[?&](src=twa|src=webview|app=andr
   </svg></div></div>
 
   <div class="band"><div class="wrap">
-    <h2 class="waH">WhatsApp वरील सुविधा व शासन निर्णय</h2>
+    <h2 class="waH"><a href="#suvidha">WhatsApp वरील सुविधा व शासन निर्णय →</a></h2>
     <div class="grid" id="certs"></div>
     <div class="homeMore">
     <!-- ॲप इंस्टॉल बटण : मोबाईल परवानगी देतो तेव्हाच दिसते; ॲप बसवल्यावर आपोआप लपते -->
@@ -408,6 +408,20 @@ try{if(sessionStorage.getItem("tbApp")==="1"||/[?&](src=twa|src=webview|app=andr
   if(m){m.hidden=false;m.innerHTML="✓ <b>"+N[CT]+"</b> : शासकीय “आपली चावडी” पान उघडत आहे. जिल्हा, तालुका, गाव निवडून कॅप्चा भरा व “आपली चावडी पहा” दाबा."}
   if(inApp()){window.tbHome&&tbHome();location.href="intent://open?k=ch&t="+CT+"#Intent;scheme=tbbhulekh;package=com.talathibhausaheb.app;S.browser_fallback_url="+encodeURIComponent(U)+";end";return}
   var w=window.open(U,"aaplichawdi");if(w){try{w.focus()}catch(x){}}else location.href=U}})})();</script>
+
+<!-- WhatsApp वरील सुविधा, तलाठी पुस्तके, शासन निर्णय -->
+<section class="page" id="p-suvidha"><style>#p-suvidha details{margin:12px 0 0}#p-suvidha summary{font-weight:700;cursor:pointer;font-size:19px}#p-suvidha .svR{border:1px solid var(--p);border-radius:10px;padding:10px;margin:10px 0 0;background:var(--g2)}#p-suvidha .svR b,#p-suvidha .svR small{display:block;line-height:1.35}#p-suvidha .svR small{font-size:14px;color:var(--mute)}#p-suvidha .svR>div:not(.err){display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:8px}#p-suvidha .svR .btn{justify-content:center;white-space:nowrap;padding-left:6px;padding-right:6px}#p-suvidha .svW{background:#128c4b;color:#fff}#p-suvidha .err{min-height:0;margin:0}</style>
+<div class="band"><div class="wrap" style="max-width:760px">
+  <h1>WhatsApp वरील सुविधा व शासन निर्णय</h1>
+  <details class="card" open><summary>📁 WhatsApp वरील सुविधा</summary>
+   <div class="svR"><b>फेरफार नोटीस : सही-शिक्का करा व WhatsApp वर पाठवा</b><small>तलाठ्यांसाठी · PDF</small><div><a class="btn o sm" href="mahiti-ferfar-sahi.pdf" target="_blank" rel="noopener">पहा</a><button type="button" class="btn sm svW" data-svf="mahiti-ferfar-sahi.pdf" data-svn="फेरफार_नोटीस_सही-शिक्का.pdf">WhatsApp वर पाठवा</button></div><div class="err" role="status"></div></div>
+   <div class="svR"><b>दुष्काळ मदत : बहुवार्षिक पिकांची माहिती भरा</b><small>शेतकऱ्यांसाठी · PDF, ४ पाने</small><div><a class="btn o sm" href="mahiti-falpik.pdf" target="_blank" rel="noopener">पहा</a><button type="button" class="btn sm svW" data-svf="mahiti-falpik.pdf" data-svn="दुष्काळ_फळपीक_माहिती.pdf">WhatsApp वर पाठवा</button></div><div class="err" role="status"></div></div>
+   <div class="svR"><b>उत्पन्नाचा दाखला : आधी तयारी</b><small>शेतकऱ्यांसाठी · चित्र</small><div><a class="btn o sm" href="mahiti-utpanna-1.jpg" target="_blank" rel="noopener">पहा</a><button type="button" class="btn sm svW" data-svf="mahiti-utpanna-1.jpg" data-svn="उत्पन्नाचा_दाखला_तयारी.jpg">WhatsApp वर पाठवा</button></div><div class="err" role="status"></div></div>
+  </details>
+  <!-- Google Drive ची लिंक data-drive मध्ये -->
+  <details class="card" open><summary>📚 तलाठी पुस्तके</summary><div id="svBk" data-drive=""></div></details>
+  <details class="card"><summary>📜 शासन निर्णय</summary><p style="margin:8px 0 0">लवकरच उपलब्ध होईल.</p></details>
+</div></div></section>
 
 <!-- फार्मर आयडी / आयुष्मान कार्ड / आभा कार्ड : फक्त अधिकृत शासकीय वेबसाईट उघडते; येथे कोणतीही माहिती घेतली किंवा साठवली जात नाही -->
 <section class="page" id="p-idcard"><style>#p-idcard .idG{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:6px}#p-idcard .idB{justify-content:center;flex-direction:column;gap:4px;white-space:normal;line-height:1.25;text-align:center;font-size:15px;min-height:84px;height:auto;padding:10px 6px}#p-idcard .idB>span:first-child{font-size:22px}#p-idcard .idP{font-size:14px;margin:8px 0 0;color:var(--mute)}#p-idcard summary{font-weight:700;cursor:pointer}#p-idcard ol{font-size:15px;margin:8px 0 0;padding-left:22px;line-height:1.55}</style>
@@ -614,7 +628,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="khoj.js?v=kh1" defer></script><script src="app.js?v=vt20261229f" defer></script>
+<script src="khoj.js?v=kh1" defer></script><script src="app.js?v=vu20261229g" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -1171,7 +1185,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
  #p-home .hero+.band h2{margin-top:0;margin-bottom:8px}
 }
 /* मुख्य पान : तलाठी लॉगिन व "सर्व दाखले व सेवा" यांमधील एका ओळीची सूचना */
-#p-home .hero+.band h2.waH{background:#128c4b;color:#fff;border-radius:12px;padding:9px 10px;text-align:center;line-height:1.25;font-size:clamp(17px,5.1vw,28px);white-space:nowrap}
+#p-home .hero+.band h2.waH{background:#128c4b;border-radius:12px;padding:0;text-align:center;line-height:1.25;font-size:clamp(16px,4.75vw,28px);white-space:nowrap}
+#p-home .hero+.band h2.waH a{display:block;color:#fff;text-decoration:none;padding:11px 6px}
 #p-home .hero .pvtL{margin:8px 0 0;font-size:15px;line-height:1.3;font-weight:700;color:#ffd84d!important;white-space:nowrap}
 /* मुख्य पान : क्रमांक व नाव एकाच ओळीत, अक्षरे मोठी */
 @media(max-width:345px){#p-home .hero .fig{display:none}}

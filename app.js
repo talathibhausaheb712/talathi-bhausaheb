@@ -1552,7 +1552,7 @@ function bindVer(a){
 }
 document.querySelectorAll(".tab[data-r]").forEach(t=>t.onclick=()=>{if(t.dataset.r==="farmer"){if(role==="farmer"&&!view)return;if(role!=="farmer")fmode=""}role=t.dataset.r;view=null;otp=null;otpMob="";render()});
 
-const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","idcard","ncl","rahiwasi","panchname","admin","talathi","master","mycerts","bazar","mitalathi"];
+const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","idcard","suvidha","ncl","rahiwasi","panchname","admin","talathi","master","mycerts","bazar","mitalathi"];
 /* ===== नमुना अर्ज: नॉन क्रीमी लेयर व रहिवासी दाखला ===== */
 {const Y=years(),S=()=>saja,LOC=()=>`ता. ${esc(S().ta)}, जि. ${esc(S().ji)}`;
  const today=()=>{const d=new Date(),p=x=>String(x).padStart(2,"0");return mr(`${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}`)};
@@ -4904,6 +4904,13 @@ async function pushClick(tst){const b=document.getElementById("pushBtn");const i
  catch(e){console.error(e);pushSt={s:"err",e:e&&(e.code||e.message)||"net"};alert(pushFar()&&pushSt.e==="permission-denied"?"सूचनांची सोय अजून सुरू झालेली नाही. दाखला “माझे दाखले” मध्ये नेहमीप्रमाणे मिळेल.":"नोटिफिकेशन चालू झाले नाही : "+pushSt.e)}
  b.disabled=false;pushUI()}
 setInterval(pushUI,1000);setInterval(badgeRead,5000);badgeRead();addEventListener("hashchange",()=>setTimeout(pushUI,300));
+/* ===== WhatsApp वरील सुविधा : माहितीपत्रक थेट WhatsApp वर ; तलाठी पुस्तके : Google Drive फोल्डर ===== */
+{const C={};document.querySelectorAll("[data-svf]").forEach(b=>b.onclick=async()=>{const u=b.dataset.svf,n=b.dataset.svn,t=b.textContent,E=b.closest(".svR").querySelector(".err");b.disabled=true;E.textContent="";
+  try{if(!C[u]){b.textContent="तयार होत आहे…";const r=await fetch(u);if(!r.ok)throw r.status;C[u]=new File([await r.blob()],n,{type:/pdf$/.test(u)?"application/pdf":"image/jpeg"})}
+   const z=await waSend(C[u]);if(z==="again")E.textContent="तयार आहे. “WhatsApp वर पाठवा” पुन्हा एकदा दाबा.";else if(z==="no"){await saveFile(C[u],n);E.textContent="येथून थेट पाठवता येत नाही. फाईल डाउनलोड केली आहे, WhatsApp मध्ये 📎 ने जोडून पाठवा."}}
+  catch(e){console.warn("sv",e);E.textContent="फाईल उघडली नाही. इंटरनेट तपासून पुन्हा दाबा."}
+  b.disabled=false;b.textContent=t});
+ const k=document.getElementById("svBk"),l=k&&k.dataset.drive;if(k)k.innerHTML=/^https:\/\/(drive|docs)\.google\.com\//.test(l)?`<a class="btn g" target="_blank" rel="noopener" href="${esc(l)}" style="width:100%;justify-content:center;margin-top:10px;text-decoration:none">📚 पुस्तके उघडा (Google Drive)</a>`:`<p style="margin:8px 0 0">लवकरच उपलब्ध होईल.</p>`}
 addEventListener("hashchange",route);route();render();
 /* ===== फेरफार नोटीसवर सही-शिक्का : जतन केलेली नोटीसची PDF निवडली की तलाठींचा सही-शिक्का "तलाठी (सही व शिक्का)" च्या वर लावून नवीन PDF.
    फक्त मंजूर तलाठी ; PDF फोनमध्येच राहते, सर्व्हरवर जात नाही ; मूळ मजकूर बदलत नाही ===== */
