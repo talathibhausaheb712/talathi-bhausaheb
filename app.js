@@ -4891,4 +4891,55 @@ async function pushClick(tst){const b=document.getElementById("pushBtn");const i
  b.disabled=false;pushUI()}
 setInterval(pushUI,1000);setInterval(badgeRead,5000);badgeRead();addEventListener("hashchange",()=>setTimeout(pushUI,300));
 addEventListener("hashchange",route);route();render();
+/* ===== फेरफार नोटीसवर सही-शिक्का : जतन केलेली नोटीसची PDF निवडली की तलाठींचा सही-शिक्का "तलाठी (सही व शिक्का)" च्या वर लावून नवीन PDF.
+   फक्त मंजूर तलाठी ; PDF फोनमध्येच राहते, सर्व्हरवर जात नाही ; मूळ मजकूर बदलत नाही ===== */
+(()=>{const CD="https://cdnjs.cloudflare.com/ajax/libs/",PJS=CD+"pdf.js/3.11.174/",$=i=>document.getElementById(i);let S=null,key="";
+ const can=()=>!!(typeof FBU!=="undefined"&&FBU&&FBU.kind==="staff"&&FBU.role==="talathi"&&!tPend()&&myTS());
+ const stampOf=()=>SG.img&&okImg(SG.img)&&(!SG.by||SG.by===FBU.mob)?SG.img:"";
+ /* PDF मधील मराठीचे काना-मात्रा पुढे-मागे होतात : म्हणून फक्त मूळ अक्षरे जुळवणे */
+ const sk=t=>String(t||"").replace(/\(.*?\)/g,"").replace(/[^अ-ह]/g,"");
+ const sub=(a,b)=>{let i=0;for(const c of b)if(c===a[i])i++;return i===a.length};
+ const lev=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return p[b.length]};
+ const sameV=(a,b)=>a===b||(a.length*2>=b.length&&a.length>1&&sub(a,b))||(Math.min(a.length,b.length)>3&&lev(a,b)<2);
+ /* मजकुराच्या ओळी : [{y, items}] वरून खाली */
+ const lines=I=>{const L=[];I.filter(x=>x.str.trim()).forEach(x=>{const y=x.transform[5],o={s:x.str,x:x.transform[4],r:x.transform[4]+x.width,h:Math.abs(x.transform[3])||8},l=L.find(z=>Math.abs(z.y-y)<3);l?l.a.push(o):L.push({y,a:[o]})});L.forEach(l=>l.a.sort((p,q)=>p.x-q.x));return L.sort((p,q)=>q.y-p.y)};
+ /* "तलाठी ( सही व शिक्का )" : उजवीकडची जागा व तिच्या वर किती मोकळी जागा आहे */
+ const spot=(L,W)=>{for(const l of L){const t=l.a.map(o=>o.s).join("|"),k=t.lastIndexOf("(");if(k<0)continue;const n=t.slice(0,k).split("|").length-1,A=l.a.slice(n),B=l.a.slice(0,n+1);
+   if(!/^सहव?श/.test(sk(A.map(o=>o.s).join("").replace(/[()]/g,"")))||!/तल?ठ?$/.test(sk(B.map(o=>o.s).join("").replace(/[()]/g,""))))continue;
+   const r=A[A.length-1].r,lx=Math.max(W/2,r-95),top=l.y+l.a[0].h;
+   const up=L.filter(z=>z.y>l.y+3&&z.a.some(o=>o.r>lx-10&&o.x<r)).map(z=>z.y).sort((a,b)=>a-b)[0];return{cx:(lx+r)/2,y:top,r,gap:up?up-top-3:60}}return null};
+ const vilOf=L=>{for(const l of L.slice(0,14)){const t=l.a.map(o=>o.s).join(""),i=t.search(/[:：]/);if(i<0)continue;const m=t.match(/ग.{0,3}व[^:]*:\s*-*\s*(.+)$/);if(m&&sk(m[1]).length>1)return sk(m[1])}return""};
+ const say=(t,bad)=>{const e=$("fnMsg");if(e){e.className=bad?"err":"";e.textContent=t||""}};
+ const draw=()=>{const g=$("fnSt"),c=$("fnPg");if(!g||!S)return;const k=100/S.W;g.style.width=S.w*k+"%";g.style.left=S.x*k+"%";g.style.top=(S.H-S.y-S.w*S.ar)*100/S.H+"%"};
+ const clamp=()=>{S.x=Math.max(4,Math.min(S.W-S.w-4,S.x));S.y=Math.max(4,Math.min(S.H-S.w*S.ar-4,S.y))};
+ async function open(f){S=null;const V=$("fnV");V.innerHTML="";say("नोटीस उघडत आहे…");
+  const img=stampOf();if(!img){say("आधी तलाठी लॉग इनमध्ये “सही-शिक्का अपलोड” येथे आपला सही-शिक्का अपलोड करा.",1);return}
+  if(f.size>15e6){say("ही फाईल खूप मोठी आहे. फेरफार नोटीसची PDF निवडा.",1);return}
+  let buf,doc;try{await loadLib(PJS+"pdf.min.js");pdfjsLib.GlobalWorkerOptions.workerSrc=PJS+"pdf.worker.min.js"}catch(e){say("इंटरनेट चालू आहे का ते तपासून पुन्हा प्रयत्न करा.",1);return}
+  try{buf=await f.arrayBuffer();doc=await pdfjsLib.getDocument({data:buf.slice(0)}).promise}catch(e){say("ही PDF उघडता आली नाही. फेरफार नोटीसची PDF निवडा.",1);return}
+  let at=null,pn=doc.numPages,vil="";
+  for(let i=1;i<=Math.min(doc.numPages,10);i++){const p=await doc.getPage(i),L=lines((await p.getTextContent()).items);if(i===1)vil=vilOf(L);const s=spot(L,p.view[2]);if(s){at=s;pn=i}}
+  const my=myTS().vils;if(vil&&!my.some(v=>sameV(vil,sk(v)))){say("ही नोटीस आपल्या सजातील गावाची दिसत नाही, म्हणून सही-शिक्का लावला नाही. आपली गावे : "+my.join(", "),1);return}
+  const im=new Image();im.src=img;try{await im.decode()}catch(e){}const ar=(im.naturalHeight||1)/(im.naturalWidth||2);
+  const p=await doc.getPage(pn),W=p.view[2]-p.view[0],H=p.view[3]-p.view[1];let h=at?Math.max(38,Math.min(62,at.gap)):56,w=h/ar;if(w>170){w=170;h=w*ar}
+  S={buf,pn,W,H,ar,w,x:at?Math.min(at.cx-w/2,at.r-w):W-w-40,y:at?at.y+1:H*.25,name:f.name};clamp();
+  const vp=p.getViewport({scale:1240/W}),c=document.createElement("canvas");c.id="fnPg";c.width=vp.width;c.height=vp.height;c.style.cssText="display:block;width:100%;height:auto";
+  await p.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;if(!$("fnV"))return;
+  V.innerHTML=`<div id="fnW" style="position:relative;border:1px solid #999;background:#fff;margin:8px 0;overflow:hidden"><img id="fnSt" src="${img}" alt="सही-शिक्का" style="position:absolute;height:auto;mix-blend-mode:multiply;pointer-events:none"></div>
+   <div style="display:flex;gap:8px;margin:0 0 8px"><button type="button" class="btn o sm" id="fnMi" style="flex:1;justify-content:center">➖ शिक्का लहान</button><button type="button" class="btn o sm" id="fnPl" style="flex:1;justify-content:center">➕ शिक्का मोठा</button></div>
+   <button type="button" class="btn g" id="fnDl" style="width:100%;justify-content:center">⤓ सही-शिक्क्यासह PDF डाउनलोड करा</button>`;
+  $("fnW").prepend(c);draw();say(at?"सही-शिक्का लावला. जागा बदलायची असल्यास नोटीसवर तेथे दाबा.":"सही-शिक्क्याची जागा आपोआप ओळखता आली नाही. ही आपल्या गावाचीच फेरफार नोटीस आहे का ते तपासा, मग जेथे शिक्का हवा तेथे दाबा.");
+  $("fnW").onclick=e=>{const b=c.getBoundingClientRect();S.x=(e.clientX-b.left)/b.width*S.W-S.w/2;S.y=S.H-(e.clientY-b.top)/b.height*S.H-S.w*S.ar/2;clamp();draw()};
+  const z=k=>()=>{const w0=S.w;S.w=Math.max(50,Math.min(230,S.w*k));S.x+=(w0-S.w)/2;clamp();draw()};$("fnMi").onclick=z(1/1.15);$("fnPl").onclick=z(1.15);
+  $("fnDl").onclick=async()=>{const B=$("fnDl"),t=B.textContent;B.disabled=true;B.textContent="PDF तयार होत आहे…";
+   try{if(!can())throw 0;await saveFile(await make(img),S.name.replace(/\.pdf$/i,"").replace(/[\\/:*?"<>|]/g,"-")+" सही-शिक्का.pdf");say("PDF डाउनलोड झाली.")}catch(e){console.error(e);say("PDF तयार झाली नाही. इंटरनेट चालू आहे का ते तपासून पुन्हा प्रयत्न करा.",1)}
+   B.disabled=false;B.textContent=t}}
+ async function make(img){await loadLib(CD+"pdf-lib/1.17.1/pdf-lib.min.js");const P=window.PDFLib,d=await P.PDFDocument.load(S.buf.slice(0),{ignoreEncryption:true}),im=/^data:image\/png/.test(img)?await d.embedPng(img):await d.embedJpg(img),g=d.getPage(S.pn-1),m=g.getMediaBox();
+  g.drawImage(im,{x:m.x+S.x,y:m.y+S.y,width:S.w,height:S.w*S.ar,blendMode:P.BlendMode.Multiply});return new Blob([await d.save()],{type:"application/pdf"})}
+ window.fnMount=()=>{const b=$("fnBox");if(!b)return;const k=can()?FBU.uid:"";if(k===key&&(!k||b.firstChild))return;key=k;S=null;
+  b.innerHTML=k?`<details class="card" style="margin:12px 0"><summary style="cursor:pointer;font-weight:700">🖋 नोटीसवर माझा सही-शिक्का लावा</summary>
+   <label class="btn g" style="width:100%;justify-content:center;margin:10px 0 6px">📄 डाउनलोड केलेली नोटीस (PDF) निवडा<input type="file" id="fnF" accept="application/pdf,.pdf" hidden></label><div id="fnMsg" role="status" style="font-size:15px"></div><div id="fnV"></div></details>`:"";
+  const f=$("fnF");if(f)f.onchange=()=>{const x=f.files[0];f.value="";if(x)open(x).catch(e=>{console.error(e);say("ही PDF उघडता आली नाही. फेरफार नोटीसची PDF निवडा.",1)})}};
+ const by=window.byAuth;window.byAuth=function(){try{fnMount()}catch(e){console.warn("fn",e)}return by&&by.apply(this,arguments)};
+ addEventListener("hashchange",()=>{try{fnMount()}catch(e){}});window._fnT={sk,sameV,open}})();
 }
