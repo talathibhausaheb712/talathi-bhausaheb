@@ -188,8 +188,10 @@ window.tbVnReset=()=>{Object.keys(VNC).forEach(k=>delete VNC[k])};
 /* नावे LGD गावांशी जुळवून दुरुस्ती जतन करणे (फक्त तलाठी / तहसीलदार / master) */
 /* LGD यादीतील सर्वात जवळचे गाव : उच्चार-सांगाडा (अनुस्वार दुर्लक्षित) + बरोबरी झाल्यास मूळ अक्षरांची तुलना ; संशय असल्यास null */
 const vnStrip=x=>norm(x).replace(/[ंँ]/g,"");
-function vnBest(L,name){const t=vnStrip(name),k=MATCH.devSkel(t),C=[];
- L.forEach(x=>{const sk=Math.max(x.mr?MATCH.sim(k,MATCH.devSkel(vnStrip(x.mr))):0,x.mr0?MATCH.sim(k,MATCH.devSkel(vnStrip(x.mr0))):0,x.en?MATCH.sim(k,MATCH.engSkel(x.en)):0);
+/* "वडगाव २", "नवीन वडगाव" हे नवीन गाव आहे — जुन्या "वडगाव" चे नाव बदलायचे नाही */
+const vnNew=x=>(String(x||"").match(/[0-9०-९]+|नवीन|नवे|नवी|जुने|जुनी/g)||[]).map(en).sort().join();
+function vnBest(L,name){const t=vnStrip(name),k=MATCH.devSkel(t),C=[],nw=vnNew(t);
+ L.forEach(x=>{if(vnNew(x.mr)!==nw&&vnNew(x.mr0)!==nw)return;const sk=Math.max(x.mr?MATCH.sim(k,MATCH.devSkel(vnStrip(x.mr))):0,x.mr0?MATCH.sim(k,MATCH.devSkel(vnStrip(x.mr0))):0,x.en?MATCH.sim(k,MATCH.engSkel(x.en)):0);
   if(sk>=0.85)C.push({x,sk,rw:Math.max(x.mr?MATCH.sim(t,vnStrip(x.mr)):0,x.mr0?MATCH.sim(t,vnStrip(x.mr0)):0)})});
  if(!C.length)return null;C.sort((a,b)=>b.sk-a.sk||b.rw-a.rw);const a=C[0],b=C[1];
  if(b&&a.sk-b.sk<0.05&&a.rw-b.rw<0.15)return null;return a.x}
@@ -227,9 +229,11 @@ function fvMerge(U,G){const out=[],used=new Set(),us=U.map(u=>MATCH.devSkel(norm
  return out.sort((a,b)=>String(a.label).localeCompare(String(b.label),"mr"))}
 function fvEnsure(){const k=norm(FLOC.ji)+"|"+norm(FLOC.ta);if(!FLOC.ji||!FLOC.ta){FV={key:"",list:[],loading:0,err:""};return}
  if(FV.key===k&&(FV.loading||FV.list.length||FV.done))return;FV={key:k,list:[],loading:1,err:""};
- lgdVils(FLOC.ji,FLOC.ta).catch(()=>[]).then(async G=>{let X=null;if(window.FB&&FBU&&FB.vxGet)try{X=await FB.vxGet(FLOC.ji,FLOC.ta);if(FV.key===k)fmSet(FLOC.ji,FLOC.ta,X)}catch(e){console.warn("vx",e&&e.code)}
+ let XT=[];lgdVils(FLOC.ji,FLOC.ta).catch(()=>[]).then(async G=>{let X=null;if(window.FB&&FBU&&FB.vxGet)try{X=await FB.vxGet(FLOC.ji,FLOC.ta);if(FV.key===k)fmSet(FLOC.ji,FLOC.ta,X)}catch(e){console.warn("vx",e&&e.code)}
+  if(X)XT=X.filter(x=>x.t&&!x.n).map(x=>norm(x.vil)).filter(Boolean);
   return[X?X.filter(x=>x.n).map(x=>({...x,src:"s"})):await vdVillages(FLOC.ji,FLOC.ta),G]}).then(([L,G])=>{if(FV.key!==k)return;
-  FV.list=fvMerge(L.filter(x=>!(x.src==="s"&&!x.n)),G);if(FLOC.v&&FLOC.v!=="__o"&&!FV.list.some(x=>norm(x.vil)===norm(FLOC.v)))FV.list.unshift({vil:FLOC.v,label:FLOC.v,src:"l",n:0});FV.loading=0;FV.done=1;FV.err=VD.err;refreshV();vdPick()}).catch(()=>{if(FV.key!==k)return;FV.loading=0;FV.done=1;vdPick()})}
+  FV.list=fvMerge(L.filter(x=>!(x.src==="s"&&!x.n)),G);/* तलाठींनी टाइप केलेले नवीन सजे / गावे (LGD यादीत नसलेली) शेतकऱ्यांनाही */
+  if(XT.length){const ns=FV.list.map(x=>[norm(x.vil),vnNew(x.vil),MATCH.devSkel(norm(x.vil))]),add=XT.filter(v=>{const k=MATCH.devSkel(v),w=vnNew(v);return!ns.some(n=>n[0]===v||n[1]===w&&MATCH.sim(k,n[2])>=0.85)});if(add.length){FV.list=FV.list.concat([...new Set(add)].map(v=>({vil:v,label:v,src:"l",n:0}))).sort((a,b)=>String(a.label).localeCompare(String(b.label),"mr"))}}if(FLOC.v&&FLOC.v!=="__o"&&!FV.list.some(x=>norm(x.vil)===norm(FLOC.v)))FV.list.unshift({vil:FLOC.v,label:FLOC.v,src:"l",n:0});FV.loading=0;FV.done=1;FV.err=VD.err;refreshV();vdPick()}).catch(()=>{if(FV.key!==k)return;FV.loading=0;FV.done=1;vdPick()})}
 const FV_O="इतर (यादीत नाही — स्वतः लिहा)";
 function fvHTML(){fvEnsure();const has=FLOC.ji&&FLOC.ta,L=FV.list,cur=FLOC.v==="__o"?FV_O:FLOC.v;
  const inList=cur&&L.some(x=>norm(x.vil)===norm(cur));
@@ -277,9 +281,9 @@ function fvBind(){const $=id=>document.getElementById(id);if(!$("fvCard"))return
   window.tbSetFloc({ji,ta});if(window.FB&&FBU&&FBU.kind==="farmer")FB.fprofSave(FBU.mob,FLOC).catch(()=>{});vdPick()};
  /* "इतर" मध्ये लिहिलेले नाव यादीतील गावाशी (उच्चारानुसार) जुळले तर तेच गाव आपोआप निवडणे */
  {const vo=$("vOther");if(vo)vo.addEventListener("change",()=>{const t=norm(vo.value);if(!t||!FV.list.length)return;const k=/[ऀ-ॿ]/.test(t)?MATCH.devSkel(t):MATCH.engSkel(t);let best=null,bs=0,sec=0;
-  FV.list.forEach(x=>{const lab=String(x.label||x.vil),m=lab.match(/\(([^()]*)\)\s*$/),sc=Math.max(MATCH.sim(k,MATCH.devSkel(norm(x.vil))),m?MATCH.sim(k,MATCH.engSkel(m[1])):0);if(sc>bs){sec=bs;bs=sc;best=x}else if(sc>sec)sec=sc});
+  FV.list.forEach(x=>{if(vnNew(x.vil)!==vnNew(t))return;const lab=String(x.label||x.vil),m=lab.match(/\(([^()]*)\)\s*$/),sc=Math.max(MATCH.sim(k,MATCH.devSkel(norm(x.vil))),m?MATCH.sim(k,MATCH.engSkel(m[1])):0);if(sc>bs){sec=bs;bs=sc;best=x}else if(sc>sec)sec=sc});
   if(best&&bs>=0.85&&bs-sec>=0.05){FLOC.v=best.vil;saveFLOC();vdSync();vdPick();const i=document.getElementById("fvInfo");if(i)i.insertAdjacentHTML("afterbegin",`<p class="ok" style="font-size:14px;margin:8px 0 0">आपण लिहिलेले “${esc(t)}” हे यादीतील <b>${esc(best.label||best.vil)}</b> हे गाव आहे — ते निवडले.</p>`)}})}
- const v=$("v");if(v&&(!v.hidden||v.dataset.combo))v.addEventListener("change",()=>{const o=v.value===FV_O;$("vOther").hidden=!o;FLOC.v=o?"__o":v.value;saveFLOC();
+ const v=$("v");if(v&&(!v.hidden||v.dataset.combo))v.addEventListener("change",()=>{const o=v.value===FV_O;$("vOther").hidden=!o;if(o&&v.dataset.kq)$("vOther").value=v.dataset.kq;FLOC.v=o?"__o":v.value;saveFLOC();
   if(window.FB&&FBU&&FBU.kind==="farmer")FB.fprofSave(FBU.mob,{...FLOC,v:o?"":FLOC.v}).catch(()=>{});
   const q=$("q");if(q){q.value="";const r=$("qres");if(r)r.innerHTML=""}vdSync();vdPick()})}
 const norm=x=>String(x??"").replace(/\s+/g," ").trim();
@@ -1264,10 +1268,10 @@ function sjMount(el,c,p){const again=()=>{if(el.isConnected)paint()},$=i=>el.que
  function paint(){const L=c.vils;
   el.innerHTML=`${locRow(p+"Rd",p+"Rt",c.ji,c.ta,{own:1,a:stp(1),b:stp(2)})}
    <label for="${p}Rv">${stp(3)}सजा व सजा अंतर्गत गावे</label>${tbVilSelect(p+"Rv",c.ji,c.ta,"",c.vils.length?"— आणखी गाव निवडा —":"— गाव निवडा —",c.vils,again)}
-   <div id="${p}Ro" hidden style="display:flex;gap:8px;margin-top:6px"><input id="${p}Ri" lang="mr" placeholder="गावाचे नाव लिहा" style="flex:1"><button type="button" class="btn g sm" id="${p}Ra">जोडा</button></div>
+   <div id="${p}Ro" hidden style="display:flex;gap:8px;margin-top:6px"><input id="${p}Ri" lang="mr" placeholder="सजा / गावाचे नाव लिहा" style="flex:1;min-width:0"><button type="button" class="btn g sm" id="${p}Ra">जोडा</button></div>
    ${L.length?`<div class="sjC">${L.map((v,k)=>`<span class="${v===c.saja?"on":""}"><button type="button" data-sjs="${k}" title="हे गाव सजा म्हणून ठेवा">${v===c.saja?"सजा : ":""}${esc(v)}</button><button type="button" data-sjx="${k}" aria-label="${esc(v)} काढा">✕</button></span>`).join("")}</div>`:""}${c.saja&&!c.vils.includes(c.saja)?`<p class="tfN">सजा : <b>${esc(c.saja)}</b></p>`:""}`;
   $("Rd").onchange=e=>{c.ji=e.target.value;c.ta="";c.saja="";c.vils=[];paint()};$("Rt").onchange=e=>{c.ta=e.target.value;c.saja="";c.vils=[];paint()};
-  const V=$("Rv"),I=$("Ri");V.onchange=()=>{if(V.value===LGD_O){$("Ro").hidden=false;I.focus()}else add(V.value)};
+  const V=$("Rv"),I=$("Ri");V.onchange=()=>{if(V.value===LGD_O){$("Ro").hidden=false;I.value=V.dataset.kq||"";setTimeout(()=>I.focus(),0)}else add(V.value)};
   $("Ra").onclick=()=>add(I.value);I.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();add(I.value)}};if(window.mrIME)mrIME(I);
   el.querySelectorAll("[data-sjs]").forEach(b=>b.onclick=()=>{c.saja=c.vils[+b.dataset.sjs];paint()});
   el.querySelectorAll("[data-sjx]").forEach(b=>b.onclick=()=>{const v=c.vils.splice(+b.dataset.sjx,1)[0];if(c.saja===v)c.saja=c.vils[0]||"";paint()})}
@@ -2766,7 +2770,7 @@ window.newProc=(()=>{
  const vilAdd=(f,v)=>{v=norm(toMr(v));if(!v)return;const F=!f.vils.length&&smFind(v,f.tal,f.dist);
   if(F&&F.ta===f.tal&&F.ji===f.dist&&F.vils&&F.vils.length){f.vils=F.vils.slice();f.saja=F.vils.includes(F.saja)?F.saja:F.vils[0]}else{if(!f.vils.includes(v))f.vils.push(v);if(!f.saja)f.saja=v}};
  const sajaHTMLm=f=>`<div style="grid-column:1/-1"><label for="mtSs">सजा व सजा अंतर्गत गावे</label>${tbVilSelect("mtSs",f.dist,f.tal,"",f.vils.length?"— आणखी गाव निवडा —":"— गाव निवडा —",f.vils,()=>window.mtRender&&mtRender())}
-   <div id="mtSo" hidden style="display:flex;gap:8px;margin-top:6px"><input id="mtSi" lang="mr" placeholder="गावाचे नाव लिहा" style="flex:1;min-width:0"><button type="button" class="btn g sm" id="mtSa">जोडा</button></div>
+   <div id="mtSo" hidden style="display:flex;gap:8px;margin-top:6px"><input id="mtSi" lang="mr" placeholder="सजा / गावाचे नाव लिहा" style="flex:1;min-width:0"><button type="button" class="btn g sm" id="mtSa">जोडा</button></div>
    ${f.vils.length?`<div class="sjC">${f.vils.map((v,k)=>`<span class="${v===f.saja?"on":""}"><button type="button" data-mvs="${k}" title="हे गाव सजा म्हणून ठेवा">${v===f.saja?"सजा : ":""}${esc(v)}</button><button type="button" data-mvx="${k}" aria-label="${esc(v)} काढा">✕</button></span>`).join("")}</div>`:""}</div>`;
  /* महसूल मंडळे (mandal-mh.json) : फक्त मंडळ अधिकारी नोंदणीत लागते, म्हणून तेव्हाच आणली जाते. null = येत आहे, [] = यादी नाही → स्वतः लिहा */
  let MND=null,mndB=0,mndE=0;
@@ -2982,7 +2986,7 @@ window.newProc=(()=>{
    document.getElementById("mtT").onchange=()=>{const o=document.getElementById("mtT").value==="__o";mrAll();readF();f.saja="";if(f.vils)f.vils=[];go();if(o)setTimeout(()=>{const i=document.getElementById("mtTo");if(i)i.focus()},0)};
    {const ms=document.getElementById("mtMs");if(ms)ms.onchange=()=>{const o=ms.value==="__o",i=document.getElementById("mtS");i.hidden=!o;i.value=o?"":ms.value;if(o)i.focus()}}
    {const ss=document.getElementById("mtSs"),O=document.getElementById("mtSo"),I=document.getElementById("mtSi");if(ss){window.mrIME&&mrIME(I);O.style.display="none";
-     ss.onchange=()=>{const o=ss.value==="__o";O.style.display=o?"flex":"none";O.hidden=!o;if(o)return I.focus();if(ss.value){readF();vilAdd(f,ss.value);go()}};
+     ss.onchange=()=>{const o=ss.value==="__o";O.style.display=o?"flex":"none";O.hidden=!o;if(o){I.value=ss.dataset.kq||"";setTimeout(()=>I.focus(),0);return}if(ss.value){readF();vilAdd(f,ss.value);go()}};
      document.getElementById("mtSa").onclick=()=>{if(!I.value.trim())return;readF();vilAdd(f,I.value);go()};
      b.querySelectorAll("[data-mvs]").forEach(x=>x.onclick=()=>{readF();f.saja=f.vils[+x.dataset.mvs];go()});
      b.querySelectorAll("[data-mvx]").forEach(x=>x.onclick=()=>{readF();const v=f.vils.splice(+x.dataset.mvx,1)[0];if(f.saja===v)f.saja=f.vils[0]||"";go()})}}
