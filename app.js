@@ -3527,7 +3527,7 @@ function khate(rows){const K=[];for(const r of rows){if(!JT.has(r.t)&&!PT.has(r.
 const low=s=>SP(s).toLowerCase();
 function headAt(rows,tests,max=12){for(let i=0;i<Math.min(rows.length,max);i++){const h=(rows[i]||[]).map(low),o={};let ok=true;for(const[k,re,req]of tests){const j=h.findIndex(x=>re.test(x));if(j<0&&req){ok=false;break}o[k]=j}if(ok)return{i,o,h}}return null}
 const T1=[["pid",/^panchnama id/],["vil",/^village$/],["fid",/^farmer id/,1],["farm",/^farm id/,1],["gat",/^survey no/,1],["nm",/^farmer name/,1],["ar",/^farm area/,1],["adv",/^advance payment/,1],["amt",/^advance disbursed/,1],["dmg",/^parcel damaged/,1]];
-const T2=[["k",/^खाते क्रमांक/,1],["t",/^खाते प्रकार/,1],["C",/^कृषिक क्षेत्र|^लागवडी/,1],["P",/^पोटखराब/],["nm",/^खातेदाराचे नाव/,1],["s",/^सर्व्हे क्रमांक|^गट क्रमांक/,1]];
+const T2=[["k",/^खाते क्रमांक/,1],["t",/^खाते प्रकार/],["C",/^कृषिक क्षेत्र|^लागवडी/,1],["P",/^पोटखराब/],["nm",/^खातेदाराचे नाव|^शेतकरी(चे)? नाव|^शेतकऱ्याचे नाव/,1],["s",/^सर्व्हे क्रमांक|^गट क्रमांक/,1]];
 const T3=[["sr",/^sr\.? ?no|^अ\.? ?क्र|^अनु/],["vil",/village|^गाव/],["gat",/^(gat|gut|group|survey)\b|^s\.? ?no|^(गट|सर्व्हे|स\.? ?नं)/,1],["loss",/loss|नुकसानीचा/],["crop",/^crop name|^crop$|^पीक|^पिक/],["nm",/name of (the )?farmer|farmer'?s? ?'?s? name|^name$|शेतकऱ्या(चे|ंचे) .*नाव|^नाव/,1],["mob",/mobile|मोबाईल|मोबाइल/],["fid",/farmer'?s? ?'?s? id|फार्मर ?आय|शेतकरी ओळख/]];
 /* क्षेत्र : "बाधित" किंवा "एकूण बाधित" — कोणत्याही क्रमाने, दोन्हीपैकी एक असले तरी चालते */
 const areaCols=h=>{const a=[];h.forEach((x,j)=>{if(!/area|hectare|क्षेत्र|हेक्टर/.test(x)||/amount|रक्कम|rate|दर/.test(x))return;const af=/affect|damage|loss|बाधित|नुकसान/.test(x),to=/total|एकूण/.test(x);a.push([af&&!to?0:af?1:to?2:3,j])});return a.sort((p,q)=>p[0]-q[0]||p[1]-q[1]).map(x=>x[1])};
@@ -3536,8 +3536,10 @@ function read1(shs){for(const[n,rows]of shs){const H=headAt(rows,T1);if(!H)conti
   const o=H.o,out=[];for(let i=H.i+1;i<rows.length;i++){const r=rows[i]||[];if(!SP(r[o.nm])&&!SP(r[o.fid]))continue;
    out.push({row:i+1,pid:SP(r[o.pid]),vil:SP(r[o.vil]),fid:SP(r[o.fid]),farm:SP(r[o.farm]),gat:base(r[o.gat])||SP(r[o.gat]),gatT:SP(r[o.gat]),nm:SP(r[o.nm]),ar:num(r[o.ar]),adv:SP(r[o.adv]),amt:r[o.amt],dmg:SP(r[o.dmg])})}
   if(out.length)return{sheet:n,rows:out,head:H.i+1,o,last:H.h.length-[...H.h].reverse().findIndex(Boolean),vil:out[0].vil}}return null}
+/* "खाते प्रकार" कॉलम नसलेला ८-अ : एकापेक्षा जास्त नावे = सामाईक, एकच = व्यक्तिगत */
+const typ8=n=>holders(n)[0]>1?"सामाईक खाते":"व्यक्तिगत खातेदार";
 function read2(shs){for(const[,rows]of shs){const H=headAt(rows,T2);if(!H)continue;const o=H.o,out=[];let vil="";for(let i=0;i<H.i;i++)for(const c of rows[i]||[]){const m=/गाव\s*[:：-]\s*(.+)/.exec(SP(c));if(m)vil=SP(m[1])}
-  for(let i=H.i+1;i<rows.length;i++){const r=rows[i]||[];if(r[o.k]==null||SP(r[o.k])==="")continue;out.push({k:SP(r[o.k]),t:SP(r[o.t]),C:num(r[o.C]),P:o.P<0?0:num(r[o.P]),nm:r[o.nm]??"",s:r[o.s]??""})}
+  for(let i=H.i+1;i<rows.length;i++){const r=rows[i]||[];if(r[o.k]==null||SP(r[o.k])==="")continue;out.push({k:SP(r[o.k]),t:o.t<0?typ8(r[o.nm]):SP(r[o.t]),C:num(r[o.C]),P:o.P<0?0:num(r[o.P]),nm:r[o.nm]??"",s:r[o.s]??""})}
   if(out.length)return{rows:out,vil}}return null}
 function read3(shs){if(shs.some(([,r])=>headAt(r,T1)||headAt(r,T2)))return null;for(const[,rows]of shs){const H=headAt(rows,T3);if(!H)continue;const o=H.o,g=(r,k)=>o[k]<0?null:r[o[k]],AC=areaCols(H.h),out=[];let p=null;
   for(let i=H.i+1;i<rows.length;i++){const r=rows[i]||[];let nm=SP(g(r,"nm"));const gt=g(r,"gat"),ar=AC.map(j=>r[j]).find(v=>typeof v==="number"?v>0:num(v)>0);
@@ -4089,7 +4091,7 @@ async function pxUnzip(z){const b=atob(z),u=new Uint8Array(b.length);for(let i=0
   q.onsuccess=()=>{const t=q.result.transaction("f",mode),r=fn(t.objectStore("f"));t.oncomplete=()=>{q.result.close();ok(r&&r.result)};t.onerror=t.onabort=()=>{q.result.close();no(t.error)}}});
  const sortF=()=>FL.sort((a,b)=>b.at-a.at);
  const NM=[["तहसीलकडून मिळालेली एक्सेल शीट","","ही तहसीलकडून मिळालेली शीट दिसत नाही. “Farmer ID, Survey No., Farmer Name, Parcel Damaged” हे कॉलम असलेली मूळ फाईल द्या."],
-  ["संपूर्ण गावाचा ८-अ नमुना","संपूर्ण गावाचा ८-अ नमुना ई-फेरफारमधून : अहवाल → खातेदार संबंधी अहवाल → खातेदार अहवाल. यामध्ये संपूर्ण गावाचा ८-अ मिळतो.","हा गावाचा ८-अ दिसत नाही. “खाते क्रमांक, खाते प्रकार, खातेदाराचे नाव, सर्व्हे क्रमांक” हे कॉलम असलेली फाईल द्या."],
+  ["संपूर्ण गावाचा ८-अ नमुना","संपूर्ण गावाचा ८-अ नमुना ई-फेरफारमधून : अहवाल → खातेदार संबंधी अहवाल → खातेदार अहवाल. यामध्ये संपूर्ण गावाचा ८-अ मिळतो.","हा गावाचा ८-अ दिसत नाही. “खाते क्रमांक, कृषिक क्षेत्र, खातेदाराचे (शेतकरी) नाव, सर्व्हे क्रमांक” हे कॉलम असलेली फाईल द्या."],
   ["तुम्ही बनविलेली पंचनामा एक्सेल शीट","आधार नंबर, बँकेचा खाते नंबर, IFSC कोड, बँकेचे नाव हे ४ कॉलम डिलीट करून उर्वरित राहिलेली एक्सेल","ही पंचनामा शीट दिसत नाही. “Gat Number” (गट नंबर) आणि “Name Of The Farmer” (शेतकऱ्याचे नाव) हे कॉलम असलेली फाईल द्या."]];
  const UN=["ओळी","खाती","शेतकरी"],SM='font-size:15px;color:var(--mute);margin:2px 0 0';
  const zipLib=()=>window.JSZip?Promise.resolve():new Promise((ok,no)=>{const t=document.createElement("script");t.src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";t.onload=ok;t.onerror=()=>no({m:"इंटरनेट जोडणी तपासा व पुन्हा दाबा."});document.body.appendChild(t)});
@@ -4186,7 +4188,7 @@ async function pxUnzip(z){const b=atob(z),u=new Uint8Array(b.length);for(let i=0
  const vname=()=>{const v=(ST[0]&&ST[0].ok&&ST[0].d.vil||"").replace(/[^A-Za-z0-9]+/g,"_");return v||"gav"};
  const draw=()=>{const o=box.querySelector("details"),op=o?o.open:true;/* सध्या आपोआप उघडे; बंद ठेवायचे असल्यास true ऐवजी false */
   box.innerHTML=`<details class="card" style="margin:12px 0 16px;border:2px solid #f2c200" ${op?"open":""}><summary style="cursor:pointer;font-weight:800;font-size:20px;min-height:44px;display:flex;align-items:center;gap:10px;list-style:none"><span aria-hidden="true">📁</span><span style="flex:1">दुष्काळ मदत 2026-27 (एक्सेल शीट इथे तयार करून मिळेल)</span><span aria-hidden="true">▾</span></summary>
-   <p style="font-size:15px;margin:8px 0 12px">खालील 3 एक्सेल शीट द्या व चौथे बटण दाबून 5 वी अंतिम एक्सेल शीट तयार करा.</p>${[0,1,2].map(slot).join("")}${fin()}</details>`;
+   <p style="font-size:15px;margin:8px 0 12px">खालील 3 एक्सेल शीट द्या व चौथे बटण दाबून 5 वी अंतिम एक्सेल शीट तयार करा.</p><a class="dmPdf" href="mahiti-excel-format.pdf" target="_blank" rel="noopener"><span class="dmPi" aria-hidden="true">📁</span><span class="dmPt"><b>या फॉर्मॅटमध्ये एक्सेल शीट अपलोड करा</b><small>PDF आधी बघा</small></span><span class="dmPb">PDF पहा</span></a>${[0,1,2].map(slot).join("")}${fin()}</details>`;
   box.querySelectorAll("[data-dm]").forEach(x=>x.onchange=()=>{const f=x.files[0];if(f)take(+x.dataset.dm,f)});
   box.querySelector("#dmGo").onclick=go;const k=box.querySelector("#dmC");if(k)k.onchange=()=>{CON=k.checked;draw()};const sk=box.querySelector("#dmSh");if(sk)sk.onchange=()=>{SHR=sk.checked};folds()};
  async function take(i,f){if(busy)return;if(OUT)CON=true;OUT=null;ST[i]={name:f.name};draw();
