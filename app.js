@@ -2981,6 +2981,12 @@ window.newProc=(()=>{
   catch(e){console.error(e);st.err=mtErr(e)}
   st.loading="";mtRender()}
  window.mtAuthChanged=()=>{D.me=undefined;D.ok=false;D.oc={};MA=null;D.mem={};D.news=[];D.cnt=null;D.pics={};picP={};st.loaded="";st.err="";st.org=null;st.form=null;st.assign=null;st.dist="";st.tal="";st.q="";if(location.hash==="#mitalathi")mtRender();setTimeout(mailAsk,1500)};
+ /* फोल्डरवरील नावे : जितकी मोठी बसतील तितकी. फोल्डरच्या वरखालची 6px मोकळी जागा नावाला (4px) व सदस्यसंख्येला (2px) दिली ; ओळी वाढल्या नाहीत तरच आकार वाढतो — म्हणून फोल्डरचा आकार बदलत नाही */
+ const fgFit=()=>{let L=[...document.querySelectorAll("#mtBox .mtFG b")];if(!L.length||!L[0].offsetWidth)return;L.forEach(e=>{e.style.cssText="font-size:15px;line-height:18px"});
+  const K=L.map(e=>Math.max(1,Math.round(e.offsetHeight/18)));L=L.map((e,i)=>[e,K[i]*18+4,K[i]]);L.forEach(([e,h,k])=>{e.style.lineHeight=h/k+"px";const c=e.parentNode,s=c.querySelector("small");c.style.paddingTop=c.style.paddingBottom="3px";if(s)s.style.cssText="font-size:15px;line-height:17.6px"});
+  for(let z=18;z>15&&L.length;z--){L.forEach(([e,h,k])=>{e.style.fontSize=(k>1?Math.min(z,17):z)+"px"});const bad=L.map(([e,h])=>e.offsetHeight>h+1||e.scrollWidth>e.clientWidth);L=L.filter((x,i)=>bad[i])}
+  L.forEach(([e])=>{e.style.fontSize="15px"})};
+ window.addEventListener("resize",()=>{clearTimeout(window._fgT);window._fgT=setTimeout(fgFit,150)});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fgFit());
  /* ===== मुख्य दृश्य ===== */
  window.mtRender=()=>{const b=document.getElementById("mtBox");if(!b)return;
   /* दोन्ही लॉगिन (संघटना व तलाठी/मास्टर) तपासून होईपर्यंत एकच संदेश — मध्येच लॉग इन फॉर्म किंवा दुसरा संदेश दिसू नये */
@@ -3216,7 +3222,7 @@ window.newProc=(()=>{
  window.mtMaHTML=()=>`<details id="maMF" class="card" style="margin:12px 0 0;border:2px solid #d97706" ${window._maMO===false?"":"open"}><summary style="cursor:pointer;font-weight:800;font-size:17px">📁 तलाठी संघटना सदस्यांची मंजुरी<span id="maN"></span></summary><div class="maB" style="margin-top:8px"></div></details>
   <details id="drF" class="card" style="margin:12px 0 0;border:2px solid #d97706" ${window._drO?"open":""}><summary style="cursor:pointer;font-weight:800;font-size:17px">📁 संघटनेत नोंदणी नसलेले तलाठी<span id="drN"></span></summary><div id="drB" style="margin-top:8px"></div></details>`;
  window.mtMaShow=()=>{if(!isMaster())return;{const f=document.getElementById("maMF");if(f)f.ontoggle=()=>{window._maMO=f.open};const g=document.getElementById("drF");if(g)g.ontoggle=()=>{window._drO=g.open}}if(!maBusy&&(!MA&&!maErr||Date.now()-maAt>300000)){if(!D.orgsOk)Promise.all([0,1,2,3].map(i=>MT.get("mto",String(i)).catch(()=>null))).then(R=>{R.forEach((r,i)=>{if(r&&r.nm)D.orgs[i]=r.nm});D.orgsOk=1;maPaint()});maLoad()}else maPaint()};
- const bindCommon=b=>{const go=()=>mtRender();svAskBind("mtA");mailFoldBind("mq");
+ const bindCommon=b=>{const go=()=>mtRender();fgFit();svAskBind("mtA");mailFoldBind("mq");
   const o=document.getElementById("mtOut");if(o)o.onclick=()=>{MT.out();scrollTo(0,0)};
   const ck=document.getElementById("mtOkCk");if(ck)ck.onclick=()=>{ck.disabled=true;reload()};maBind();
   b.querySelectorAll("[data-mto]").forEach(x=>x.onclick=()=>{st.org=+x.dataset.mto;go()});
