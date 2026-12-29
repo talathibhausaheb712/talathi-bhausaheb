@@ -716,6 +716,7 @@ function certHTML(a,mode){
    ${role==="talathi"?`<button class="btn o" id="dl" hidden>वर्ड फाईल (संपादनासाठी, सहीशिवाय)</button>`:""}
    <button class="btn y" id="pr" hidden>प्रिंट करा</button>
    ${a.jb?jobAppBtn(a).replace("btn o sm","btn o"):""}<button class="btn o" id="back">← मागे</button></div>
+  <button type="button" class="btn noprint" id="pdfWa" style="width:100%;justify-content:center;margin:10px 0 0;background:#128c4b;color:#fff;white-space:normal;line-height:1.25">WhatsApp वर दाखला (PDF) पाठवा</button>
   <div class="err" id="dErr"></div>`;
 }
 /* तलाठी : जुन्या अर्जातील सही अस्पष्ट असल्यास सूचना — फक्त सही कापून घ्या किंवा अर्जदारास पुन्हा सही मागा. मूळ सही a.d0.sg मध्ये राहते */
@@ -806,11 +807,19 @@ async function saveFile(blob,fn){if(DL===null){try{DL=window.claude?await claude
  if(!DL)throw new Error("no downloads");
  if(DL==="plain"){const u=URL.createObjectURL(blob),l=document.createElement("a");l.href=u;l.download=fn;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
  else await DL.save({filename:fn,data:blob})}
+/* फोनच्या "शेअर" खिडकीतून फाईल WhatsApp वर : "ok" = पाठवली / बंद केली ; "again" = पुन्हा दाबावे लागेल ; "no" = या फोनवर / या प्रकारच्या फाईलला चालत नाही */
+async function waSend(F){const d={files:[F]};if(!navigator.share||!navigator.canShare||!navigator.canShare(d))return"no";const act=!navigator.userActivation||navigator.userActivation.isActive;
+ try{await navigator.share(d);return"ok"}catch(e){const n=e&&e.name;return n==="AbortError"?"ok":n==="NotAllowedError"&&!act?"again":"no"}}
 let DL=null;const inClaude=!!window.claude||window.top!==window;
 async function bindDl(a,mode){
  const pb=document.getElementById("pdf");if(pb)pb.onclick=async()=>{const t=pb.textContent,er=document.getElementById("dErr");pb.disabled=true;pb.textContent="PDF तयार होत आहे…";er.textContent="";
   try{await saveFile(await pdfBlob(a,mode),`उत्पन्न_अहवाल_${mode}_वर्ष_${fnNo(a.no)}.pdf`)}catch(e){er.textContent="PDF तयार झाली नाही. इंटरनेट चालू आहे का ते तपासून पुन्हा प्रयत्न करा."}
   pb.disabled=false;pb.textContent=t};
+ const wb=document.getElementById("pdfWa");let wF=null;if(wb)wb.onclick=async()=>{const t=wb.textContent,er=document.getElementById("dErr"),fn=`उत्पन्न_अहवाल_${mode}_वर्ष_${fnNo(a.no)}.pdf`;wb.disabled=true;er.textContent="";
+  try{if(!wF){wb.textContent="दाखला तयार होत आहे…";wF=new File([await pdfBlob(a,mode)],fn,{type:"application/pdf"})}const z=await waSend(wF);
+   if(z==="again")er.textContent="दाखला तयार आहे. “WhatsApp वर दाखला (PDF) पाठवा” पुन्हा एकदा दाबा.";else if(z==="no"){await saveFile(wF,fn);er.textContent="या ठिकाणाहून PDF थेट पाठवता येत नाही. ती डाउनलोड केली आहे, WhatsApp मध्ये 📎 ने जोडून पाठवा."}}
+  catch(e){console.error(e);er.textContent="PDF तयार झाली नाही. इंटरनेट चालू आहे का ते तपासून पुन्हा प्रयत्न करा."}
+  wb.disabled=false;wb.textContent=t};
  const b=document.getElementById("dl");const p=document.getElementById("pr");if(p&&!inClaude){p.hidden=false;p.onclick=()=>window.print()}
  if(DL===null){try{DL=window.claude?await claude.use("downloads"):"plain"}catch(e){DL="plain"}}
  if(!DL){const e=document.getElementById("dErr");if(e)e.textContent="या ठिकाणी डाऊनलोड उपलब्ध नाही.";return}
@@ -4108,8 +4117,12 @@ async function pxUnzip(z){const b=atob(z),u=new Uint8Array(b.length);for(let i=0
     <p style="margin:0;font-size:15px"><b>पोर्टलवर भरण्यापूर्वी तपासा :</b> अंतिम शीटच्या कॉलम ${O.A.last+4} मध्ये “तपासा” शोधा. पोर्टलवर ही रंगीत शीट नाही, तहसीलची मूळ शीटच भरा.</p>`:""}</div>
    <div data-dmfold="5"></div>`};
  /* 📁 अंतिम एक्सेल शीट : पंचनामे पानावर (५) व उत्पन्नाचा दाखला → “संपूर्ण गावाची माहिती” मध्ये, दोन्हीकडे तेच */
+ /* WhatsApp : फोनने एक्सेल थेट पाठवू दिली तर शेअर खिडकी ; नाहीतर फाईल जतन करून WhatsApp उघडणे */
+ let WG="",WB="",WM="";const waBt=k=>`<button type="button" class="btn" data-dmw="${esc(k)}" ${WB?"disabled":""} style="width:100%;justify-content:center;margin-top:8px;background:#128c4b;color:#fff">${WB===k?"तयार होत आहे…":"WhatsApp वर शीट पाठवा"}</button>${WG===k?`<div class="${WM==="s"?"ok":"note"}" role="status" style="margin:8px 0 0;font-size:16px">${WM==="s"?`✅ शीट फोनच्या Downloads मध्ये जतन झाली.<br>WhatsApp उघडा, व्यक्ती निवडा, मग 📎 → Document मधून सर्वात वरची फाईल जोडा.<a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent("दुष्काळ मदत 2026-27 : अंतिम एक्सेल शीट")}" style="display:flex;justify-content:center;margin:8px 0 0;background:#128c4b;color:#fff;text-decoration:none">WhatsApp उघडा</a>`:"शीट पाठवता आली नाही. इंटरनेट तपासून पुन्हा दाबा."}</div>`:""}`;
+ async function wa5(k){if(WB||!sess.talathi)return;WB=k;WG="";folds();try{const x=FL.find(y=>y.name===k),y=x?null:SV5.find(z=>z.id===k);if(!x&&!y)throw 0;const F=new File([x?x.blob:await blob5(y)],x?x.name:y.f,{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+   if(await waSend(F)!=="ok"){await saveFile(F,F.name);WG=k;WM="s"}}catch(e){console.warn(e);WG=k;WM="e"}WB="";folds()}
  const item=x=>{const m=MS[x.name];return `<div style="border:1px solid var(--p);border-radius:10px;padding:10px;margin:10px 0 0;background:var(--g2)"><p style="margin:0;font-size:16px;overflow-wrap:anywhere"><b>📗 ${esc(x.name)}</b><br>गाव : ${esc(x.vil||"—")} · ${mr(x.n)} ओळी<br>तयार केली : ${esc(mr(x.dt))}</p>
-     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn g" data-dmd="${esc(x.name)}" style="flex:1 1 170px">${sess.talathi?"⬇️":"🔒"} एक्सेल शीट डाउनलोड करा</button><button type="button" class="btn o" data-dmx="${esc(x.name)}">काढा</button></div>${sess.talathi?"":`<p style="margin:6px 0 0;font-size:15px">डाउनलोड करण्यासाठी तलाठी नोंदणी आवश्यक आहे.</p>`}${JUST===x.name&&GOT!==x.name&&sess.talathi?`<div class="ok" role="status" style="margin:10px 0 0">✅ लॉग इन झाले. आता एक्सेल शीट डाउनलोड करा.</div>`:""}${GOT===x.name?`<div class="ok" role="status" style="margin:10px 0 0">फाईल डाउनलोड केली. ती मोबाईल / कॉम्प्युटरच्या “Downloads” (डाउनलोड) फोल्डरमध्ये <b style="overflow-wrap:anywhere">${esc(x.name)}</b> या नावाने पहा.</div>`:""}
+     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn g" data-dmd="${esc(x.name)}" style="flex:1 1 170px">${sess.talathi?"⬇️":"🔒"} एक्सेल शीट डाउनलोड करा</button><button type="button" class="btn o" data-dmx="${esc(x.name)}">काढा</button></div>${sess.talathi?waBt(x.name):""}${sess.talathi?"":`<p style="margin:6px 0 0;font-size:15px">डाउनलोड करण्यासाठी तलाठी नोंदणी आवश्यक आहे.</p>`}${JUST===x.name&&GOT!==x.name&&sess.talathi?`<div class="ok" role="status" style="margin:10px 0 0">✅ लॉग इन झाले. आता एक्सेल शीट डाउनलोड करा.</div>`:""}${GOT===x.name?`<div class="ok" role="status" style="margin:10px 0 0">फाईल डाउनलोड केली. ती मोबाईल / कॉम्प्युटरच्या “Downloads” (डाउनलोड) फोल्डरमध्ये <b style="overflow-wrap:anywhere">${esc(x.name)}</b> या नावाने पहा.</div>`:""}
      ${x.list?`<div style="border-top:1px solid var(--p);margin-top:10px;padding-top:10px;font-size:16px">${x.pub?`<b style="color:#138808">✅ उत्पन्न दाखल्यासाठी शेतकऱ्यांना उपलब्ध आहे</b><br><span style="font-size:15px">गाव ${esc(x.pub.v)} · ${esc(mr(x.pub.dt))}</span>`:`<b>उत्पन्न दाखल्यासाठी शेतकऱ्यांना अजून उपलब्ध नाही</b>${x.con?"":`<br><span style="font-size:15px">तलाठी यांची संमती दिलेली नाही.</span>`}`}
       ${m&&m.ask?`<label style="margin-top:8px">ही यादी आपल्या कोणत्या गावाची आहे?</label><select data-dmv="${esc(x.name)}"><option value="">— गाव निवडा —</option>${m.ask.map(v=>`<option>${esc(v)}</option>`).join("")}</select>`:""}
       ${m&&m.t?`<div class="${m.ok?"ok":m.wait?"note":"err"}" role="status" style="margin:8px 0 0">${m.t}</div>`:""}
@@ -4124,16 +4137,17 @@ async function pxUnzip(z){const b=atob(z),u=new Uint8Array(b.length);for(let i=0
    const Q=new Map();M.filter(y=>y.u===FBU.uid).forEach(y=>{const v=my(y.v)||ts.vils.find(g=>DMAD.sameVil(y.v,g))||"";if(v&&!(Q.has(v)&&Q.get(v).a>=y.a))Q.set(v,{v,a:y.a})});MT5=[...Q.values()];SVu=u}
   catch(e){console.warn("dmSrv",e&&e.code||e)}finally{SVb=0;folds();window.byMt&&byMt()}};
  window.dmMiss=v=>{const y=mtS().find(z=>norm(z.v)===norm(v));return y?fdt(y.a):""};
- const item5=y=>`<div style="border:1px solid var(--p);border-radius:10px;padding:10px;margin:10px 0 0;background:var(--g2)"><p style="margin:0;font-size:16px;overflow-wrap:anywhere"><b>📗 ${esc(y.f)}</b><br>गाव : ${esc(y.v)} · ${mr(y.n)} शेतकरी<br>सर्व्हरवर जतन केली : ${fdt(y.at)}</p><button type="button" class="btn g" data-dms="${esc(y.id)}" ${SVd?"disabled":""} style="width:100%;margin-top:10px">${SVd===y.id?"डाउनलोड होत आहे…":"⬇️ एक्सेल शीट डाउनलोड करा"}</button></div>`,
+ const item5=y=>`<div style="border:1px solid var(--p);border-radius:10px;padding:10px;margin:10px 0 0;background:var(--g2)"><p style="margin:0;font-size:16px;overflow-wrap:anywhere"><b>📗 ${esc(y.f)}</b><br>गाव : ${esc(y.v)} · ${mr(y.n)} शेतकरी<br>सर्व्हरवर जतन केली : ${fdt(y.at)}</p><button type="button" class="btn g" data-dms="${esc(y.id)}" ${SVd?"disabled":""} style="width:100%;margin-top:10px">${SVd===y.id?"डाउनलोड होत आहे…":"⬇️ एक्सेल शीट डाउनलोड करा"}</button>${waBt(y.id)}</div>`,
   miss5=()=>{const L=mtS();return L.length?`<div class="note" style="margin:10px 0 0;font-size:16px">${L.map(y=>`<b>${esc(y.v)}</b> : अंतिम शीट ${fdt(y.a)} रोजी <b>दुसऱ्या मोबाईल / कॉम्प्युटर / ब्राउझरवर</b> तयार केली आहे.`).join("<br>")}<br>ती येथे आणण्यासाठी त्या वेळी डाउनलोड केलेली <b>Antim_Excel_Sheet…</b> फाईल (Downloads फोल्डरमधून) एकदाच द्या. नंतर ती सर्व मोबाईलवर दिसेल.<label class="btn g" style="display:flex;align-items:center;justify-content:center;cursor:pointer;margin:10px 0 0">तयार असलेली अंतिम शीट द्या<input type="file" data-dmu multiple accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden></label></div>`:""};
- async function down5(id){const y=SV5.find(z=>z.id===id);if(!y||SVd)return;SVd=id;SVe="";folds();try{const t=await FB.bhSheet(y),L=t.match(/.{1,10920}/g).map(z=>Uint8Array.from(atob(z),c=>c.charCodeAt(0)));await saveFile(new Blob(L,{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),y.f)}catch(e){console.warn(e);SVe="डाउनलोड झाले नाही. इंटरनेट तपासून बटण पुन्हा दाबा."}SVd="";folds()}
+ async function blob5(y){const t=await FB.bhSheet(y),L=t.match(/.{1,10920}/g).map(z=>Uint8Array.from(atob(z),c=>c.charCodeAt(0)));return new Blob(L,{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})}
+ async function down5(id){const y=SV5.find(z=>z.id===id);if(!y||SVd)return;SVd=id;SVe="";folds();try{await saveFile(await blob5(y),y.f)}catch(e){console.warn(e);SVe="डाउनलोड झाले नाही. इंटरनेट तपासून बटण पुन्हा दाबा."}SVd="";folds()}
  const folds=()=>document.querySelectorAll("[data-dmfold]").forEach(el=>{const t=el.dataset.dmfold==="t",S5=svS(),N5=FL.length+S5.length;
   const none=t?`<p class="tfN">अजून तयार नाही — <a href="#panchname">दुष्काळ मदत 2026-27</a> मध्ये तयार करा.</p>`:`<p style="${SM}">अजून अंतिम एक्सेल शीट तयार केलेली नाही. तयार झाल्यावर ती येथे दिसेल.</p>`;
   const body=(N5?FL.map(item).join("")+S5.map(item5).join("")+(FL.some(x=>x.con&&!x.bs)||FL.some(x=>!x.con)?`<p style="${SM};margin-top:8px">${sess.talathi?"संमती दिलेली शीट सर्व्हरवर जतन होते व लॉग इन केल्यावर सर्व मोबाईलवर दिसते. बाकीच्या शीट फक्त याच मोबाईल / कॉम्प्युटरमध्ये राहतात.":"शीट सध्या फक्त याच मोबाईल / कॉम्प्युटरमध्ये आहे. तलाठी लॉग इन केल्यावर ती इतर मोबाईलवरही दिसेल."}</p>`:""):mtS().length?"":none)+miss5()+`<div class="err" data-dme role="alert" style="min-height:0;margin:0">${SVe}</div>`;
   el.innerHTML=t?tfF("x","📁","अंतिम एक्सेल शीट — दुष्काळ मदत",N5?`<span class="pill p">${mr(N5)}</span>`:"",body)
    :`<div class="dmS5" style="border:2px solid ${N5?"#138808":"#f2c200"};border-radius:12px;padding:12px;background:var(--card,#fff)"><h4 style="margin:0">📁 ${mr(5)}. अंतिम एक्सेल शीट</h4>${body}</div>`;
   el.querySelectorAll("[data-dmd]").forEach(b=>b.onclick=()=>down(b.dataset.dmd));el.querySelectorAll("[data-dmx]").forEach(b=>b.onclick=()=>del(b.dataset.dmx));
-  el.querySelectorAll("[data-dms]").forEach(b=>b.onclick=()=>down5(b.dataset.dms));el.querySelectorAll("[data-dmu]").forEach(i=>i.onchange=()=>{const L=[...i.files];if(L.length&&window.byTake)byTake(L)});
+  el.querySelectorAll("[data-dms]").forEach(b=>b.onclick=()=>down5(b.dataset.dms));el.querySelectorAll("[data-dmw]").forEach(b=>b.onclick=()=>wa5(b.dataset.dmw));el.querySelectorAll("[data-dmu]").forEach(i=>i.onchange=()=>{const L=[...i.files];if(L.length&&window.byTake)byTake(L)});
   el.querySelectorAll("[data-dmp]").forEach(b=>b.onclick=()=>{const x=FL.find(y=>y.name===b.dataset.dmp);if(!x)return;const s=el.querySelector("[data-dmv]");
    if(s&&s.dataset.dmv===x.name&&!s.value){s.focus();return}
    if(!x.con&&!confirm("अंतिम यादी उत्पन्न दाखला व फळपिकांच्या माहितीसाठी शेतकऱ्यांना उपलब्ध होईल करिता संमती आहे."))return;x.con=1;pub(x,s&&s.dataset.dmv===x.name?s.value:"")})});
@@ -4907,37 +4921,49 @@ addEventListener("hashchange",route);route();render();
  const spot=(L,W)=>{for(const l of L){const t=l.a.map(o=>o.s).join("|"),k=t.lastIndexOf("(");if(k<0)continue;const n=t.slice(0,k).split("|").length-1,A=l.a.slice(n),B=l.a.slice(0,n+1);
    if(!/^सहव?श/.test(sk(A.map(o=>o.s).join("").replace(/[()]/g,"")))||!/तल?ठ?$/.test(sk(B.map(o=>o.s).join("").replace(/[()]/g,""))))continue;
    const r=A[A.length-1].r,lx=Math.max(W/2,r-95),top=l.y+l.a[0].h;
-   const up=L.filter(z=>z.y>l.y+3&&z.a.some(o=>o.r>lx-10&&o.x<r)).map(z=>z.y).sort((a,b)=>a-b)[0];return{cx:(lx+r)/2,y:top,r,gap:up?up-top-3:60}}return null};
+   const up=L.filter(z=>z.y>l.y+3&&z.a.some(o=>o.r>lx-10&&o.x<r)).map(z=>z.y).sort((a,b)=>a-b)[0];return{cx:(lx+r)/2,y:top,r,gap:up?up-top-5:60}}return null};
  const vilOf=L=>{for(const l of L.slice(0,14)){const t=l.a.map(o=>o.s).join(""),i=t.search(/[:：]/);if(i<0)continue;const m=t.match(/ग.{0,3}व[^:]*:\s*-*\s*(.+)$/);if(m&&sk(m[1]).length>1)return sk(m[1])}return""};
  const say=(t,bad)=>{const e=$("fnMsg");if(e){e.className=bad?"err":"";e.textContent=t||""}};
  const draw=()=>{const g=$("fnSt"),c=$("fnPg");if(!g||!S)return;const k=100/S.W;g.style.width=S.w*k+"%";g.style.left=S.x*k+"%";g.style.top=(S.H-S.y-S.w*S.ar)*100/S.H+"%"};
  const clamp=()=>{S.x=Math.max(4,Math.min(S.W-S.w-4,S.x));S.y=Math.max(4,Math.min(S.H-S.w*S.ar-4,S.y))};
  async function open(f){S=null;const V=$("fnV");V.innerHTML="";say("नोटीस उघडत आहे…");
-  const img=stampOf();if(!img){say("आधी तलाठी लॉग इनमध्ये “सही-शिक्का अपलोड” येथे आपला सही-शिक्का अपलोड करा.",1);return}
   if(f.size>15e6){say("ही फाईल खूप मोठी आहे. फेरफार नोटीसची PDF निवडा.",1);return}
   let buf,doc;try{await loadLib(PJS+"pdf.min.js");pdfjsLib.GlobalWorkerOptions.workerSrc=PJS+"pdf.worker.min.js"}catch(e){say("इंटरनेट चालू आहे का ते तपासून पुन्हा प्रयत्न करा.",1);return}
   try{buf=await f.arrayBuffer();doc=await pdfjsLib.getDocument({data:buf.slice(0)}).promise}catch(e){say("ही PDF उघडता आली नाही. फेरफार नोटीसची PDF निवडा.",1);return}
-  let at=null,pn=doc.numPages,vil="";
-  for(let i=1;i<=Math.min(doc.numPages,10);i++){const p=await doc.getPage(i),L=lines((await p.getTextContent()).items);if(i===1)vil=vilOf(L);const s=spot(L,p.view[2]);if(s){at=s;pn=i}}
-  const my=myTS().vils;if(vil&&!my.some(v=>sameV(vil,sk(v)))){say("ही नोटीस आपल्या सजातील गावाची दिसत नाही, म्हणून सही-शिक्का लावला नाही. आपली गावे : "+my.join(", "),1);return}
-  const im=new Image();im.src=img;try{await im.decode()}catch(e){}const ar=(im.naturalHeight||1)/(im.naturalWidth||2);
-  const p=await doc.getPage(pn),W=p.view[2]-p.view[0],H=p.view[3]-p.view[1];let h=at?Math.max(38,Math.min(62,at.gap)):56,w=h/ar;if(w>170){w=170;h=w*ar}
-  S={buf,pn,W,H,ar,w,x:at?Math.min(at.cx-w/2,at.r-w):W-w-40,y:at?at.y+1:H*.25,name:f.name};clamp();
+  let at=null,pn=doc.numPages,vil="",no="";
+  for(let i=1;i<=Math.min(doc.numPages,10);i++){const p=await doc.getPage(i),L=lines((await p.getTextContent()).items);if(i===1){vil=vilOf(L);const W=p.view[2];for(const l of L){const o=l.a.find(o=>o.x<W*.2&&/^\d{2,6}$/.test(o.s.trim()));if(o){no=o.s.trim();break}}}const s=spot(L,p.view[2]);if(s){at=s;pn=i}}
+  const p=await doc.getPage(pn),W=p.view[2]-p.view[0],H=p.view[3]-p.view[1];
+  S={buf,pn,W,H,at,vil,no,on:0,img:"",w:0,x:0,y:0,ar:.5};pdfReady();
   const vp=p.getViewport({scale:1240/W}),c=document.createElement("canvas");c.id="fnPg";c.width=vp.width;c.height=vp.height;c.style.cssText="display:block;width:100%;height:auto";
   await p.render({canvasContext:c.getContext("2d"),viewport:vp}).promise;if(!$("fnV"))return;
-  V.innerHTML=`<div id="fnW" style="position:relative;border:1px solid #999;background:#fff;margin:8px 0;overflow:hidden"><img id="fnSt" src="${img}" alt="सही-शिक्का" style="position:absolute;height:auto;mix-blend-mode:multiply;pointer-events:none"></div>
-   <div style="display:flex;gap:8px;margin:0 0 8px"><button type="button" class="btn o sm" id="fnMi" style="flex:1;justify-content:center">➖ शिक्का लहान</button><button type="button" class="btn o sm" id="fnPl" style="flex:1;justify-content:center">➕ शिक्का मोठा</button></div>
-   <button type="button" class="btn g" id="fnDl" style="width:100%;justify-content:center">⤓ सही-शिक्क्यासह PDF डाउनलोड करा</button>`;
-  $("fnW").prepend(c);draw();say(at?"सही-शिक्का लावला. जागा बदलायची असल्यास नोटीसवर तेथे दाबा.":"सही-शिक्क्याची जागा आपोआप ओळखता आली नाही. ही आपल्या गावाचीच फेरफार नोटीस आहे का ते तपासा, मग जेथे शिक्का हवा तेथे दाबा.");
-  $("fnW").onclick=e=>{const b=c.getBoundingClientRect();S.x=(e.clientX-b.left)/b.width*S.W-S.w/2;S.y=S.H-(e.clientY-b.top)/b.height*S.H-S.w*S.ar/2;clamp();draw()};
-  const z=k=>()=>{const w0=S.w;S.w=Math.max(50,Math.min(230,S.w*k));S.x+=(w0-S.w)/2;clamp();draw()};$("fnMi").onclick=z(1/1.15);$("fnPl").onclick=z(1.15);
-  $("fnDl").onclick=async()=>{const B=$("fnDl"),t=B.textContent;B.disabled=true;B.textContent="PDF तयार होत आहे…";
-   try{if(!can())throw 0;await saveFile(await make(img),S.name.replace(/\.pdf$/i,"").replace(/[\\/:*?"<>|]/g,"-")+" सही-शिक्का.pdf");say("PDF डाउनलोड झाली.")}catch(e){console.error(e);say("PDF तयार झाली नाही. इंटरनेट चालू आहे का ते तपासून पुन्हा प्रयत्न करा.",1)}
-   B.disabled=false;B.textContent=t}}
- async function make(img){await loadLib(CD+"pdf-lib/1.17.1/pdf-lib.min.js");const P=window.PDFLib,d=await P.PDFDocument.load(S.buf.slice(0),{ignoreEncryption:true}),im=/^data:image\/png/.test(img)?await d.embedPng(img):await d.embedJpg(img),g=d.getPage(S.pn-1),m=g.getMediaBox();
-  g.drawImage(im,{x:m.x+S.x,y:m.y+S.y,width:S.w,height:S.w*S.ar,blendMode:P.BlendMode.Multiply});return new Blob([await d.save()],{type:"application/pdf"})}
+  V.innerHTML=`<div id="fnW" style="position:relative;border:1px solid #999;background:#fff;margin:8px 0;overflow:hidden"><img id="fnSt" alt="सही-शिक्का" hidden style="position:absolute;height:auto;mix-blend-mode:multiply;pointer-events:none"></div>
+   <div id="fnZ" hidden><div style="display:flex;gap:8px;margin:0 0 8px"><button type="button" class="btn o sm" id="fnMi" style="flex:1;justify-content:center">➖ शिक्का लहान</button><button type="button" class="btn o sm" id="fnPl" style="flex:1;justify-content:center">➕ शिक्का मोठा</button></div></div>
+   <button type="button" class="btn g" id="fnDl" style="width:100%;justify-content:center;white-space:normal;line-height:1.25"></button>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 0"><button type="button" class="btn o" id="fnOn" style="justify-content:center;white-space:normal;line-height:1.25;padding-left:6px;padding-right:6px"></button><button type="button" class="btn" id="fnWa" style="justify-content:center;white-space:normal;line-height:1.25;padding-left:6px;padding-right:6px;background:#128c4b;color:#fff">WhatsApp वर पाठवा</button></div>`;
+  $("fnW").prepend(c);ui();say("");
+  $("fnW").onclick=e=>{if(!S.on)return;const b=c.getBoundingClientRect();S.x=(e.clientX-b.left)/b.width*S.W-S.w/2;S.y=S.H-(e.clientY-b.top)/b.height*S.H-S.w*S.ar/2;clamp();ui()};
+  const z=k=>()=>{const w0=S.w;S.w=Math.max(50,Math.min(230,S.w*k));S.x+=(w0-S.w)/2;clamp();ui()};$("fnMi").onclick=z(1/1.15);$("fnPl").onclick=z(1.15);
+  $("fnOn").onclick=()=>S.on?(S.on=0,ui(),say("")):stamp();
+  $("fnDl").onclick=async()=>{const B=$("fnDl");B.disabled=true;try{const F=await file();await saveFile(F,F.name);say("PDF डाउनलोड झाली.")}catch(e){console.error(e);say(BAD,1)}B.disabled=false};
+  $("fnWa").onclick=async()=>{const B=$("fnWa");B.disabled=true;try{const F=await file(),d={files:[F]};
+    if(navigator.canShare&&navigator.canShare(d)){say("");try{await navigator.share(d)}catch(e){if(e&&e.name==="NotAllowedError")say("PDF तयार आहे. “WhatsApp वर पाठवा” पुन्हा एकदा दाबा.");else if(!e||e.name!=="AbortError")throw e}}
+    else{await saveFile(F,F.name);say("या ठिकाणाहून PDF थेट पाठवता येत नाही. ती डाउनलोड केली आहे, WhatsApp मध्ये 📎 ने जोडून पाठवा.")}}catch(e){console.error(e);say(BAD,1)}B.disabled=false}}
+ const BAD="PDF तयार झाली नाही. इंटरनेट चालू आहे का ते तपासून पुन्हा प्रयत्न करा.",pdfReady=()=>loadLib(CD+"pdf-lib/1.17.1/pdf-lib.min.js").catch(()=>{});
+ /* बटणे : शिक्का नसताना / असताना. PDF आधीच तयार ठेवणे, म्हणजे WhatsApp ची खिडकी एकाच दाबण्यात उघडते */
+ const ui=()=>{const g=$("fnSt");if(!g||!S)return;if(S.on)draw();g.hidden=!S.on;$("fnZ").hidden=!S.on;$("fnDl").textContent=S.on?"⤓ सही-शिक्क्यासह PDF डाउनलोड करा":"⤓ सही-शिक्क्याशिवाय PDF डाउनलोड करा";$("fnOn").textContent=S.on?"✕ सही-शिक्का काढा":"🖋 सही-शिक्का करा";S.f=null;clearTimeout(S.t);S.t=setTimeout(()=>{if(S)file().catch(()=>{})},250)};
+ async function stamp(){const img=stampOf(),my=myTS()?myTS().vils:[];if(!can())return;
+  if(!img){say("आधी तलाठी लॉग इनमध्ये “सही-शिक्का अपलोड” येथे आपला सही-शिक्का अपलोड करा.",1);return}
+  if(S.vil&&!my.some(v=>sameV(S.vil,sk(v)))){say("ही नोटीस आपल्या सजातील गावाची दिसत नाही, म्हणून सही-शिक्का लावला नाही. आपली गावे : "+my.join(", "),1);return}
+  if(S.img!==img){const im=new Image(),at=S.at;im.src=img;try{await im.decode()}catch(e){}S.ar=(im.naturalHeight||1)/(im.naturalWidth||2);S.img=img;$("fnSt").src=img;
+   /* वरच्या ओळीवर शिक्का चढू नये एवढाच आकार */
+   let h=at?Math.max(30,Math.min(62,at.gap)):56;S.w=Math.min(170,h/S.ar);S.x=at?at.r-S.w:S.W-S.w-40;S.y=at?at.y+1:S.H*.25;clamp()}
+  S.on=1;ui();say(S.at?"सही-शिक्का लावला. जागा बदलायची असल्यास नोटीसवर तेथे दाबा.":"सही-शिक्क्याची जागा आपोआप ओळखता आली नाही. ही आपल्या गावाचीच फेरफार नोटीस आहे का ते तपासा, मग जेथे शिक्का हवा तेथे दाबा.")}
+ /* आत्ता पडद्यावर दिसते तीच PDF (शिक्का नसल्यास मूळ फाईल जशीच्या तशी) */
+ function file(){const s=S;if(s.f)return s.f;const q=(async()=>new File([s.on?await make(s):s.buf],"फेरफार_नोटीस"+(s.no?"_"+s.no:"")+(s.on?"_सही-शिक्का":"")+".pdf",{type:"application/pdf"}))();s.f=q;q.catch(()=>{if(s.f===q)s.f=null});return q}
+ async function make(S){if(!can())throw 0;const img=S.img;await loadLib(CD+"pdf-lib/1.17.1/pdf-lib.min.js");const P=window.PDFLib,d=await P.PDFDocument.load(S.buf.slice(0),{ignoreEncryption:true}),im=/^data:image\/png/.test(img)?await d.embedPng(img):await d.embedJpg(img),g=d.getPage(S.pn-1),m=g.getMediaBox();
+  g.drawImage(im,{x:m.x+S.x,y:m.y+S.y,width:S.w,height:S.w*S.ar,blendMode:P.BlendMode.Multiply});return await d.save()}
  window.fnMount=()=>{const b=$("fnBox");if(!b)return;const k=can()?FBU.uid:"";if(k===key&&(!k||b.firstChild))return;key=k;S=null;
-  b.innerHTML=k?`<details class="card" style="margin:12px 0"><summary style="cursor:pointer;font-weight:700">🖋 नोटीसवर माझा सही-शिक्का लावा</summary>
+  b.innerHTML=k?`<details class="card" style="margin:12px 0"><summary style="cursor:pointer;font-weight:700">🖋 नोटीसवर सही-शिक्का व WhatsApp</summary>
    <label class="btn g" style="width:100%;justify-content:center;margin:10px 0 6px">📄 डाउनलोड केलेली नोटीस (PDF) निवडा<input type="file" id="fnF" accept="application/pdf,.pdf" hidden></label><div id="fnMsg" role="status" style="font-size:15px"></div><div id="fnV"></div></details>`:"";
   const f=$("fnF");if(f)f.onchange=()=>{const x=f.files[0];f.value="";if(x)open(x).catch(e=>{console.error(e);say("ही PDF उघडता आली नाही. फेरफार नोटीसची PDF निवडा.",1)})}};
  const by=window.byAuth;window.byAuth=function(){try{fnMount()}catch(e){console.warn("fn",e)}return by&&by.apply(this,arguments)};
