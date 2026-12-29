@@ -3653,6 +3653,14 @@ async function matchP(rr,tt,tick){const F=new Map();rr.forEach(r=>{let f=F.get(r
    const alt=[...F].filter(([k,y])=>k!==f&&!by.has(k)&&y.n.some(m=>em(d.t.nm,m)[0]===2)&&(d.G.filter(g=>y.g.has(g)).length>own||d.G.length&&d.G.every(g=>y.g.has(g))&&A.some(e=>e!==d&&e.G.some(g=>x.g.has(g)&&!y.g.has(g)))));
    if(alt.length===1){d.f=alt[0][0];d.n=alt[0][1].n[0];d.ov=1;d.id=d.f===d.t.fid?1:0;by.set(d.f,[d])}}}
  return res}
+/* ----- पिकांची नावे : एकसारख्या स्वल्पविरामाने वेगळी. जागा सोडून लिहिलेली नावे सर्व शब्द ओळखीची पिके असतील तरच सुटी होतात (SWEET CORN एकच राहते) ----- */
+const PK2=new Set(["sweet corn","baby corn","sugar cane","green gram","black gram","red gram","bengal gram","horse gram","ground nut","soya bean","soya been","soy bean","custard apple","dragon fruit","water melon","musk melon","sun flower","pigeon pea","lady finger","bitter gourd","bottle gourd","ridge gourd","spring onion","chara pik","kanda rop","onion seed","lasun ghas","lasoon ghas","methi ghas","maka ghas","napier ghas","napier grass","लसूण घास","लसुण घास","मेथी घास","नेपियर घास","kharif jowar","rabi jowar","खरीप ज्वारी","रब्बी ज्वारी","कांदा रोप","ड्रॅगन फ्रूट","चारा पीक","चारा पिके"]);
+const PK=new Set("maize maiz maze maka makka corn tur toor tuar udid udad urad urid mug moong mung matki math soyabean soybean soyabeen soybeen soyabin soybin soya cotton kapus kapas kapashi bajari bajri bajra jowar jawar jvari jwari sorghum wheat gahu gahoo gram harbhara harbara chana onion kanda kande sugarcane us uas oos groundnut bhuimug bhuimung sunflower suryaful suryafool til sesame karadai kardai safflower hulga kulith chavali chawali chavli rajma ghevda ghevada ghas grass gavat lucern lucerne lasun garlic napier chara fodder keli banana limoni limbu limbuni lemon lime dalimb pomegranate draksh draksha grapes grape amba mango peru guava chiku sapota santra orange mosambi mosambe sitafal sitaphal papai papaya papaiya bor chinch tamarind jambhul narali naral coconut anjir fig awala amla shevga drumstick tomato tomoto vangi brinjal bhendi okra mirchi mirachi chilli chili batata potato kobi cabbage flower cauliflower kakdi cucumber karli karle dodka dudhi bhopla gajar carrot beet mula methi kothimbir kothambir palak gavar gawar vatana kalingad tarbuj kharbuj watermelon zendu marigold gulab rose shevanti halad turmeric ale ginger bhat paddy rice nachani ragi varai vegetables vegetable bhajipala मका तूर तुर उडीद उडिद मूग मुग मटकी सोयाबीन सोयाबिन कापूस कापुस कपाशी बाजरी ज्वारी गहू गहु हरभरा कांदा ऊस उस भुईमूग भुईमुग सूर्यफूल सुर्यफुल तीळ तिळ करडई हुलगा कुळीथ चवळी राजमा घेवडा घास गवत लसूण चारा केळी लिंबू लिंबोणी लिंबुणी डाळिंब द्राक्ष द्राक्षे आंबा पेरू चिकू संत्रा संत्री मोसंबी सिताफळ सीताफळ पपई बोर चिंच नारळ शेवगा टोमॅटो वांगी भेंडी मिरची बटाटा कोबी फ्लॉवर काकडी कारली दोडका दुधी भोपळा गाजर मेथी कोथिंबीर पालक गवार वाटाणा कलिंगड टरबूज खरबूज झेंडू हळद आले भात नाचणी वरई मकवान भाजीपाला".split(" "));
+/* "नुकसानीचा प्रकार" (दुष्काळ, अतिवृष्टी...) हे पीक नाही : ते इतर माहितीत राहते */
+const NOPIK=/दुष्काळ|अतिवृष्टी|गारपीट|अवकाळी|पाऊस|पूर$|वादळ|^आग$|^इतर$|dushkal|drought|flood|rain|hail|storm|^fire$|^other|loss|damage/i;
+function piks(v){const out=[];for(const g of SP(v).split(/\s*[,;\/&+|،]\s*|\s+(?:व|आणि|and)\s+/i)){const t=g.replace(/^[ .\-]+|[ .\-]+$/g,"");if(!t)continue;const W=t.split(/ +/),o=[];let ok=W.length>1;
+  for(let i=0;i<W.length&&ok;i++){const two=(W[i]+" "+(W[i+1]||"")).toLowerCase();if(W[i+1]&&PK2.has(two)){o.push(W[i]+" "+W[++i])}else if(PK.has(W[i].toLowerCase()))o.push(W[i]);else ok=false}
+  (ok?o:[t]).forEach(x=>{if(!out.some(y=>y.toLowerCase()===x.toLowerCase()))out.push(x)})}return out}
 /* ----- सर्व नियम एकत्र ----- */
 async function build(A,B,Cc,tick){const rr=A.rows,K=khate(B.rows);
  const o8=await match8(rr,K,x=>tick(x*.25)),res=await matchP(rr,Cc.rows,x=>tick(.25+x*.7));
@@ -3662,14 +3670,19 @@ async function build(A,B,Cc,tick){const rr=A.rows,K=khate(B.rows);
   x.gat=uniq(L.flatMap(k=>k.S.filter(s=>base(s)===r.gat))).join(", ");x.typ=uniq(L.map(k=>k.t)).join(", ");
   if(v.st==="none"){c.no8++;T.push("तपासा: 8अ मध्ये नाव व गट एकत्र सापडले नाही")}
   else if(v.st==="mixed"){c.mix++;T.push("तपासा: या गटावर व्यक्तिगत व सामाईक दोन्ही खाती — "+L.map(k=>`खाते ${k.k} (${k.t}, लागवडीयोग्य ${R(k.C)} हे.${k.J?`, ${k.h[0]} खातेदार`:""})`).join("; "))}
-  else if(!L[0].J){c.P++;T.push("8अ खाते क्र. "+L.map(k=>k.k).join(", "))}
+  else if(!L[0].J)c.P++;
   else{c.J++;if(L.length>1){const pe=[...FN.get(r.farm)].filter(p=>p!==r.nm&&!mm(p,r.nm)),M=L.filter(k=>pe.length&&pe.every(p=>k.N.some(n=>mm(p,n))));if(M.length===1)L=M}
    const ns=uniq(L.map(k=>k.h[0]));
    if(ns.length>1){c.many++;T.push("तपासा: या गटावर एकापेक्षा जास्त सामाईक खाती — "+L.map(k=>`खाते ${k.k}: ${R(r.ar)} ÷ ${k.h[0]} = ${R(r.ar/k.h[0])} हे.`).join("; "))}
-   else{x.h=ns[0];x.share=+(r.ar/x.h+1e-9).toFixed(4);c.sh++;T.push(`8अ खाते क्र. ${L.map(k=>k.k).join(" / ")}: गटाचे ${R(r.ar)} हे. ÷ ${x.h} सहखातेदार`);
+   else{x.h=ns[0];x.share=+(r.ar/x.h+1e-9).toFixed(4);c.sh++;T.push(`गटाचे ${R(r.ar)} हे. ÷ ${x.h} सहखातेदार`);
     if(L.length===1){const k=L[0];if(k.P>0)T.push(`खात्यातील पोटखराब ${R(k.P)} हे. धरले नाही`);if(r.ar>k.C+.0101)T.push(`तपासा: गटाचे क्षेत्र 8अ खात्याच्या लागवडीयोग्य क्षेत्रापेक्षा (${R(k.C)} हे.) जास्त आहे`)}
     const nt=uniq(L.flatMap(k=>k.h[1]));if(nt.length)T.push("तपासा: "+nt.join("; "))}}
-  if(D){const hit=D.filter(d=>d.G.includes(r.gat));(hit.length?hit:D).slice(0,3).forEach(d=>T.push(`पंचनामा: गट ${d.g}, ${typeof d.t.ar==="number"?R(d.t.ar)+" हे.":SP(d.t.ar)?SP(d.t.ar)+" हे.":"क्षेत्र दिलेले नाही"}${d.t.loss?", "+d.t.loss:""}${d.t.jt?` (सामाईक नोंद, ${d.t.jt} नावे)`:""}`));if(!hit.length){c.nog++;T.push("हा गट पंचनाम्यात नाही")}}
+  {const u=uniq(L.map(k=>k.k));x.kno=u.length===1&&/^\d{1,15}$/.test(dgt(u[0]))?+dgt(u[0]):u.join(", ")}
+  /* पिकाचे नाव : ओळीचा गट पंचनाम्यात नसेल तर पीक कोणत्या गटाचे आहे ते कंसात */
+  x.pik="";
+  if(D){const hit=D.filter(d=>d.G.includes(r.gat)),pk=d=>d.t.loss&&!NOPIK.test(d.t.loss)?piks(d.t.loss):[];
+   if(hit.length)x.pik=[...new Map(hit.flatMap(pk).map(p=>[p.toLowerCase(),p])).values()].join(", ");else x.pik=uniq(D.map(d=>{const p=pk(d).join(", ");return p&&(d.g?`${p} (गट ${d.g})`:p)}).filter(Boolean)).join("; ");
+   (hit.length?hit:D).slice(0,3).forEach(d=>T.push(`पंचनामा: गट ${d.g}, ${typeof d.t.ar==="number"?R(d.t.ar)+" हे.":SP(d.t.ar)?SP(d.t.ar)+" हे.":"क्षेत्र दिलेले नाही"}${d.t.loss&&NOPIK.test(d.t.loss)?", "+d.t.loss:""}${d.t.jt?` (सामाईक नोंद, ${d.t.jt} नावे)`:""}`));if(!hit.length){c.nog++;T.push("हा गट पंचनाम्यात नाही")}}
   const nw=col?"Yes":"No";if(r.dmg&&r.dmg!==nw){T.push(`कॉलम ${A.o.dmg+1} मूळ फाइलमध्ये ${r.dmg} होते`);c[nw==="No"?"y2n":"n2y"]++}
   x.note=T.join(". ").replace(/\.\./g,".");x.mob=D?uniq(D.map(d=>d.t.mob).filter(Boolean)).join(", "):"";return x});
  const zero=v=>v===0||SP(v)==="0",pend=s=>rows.filter(x=>x.r.adv===s&&zero(x.r.amt)),zr=pend("Pending").concat(pend("Approved"));
@@ -3714,10 +3727,10 @@ async function write(zip,O){const get=async p=>plain(await zip.file(p).async("st
  if(!nf){nf="190";const it='<numFmt numFmtId="190" formatCode="0.0000"/>';if(/<numFmts/.test(st))addTo("numFmts",[it]);else st=st.replace("<fonts",`<numFmts count="1">${it}</numFmts><fonts`)}
  const mk=(font,fill,num,al)=>nid(`<xf numFmtId="${num}" fontId="${font}" fillId="${fill}" borderId="${b0}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment ${al}/></xf>`);
  const tc=new Map(),tint=(s,col)=>{const k=s+"|"+col;if(tc.has(k))return tc.get(k);let x=cx[+s]||cx[0],h=/^<xf\s([^>]*?)(\/?)>/.exec(x),a=setA(setA(h[1].trim(),"fillId",f0+(col===2?0:1)),"applyFill","1");const v=nid(`<xf ${a}${h[2]}>`+x.slice(h[0].length));tc.set(k,v);return v};
- const VT='vertical="top"',HC='horizontal="center" vertical="center" wrapText="1"',sH=mk(n0+1,f0+2,0,HC),sT=mk(n0,0,49,VT),sW=mk(n0,0,0,'vertical="top" wrapText="1"'),sN=mk(n0,0,nf,VT),sG=mk(n0,0,0,VT),sB=mk(n0+1,0,0,VT),s1=mk(n0,f0,0,VT),s2=mk(n0,f0+1,0,VT),sTi=nid(`<xf numFmtId="0" fontId="${n0+2}" fillId="0" borderId="0" xfId="0" applyFont="1"/>`);
+ const VT='vertical="top"',HC='horizontal="center" vertical="center" wrapText="1"',sH=mk(n0+1,f0+2,0,HC),sT=mk(n0,0,49,VT),sW=mk(n0,0,0,'vertical="top" wrapText="1"'),sN=mk(n0,0,nf,VT),sG=mk(n0,0,0,VT),sK=mk(n0,0,0,'horizontal="left" vertical="top"'),sB=mk(n0+1,0,0,VT),s1=mk(n0,f0,0,VT),s2=mk(n0,f0+1,0,VT),sTi=nid(`<xf numFmtId="0" fontId="${n0+2}" fillId="0" borderId="0" xfId="0" applyFont="1"/>`);
  /* मुख्य शीट */
- const q=A.last,cL=[1,2,3,4].map(i=>colL(q+i)),dm=colL(A.o.dmg+1),ar=colL(A.o.ar+1),M=new Map(O.rows.map(x=>[x.r.row,x]));let done=0,hd=0;const[xv,ext]=still(xml);xml=xv;
- const HT=["मूळ गट क्रमांक (8अ)","खाते प्रकार (8अ)","(त्या गटाचे लागवडीयोग्य क्षेत्र) / (एकूण सहखातेदार) = खातेदाराच्या हिश्श्याचे क्षेत्र (हे.)","अतिरिक्त माहिती"];
+ const q=A.last,cL=[1,2,3,4,5,6].map(i=>colL(q+i)),dm=colL(A.o.dmg+1),ar=colL(A.o.ar+1),M=new Map(O.rows.map(x=>[x.r.row,x]));let done=0,hd=0;const[xv,ext]=still(xml);xml=xv;
+ const HT=["8अ खाते क्रमांक","मूळ गट क्रमांक (8अ)","खाते प्रकार (8अ)","(त्या गटाचे लागवडीयोग्य क्षेत्र) / (एकूण सहखातेदार) = खातेदाराच्या हिश्श्याचे क्षेत्र (हे.)","पिकाचे नाव","इतर माहिती"];
  xml=xml.replace(/<row\s([^>]*?)>([\s\S]*?)<\/row>/g,(m,a,body)=>{const r=+at(a,"r");if(!r||a.endsWith("/"))return m;
   if(r===A.head){hd=1;a=setA(setA(a.replace(/\s?spans="[^"]*"/,""),"ht","115"),"customHeight","1");const s=at((/<c\s([^>]*)>/.exec(body)||["",""])[1],"s")||sH;return `<row ${a}>${body}${HT.map((t,i)=>inS(cL[i]+r,s,t)).join("")}</row>`}
   const x=M.get(r);if(!x)return m;done++;a=a.replace(/\s?spans="[^"]*"/,"");if(at(a,"customHeight")!=="1")a=a.replace(/\sht="[^"]*"/,"");let sawD=0;
@@ -3725,11 +3738,11 @@ async function write(zip,O){const get=async p=>plain(await zip.file(p).async("st
    if(L===dm){sawD=1;return inS(ref,s,x.yes?"Yes":"No")}return x.col?`<c ${setA(ca,"s",s)}${rest}`:cm});
   /* Parcel Damaged चा रकाना मूळ फाईलमध्ये रिकामा (सेलच नसलेला) असेल तर योग्य जागी तो तयार करणे */
   if(!sawD){const D=colN(dm);let p=0,s="0";body.replace(/<c\s([^>]*?)(\/>|>[\s\S]*?<\/c>)/g,(cm,ca,_,o)=>{if(colN((at(ca,"r")||"").replace(/\d+/,""))<D){p=o+cm.length;s=at(ca,"s")||"0"}return cm});body=body.slice(0,p)+inS(dm+r,s,x.yes?"Yes":"No")+body.slice(p)}
-  const sh=x.share===null?inS(cL[2]+r,sN,null):`<c r="${cL[2]+r}" s="${sN}"><f>ROUND(${ar+r}/${x.h},4)</f><v>${x.share}</v></c>`;
-  return `<row ${a}>${body}${inS(cL[0]+r,sT,x.gat)}${inS(cL[1]+r,sW,x.typ)}${sh}${inS(cL[3]+r,sW,x.note)}</row>`});
+  const sh=x.share===null?inS(cL[3]+r,sN,null):`<c r="${cL[3]+r}" s="${sN}"><f>ROUND(${ar+r}/${x.h},4)</f><v>${x.share}</v></c>`;
+  return `<row ${a}>${body}${inS(cL[0]+r,typeof x.kno==="number"?sK:sW,x.kno)}${inS(cL[1]+r,sT,x.gat)}${inS(cL[2]+r,sW,x.typ)}${sh}${inS(cL[4]+r,sW,x.pik)}${inS(cL[5]+r,sW,x.note)}</row>`});
  if(done!==O.rows.length||!hd)throw bad;
- const lastR=Math.max(...O.rows.map(x=>x.r.row));xml=xml.replace(/<dimension ref="[^"]*"\/>/,`<dimension ref="A1:${cL[3]}${lastR}"/>`);
- const cw=[10,18,18,70].map((w,i)=>`<col min="${q+1+i}" max="${q+1+i}" width="${w}" customWidth="1"/>`).join("");
+ const lastR=Math.max(...O.rows.map(x=>x.r.row));xml=xml.replace(/<dimension ref="[^"]*"\/>/,`<dimension ref="A1:${cL[5]}${lastR}"/>`);
+ const cw=[11,10,18,18,26,60].map((w,i)=>`<col min="${q+1+i}" max="${q+1+i}" width="${w}" customWidth="1"/>`).join("");
  const cm=/<cols>([\s\S]*?)<\/cols>/.exec(xml);if(cm){const ks=(cm[1].match(/<col\s[^>]*?\/>/g)||[]).map(x=>+at(x,"min")>q?"":+at(x,"max")>q?setA(x.slice(5,-2),"max",q).replace(/^/,"<col ")+"/>":x).join("");xml=xml.replace(cm[0],()=>`<cols>${ks}${cw}</cols>`)}else xml=xml.replace("<sheetData>",`<cols>${cw}</cols><sheetData>`);
  zip.file(path,xml);
  /* इतर दोन शीट */
@@ -3737,12 +3750,12 @@ async function write(zip,O){const get=async p=>plain(await zip.file(p).async("st
  const c=O.c,S=[],RN="रेफरन्स शीट",ZN="रक्कम मिळाली नाही",sec=(t,u,L)=>{S.push([[t,sH],[u,sH]]);L.forEach(l=>S.push([[l[0],l[2]||sG],[l[1],l[2]||sG]]));S.push([])};
  const lv=k=>O.ent[k];S.push([["रंगांचा अर्थ व आकडे",sTi]]);
  sec(RN+" — रंग","ओळी",[["हिरवा — पंचनामा यादीतील नाव तंतोतंत जुळले",c.g,s1],["फिकट हिरवा — नाव थोड्या फरकाने जुळले",c.l,s2],["मूळ रंग — पंचनामा यादीत जुळले नाही",c.n],["एकूण",O.rows.length,sB]]);
- sec(RN+` — कॉलम ${q+2} खाते प्रकार (8अ)`,"ओळी",[["व्यक्तिगत / अज्ञान पालक (अ.पा.क.) खाते",c.P],["सामाईक / संयुक्त खाते",c.J],["गटावर दोन्ही प्रकारची खाती, ठरवता आले नाही",c.mix],["8अ मध्ये नाव व गट एकत्र सापडले नाही",c.no8],["एकूण",O.rows.length,sB]]);
+ sec(RN+` — कॉलम ${q+3} खाते प्रकार (8अ)`,"ओळी",[["व्यक्तिगत / अज्ञान पालक (अ.पा.क.) खाते",c.P],["सामाईक / संयुक्त खाते",c.J],["गटावर दोन्ही प्रकारची खाती, ठरवता आले नाही",c.mix],["8अ मध्ये नाव व गट एकत्र सापडले नाही",c.no8],["एकूण",O.rows.length,sB]]);
  sec("पंचनामा यादी जुळणी","नोंदी",[["तंतोतंत जुळले",lv(2),s1],["थोड्या फरकाने जुळले",lv(1),s2],["जुळले नाही",lv(0)],["एकूण",O.ent[0]+O.ent[1]+O.ent[2],sB]]);
  sec(RN+` — कॉलम ${A.o.dmg+1} Parcel Damaged`,"ओळी",[["Yes — हिरवी किंवा फिकट हिरवी ओळ",c.g+c.l],["No — रंग न बदललेली ओळ",c.n]]);
- sec(RN+` — कॉलम ${q+3} खातेदाराचा हिस्सा`,"ओळी",[["हिस्सा काढलेल्या ओळी",c.sh],[`सामाईक, पण एकापेक्षा जास्त खाती असल्याने रिकाम्या ओळी (कॉलम ${q+4} पहा)`,c.many]]);
+ sec(RN+` — कॉलम ${q+4} खातेदाराचा हिस्सा`,"ओळी",[["हिस्सा काढलेल्या ओळी",c.sh],[`सामाईक, पण एकापेक्षा जास्त खाती असल्याने रिकाम्या ओळी (कॉलम ${q+6} पहा)`,c.many]]);
  sec(ZN,"ओळी",[["Pending, रक्कम 0",O.nP],["Approved, रक्कम 0",O.nA]]);
- S.push([[`कॉलम ${q+3} = त्या गटाचे लागवडीयोग्य क्षेत्र (कॉलम ${A.o.ar+1}) ÷ 8अ खात्यातील एकूण सहखातेदार. सर्वांचा हिस्सा समान धरला आहे.`,sW]],[["पोटखराब क्षेत्र आणि खात्यातील इतर गटांचे क्षेत्र धरलेले नाही.",sW]]);
+ S.push([[`कॉलम ${q+4} = त्या गटाचे लागवडीयोग्य क्षेत्र (कॉलम ${A.o.ar+1}) ÷ 8अ खात्यातील एकूण सहखातेदार. सर्वांचा हिस्सा समान धरला आहे.`,sW]],[["पोटखराब क्षेत्र आणि खात्यातील इतर गटांचे क्षेत्र धरलेले नाही.",sW]]);
  const rowsX=S2=>S2.map((r,i)=>r.length?`<row r="${i+1}">${r.map((v,j)=>inS(colL(j+1)+(i+1),v[1],v[0])).join("")}</row>`:"").join("");
  const sum=`${NS}<cols><col min="1" max="1" width="66" customWidth="1"/><col min="2" max="2" width="14" customWidth="1"/></cols><sheetData>${rowsX(S)}</sheetData></worksheet>`;
  const zh=["अ.क्र.","Farmer ID","Farmer Name","Survey No.","मूळ गट क्रमांक (8अ)","Farm Area (Ha)","Advance Payment","Advance Disbursed (₹)","खाते प्रकार (8अ)","पंचनामा यादीत आहे का","मोबाईल (पंचनामा यादीतून)","Panchnama ID","Farm ID"];
@@ -3768,8 +3781,8 @@ function merge(old,nw){const F=new Set(nw.map(r=>r.fid)),G=new Map(),EN=new Map(
  return{rows:nw.map(r=>r.en||!EN.has(r.fid)?r:{...r,en:EN.get(r.fid)}).concat(keep),keep:keep.length}}
 /* ----- बहुवार्षिक / फळपिके : कॉलम W, X व शेवटी शेरा ----- */
 function readB(shs){let cut=0;
- /* आधी तयार केलेली अंतिम शीटही चालते : तिच्यात शेवटी जोडलेले ४ कॉलम सोडून */
- shs=shs.map(([n,R])=>{const i=R.slice(0,12).findIndex(x=>(x||[]).some(c=>low(c).includes("मूळ गट क्रमांक (8अ)"))&&(x||[]).some(c=>/^farm id/.test(low(c))));if(i<0)return[n,R];const j=R[i].findIndex(c=>low(c).includes("मूळ गट क्रमांक (8अ)"));cut=cut||j;return[n,R.map(x=>(x||[]).slice(0,j))]});
+ /* आधी तयार केलेली अंतिम शीटही चालते : तिच्यात शेवटी जोडलेले कॉलम (नवीन रचनेत ६, जुन्या शीटमध्ये ४) सोडून */
+ shs=shs.map(([n,R])=>{const i=R.slice(0,12).findIndex(x=>(x||[]).some(c=>low(c).includes("मूळ गट क्रमांक (8अ)"))&&(x||[]).some(c=>/^farm id/.test(low(c))));if(i<0)return[n,R];let j=R[i].findIndex(c=>low(c).includes("मूळ गट क्रमांक (8अ)"));if(j>0&&low(R[i][j-1])==="8अ खाते क्रमांक")j--;cut=cut||j;return[n,R.map(x=>(x||[]).slice(0,j))]});
  const A=read1(shs);if(!A)return null;const rows=shs.find(([n])=>n===A.sheet)[1],h=(rows[A.head-1]||[]).map(low),ix=(a,b)=>h.findIndex(x=>a.test(x)&&b.test(x)),BP=/बहुवार्षिक|फळपिके|perennial|fruit/,cw=ix(BP,/sown/),cx=ix(BP,/affected/),q=ix(/जिरायत|rainfed/,/sown/),t=ix(/बागायत|irrigated/,/sown/),lg=h.findIndex(x=>/^village lgd/.test(x));
  if(cw<0||cx<0)throw{m:"या शीटमध्ये “बहुवार्षिक/ फळपिके Sown Area” व “Affected Area” हे कॉलम सापडले नाहीत. तहसीलकडून आलेली मूळ शीट द्या."};const g=(r,j)=>j<0?0:num((rows[r.row-1]||[])[j]),y=h.findIndex(x=>/^शेरा/.test(x));
  const uv=uniq(A.rows.map(r=>r.vil).filter(Boolean)),ul=lg<0?[]:uniq(A.rows.map(r=>SP((rows[r.row-1]||[])[lg])).filter(Boolean)).sort();
@@ -4176,7 +4189,7 @@ async function pxUnzip(z){const b=atob(z),u=new Uint8Array(b.length);for(let i=0
    <button type="button" class="btn g" id="dmGo" ${all&&!busy?"":"disabled"} style="width:100%;margin-top:10px">${O?"अंतिम एक्सेल शीट पुन्हा तयार करा":"अंतिम एक्सेल शीट तयार करा"}</button><div class="err" id="dmE" role="alert"></div>
    ${O?`<div class="ok" id="dmOk" role="status" style="margin:10px 0"><b>✅ अंतिम एक्सेल शीट डाउनलोडसाठी तयार झाली आहे.</b><br>खालील ५ क्रमांकाच्या “अंतिम एक्सेल शीट” फोल्डरमध्ये ती ठेवली आहे.</div>
     <div class="scroll" style="margin:12px 0"><table><thead><tr><th>माहिती</th><th style="text-align:right">संख्या</th></tr></thead><tbody>${row("Yes : नाव तंतोतंत जुळले (हिरवा), ओळी",O.c.g,"#92D050")}${row("Yes : नाव थोड्या फरकाने जुळले (फिकट हिरवा), ओळी",O.c.l,"#CCFFCC")}${row("No : पंचनामा यादीत जुळले नाही, ओळी",O.c.n)}${row("मूळ फाईलमध्ये Yes होते, आता No, ओळी",O.c.y2n)}${row("सामाईक खात्यात हिस्सा काढला, ओळी",O.c.sh)}${row("८-अ मध्ये नाव व गट सापडले नाही, ओळी",O.c.no8)}${row("रक्कम मिळाली नाही, ओळी",O.zr.length)}${row("पंचनाम्यातील जुळल्या नाहीत अशा नोंदी",un)}</tbody></table></div>
-    <p style="margin:0;font-size:15px"><b>पोर्टलवर भरण्यापूर्वी तपासा :</b> अंतिम शीटच्या कॉलम ${O.A.last+4} मध्ये “तपासा” शोधा. पोर्टलवर ही रंगीत शीट नाही, तहसीलची मूळ शीटच भरा.</p>`:""}</div>
+    <p style="margin:0;font-size:15px"><b>पोर्टलवर भरण्यापूर्वी तपासा :</b> अंतिम शीटच्या कॉलम ${O.A.last+6} (इतर माहिती) मध्ये “तपासा” शोधा. पोर्टलवर ही रंगीत शीट नाही, तहसीलची मूळ शीटच भरा.</p>`:""}</div>
    <div data-dmfold="5"></div>`};
  /* 📁 अंतिम एक्सेल शीट : पंचनामे पानावर (५) व उत्पन्नाचा दाखला → “संपूर्ण गावाची माहिती” मध्ये, दोन्हीकडे तेच */
  /* WhatsApp : फोनने एक्सेल थेट पाठवू दिली तर शेअर खिडकी ; नाहीतर फाईल जतन करून WhatsApp उघडणे */
