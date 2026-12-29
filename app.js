@@ -2958,6 +2958,7 @@ window.newProc=(()=>{
     if(isMaster()||isPres(a,"state")||isPres(a,"dist")||isPres(a,"tal")){if(!isMaster()){c.push(["org",a.org]);if(!isPres(a,"state")){c.push(["dist",a.dist]);if(!isPres(a,"dist"))c.push(["tal",a.tal])}}
      const P=await MT.q("mtm",c);P.forEach(x=>{if(!D.mem[x.sid]||D.mem[x.sid].dist!==x.dist||!st.dist)D.mem[x.sid]=x});D.pend=P.filter(x=>canApprove(x))}}
    else{const L=await MT.q("mtm",[["dist",st.dist]]);Object.values(D.mem).forEach(m=>{if(m.dist===st.dist)delete D.mem[m.sid]});L.forEach(m=>D.mem[m.sid]=m);if(D.me&&D.mem[D.me.sid])D.me=D.mem[D.me.sid];
+    if(D.cnt&&D.cnt[st.dist]!==L.length&&!D.cntBusy){D.cnt[st.dist]=L.length;try{const j=JSON.parse(localStorage.getItem("tb-mtcnt-v1")||"null");if(j&&j.c){j.c[st.dist]=L.length;localStorage.setItem("tb-mtcnt-v1",JSON.stringify(j))}}catch(e){}}
     D.news=st.tal?await MT.q("mtn",[["lvl","tal"],["dist",st.dist],["tal",st.tal],["org",st.org]]):await MT.q("mtn",[["lvl","dist"],["dist",st.dist],["org",st.org]])}
    if(st.loading===key)st.loaded=key}
   catch(e){console.error(e);st.err=mtErr(e)}
@@ -2979,7 +2980,7 @@ window.newProc=(()=>{
   /* लॉग इन माहिती व लॉग आउट — सर्वात खाली (क्वचित लागते) */
   const bot=`${mySid()&&!talU()&&!isMaster()?mailFoldHTML("mq"):""}<div class="who" style="margin:22px 0 0"><span>${mySid()?`लॉग इन : सेवार्थ ID ${esc(mySid())}${m?` — ${esc(m.nm)}${m.role&&m.role.lvl?` (${esc(m.role.post)}${m.role.self?" ⏳":""})`:""}`:" — अजून आपली माहिती भरलेली नाही (वर नोंदणी करा)"}`:"👑 मास्टर लॉगिन"}</span>${mySid()?`<button class="btn o sm" id="mtOut">लॉग आउट</button>`:""}</div>`;
   const kamkaj=`<a class="btn o mtKk" href="#talathi"><span>🔐 तलाठी कामकाज लॉगिन</span><small>(उत्पन्न दाखले, पंचनामे, जावक)</small></a>`;
-  const orgTabs=`<div style="margin:0 0 12px"><div style="font-size:13px;color:var(--mute);margin:0 0 4px">संघटना निवडा — प्रत्येक संघटनेची स्वतंत्र कार्यकारिणी व संदेश फलक</div><div class="tabs many" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:0">${D.orgs.map((o,i)=>`<button type="button" class="tab ${st.org===i?"on":""}" data-mto="${i}" style="font-size:14px;line-height:1.2;padding:4px 6px">🤝 ${esc(o)}</button>`).join("")}</div>${canRename(st.org)?`<button type="button" class="btn o sm" id="mtRen" style="margin-top:6px">✏️ “${esc(orgN(st.org))}” चे नाव बदला</button>`:""}</div>`;
+  const orgTabs=`<div style="margin:0 0 12px"><div style="font-size:13px;color:var(--mute);margin:0 0 4px">संघटना निवडा — प्रत्येक संघटनेची स्वतंत्र कार्यकारिणी व संदेश फलक</div><div class="tabs many" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:0">${D.orgs.map((o,i)=>`<button type="button" class="tab ${st.org===i?"on":""}" data-mto="${i}" style="font-size:14px;line-height:1.2;padding:4px 6px">🤝 ${esc(o)}${st.dist?` (${mr(memList().filter(x=>x.org===i&&x.dist===st.dist&&(!st.tal||x.tal===st.tal)).length)})`:""}</button>`).join("")}</div>${canRename(st.org)?`<button type="button" class="btn o sm" id="mtRen" style="margin-top:6px">✏️ “${esc(orgN(st.org))}” चे नाव बदला</button>`:""}</div>`;
   /* नोंदणी / बदल फॉर्म */
   if(st.form){b.innerHTML=formHTML();const f=st.form;
    window.mrIME&&mrIME(...["mtN","mtPl","mtS","mtTo"].map(id=>document.getElementById(id)));
@@ -3042,22 +3043,23 @@ window.newProc=(()=>{
      st.assign=null;st.q="";reload();scrollTo(0,0)}catch(e){AE(mtErr(e))}});
    fillPics(b);return}
   /* तालुका */
-  if(st.dist&&st.tal){const inT=x=>x.org===st.org&&x.dist===st.dist&&x.tal===st.tal,L=memList().filter(x=>inT(x)&&x.type===st.tab).sort((a,b)=>(lvlOf(b)?1:0)-(lvlOf(a)?1:0)||a.nm.localeCompare(b.nm,"mr"));
+  if(st.dist&&st.tal){const inT=x=>x.dist===st.dist&&x.tal===st.tal,L=memList().filter(x=>inT(x)&&x.type===st.tab).sort((a,b)=>(b.org===st.org?1:0)-(a.org===st.org?1:0)||a.org-b.org||(lvlOf(b)?1:0)-(lvlOf(a)?1:0)||a.nm.localeCompare(b.nm,"mr"));
    const nT=memList().filter(x=>inT(x)&&x.type==="तलाठी").length,nM=memList().filter(x=>inT(x)&&x.type==="मंडळ अधिकारी").length;
    b.innerHTML=top+`<button type="button" class="btn o sm" id="mtBk" style="margin:0 0 10px">← ${esc(st.dist)} जिल्हा</button><h2 style="margin:0 0 10px">📁 ता. ${esc(st.tal)} <small style="font:400 15px Mukta;color:var(--mute)">जि. ${esc(st.dist)}</small></h2>${orgTabs}
     ${newsHTML("tal",st.dist,st.tal)}<h3 style="margin:0 0 8px">तालुका कार्यकारिणी — ${esc(orgN(st.org))}</h3><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 16px">${TP.map((p,i)=>postCard("tal",p,st.dist,st.tal,i===0)).join("")}</div>
-    <h3 style="margin:0 0 8px">तालुक्यातील सदस्य — ${esc(orgN(st.org))}</h3>
+    <h3 style="margin:0 0 8px">तालुक्यातील सदस्य <small style="font:400 14px Mukta;color:var(--mute)">(सर्व संघटना)</small></h3>
     <div class="tabs" style="margin:0 0 10px"><button type="button" class="tab ${st.tab==="तलाठी"?"on":""}" data-mtt="तलाठी">तलाठी (${mr(nT)})</button><button type="button" class="tab ${st.tab==="मंडळ अधिकारी"?"on":""}" data-mtt="मंडळ अधिकारी">मंडळ अधिकारी (${mr(nM)})</button></div>
     <div class="card" style="padding:0 14px">${L.length?L.map(memRow).join(""):`<p style="color:var(--mute)">अजून एकही नोंदणी नाही.</p>`}</div>`+bot;
    document.getElementById("mtBk").onclick=()=>{st.tal="";go();scrollTo(0,0)};
    b.querySelectorAll("[data-mtt]").forEach(x=>x.onclick=()=>{st.tab=x.dataset.mtt;go()});bindBoard(b,"tal",st.dist,st.tal);bindCommon(b);return}
   /* जिल्हा */
-  if(st.dist){const T=talsOf(st.dist),cnt=t=>memList().filter(x=>x.org===st.org&&x.dist===st.dist&&x.tal===t).length;
+  if(st.dist){const T=talsOf(st.dist),cnt=t=>memList().filter(x=>x.dist===st.dist&&x.tal===t).length,/* जिल्ह्याच्या संख्येप्रमाणेच : सर्व संघटना मिळून */
+   NT=memList().filter(x=>x.dist===st.dist&&!x.tal);
    b.innerHTML=top+`<button type="button" class="btn o sm" id="mtBk" style="margin:0 0 10px">← राज्य</button><h2 style="margin:0 0 10px">📁 ${esc(st.dist)} जिल्हा</h2>${orgTabs}
     ${newsHTML("dist",st.dist,"")}<h3 style="margin:0 0 8px">जिल्हा कार्यकारिणी — ${esc(orgN(st.org))}</h3><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 16px">${DP.map((p,i)=>postCard("dist",p,st.dist,"",i===0)).join("")}</div>
-    <h3 style="margin:0 0 8px">तालुके</h3>${T.length?`<div class="mtFG">${T.map(t=>`<button type="button" class="card" data-mtl="${esc(t)}"><i>📁</i><b>${esc(t)}</b><small>${mr(cnt(t))} सदस्य</small></button>`).join("")}</div>`:`<p style="color:var(--mute)">या जिल्ह्यात अजून नोंदणी नाही.</p>`}`+bot;
+    <h3 style="margin:0 0 8px">📁 तालुके <small style="font:400 14px Mukta;color:var(--mute)">(सर्व संघटना मिळून एकूण ${mr(memList().filter(x=>x.dist===st.dist).length)} सदस्य)</small></h3>${T.length?`<div class="mtFG">${T.map(t=>`<button type="button" class="card" data-mtl="${esc(t)}"><i>📁</i><b>${esc(t)}</b><small>${mr(cnt(t))} सदस्य</small></button>`).join("")}</div>`:`<p style="color:var(--mute)">या जिल्ह्यात अजून नोंदणी नाही.</p>`}${NT.length?`<h3 style="margin:14px 0 8px">⚠️ तालुका न नोंदवलेले सदस्य (${mr(NT.length)})</h3><div class="card" style="padding:0 14px">${NT.map(memRow).join("")}</div>`:""}`+bot;
    document.getElementById("mtBk").onclick=()=>{st.dist="";go();scrollTo(0,0)};
-   b.querySelectorAll("[data-mtl]").forEach(x=>x.onclick=()=>{st.tal=x.dataset.mtl;go();scrollTo(0,0)});bindBoard(b,"dist",st.dist,"");bindCommon(b);return}
+   b.querySelectorAll("[data-mtl]").forEach(x=>x.onclick=()=>{st.tal=x.dataset.mtl;const L=memList().filter(m=>m.dist===st.dist&&m.tal===st.tal);if(L.length&&!L.some(m=>m.type===st.tab))st.tab=L[0].type;go();scrollTo(0,0)});bindBoard(b,"dist",st.dist,"");bindCommon(b);return}
   /* राज्य — मुख्य पान */
   /* निवडलेल्या संघटनेचे एकूण नोंदणीकृत सदस्य (तलाठी + मंडळ अधिकारी) — सर्व्हरवरून मोजणी, १० मिनिटे या मोबाईलमध्ये लक्षात */
   const orgTotHTML=()=>{const o=st.org,k=String(o);D.oc=D.oc||{};
