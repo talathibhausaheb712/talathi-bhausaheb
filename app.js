@@ -4991,7 +4991,16 @@ setInterval(pushUI,1000);setInterval(badgeRead,5000);badgeRead();addEventListene
    const z=await waSend(C[u]);if(z==="again")E.textContent="तयार आहे. “WhatsApp वर पाठवा” पुन्हा एकदा दाबा.";else if(z==="no"){await saveFile(C[u],n);E.textContent="येथून थेट पाठवता येत नाही. फाईल डाउनलोड केली आहे, WhatsApp मध्ये 📎 ने जोडून पाठवा."}}
   catch(e){console.warn("sv",e);E.textContent="फाईल उघडली नाही. इंटरनेट तपासून पुन्हा दाबा."}
   b.disabled=false;b.textContent=t});
- const k=document.getElementById("svBk"),l=k&&k.dataset.drive;if(k)k.innerHTML=/^https:\/\/(drive|docs)\.google\.com\//.test(l)?`<a class="btn g" target="_blank" rel="noopener" href="${esc(l)}" style="width:100%;justify-content:center;margin-top:10px;text-decoration:none">📚 पुस्तके उघडा (Google Drive)</a>`:`<p style="margin:8px 0 0">लवकरच उपलब्ध होईल.</p>`}
+ /* 📚 तलाठी पुस्तके : PDF Google Drive वरच राहतात. येथे फक्त यादी (pustake.json), तीही फोल्डर उघडल्यावरच येते — म्हणून वेबसाईटच्या वेगावर व जागेवर भार नाही.
+    pustake.json = {g:[[गटाचे नाव,[[पुस्तक, Drive ID, किल्ली?],...]],...]} */
+ const k=document.getElementById("svBk"),K=k&&k.closest("details");let bk=0;
+ const bkRow=b=>{const id=encodeURIComponent(b[1]),q=b[2]?"resourcekey="+encodeURIComponent(b[2]):"";return `<div class="svB"><b>${esc(b[0])}</b><a class="btn o sm" target="_blank" rel="noopener" href="https://drive.google.com/file/d/${id}/view${q?"?"+q:""}">पहा</a><a class="btn g sm" target="_blank" rel="noopener" href="https://drive.google.com/uc?export=download&id=${id}${q?"&"+q:""}">डाउनलोड</a></div>`};
+ const bkLoad=async()=>{if(!K.open||bk)return;bk=1;k.innerHTML=`<p style="margin:8px 0 0;color:var(--mute)">⏳ यादी येत आहे…</p>`;
+  try{const r=await fetch("pustake.json");if(!r.ok)throw r.status;const G=(await r.json()).g;
+   k.innerHTML=G.map(([n,L],i)=>`<details class="svG" data-i="${i}"><summary>📁 ${esc(n)} (${mr(L.length)})</summary><div></div></details>`).join("");
+   k.querySelectorAll(".svG").forEach(d=>d.ontoggle=()=>{const x=d.lastElementChild;if(d.open&&!x.firstChild)x.innerHTML=G[d.dataset.i][1].map(bkRow).join("")})}
+  catch(e){console.warn("bk",e);bk=0;k.innerHTML=`<p class="err" style="margin:8px 0">यादी आली नाही. इंटरनेट तपासा.</p><button type="button" class="btn o sm">पुन्हा प्रयत्न करा</button>`;k.querySelector("button").onclick=bkLoad}};
+ if(K){K.ontoggle=bkLoad;bkLoad()}}
 addEventListener("hashchange",route);route();render();
 /* ===== फेरफार नोटीसवर सही-शिक्का : जतन केलेली नोटीसची PDF निवडली की तलाठींचा सही-शिक्का "तलाठी (सही व शिक्का)" च्या वर लावून नवीन PDF.
    फक्त मंजूर तलाठी ; PDF फोनमध्येच राहते, सर्व्हरवर जात नाही ; मूळ मजकूर बदलत नाही ===== */
