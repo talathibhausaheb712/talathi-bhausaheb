@@ -243,7 +243,7 @@ try{if(sessionStorage.getItem("tbApp")==="1"||/[?&](src=twa|src=webview|app=andr
   </svg></div></div>
 
   <div class="band"><div class="wrap">
-    <h2 class="waH"><a href="#suvidha">WhatsApp वरील सुविधा व शासन निर्णय →</a></h2>
+    <h2 class="waH"><a href="#suvidha">व्हॉट्सअप सेवा, शासन निर्णय व पुस्तके →</a></h2>
     <div class="grid" id="certs"></div>
     <div class="homeMore">
     <!-- ॲप इंस्टॉल बटण : मोबाईल परवानगी देतो तेव्हाच दिसते; ॲप बसवल्यावर आपोआप लपते -->
@@ -413,7 +413,7 @@ try{if(sessionStorage.getItem("tbApp")==="1"||/[?&](src=twa|src=webview|app=andr
 <!-- WhatsApp वरील सुविधा, तलाठी पुस्तके, शासन निर्णय -->
 <section class="page" id="p-suvidha"><style>#p-suvidha details{margin:12px 0 0}#p-suvidha summary{font-weight:700;cursor:pointer;font-size:19px}#p-suvidha .svR{border:1px solid var(--p);border-radius:10px;padding:10px;margin:10px 0 0;background:var(--g2)}#p-suvidha .svR b,#p-suvidha .svR small{display:block;line-height:1.35}#p-suvidha .svR small{font-size:14px;color:var(--mute)}#p-suvidha .svR>div:not(.err){display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:8px}#p-suvidha .svR .btn{justify-content:center;white-space:nowrap;padding-left:6px;padding-right:6px}#p-suvidha .svW{background:#128c4b;color:#fff}#p-suvidha .err{min-height:0;margin:0}#p-suvidha .svG{border:1px solid var(--p);border-radius:10px;background:var(--g2);padding:0 10px;margin:8px 0 0}#p-suvidha .svG summary{font-size:17px;padding:10px 0}#p-suvidha .svB{display:flex;gap:6px;align-items:center;border-top:1px solid var(--line);padding:7px 0}#p-suvidha .svB b{flex:1;min-width:0;font-size:16px;font-weight:500;line-height:1.3}#p-suvidha .svB .btn{flex:none;text-decoration:none;padding-left:10px;padding-right:10px}</style>
 <div class="band"><div class="wrap" style="max-width:760px">
-  <h1>WhatsApp वरील सुविधा व शासन निर्णय</h1>
+  <h1>व्हॉट्सअप सेवा, शासन निर्णय व पुस्तके</h1>
   <details class="card" open><summary>📁 WhatsApp वरील सुविधा</summary>
    <div class="svR"><b>फेरफार नोटीस : सही-शिक्का करा व WhatsApp वर पाठवा</b><small>तलाठ्यांसाठी · PDF</small><div><a class="btn o sm" href="mahiti-ferfar-sahi.pdf" target="_blank" rel="noopener">पहा</a><button type="button" class="btn sm svW" data-svf="mahiti-ferfar-sahi.pdf" data-svn="फेरफार_नोटीस_सही-शिक्का.pdf">WhatsApp वर पाठवा</button></div><div class="err" role="status"></div></div>
    <div class="svR"><b>दुष्काळ मदत : एक्सेल शीट या फॉर्मॅटमध्ये पाहिजेत</b><small>तलाठ्यांसाठी · PDF, ४ पाने</small><div><a class="btn o sm" href="mahiti-excel-format.pdf" target="_blank" rel="noopener">पहा</a><button type="button" class="btn sm svW" data-svf="mahiti-excel-format.pdf" data-svn="दुष्काळ_मदत_एक्सेल_फॉर्मॅट.pdf">WhatsApp वर पाठवा</button></div><div class="err" role="status"></div></div>
@@ -629,7 +629,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="khoj.js?v=kh2" defer></script><script src="app.js?v=vw20261229p" defer></script>
+<script src="khoj.js?v=kh2" defer></script><script src="app.js?v=vw20261229r" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -1012,16 +1012,18 @@ try{
     try{await Au.createUserWithEmailAndPassword(mAuth,mEmail(s,v),pw);return{ok:1,newpw:1}}catch(e2){return{err:e2.code==="auth/email-already-in-use"?"pw":(e2.code||"net")}}}},
   /* मास्टर : दुसऱ्या तलाठ्यासाठी खाते (वेगळ्या जोडणीत — मास्टरचे स्वतःचे लॉग इन बदलत नाही). आधीचे खाते असल्यास नवीन आवृत्ती. */
   async mkAcc(s,pw){const X=MT._x||(MT._x=(()=>{const p=A.initializeApp(firebaseConfig,"mtx");return{a:Au.initializeAuth(p,{persistence:Au.inMemoryPersistence}),f:Fs.getFirestore(p)}})()),o=await MT.ver(s),v=o===null?0:o+1;
-   if(o!==null)await Fs.setDoc(Fs.doc(MT._db(),"mtver",s),{v});
-   try{await Au.createUserWithEmailAndPassword(X.a,mEmail(s,v),pw)}catch(e){if(e.code!=="auth/email-already-in-use")throw e;await Au.signInWithEmailAndPassword(X.a,mEmail(s,v),pw)}
-   try{if(o===null)await Fs.setDoc(Fs.doc(X.f,"mtver",s),{v:0})}finally{await Au.signOut(X.a).catch(()=>{})}},
+   /* त्या आवृत्तीचे खाते दुसऱ्या पासवर्डने आधीच असल्यास (अर्धवट राहिलेली नोंदणी) पुढची आवृत्ती */
+   let n=v;for(;;n++){if(o!==null)await Fs.setDoc(Fs.doc(MT._db(),"mtver",s),{v:n});
+    try{await Au.createUserWithEmailAndPassword(X.a,mEmail(s,n),pw);break}catch(e){if(e.code!=="auth/email-already-in-use")throw e;
+     try{await Au.signInWithEmailAndPassword(X.a,mEmail(s,n),pw);break}catch(z){if(!BADPW.includes(z.code)||n>=v+9)throw z}}}
+   try{if(o===null)await Fs.setDoc(Fs.doc(X.f,"mtver",s),{v:n})}finally{await Au.signOut(X.a).catch(()=>{})}},
   out(){try{sessionStorage.setItem("tbMtOut","1")}catch(e){}return Au.signOut(mAuth)},
   async idTok(){const u=mAuth.currentUser;return u?u.getIdToken():null},
   setPw(pw){return Au.updatePassword(mAuth.currentUser,pw)},
   async resetPw(s){const v=await MT.ver(s);if(v===null)return{err:"noacc"};await Fs.setDoc(Fs.doc(MT._db(),"mtver",s),{v:v+1});return{ok:1}},
   async get(c,id){const r=await Fs.getDoc(Fs.doc(MT._db(),c,id));return r.exists()?{id:r.id,...r.data()}:null},
-  set(c,id,v){return Fs.setDoc(Fs.doc(MT._db(),c,id),clean(v))},
-  del(c,id){return Fs.deleteDoc(Fs.doc(MT._db(),c,id))},
+  set(c,id,v){return Fs.setDoc(Fs.doc(MT._db(),c,id),clean(v)).then(()=>{c==="mtm"&&window.mtCntDrop&&mtCntDrop()})},
+  del(c,id){return Fs.deleteDoc(Fs.doc(MT._db(),c,id)).then(()=>{c==="mtm"&&window.mtCntDrop&&mtCntDrop()})},
   add(c,v){return Fs.addDoc(Fs.collection(MT._db(),c),clean(v))},
   async q(c,conds){const s=await Fs.getDocs(Fs.query(Fs.collection(MT._db(),c),...conds.map(([f,v])=>Fs.where(f,"==",v))));return s.docs.map(x=>({id:x.id,...x.data()}))},
   async cnt(c,conds){const s=await Fs.getCountFromServer(Fs.query(Fs.collection(MT._db(),c),...conds.map(([f,v])=>Fs.where(f,"==",v))));return s.data().count},
@@ -1265,7 +1267,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 #mtBox>.card>div>div>label:not(.btn){margin:7px 0 2px;line-height:1.35}#mtBox>.card>div>div :is(input:not([type=checkbox]):not([type=file]),select){min-height:42px;padding:5px 12px}
 #mtBox .tabs{padding:4px;gap:4px}#mtBox .tabs .tab{min-height:40px}
 #mtBox>div[style*="repeat(2,"]{gap:6px!important;margin-bottom:10px!important}#mtBox>div[style*="repeat(2,"]>.card{padding:6px!important;gap:2px!important}
-#mtBox .btn.sm{min-height:36px;padding:0 12px}#mtBox .err:empty{min-height:0;margin:0}#mtBox>.who{margin-top:12px!important}
+#mtBox .btn.sm{min-height:36px;padding:0 12px}.mtHd{display:flex;align-items:center;gap:10px;margin:0 0 8px}#mtBox .mtHd .btn{flex:none;min-height:32px;padding:0 10px;font-size:14px}#mtBox .mtHd h2{margin:0;font-size:19px;line-height:1.25;min-width:0}#mtBox .mtPc{margin:0;padding:6px 8px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:3px;text-align:center}#mtBox .mtPc.big{grid-column:1/-1;border:2px solid var(--p)}.mtPi{display:flex;align-items:center;gap:7px;width:100%}.mtPc.big .mtPi{width:auto}.mtPi>span{flex:none}.mtPi>div{flex:1;min-width:0;text-align:left;line-height:1.2}.mtPi .pill{font-size:12px;padding:1px 8px;line-height:1.4;display:inline-block}.mtPi b{display:block;font-size:14.5px;overflow-wrap:anywhere;margin-top:2px}.mtPc.big .mtPi b{font-size:17px}.mtPe{display:block;font-size:13px;color:var(--mute);margin:1px 0 0 8px}.mtPd{line-height:1.25}.mtPd a{display:block;font-size:13px;color:var(--g);text-decoration:none}.mtPd small{color:var(--mute);font-size:12px}#mtBox .mtPc .btn.sm{min-height:28px;padding:0 14px;font-size:14px;margin:1px 0 0}#mtBox .mtNB{padding:6px 10px 10px}#mtNT::placeholder{white-space:nowrap}#mtBox .mtNw{padding:8px 12px 10px}#mtBox .mtNw summary{gap:2px 8px!important;line-height:1.3}#p-mitalathi>h1{margin:0 0 4px;font-size:24px;line-height:1.25}.mtR{padding:6px 0 7px;border-bottom:1px solid var(--line)}.mtR:last-child{border-bottom:0}.mtRi{display:flex;gap:9px;align-items:flex-start}.mtRi>span{flex:none}.mtRi>div{flex:1;min-width:0;font-size:13.5px;line-height:1.3}.mtRi>div>b{font-size:16px}.mtRi small{display:block;font-size:12.5px;line-height:1.3;color:var(--mute)}.mtRb{display:flex;gap:4px;margin-top:4px}#mtBox .mtRb .btn{flex:0 1 auto;margin:0;min-height:30px;padding:0 clamp(4px,1.9vw,12px);font-size:clamp(11px,3.5vw,15px);gap:3px;white-space:nowrap;text-decoration:none}.mtN3{display:flex;gap:5px;margin-top:6px}#mtBox .mtN3 .btn{flex:1 1 auto;margin:0;padding:0 5px;font-size:clamp(11px,3.6vw,16px);gap:3px;white-space:nowrap;cursor:pointer}#mtBox .err:empty{min-height:0;margin:0}#mtBox>.who{margin-top:12px!important}
 </style>
 <script>
 /* 📲 ॲप डाउनलोड बॉक्स : दाबल्यावर पुढची पायरी सांगतो */
