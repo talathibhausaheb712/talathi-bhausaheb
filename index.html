@@ -640,7 +640,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="khoj.js?v=kh2" defer></script><script src="app.js?v=vw20261229r" defer></script>
+<script src="khoj.js?v=kh2" defer></script><script src="app.js?v=vw20261230d" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -1214,7 +1214,11 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 /* मुख्य पान : क्रमांक व नाव एकाच ओळीत, अक्षरे मोठी */
 @media(max-width:345px){#p-home .hero .fig{display:none}}
 #p-home .cH{display:flex;align-items:center;gap:9px}#p-home .cH .n{flex:none}#p-home .cH h3{flex:1;min-width:0;margin:0;text-wrap:balance}
+/* कार्ड १,२,३,४,५,७ (मोबाईल) : "अर्ज करा →" वर्णनाच्याच ओळीत उजव्या बाजूला */
+@media(max-width:600px){#p-home .cert.live:is([href="#income"],[href="#tahsil"],[href="#ncl"],[href="#satbara"],[href="#ferfar"],[href="#idcard"]){flex-flow:row wrap;align-items:flex-end;gap:4px;min-height:0}#p-home .cert.live:is([href="#income"],[href="#tahsil"],[href="#ncl"],[href="#satbara"],[href="#ferfar"],[href="#idcard"]) .cH{flex:0 0 100%}#p-home .cert.live:is([href="#income"],[href="#tahsil"],[href="#ncl"],[href="#satbara"],[href="#ferfar"],[href="#idcard"]) p{flex:1 1 0;min-width:0}#p-home .cert.live:is([href="#income"],[href="#tahsil"],[href="#ncl"],[href="#satbara"],[href="#ferfar"],[href="#idcard"]) .st{flex:none;margin:0;line-height:1.35;white-space:nowrap}}
 @media(max-width:600px){#p-home .cert .cH h3{font-size:21.5px;line-height:1.22}#p-home .cH .n{width:30px;height:30px;font-size:15px}}
+/* कार्ड ५ चे मोठे हेडिंग मोबाईलवर एकाच ओळीत */
+@media(max-width:600px){#p-home .cert[href="#ferfar"] .cH{gap:7px}#p-home .cert[href="#ferfar"] .cH h3{font-size:min(calc((100vw - 95px)/16.7),21.5px);white-space:nowrap}}
 /* फक्त ॲपमध्ये : चित्र नाही व त्याची मोकळी जागाही नाही */
 .inApp #p-home .hero .fig{display:none}
 @media(max-width:760px){.inApp #p-home .hero{padding-bottom:0}.inApp #p-home .hero+.band{padding-top:4px;position:relative;z-index:2}}

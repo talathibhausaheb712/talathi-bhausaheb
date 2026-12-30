@@ -5,7 +5,7 @@ const CERTS=[
  ["तहसीलदार उत्पन्न दाखला","आपले सरकार वेबसाईटवरून — नोंदणी व अर्ज",1,"#tahsil","अर्ज करा →"],
  ["नॉन क्रीमी लेयर दाखला","आपले सरकार वेबसाईटवरून — नोंदणी व अर्ज",1,"#ncl","अर्ज करा →"],
  ["७/१२ उतारा व फेरफार नक्कल","७/१२, ८-अ, मालमत्ता पत्रक व डिजिटल फेरफार नक्कल — याच वेबसाईटवर पहा",1,"#satbara","७/१२ पहा →"],
- ["नवीन फेरफाराची नोटीस","७/१२, मालमत्ता पत्रक व मोजणीच्या नोटीसा — आपली चावडीवर",1,"#ferfar","नोटीस पहा →"],
+ ["नोटीस - फेरफार नोटीस WhatsApp वर पाठवा","७/१२, मालमत्ता पत्रक व मोजणीच्या नोटीसा",1,"#ferfar","नोटीस पहा →"],
  ["दुष्काळ मदत 2026-27","",1,"#panchname","माहिती भरा →"],
  ["फार्मर आयडी / आयुष्मान कार्ड (आभा कार्ड) काढा","शासनाच्या अधिकृत वेबसाईटवरून — मोफत",1,"#idcard","कार्ड काढा →"],
  ["पीक पाहणी पहा","गावातील पीक पाहणीची माहिती — आपली चावडीवर",1,"#pikpahani","पीक पाहणी पहा →"],
@@ -4998,8 +4998,8 @@ setInterval(pushUI,1000);setInterval(badgeRead,5000);badgeRead();addEventListene
   catch(e){console.warn("bk",e);bk=0;k.innerHTML=`<p class="err" style="margin:8px 0">यादी आली नाही. इंटरनेट तपासा.</p><button type="button" class="btn o sm">पुन्हा प्रयत्न करा</button>`;k.querySelector("button").onclick=bkLoad}};
  if(K){K.ontoggle=bkLoad;bkLoad()}}
 addEventListener("hashchange",route);route();render();
-/* ===== फेरफार नोटीसवर सही-शिक्का : जतन केलेली नोटीसची PDF निवडली की तलाठींचा सही-शिक्का "तलाठी (सही व शिक्का)" च्या वर लावून नवीन PDF.
-   फक्त मंजूर तलाठी ; PDF फोनमध्येच राहते, सर्व्हरवर जात नाही ; मूळ मजकूर बदलत नाही ===== */
+/* ===== फेरफार नोटीसवर सही-शिक्का व WhatsApp : जतन केलेली नोटीसची PDF निवडली की तलाठींचा सही-शिक्का "तलाठी (सही व शिक्का)" च्या वर लावून नवीन PDF.
+   शिक्का फक्त मंजूर तलाठी ; PDF फोनमध्येच राहते, सर्व्हरवर जात नाही ; मूळ मजकूर बदलत नाही ===== */
 (()=>{const CD="https://cdnjs.cloudflare.com/ajax/libs/",PJS=CD+"pdf.js/3.11.174/",$=i=>document.getElementById(i);let S=null,key="";
  const can=()=>!!(typeof FBU!=="undefined"&&FBU&&FBU.kind==="staff"&&FBU.role==="talathi"&&!tPend()&&myTS());
  const stampOf=()=>SG.img&&okImg(SG.img)&&(!SG.by||SG.by===FBU.mob)?SG.img:"";
@@ -5044,7 +5044,7 @@ addEventListener("hashchange",route);route();render();
  const BAD="PDF तयार झाली नाही. इंटरनेट चालू आहे का ते तपासून पुन्हा प्रयत्न करा.",pdfReady=()=>loadLib(CD+"pdf-lib/1.17.1/pdf-lib.min.js").catch(()=>{});
  /* बटणे : शिक्का नसताना / असताना. PDF आधीच तयार ठेवणे, म्हणजे WhatsApp ची खिडकी एकाच दाबण्यात उघडते */
  const ui=()=>{const g=$("fnSt");if(!g||!S)return;if(S.on)draw();g.hidden=!S.on;$("fnZ").hidden=!S.on;$("fnDl").textContent=S.on?"⤓ सही-शिक्क्यासह PDF डाउनलोड करा":"⤓ सही-शिक्क्याशिवाय PDF डाउनलोड करा";$("fnOn").textContent=S.on?"✕ सही-शिक्का काढा":"🖋 सही-शिक्का करा";S.f=null;clearTimeout(S.t);S.t=setTimeout(()=>{if(S)file().catch(()=>{})},250)};
- async function stamp(){const img=stampOf(),my=myTS()?myTS().vils:[];if(!can())return;
+ async function stamp(){const img=stampOf(),my=myTS()?myTS().vils:[];if(!can()){say("सही-शिक्का करण्यासाठी मंजूर तलाठी लॉग इन आवश्यक आहे. ",1);const l=document.createElement("a");l.href="#talathi";l.textContent="तलाठी लॉग इन करा →";l.style.cssText="font-weight:700;white-space:nowrap";$("fnMsg").append(l);return}
   if(!img){say("आधी तलाठी लॉग इनमध्ये “सही-शिक्का अपलोड” येथे आपला सही-शिक्का अपलोड करा.",1);return}
   if(S.vil&&!my.some(v=>sameV(S.vil,sk(v)))){say("ही नोटीस आपल्या सजातील गावाची दिसत नाही, म्हणून सही-शिक्का लावला नाही. आपली गावे : "+my.join(", "),1);return}
   if(S.img!==img){const im=new Image(),at=S.at;im.src=img;try{await im.decode()}catch(e){}S.ar=(im.naturalHeight||1)/(im.naturalWidth||2);S.img=img;$("fnSt").src=img;
@@ -5055,10 +5055,11 @@ addEventListener("hashchange",route);route();render();
  function file(){const s=S;if(s.f)return s.f;const q=(async()=>new File([s.on?await make(s):s.buf],"फेरफार_नोटीस"+(s.no?"_"+s.no:"")+(s.on?"_सही-शिक्का":"")+".pdf",{type:"application/pdf"}))();s.f=q;q.catch(()=>{if(s.f===q)s.f=null});return q}
  async function make(S){if(!can())throw 0;const img=S.img;await loadLib(CD+"pdf-lib/1.17.1/pdf-lib.min.js");const P=window.PDFLib,d=await P.PDFDocument.load(S.buf.slice(0),{ignoreEncryption:true}),im=/^data:image\/png/.test(img)?await d.embedPng(img):await d.embedJpg(img),g=d.getPage(S.pn-1),m=g.getMediaBox();
   g.drawImage(im,{x:m.x+S.x,y:m.y+S.y,width:S.w,height:S.w*S.ar,blendMode:P.BlendMode.Multiply});return await d.save()}
- window.fnMount=()=>{const b=$("fnBox");if(!b)return;const k=can()?FBU.uid:"";if(k===key&&(!k||b.firstChild))return;key=k;S=null;
-  b.innerHTML=k?`<details class="card" style="margin:12px 0"><summary style="cursor:pointer;font-weight:700">🖋 नोटीसवर सही-शिक्का व WhatsApp</summary>
-   <label class="btn g" style="width:100%;justify-content:center;margin:10px 0 6px">📄 डाउनलोड केलेली नोटीस (PDF) निवडा<input type="file" id="fnF" accept="application/pdf,.pdf" hidden></label><div id="fnMsg" role="status" style="font-size:15px"></div><div id="fnV"></div></details>`:"";
-  const f=$("fnF");if(f)f.onchange=()=>{const x=f.files[0];f.value="";if(x)open(x).catch(e=>{console.error(e);say("ही PDF उघडता आली नाही. फेरफार नोटीसची PDF निवडा.",1)})}};
+ /* फोल्डर सर्वांना कायम दिसतो : नोटीस WhatsApp वर पाठवणे लॉग इन शिवाय ; सही-शिक्का मात्र फक्त मंजूर तलाठींना. लॉग इन बदलल्यास आधीचा शिक्का काढला जातो */
+ window.fnMount=()=>{const b=$("fnBox");if(!b)return;const k=can()?FBU.uid:"";if(k!==key){key=k;if(S&&S.on){S.on=0;ui()}if($("fnMsg"))say("")}if(b.firstChild)return;
+  b.innerHTML=`<details class="card" open style="margin:12px 0"><summary style="cursor:pointer;font-weight:700">🖋 सही-शिक्का व WhatsApp वर पाठवा</summary>
+   <label class="btn g" style="width:100%;justify-content:center;margin:10px 0 6px">📄 नोटीसची PDF निवडा<input type="file" id="fnF" accept="application/pdf,.pdf" hidden></label><div id="fnMsg" role="status" style="font-size:15px"></div><div id="fnV"></div></details>`;
+  const f=$("fnF");f.onchange=()=>{const x=f.files[0];f.value="";if(x)open(x).catch(e=>{console.error(e);say("ही PDF उघडता आली नाही. फेरफार नोटीसची PDF निवडा.",1)})}};
  const by=window.byAuth;window.byAuth=function(){try{fnMount()}catch(e){console.warn("fn",e)}return by&&by.apply(this,arguments)};
- addEventListener("hashchange",()=>{try{fnMount()}catch(e){}});window._fnT={sk,sameV,open}})();
+ addEventListener("hashchange",()=>{try{fnMount()}catch(e){}});try{fnMount()}catch(e){}window._fnT={sk,sameV,open}})();
 }
