@@ -1567,7 +1567,7 @@ function bindVer(a){
 }
 document.querySelectorAll(".tab[data-r]").forEach(t=>t.onclick=()=>{if(t.dataset.r==="farmer"){if(role==="farmer"&&!view)return;if(role!=="farmer")fmode=""}role=t.dataset.r;view=null;otp=null;otpMob="";render()});
 
-const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","idcard","suvidha","ncl","rahiwasi","panchname","admin","talathi","master","mycerts","bazar","mitalathi"];
+const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","idcard","suvidha","ncl","rahiwasi","panchname","admin","talathi","master","mycerts","bazar","mitalathi","vatap"];
 /* ===== नमुना अर्ज: नॉन क्रीमी लेयर व रहिवासी दाखला ===== */
 {const Y=years(),S=()=>saja,LOC=()=>`ता. ${esc(S().ta)}, जि. ${esc(S().ji)}`;
  const today=()=>{const d=new Date(),p=x=>String(x).padStart(2,"0");return mr(`${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}`)};
@@ -3263,6 +3263,19 @@ document.head.insertAdjacentHTML("beforeend","<style>.rjB{display:flex;gap:6px;m
 /* परत : null = थांबवले, नाहीतर कारण */
 const rjAsk=(k,nm)=>{for(;;){const v=prompt(k==="r"?`${nm} यांची नोंदणी माघारी पाठवायची.\nकाय दुरुस्त करायचे ते लिहा :`:`${nm} यांची नोंदणी रद्द करायची.\nकारण लिहा (ऐच्छिक) :`,"");if(v===null)return null;const w=norm(v).slice(0,200);if(w||k==="x")return w;alert("माघारी पाठवण्याचे कारण लिहा.")}};
 const rjDelQ=nm=>confirm(`${nm} यांची नोंदणी कायमची डिलीट करायची?\n\nती परत आणता येणार नाही. त्या व्यक्तीला हवे असल्यास पुन्हा नोंदणी करता येईल.`);
+/* ===== ✅ व्हेरिफाईड युजर मंजुरी (फक्त मास्टर) ===== */
+let VUL=null,vuE="",vuB=0;
+const vuIn=()=>{if(vuE)return `<p class="err">${esc(vuE)}</p><button type="button" class="btn o sm" data-vur>पुन्हा प्रयत्न करा</button>`;if(!VUL)return `<p style="color:var(--mute)">⏳ यादी येत आहे…</p>`;
+ const row=x=>`<div style="border-bottom:1px solid var(--line);padding:9px 0"><b>${esc(x.nm)}</b> · <a href="tel:+91${esc(x.mob)}">📞 ${esc(mr(x.mob))}</a><div style="font-size:14px;color:var(--mute)">${esc(x.ty)} : ${esc(x.cn)}<br>ता. ${esc(x.ta)}, जि. ${esc(x.ji)}</div><div class="rjB">${x.ok?`<button type="button" class="btn o sm" data-vu="n|${esc(x.id)}">मंजुरी रद्द करा</button>`:`<button type="button" class="btn g sm" data-vu="y|${esc(x.id)}">✓ मंजूर करा</button>${x.rj?"":`<button type="button" class="btn o sm" data-vu="n|${esc(x.id)}">✖ नाकारा</button>`}`}<button type="button" class="btn sm" data-vu="d|${esc(x.id)}" style="background:#dc2626;color:#fff;border:0">🗑 डिलीट</button></div></div>`,
+  W=VUL.filter(x=>!x.ok&&!x.rj),Y=VUL.filter(x=>x.ok),N=VUL.filter(x=>!x.ok&&x.rj),f=(t,L)=>`<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">${t} (${mr(L.length)})</summary>${L.map(row).join("")}</details>`;
+ return `<h4 style="margin:0">⏳ मंजुरी बाकी (${mr(W.length)})</h4>${W.map(row).join("")||`<p style="color:var(--mute);margin:4px 0 0">कोणीही बाकी नाही.</p>`}${f("✅ मंजूर",Y)}${N.length?f("✖ नाकारलेले",N):""}`};
+const vuLoad=async()=>{if(vuB||!window.VU)return;vuB=1;vuE="";try{VUL=(await VU.all()).sort((a,b)=>b.at-a.at)}catch(e){vuE=e&&e.code==="permission-denied"?"Firebase मध्ये नवीन नियम (vuser) अजून टाकलेला नाही.":"यादी आली नाही. इंटरनेट तपासा."}vuB=0;vuPaint()};
+const vuPaint=()=>{const b=document.getElementById("vuB");if(!b)return;b.innerHTML=vuIn();const n=VUL?VUL.filter(x=>!x.ok&&!x.rj).length:0;document.getElementById("vuN").innerHTML=n?` <span style="background:#dc2626;color:#fff;border-radius:12px;padding:1px 10px;font-size:15px">${mr(n)} बाकी</span>`:"";
+ const r=b.querySelector("[data-vur]");if(r)r.onclick=vuLoad;
+ b.querySelectorAll("[data-vu]").forEach(t=>t.onclick=async()=>{const[k,id]=t.dataset.vu.split("|"),x=VUL.find(y=>y.id===id);if(!x||k==="d"&&!rjDelQ(x.nm)||k==="n"&&!confirm(`${x.nm} : ${x.ok?"मंजुरी रद्द":"नोंदणी नाकारायची"}?`))return;t.disabled=true;
+  try{if(k==="d"){await VU.del(id);VUL=VUL.filter(y=>y!==x)}else{const o=k==="y"?{ok:1,rj:0}:{ok:0,rj:1};await VU.set(id,o);Object.assign(x,o)}vuPaint()}catch(e){alert("झाले नाही. पुन्हा प्रयत्न करा.");t.disabled=false}})};
+const vuMstHTML=()=>`<details id="vuF" class="card" style="margin:6px 0;border:2px solid #d97706" ${window._vuO?"open":""}><summary style="cursor:pointer;font-weight:800;font-size:18px">✅ व्हेरिफाईड युजर मंजुरी<span id="vuN"></span></summary><div id="vuB" style="margin-top:10px"></div></details>`;
+const vuMstBind=()=>{const f=document.getElementById("vuF");if(!f)return;f.ontoggle=()=>{window._vuO=f.open};vuPaint();if(!VUL&&!vuE)vuLoad()};
 /* ===== मास्टर लॉगिन — सर्व लॉगिनवर नियंत्रण ===== */
 {const MK="tb-master-mob-v1";const getM=()=>{try{return localStorage.getItem(MK)||""}catch(e){return""}};const setM=v=>{try{v?localStorage.setItem(MK,v):localStorage.removeItem(MK)}catch(e){}};
  const cnt=k=>{try{const v=JSON.parse(localStorage.getItem(k)||"[]");return Array.isArray(v)?v.length:Object.keys(v||{}).length}catch(e){return 0}};
@@ -3448,6 +3461,7 @@ const rjDelQ=nm=>confirm(`${nm} यांची नोंदणी कायम�
    ${window.subFoldHTML?subFoldHTML():""}
    <p class="note" style="font-size:14px">“अर्ज + कागदपत्रे PDF” मध्ये अर्ज, स्वयंघोषणापत्र, तलाठींचा प्रमाणित उत्पन्न अहवाल व शेतकऱ्याने अपलोड केलेली सर्व कागदपत्रे एकाच PDF मध्ये येतात.</p>
    ${apHTML()}
+   ${vuMstHTML()}
    ${nvHTML()}
    ${rpHTML()}${pxHTML()}
    ${muHTML()}
@@ -3474,7 +3488,7 @@ const rjDelQ=nm=>confirm(`${nm} यांची नोंदणी कायम�
    <details class="card" style="margin:16px 0 0"><summary style="cursor:pointer;font-weight:700">⚙️ मास्टर नंबर बदला</summary>
     <label for="mstN">नवीन मास्टर मोबाईल नंबर</label><input id="mstN" type="tel" inputmode="numeric" maxlength="20"><div class="err" id="mstNE"></div>
     <button class="btn g" id="mstNB" style="margin-top:8px">नंबर बदला</button></details>`;
-  document.getElementById("mstOut").onclick=()=>{sess.mst=null;mstRender()};apBind();muBind();if(window.bindSubFold)bindSubFold();if(window.bindPnVil)bindPnVil();if(window.bindBzMaster)bindBzMaster();if(window.bindMtMaster)bindMtMaster();
+  vuMstBind();document.getElementById("mstOut").onclick=()=>{sess.mst=null;mstRender()};apBind();muBind();if(window.bindSubFold)bindSubFold();if(window.bindPnVil)bindPnVil();if(window.bindBzMaster)bindBzMaster();if(window.bindMtMaster)bindMtMaster();
   b.querySelectorAll("[data-go]").forEach(x=>x.onclick=()=>{const g=x.dataset.go;
    if(g==="admin"){if(!sess.admin)sess.admin=me;location.hash="admin"}
    else if(g==="talathi"){if(!sess.talathi)sess.talathi=me;location.hash="talathi"}
@@ -3495,9 +3509,12 @@ window.goBack=()=>{const p=HST[HST.length-1]||"home";
  HST.pop();const prev=HST[HST.length-1]||"home";backing=true;if(location.hash==="#"+prev)route();else location.hash=prev};
 /* मुख्य पानावरील "तलाठी लॉगिन" शॉर्टकट → थेट तलाठी लॉग इन ; बाकी सर्व "अर्ज करा" लिंक → शेतकरी अर्ज */
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('#p-home a[href="#income"]');if(a)window._tlGo=a.hasAttribute("data-tl")?1:0},true);
+/* कलम ८५ : पान उघडल्यावरच त्याचा प्रोग्राम आणणे */
+window.k85X={esc,mr,en,norm,loadLib,saveFile,waSend,fbGateHTML,fbGateBind,tPend,fbu:()=>FBU};
+function k85Open(){if(window.k85Render)return k85Render();const b=document.getElementById("k85Box");if(b&&!b.children.length)b.textContent="⏳";loadLib("kalam85.js?v=1").catch(()=>{if(b)b.innerHTML=`<div class="card">इंटरनेट तपासा व पान पुन्हा उघडा.</div>`})}
 function route(){const h=location.hash.slice(1),p=PAGES.includes(h)?h:"home";if(backing)backing=false;else if(HST[HST.length-1]!==p)HST.push(p);if(HST.length>50)HST.shift();{const bb=document.getElementById("backBtn");if(bb)bb.hidden=p==="home"}
  document.querySelectorAll(".page").forEach(s=>s.classList.toggle("on",s.id==="p-"+p));
- document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+p));if(p==="tahsil"||p==="ncl"||p==="rahiwasi")newProc(p);if(p==="panchname"&&window.pnPrep){pnPrep();if(window.pnTalBox)pnTalBox()}if(p==="admin"&&window.admRender)admRender();if(p==="talathi"&&window.talHub)talHub();if(p==="master"&&window.mstRender)mstRender();if(p==="mycerts"&&window.mcRender)mcRender();if(p==="bazar"&&window.bzRender)bzRender();if(p==="mitalathi"&&window.mtRender)mtRender();if(p==="contact")document.querySelectorAll('#nav a[href="#about"]').forEach(a=>a.classList.add("on"));if(p==="income"&&window._tlGo!==undefined){const w=window._tlGo;window._tlGo=undefined;if(w&&role!=="talathi"){role="talathi";view=null;otp=null;otpMob=""}else if(!w&&role==="talathi"&&!sess.talathi){role="farmer";view=null;fmode=""}}if(p==="income"&&typeof render==="function")render();scrollTo(0,0);if(p==="panchname"&&window._openPnTal){const o=window._openPnTal;window._openPnTal="";setTimeout(()=>{const tc=document.getElementById("pnTalCard");if(tc&&tc.hidden)document.getElementById("pnTalBtn").click();setTimeout(()=>{const t=o==="fold"?document.getElementById("pnPrevU"):tc;const el=t&&(t.closest(".card")||t);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},150)},50)}}
+ document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+p));if(p==="tahsil"||p==="ncl"||p==="rahiwasi")newProc(p);if(p==="panchname"&&window.pnPrep){pnPrep();if(window.pnTalBox)pnTalBox()}if(p==="admin"&&window.admRender)admRender();if(p==="talathi"&&window.talHub)talHub();if(p==="master"&&window.mstRender)mstRender();if(p==="mycerts"&&window.mcRender)mcRender();if(p==="bazar"&&window.bzRender)bzRender();if(p==="mitalathi"&&window.mtRender)mtRender();if(p==="vatap")k85Open();if(p==="contact")document.querySelectorAll('#nav a[href="#about"]').forEach(a=>a.classList.add("on"));if(p==="income"&&window._tlGo!==undefined){const w=window._tlGo;window._tlGo=undefined;if(w&&role!=="talathi"){role="talathi";view=null;otp=null;otpMob=""}else if(!w&&role==="talathi"&&!sess.talathi){role="farmer";view=null;fmode=""}}if(p==="income"&&typeof render==="function")render();scrollTo(0,0);if(p==="panchname"&&window._openPnTal){const o=window._openPnTal;window._openPnTal="";setTimeout(()=>{const tc=document.getElementById("pnTalCard");if(tc&&tc.hidden)document.getElementById("pnTalBtn").click();setTimeout(()=>{const t=o==="fold"?document.getElementById("pnPrevU"):tc;const el=t&&(t.closest(".card")||t);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},150)},50)}}
 
 /* ===== दुष्काळ मदत 2026-27 : तहसीलची शीट + गावाचा ८-अ + पंचनामा शीट → अंतिम एक्सेल =====
    सर्व काम याच मोबाईल / कॉम्प्युटरमध्ये होते. तलाठ्याने खूण ठेवल्यास फक्त पंचनामा शीटची प्रत (खाजगी अंक लपवून) मास्टर लॉगिनला जाते. */
@@ -4755,7 +4772,7 @@ window.fbAuth=fb=>{const u=fb&&fb.user;if(fb&&(!u||fb.kind!=="staff"))try{localS
  if(was&&now!==was){nlPut([]);badgeClear();const p=document.getElementById("ntP");if(p)p.remove()}
  sgOwner();if(FBU&&FBU.kind==="staff"){tsPull();sgPull()}
  fbWatch();
- fbRefresh(true);window.dmAuth&&dmAuth();if(!FBU||now!==was)setTimeout(mailAsk,1200)};
+ fbRefresh(true);window.dmAuth&&dmAuth();window.k85Auth&&k85Auth();if(!FBU||now!==was)setTimeout(mailAsk,1200)};
 /* अर्जांची यादी : शेतकरी → स्वतःचे; तहसीलदार / master → सर्व; तलाठी → फक्त आपल्या सजातील गावांचे (तालुक्यानुसार सर्व्हरवरून, गावानुसार येथे) */
 /* ===== 📭 तलाठी नसलेली गावे ===== */
 /* गाव → नोंदणीकृत तलाठी आहे का. खात्री नसेल (जुळवणी झालेली नाही / इंटरनेट नाही) तर false — चुकीचा संदेश जाऊ नये */
