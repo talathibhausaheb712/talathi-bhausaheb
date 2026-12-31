@@ -652,7 +652,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="khoj.js?v=kh2" defer></script><script src="app.js?v=vw20270101a" defer></script>
+<script src="khoj.js?v=kh2" defer></script><script src="app.js?v=vw20270101b" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -834,6 +834,9 @@ try{
     try{await b.commit()}catch(e){throw{code:e.code==="permission-denied"?(c>=5?"tries":"a4"):e.code}}}
    catch(e){await FB._undo();throw e}
    return{ok:1}})},
+  /* पासवर्ड बदलणे : जुना पासवर्ड सर्व्हरवर तपासूनच */
+  async chPw(old,pw){const u=auth.currentUser;if(!u)return{err:"auth"};try{await Au.reauthenticateWithCredential(u,Au.EmailAuthProvider.credential(u.email,old))}catch(e){return{err:BADPW.includes(e.code)?"old":(e.code||"net")}}
+   try{await Au.updatePassword(u,pw);return{ok:1}}catch(e){return{err:e.code||"net"}}},
   async staffLogin(m,pw){const job=(async()=>{try{await Au.signInWithEmailAndPassword(auth,sEmail(m),pw)}catch(e){throw{code:BADPW.includes(e.code)?"pw":e.code}}
     const r=d("staff",auth.currentUser.uid),s=await Fs.getDoc(r);/* नोंद नाही (डिलीट केलेली / अर्धवट) : नुसत्या लॉग इनवरून रिकामी नोंद बनवायची नाही — पुन्हा पूर्ण नोंदणी */if(!s.exists()){window.tsDrop&&tsDrop(m);await Au.signOut(auth);throw{code:"noreg"}}return s.data().role})();
    FB._pending=job;try{const role=await job;return{ok:1,role,mob:m}}catch(e){return{err:e.code||"net"}}finally{FB._pending=null}},

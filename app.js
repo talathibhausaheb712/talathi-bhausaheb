@@ -3552,6 +3552,13 @@ const vuMstBind=()=>{const f=document.getElementById("vuF");if(!f)return;f.ontog
    </tbody></table></div>
    <p class="note" style="font-size:14px;margin:10px 0 0">“पॅनल उघडा” दाबल्यावर ते पॅनल मास्टर नंबरने (${esc(me)}) आपोआप लॉग इन होऊन उघडेल — वेगळा नंबर टाकावा लागत नाही.</p>
    <button class="btn o" id="mstAll" style="margin-top:10px">सर्व लॉगिन बंद करा (ॲडमिन, तलाठी, शेतकरी)</button></div>
+   ${!/[?&]pw=1\b/.test(location.search)?"":`<details class="card" id="mpF" open style="margin:16px 0 0;border:2px solid var(--p)"><summary style="cursor:pointer;font-weight:800;font-size:18px">🔑 पासवर्ड बदला</summary>
+    <form id="mpG" novalidate style="margin-top:8px"><input type="text" autocomplete="username" value="${esc(me)}" readonly tabindex="-1" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0;padding:0;border:0;pointer-events:none">
+    <label for="mpO">सध्याचा पासवर्ड</label><input id="mpO" type="password" autocomplete="current-password">
+    <label for="mpN">नवीन पासवर्ड <small>(किमान १२ अक्षरे ; अक्षरे व अंक दोन्ही)</small></label><input id="mpN" type="password" autocomplete="new-password">
+    <label for="mpR">नवीन पासवर्ड पुन्हा टाका</label><input id="mpR" type="password" autocomplete="new-password">
+    <div class="pinC"><label><input type="checkbox" id="mpV"> पासवर्ड दाखवा</label></div>
+    <div class="err" id="mpE" role="alert"></div><button class="btn g" id="mpB" style="margin-top:4px">पासवर्ड बदला</button><div class="ok" id="mpK" role="status" hidden style="margin-top:8px"></div></form></details>`}
    <details class="card" style="margin:16px 0 0"><summary style="cursor:pointer;font-weight:700">⚙️ मास्टर नंबर बदला</summary>
     <label for="mstN">नवीन मास्टर मोबाईल नंबर</label><input id="mstN" type="tel" inputmode="numeric" maxlength="20"><div class="err" id="mstNE"></div>
     <button class="btn g" id="mstNB" style="margin-top:8px">नंबर बदला</button></details>`;
@@ -3561,6 +3568,15 @@ const vuMstBind=()=>{const f=document.getElementById("vuF");if(!f)return;f.ontog
    else if(g==="talathi"){if(!sess.talathi)sess.talathi=me;location.hash="talathi"}
    else{role="farmer";location.hash="income"}});
   document.getElementById("mstAll").onclick=()=>{if(!confirm("ॲडमिन, तलाठी व शेतकरी — सर्व लॉगिन बंद करायचे? (मास्टर लॉगिन चालू राहील)"))return;sess.admin=null;sess.talathi=null;sess.farmer=null;mstRender()};
+  /* पासवर्ड बदलण्याचा भाग : फक्त /?pw=1#master या पत्त्यावर, मास्टर लॉग इन केल्यावर. एरवी पानावर दिसत नाही */
+  if(document.getElementById("mpF")){const q=i=>document.getElementById("mp"+i),E=q("E"),K=q("K"),B=q("B");q("V").onchange=()=>["O","N","R"].forEach(i=>q(i).type=q("V").checked?"text":"password");
+   q("G").onsubmit=async e=>{e.preventDefault();if(B.disabled)return;K.hidden=true;const o=q("O").value,n=q("N").value;
+    const bad=!o?"सध्याचा पासवर्ड टाका.":n.length<12?"नवीन पासवर्ड किमान १२ अक्षरांचा ठेवा.":!/\d|[०-९]/.test(n)||!/[^\d०-९\s]/.test(n)?"नवीन पासवर्डमध्ये अक्षरे व अंक दोन्ही हवेत.":n.includes(me)?"पासवर्डमध्ये मोबाईल नंबर वापरू नका.":n===o?"नवीन पासवर्ड जुन्यापेक्षा वेगळा ठेवा.":n!==q("R").value?"दोन्ही नवीन पासवर्ड सारखे नाहीत.":"";
+    E.textContent=bad;if(bad)return;if(!FBU||FBU.role!=="master"||FBU.mob!==me||!window.FB||!FB.chPw)return E.textContent="मास्टर लॉग इन पुन्हा करून प्रयत्न करा.";
+    B.disabled=true;B.textContent="थांबा…";const r=await FB.chPw(o,n).catch(x=>({err:x&&x.code||"net"}));B.disabled=false;B.textContent="पासवर्ड बदला";
+    if(r.err)return E.textContent=r.err==="old"?"सध्याचा पासवर्ड चुकीचा आहे.":r.err==="auth/too-many-requests"?"खूप वेळा प्रयत्न झाले. थोड्या वेळाने पुन्हा करा.":fbErr(r.err);
+    /* या उपकरणावर सेव्ह असलेला जुना पासवर्ड काढणे */try{localStorage.setItem(SVT,JSON.stringify(svAll(SVT).filter(x=>x[0]!==me)))}catch(x){}
+    ["O","N","R"].forEach(i=>q(i).value="");K.hidden=false;K.textContent="✅ पासवर्ड बदलला. पुढच्या वेळी नवीन पासवर्डने लॉग इन करा."};setTimeout(()=>{const f=q("F");if(f&&!window._mpS){window._mpS=1;f.scrollIntoView({block:"center"})}},400)}
   document.getElementById("mstNB").onclick=()=>{const n=en(document.getElementById("mstN").value),E=document.getElementById("mstNE");
    if(!okMob(n))return E.textContent="कृपया योग्य १० अंकी मोबाईल नंबर टाका.";
    if(!confirm(`मास्टर नंबर ${n} करायचा? यापुढे फक्त याच नंबरने मास्टर लॉगिन उघडेल.`))return;setM(n);sess.mst=n;mstRender()}}}
@@ -4959,7 +4975,7 @@ function mailShow(id){const el=document.getElementById(id);if(el)mailUrl().then(
 function mailWho(){return FBU?FBU.kind[0]+FBU.mob:window.MT&&MT.sid?"m"+MT.sid:""}
 function mailHas(){try{return JSON.parse(localStorage.getItem(MOK)||"[]").includes(mailWho())}catch(e){return false}}
 function mailSet(){try{const a=JSON.parse(localStorage.getItem(MOK)||"[]"),w=mailWho();if(w&&!a.includes(w)){a.push(w);localStorage.setItem(MOK,JSON.stringify(a.slice(-20)))}}catch(e){}}
-function mailFoldHTML(p){return `<details id="${p}Fold" class="card tkF" hidden ${ML.op?"open":""}><summary><span class="ic">📧</span><b>पासवर्डसाठी ईमेल ID जोडा</b><small>${ML.op?"▲":"▼"}</small></summary><div style="margin-top:8px">
+function mailFoldHTML(p){return FBU&&["admin","master"].includes(FBU.role)?"":`<details id="${p}Fold" class="card tkF" hidden ${ML.op?"open":""}><summary><span class="ic">📧</span><b>पासवर्डसाठी ईमेल ID जोडा</b><small>${ML.op?"▲":"▼"}</small></summary><div style="margin-top:8px">
  <p style="margin:0 0 6px;font-size:15px">पासवर्ड विसरल्यास याच ईमेल ID वर रीसेट पासवर्ड येईल.</p><div id="${p}Now" style="font-size:15px;font-weight:700;margin-bottom:6px">${ML.now?"✓ सध्याचा ईमेल : "+esc(ML.now):""}</div>
  <div style="display:flex;gap:8px;align-items:center"><input id="${p}E" ${MAILIN} value="${esc(ML.v||"")}" aria-label="ईमेल ID" style="flex:1;min-width:0"><button type="button" class="btn g" id="${p}B" style="padding-left:14px;padding-right:14px">जतन करा</button></div><div class="err" id="${p}M"></div></div></details>`}
 /* शेतकरी : अर्ज सादर झाल्यावर ईमेल ID (ऐच्छिक) */
