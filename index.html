@@ -660,7 +660,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="khoj.js?v=kh2" defer></script><script src="app.js?v=vw20261231l" defer></script>
+<script src="khoj.js?v=kh2" defer></script><script src="app.js?v=vw20261231o" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -859,7 +859,9 @@ try{
    b.set(d("pincode",m),{h:await sha(m+":"+code+":tb"),v,at:Fs.serverTimestamp()});b.delete(d("pintry",m));
    try{await b.commit()}catch(e){return{err:e.code==="permission-denied"?"pintal":(e.code||"net")}}return{ok:1,code}},
   /* लॉग आउट : फोनमध्ये जतन केलेले अर्ज पुसून पान पुन्हा उघडणे (दुसऱ्या व्यक्तीला मागचे अर्ज दिसू नयेत) */
-  async out(){await Au.signOut(auth);try{await Fs.terminate(db);await Fs.clearIndexedDbPersistence(db)}catch(e){console.warn("fs clear",e)}try{location.reload()}catch(e){}},
+  async out(){/* दैनंदिनी : उरलेल्या नोंदी सर्व्हरवर पाठवून या मोबाईलमधील प्रत काढणे (न गेलेल्या असतील तर राहू देणे) */
+   try{if(window.dnFlush)await Promise.race([dnFlush(),new Promise(r=>setTimeout(r,5000))]);Object.keys(localStorage).filter(k=>k.startsWith("tb-dn-v1|")).forEach(k=>{const z=JSON.parse(localStorage.getItem(k)||"{}").z;if(z&&!Object.values(z).some(x=>x.q))localStorage.removeItem(k)})}catch(e){}
+   await Au.signOut(auth);try{await Fs.terminate(db);await Fs.clearIndexedDbPersistence(db)}catch(e){console.warn("fs clear",e)}try{location.reload()}catch(e){}},
   watchApps(cb,er,o){const c=Fs.collection(db,"apps"),M=s=>s.docs.map(x=>({id:x.id,data:x.data()}));
    if(FB.kind==="farmer")return Fs.onSnapshot(Fs.query(c,Fs.where("mob","==",FB.mob)),s=>cb(M(s)),er);
    if(!o)return Fs.onSnapshot(c,s=>cb(M(s)),er);
@@ -963,6 +965,11 @@ try{
   /* तलाठींचा सजा व गावे : staff/{uid} मध्ये "ts" — कोणत्याही मोबाईलवर लॉग इन केल्यावर तेच */
   /* तलाठींचा सही-शिक्का : फक्त स्वतःचा वाचता / बदलता येतो */
   async sgGet(){const u=auth.currentUser;if(!u)return null;const s=await Fs.getDocFromServer(d("stamp",u.uid));return s.exists()?s.data():null},
+  /* 📔 तलाठी दैनंदिनी व आवक-जावक : talnond/{uid}/m/{महिना}. फक्त त्याच तलाठ्याला वाचता / लिहिता येते (Firebase नियम).
+     e = {नोंद:{j:मजकूर,t:वेळ}} ; दोन मोबाईलवर लिहिले तरी प्रत्येक नोंदीची शेवटची प्रत राहते */
+  _nu(m){const u=auth.currentUser;if(!u||u.email!==sEmail(m))throw{code:"auth"};return u.uid},
+  async nonGet(m){const s=await Fs.getDocsFromServer(Fs.collection(db,"talnond",FB._nu(m),"m")),o={};s.docs.forEach(x=>{o[x.id]=x.data().e||{}});return o},
+  nonPut(m,id,e){const R=Fs.doc(db,"talnond",FB._nu(m),"m",id);return Fs.runTransaction(db,async x=>{const s=await x.get(R),o=s.exists()&&s.data().e||{},n={};for(const k in e)if(!o[k]||e[k].t>=o[k].t)n[k]=e[k];if(Object.keys(n).length)x.set(R,{e:n,at:Fs.serverTimestamp()},{merge:true});return{...o,...n}})},
   sgSave(o){const u=auth.currentUser;if(!u)return Promise.reject({code:"auth"});return Fs.setDoc(d("stamp",u.uid),{img:o.img,at:o.at})},
   async tsGet(){const u=auth.currentUser;if(!u)return null;const s=await Fs.getDoc(d("staff",u.uid));return s.exists()?(s.data().ts||null):null},
   tsSave(o){const u=auth.currentUser;if(!u)return Promise.reject({code:"auth"});return Fs.updateDoc(d("staff",u.uid),{ts:o?clean(o):null})},
