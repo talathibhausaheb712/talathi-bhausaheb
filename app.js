@@ -1567,7 +1567,7 @@ function bindVer(a){
 }
 document.querySelectorAll(".tab[data-r]").forEach(t=>t.onclick=()=>{if(t.dataset.r==="farmer"){if(role==="farmer"&&!view)return;if(role!=="farmer")fmode=""}role=t.dataset.r;view=null;otp=null;otpMob="";render()});
 
-const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","idcard","suvidha","ncl","rahiwasi","panchname","admin","talathi","master","mycerts","bazar","mitalathi","vatap"];
+const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","idcard","suvidha","ncl","rahiwasi","panchname","admin","talathi","master","mycerts","bazar","mitalathi","vatap","dainandini"];
 /* ===== नमुना अर्ज: नॉन क्रीमी लेयर व रहिवासी दाखला ===== */
 {const Y=years(),S=()=>saja,LOC=()=>`ता. ${esc(S().ta)}, जि. ${esc(S().ji)}`;
  const today=()=>{const d=new Date(),p=x=>String(x).padStart(2,"0");return mr(`${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}`)};
