@@ -5472,13 +5472,23 @@ setInterval(pushUI,1000);setInterval(badgeRead,5000);badgeRead();addEventListene
  /* 📚 तलाठी पुस्तके : PDF Google Drive वरच राहतात. येथे फक्त यादी (pustake.json), तीही फोल्डर उघडल्यावरच येते — म्हणून वेबसाईटच्या वेगावर व जागेवर भार नाही.
     pustake.json = {g:[[गटाचे नाव,[[पुस्तक, Drive ID, किल्ली?],...]],...]} */
  const k=document.getElementById("svBk"),K=k&&k.closest("details");let bk=0;
- const bkRow=b=>{const id=encodeURIComponent(b[1]),q=b[2]?"resourcekey="+encodeURIComponent(b[2]):"";return `<div class="svB"><b>${esc(b[0])}</b><a class="btn o sm" target="_blank" rel="noopener" href="https://drive.google.com/file/d/${id}/view${q?"?"+q:""}">पहा</a><a class="btn g sm" target="_blank" rel="noopener" href="https://drive.google.com/uc?export=download&id=${id}${q?"&"+q:""}">डाउनलोड</a></div>`};
+ const bkRow=b=>{const w=/^\d{18}$/.test(b[1])?"https://gr.maharashtra.gov.in/gr/"+b[1]+"/mr":/^https:/.test(b[1])?b[1]:"";if(w)return `<div class="svB"><b>${esc(b[0])}</b><a class="btn o sm" target="_blank" rel="noopener" href="${esc(w)}">पहा / डाउनलोड</a></div>`;const id=encodeURIComponent(b[1]),q=b[2]?"resourcekey="+encodeURIComponent(b[2]):"";return `<div class="svB"><b>${esc(b[0])}</b><a class="btn o sm" target="_blank" rel="noopener" href="https://drive.google.com/file/d/${id}/view${q?"?"+q:""}">पहा</a><a class="btn g sm" target="_blank" rel="noopener" href="https://drive.google.com/uc?export=download&id=${id}${q?"&"+q:""}">डाउनलोड</a></div>`};
  const bkLoad=async()=>{if(!K.open||bk)return;bk=1;k.innerHTML=`<p style="margin:8px 0 0;color:var(--mute)">⏳ यादी येत आहे…</p>`;
   try{const r=await fetch("pustake.json");if(!r.ok)throw r.status;const G=(await r.json()).g;
    k.innerHTML=G.map(([n,L],i)=>`<details class="svG" data-i="${i}"><summary>📁 ${esc(n)} (${mr(L.length)})</summary><div></div></details>`).join("");
    k.querySelectorAll(".svG").forEach(d=>d.ontoggle=()=>{const x=d.lastElementChild;if(d.open&&!x.firstChild)x.innerHTML=G[d.dataset.i][1].map(bkRow).join("")})}
   catch(e){console.warn("bk",e);bk=0;k.innerHTML=`<p class="err" style="margin:8px 0">यादी आली नाही. इंटरनेट तपासा.</p><button type="button" class="btn o sm">पुन्हा प्रयत्न करा</button>`;k.querySelector("button").onclick=bkLoad}};
- if(K){K.ontoggle=bkLoad;bkLoad()}}
+ if(K){K.ontoggle=bkLoad;bkLoad()}
+ /* 📜 शासन निर्णय व परिपत्रके : PDF Google Drive वर. यादी shasan-nirnay.json = {t:[[प्रकार,[[विषय,[[नाव, Drive ID],...]],...]],...]} फोल्डर उघडल्यावरच येते */
+ const q=document.getElementById("svGr"),Q=q&&q.closest("details");let gr=0;
+ const fold=(n,c,i)=>`<details class="svG" data-i="${i}"><summary>📁 ${esc(n)} (${mr(c)})</summary><div></div></details>`;
+ const wire=(el,f)=>el.querySelectorAll(":scope>.svG").forEach(d=>d.ontoggle=()=>{const x=d.lastElementChild;if(d.open&&!x.firstChild)f(x,+d.dataset.i)});
+ const grLoad=async()=>{if(!Q.open||gr)return;gr=1;q.innerHTML=`<p style="margin:8px 0 0;color:var(--mute)">⏳ यादी येत आहे…</p>`;
+  try{const r=await fetch("shasan-nirnay.json");if(!r.ok)throw r.status;const T=(await r.json()).t;
+   q.innerHTML=T.map(([n,S],i)=>fold(n,S.reduce((s,g)=>s+g[1].length,0),i)).join("");
+   wire(q,(x,i)=>{const S=T[i][1];x.innerHTML=S.map(([n,L],j)=>fold(n,L.length,j)).join("")+`<div style="height:10px"></div>`;wire(x,(y,j)=>{y.innerHTML=S[j][1].map(bkRow).join("")})})}
+  catch(e){console.warn("gr",e);gr=0;q.innerHTML=`<p class="err" style="margin:8px 0">यादी आली नाही. इंटरनेट तपासा.</p><button type="button" class="btn o sm">पुन्हा प्रयत्न करा</button>`;q.querySelector("button").onclick=grLoad}};
+ if(Q){Q.ontoggle=grLoad;grLoad()}}
 addEventListener("hashchange",route);route();render();
 /* ===== फेरफार नोटीसवर सही-शिक्का व WhatsApp : जतन केलेली नोटीसची PDF निवडली की तलाठींचा सही-शिक्का "तलाठी (सही व शिक्का)" च्या वर लावून नवीन PDF.
    शिक्का फक्त मंजूर तलाठी ; PDF फोनमध्येच राहते, सर्व्हरवर जात नाही ; मूळ मजकूर बदलत नाही ===== */
