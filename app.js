@@ -3610,8 +3610,8 @@ function k85Open(){if(window.k85Render)return k85Render();const b=document.getEl
 /* तलाठी दैनंदिनी व आवक-जावक : पान उघडल्यावरच त्याचा प्रोग्राम आणणे */
 window.dnX={esc,mr,en,norm,loadLib,saveFile,waSend,locRow,ts:()=>myTS(),who:()=>String(sess.talathi||"")};
 /* तलाठी चॅट */
-window.ctX={esc,mr,en,tPend,wait:()=>tsWait(),fbu:()=>FBU};
-function ctOpen(){if(window.ctRender)return ctRender();loadLib("chat.js?v=2").catch(()=>{const b=document.getElementById("ctBox");if(b)b.innerHTML=`<div class="card">इंटरनेट तपासा व पान पुन्हा उघडा.</div>`})}
+window.ctX={esc,mr,en,xl:()=>loadXLSX(),tPend,wait:()=>tsWait(),fbu:()=>FBU};
+function ctOpen(){if(window.ctRender)return ctRender();loadLib("chat.js?v=3").catch(()=>{const b=document.getElementById("ctBox");if(b)b.innerHTML=`<div class="card">इंटरनेट तपासा व पान पुन्हा उघडा.</div>`})}
 function dnOpen(){if(window.dnRender)return dnRender();loadLib("dainandini.js?v=3").catch(()=>{const b=document.getElementById("dnBox");if(b)b.innerHTML=`<div class="card">इंटरनेट तपासा व पान पुन्हा उघडा.</div>`})}
 function route(){const h=location.hash.slice(1),p=PAGES.includes(h)?h:"home";if(backing)backing=false;else if(HST[HST.length-1]!==p)HST.push(p);if(HST.length>50)HST.shift();{const bb=document.getElementById("backBtn");if(bb)bb.hidden=p==="home"}
  document.querySelectorAll(".page").forEach(s=>s.classList.toggle("on",s.id==="p-"+p));

@@ -249,7 +249,7 @@ try{if(sessionStorage.getItem("tbApp")==="1"||/[?&](src=twa|src=webview|app=andr
       <a class="hT" href="#mitalathi" aria-label="तलाठी संघटना"><img src="sanghatana-logo.webp?v=1" width="176" height="168" alt=""><b>तलाठी<br>संघटना</b></a>
       <a class="hT hTg" href="#bazar" aria-label="शेतकरी उत्पादने"><img src="utpadane-logo.webp?v=1" width="183" height="174" alt=""><b>शेतकरी<br>उत्पादने</b></a>
       <a class="hT hTk" href="#vatap" aria-label="कलम ८५ जमीन वाटप"><b>कलम ८५</b></a>
-      <a class="hT hTk hTc" href="#chat" aria-label="तलाठी चॅट"><img src="chat-logo.webp?v=1" width="132" height="132" alt=""><b>चॅट</b></a>
+      <a class="hT hTk hTc" href="#chat" aria-label="तलाठी चॅट"><img src="chat-logo.webp?v=2" width="132" height="132" alt=""><b>चॅट</b></a>
       <a class="apkBox apkD" href="talathi-bhausaheb.apk" download="talathi-bhausaheb.apk"><span class="apkI" aria-hidden="true">📲</span><span><b>अँड्रॉइड ॲप डाउनलोड करा</b><small data-apkn hidden></small></span></a>
      </div>
     </div>
@@ -655,7 +655,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="khoj.js?v=kh2" defer></script><script src="app.js?v=vw20270101e" defer></script>
+<script src="khoj.js?v=kh2" defer></script><script src="app.js?v=vw20270101f" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -988,14 +988,22 @@ try{
   staffDel(uid){return Fs.deleteDoc(d("staff",uid))},
   /* मास्टरने संघटनेत थेट नोंदणी : mk = संघटना खात्याचा तात्पुरता गुप्त पासवर्ड (फक्त तो तलाठी व मास्टर वाचू शकतात) ; पहिल्या लॉग इनला तलाठ्याचाच पासवर्ड बसतो व mk पुसला जातो */
   staffMk(uid,o){return Fs.updateDoc(d("staff",uid),o)},
-  /* ===== 💬 तलाठी चॅट : chat/{q प्रश्न | g चर्चा | f अभिप्राय | r तक्रारी}/m/{id} ; फक्त मंजूर तलाठी व मास्टर (Firebase नियम) ===== */
+  /* ===== 💬 तलाठी चॅट : chat/{q प्रश्न | g चर्चा | f अभिप्राय | r तक्रारी}/m/{id} : फक्त तलाठी ; pq, pg, pf : शेतकरी (सर्वांना दिसते, लॉग इन करून लिहिता येते) (Firebase नियम) ===== */
   _cm(s){const o=s.data({serverTimestamps:"estimate"}),t=o.at&&o.at.toMillis?o.at.toMillis():Date.now();return{...o,id:s.id,t,w:!!(s.metadata&&s.metadata.hasPendingWrites)}},
   _cc(k){return Fs.collection(db,"chat",k,"m")},
   chLive(k,n,cb,er){return Fs.onSnapshot(Fs.query(FB._cc(k),Fs.orderBy("at","desc"),Fs.limit(n)),{includeMetadataChanges:n>1},s=>cb(s.docs.map(FB._cm),s.docChanges().filter(c=>c.type==="removed").map(c=>c.doc.id),s.size===n),er)},
   async chOld(k,t,n){const s=await Fs.getDocs(Fs.query(FB._cc(k),Fs.orderBy("at","desc"),Fs.startAfter(Fs.Timestamp.fromMillis(t)),Fs.limit(n)));return s.docs.map(FB._cm)},
-  _cw(){const m=["master","admin"].includes(FB.role);return{u:auth.currentUser.uid,nm:String(FB.nm||(m?"तलाठी भाऊसाहेब":"")).slice(0,100),tl:m?"":String(FB.ok&&FB.ok.ta||""),at:Fs.serverTimestamp(),...(m?{ms:1}:{})}},
+  _cw(){if(FB.kind==="farmer")return{u:auth.currentUser.uid,nm:"शेतकरी",tl:"",fm:1,at:Fs.serverTimestamp()};const m=["master","admin"].includes(FB.role);return{u:auth.currentUser.uid,nm:String(FB.nm||(m?"तलाठी भाऊसाहेब":"")).slice(0,100),tl:m?"":String(FB.ok&&FB.ok.ta||""),at:Fs.serverTimestamp(),...(m?{ms:1}:{})}},
   /* मास्टरने नुकतेच नाव / तालुका बदलले असल्यास सर्व्हर जुन्या नावाचा संदेश नाकारतो : नवीन नाव आणून एकदा पुन्हा */
-  async chAdd(k,o){const r=Fs.doc(FB._cc(k)),go=()=>Fs.setDoc(r,{...FB._cw(),...o});try{return await go()}catch(e){if(!e||e.code!=="permission-denied")throw e;const s=await Fs.getDocFromServer(d("staff",auth.currentUser.uid)),v=s.exists()&&s.data();if(!v||v.nm===FB.nm&&(v.ok&&v.ok.ta)===(FB.ok&&FB.ok.ta))throw e;FB.nm=v.nm||"";FB.ok=v.ok||null;return go()}},
+  async chAdd(k,o){const r=Fs.doc(FB._cc(k)),go=()=>Fs.setDoc(r,{...FB._cw(),...o});try{return await go()}catch(e){if(!e||e.code!=="permission-denied"||FB.kind!=="staff")throw e;const s=await Fs.getDocFromServer(d("staff",auth.currentUser.uid)),v=s.exists()&&s.data();if(!v||v.nm===FB.nm&&(v.ok&&v.ok.ta)===(FB.ok&&FB.ok.ta))throw e;FB.nm=v.nm||"";FB.ok=v.ok||null;return go()}},
+  /* चॅट सदस्य : chatmem/{मोबाईल} = {nm,m:1,ad:1 ॲडमिन,b:1 काढलेला}. ॲडमिन फक्त मास्टर नेमतो. merge मुळे आधीचे ॲडमिन / काढलेले तसेच राहतात */
+  async cmMe(){const s=await Fs.getDocFromServer(d("chatmem",FB.mob));return s.exists()?s.data():null},
+  async cmGet(m){const s=await Fs.getDocFromServer(d("chatmem",m));return s.exists()?{id:m,...s.data()}:null},
+  cmSet(m,o){return Fs.setDoc(d("chatmem",m),{...FB._cb(),...o},{merge:true})},
+  _cb(){return{m:1,by:auth.currentUser.uid,bn:String(FB.nm||"").slice(0,100),at:Fs.serverTimestamp()}},
+  cmMany(L){const b=Fs.writeBatch(db);L.forEach(x=>b.set(d("chatmem",x.m),{...FB._cb(),...(x.nm?{nm:x.nm}:{})},{merge:true}));return b.commit()},
+  async cmCount(){return(await Fs.getCountFromServer(Fs.collection(db,"chatmem"))).data().count},
+  async cmList(n,after,q){const c=Fs.collection(db,"chatmem"),s=await Fs.getDocs(q?Fs.query(c,Fs.orderBy("nm"),Fs.startAt(q),Fs.endAt(q+"\uf8ff"),Fs.limit(n)):Fs.query(c,Fs.orderBy("at","desc"),...(after?[Fs.startAfter(after)]:[]),Fs.limit(n)));return s.docs.map(x=>({id:x.id,...x.data()}))},
   chDel(k,id){return Fs.deleteDoc(Fs.doc(db,"chat",k,"m",id))},
   chRep(o){return Fs.setDoc(Fs.doc(db,"chat","r","m",auth.currentUser.uid+"_"+o.mid),{...FB._cw(),...o})},
   async mkGet(){const u=auth.currentUser;if(!u)return"";const s=await Fs.getDoc(d("staff",u.uid));return s.exists()&&s.data().mk||""},
