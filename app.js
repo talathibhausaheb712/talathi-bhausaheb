@@ -1570,7 +1570,7 @@ function bindVer(a){
 }
 document.querySelectorAll(".tab[data-r]").forEach(t=>t.onclick=()=>{if(t.dataset.r==="farmer"){if(role==="farmer"&&!view)return;if(role!=="farmer")fmode=""}role=t.dataset.r;view=null;otp=null;otpMob="";render()});
 
-const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","idcard","suvidha","ncl","rahiwasi","panchname","admin","talathi","master","mycerts","bazar","mitalathi","vatap","dainandini","chat"];
+const PAGES=["home","income","tahsil","about","contact","satbara","ferfar","idcard","suvidha","ncl","rahiwasi","panchname","admin","talathi","master","mycerts","bazar","mitalathi","vatap","dainandini","chat","mandal","login"];
 /* ===== नमुना अर्ज: नॉन क्रीमी लेयर व रहिवासी दाखला ===== */
 {const Y=years(),S=()=>saja,LOC=()=>`ता. ${esc(S().ta)}, जि. ${esc(S().ji)}`;
  const today=()=>{const d=new Date(),p=x=>String(x).padStart(2,"0");return mr(`${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()}`)};
@@ -2895,28 +2895,29 @@ window.newProc=(()=>{
  /* संघटनेत भरलेली माहिती तलाठी कामकाजातही : नाव, सजा व गाव पुन्हा विचारू नये */
  function toWork(r){const u=talU();if(!u||r.type!=="तलाठी"||r.mob!==u.mob)return;if(!FB.nm){FB.nm=r.nm;FB.staffNm(u.uid,r.nm).catch(e=>console.warn("nm",e&&e.code))}
   if(!(TS[u.mob]&&TS[u.mob].vils&&TS[u.mob].vils.length)){TS[u.mob]={saja:r.saja,ta:r.tal,ji:r.dist,vils:plVils(r.place,r.saja)};saveTS();applyTS()}}
- function mtAuth(b){const tu=talU();if(tu&&!au.full)return mtQuick(b,tu);const go=()=>mtAuth(b),t=au.tab;
-  const tabs=`<div class="tabs" role="tablist" style="grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 14px">${[["reg","📝 नवीन खाते"],["in","🔐 लॉग इन"],["fp","🔑 पासवर्ड विसरलात?"]].map(([k,l])=>`<button type="button" class="tab ${t===k?"on":""}" data-au="${k}" style="font-size:15px;line-height:1.2;padding:4px 6px">${l}</button>`).join("")}</div>`;
+ /* MO : #mandal (मंडळाधिकारी लॉगिन) पान. तोच फॉर्म, पदनाम "मंडळ अधिकारी" ठरलेले */
+ function mtAuth(b){const MO=b.id==="mdlBox",tu=MO?null:talU();if(tu&&!au.full)return mtQuick(b,tu);const go=()=>mtAuth(b),t=au.tab;if(MO)au.ty="मंडळ अधिकारी";
+  const tabs=`<div class="tabs" role="tablist" style="grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 14px">${[["reg",MO?"📝 नवीन नोंदणी":"📝 नवीन खाते"],["in","🔐 लॉग इन"],["fp","🔑 पासवर्ड विसरलात?"]].map(([k,l])=>`<button type="button" class="tab ${t===k?"on":""}" data-au="${k}" style="font-size:15px;line-height:1.2;padding:4px 6px">${l}</button>`).join("")}</div>`;
   let body="";
-  if(t==="in")body=`<form id="auF" novalidate><label for="auS" style="margin-top:0">मोबाईल नंबर किंवा सेवार्थ ID</label><input id="auS" autocomplete="username" autocapitalize="characters" value="${esc(au.sid)}" placeholder="तलाठी लॉग इनचा मोबाईल नंबर">${pwRow("auP","पासवर्ड")}${AUV}<div class="err" id="auE"></div><button class="btn g" style="width:100%;margin-top:6px" id="auB">लॉग इन करा</button></form>
-   <p style="font-size:15px;margin:10px 0 0"><a href="#income" data-tnew>नवीन तलाठी नोंदणी</a></p>`;
+  if(t==="in")body=`<form id="auF" novalidate><label for="auS" style="margin-top:0">${MO?"सेवार्थ ID":"मोबाईल नंबर किंवा सेवार्थ ID"}</label><input id="auS" autocomplete="username" autocapitalize="characters" value="${esc(au.sid)}" ${MO?"":`placeholder="तलाठी लॉग इनचा मोबाईल नंबर"`}>${pwRow("auP","पासवर्ड")}${AUV}<div class="err" id="auE"></div><button class="btn g" style="width:100%;margin-top:6px" id="auB">लॉग इन करा</button></form>
+   ${MO?"":`<p style="font-size:15px;margin:10px 0 0"><a href="#income" data-tnew>नवीन तलाठी नोंदणी</a></p>`}`;
   else if(t==="reg")body=`<form id="auF" class="rgF" novalidate><label for="auN">पूर्ण नाव</label><input id="auN" autocomplete="off" value="${esc(au.nm||"")}" placeholder="उदा. रामेश्वर भागवत गोरे">
    <label for="auM">मोबाईल क्रमांक</label><input id="auM" type="tel" inputmode="numeric" maxlength="20" autocomplete="tel" value="${esc(au.mob||(tu&&tu.mob)||"")}" placeholder="१० अंकी मोबाईल नंबर">
    <label for="auS">सेवार्थ ID</label><input id="auS" name="sv-new" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters" value="${esc(au.rsv||"")}">
-   <label for="auT">आपले पदनाम (तलाठी / मंडळाधिकारी)</label><select id="auT">${["तलाठी","मंडळ अधिकारी"].map(x=>`<option ${x===au.ty?"selected":""}>${x}</option>`).join("")}</select>
+   <label for="auT" ${MO?"hidden":""}>आपले पदनाम (तलाठी / मंडळाधिकारी)</label><select id="auT" ${MO?"hidden":""}>${(MO?["मंडळ अधिकारी"]:["तलाठी","मंडळ अधिकारी"]).map(x=>`<option ${x===au.ty?"selected":""}>${x}</option>`).join("")}</select>
    <div id="auL" style="margin-top:10px"></div>
    <label for="auO">संघटना</label><select id="auO">${D.orgs.map((o,i)=>`<option value="${i}">${esc(o)}</option>`).join("")}</select>
    <label for="auR">संघटनेतील आपले पद</label><select id="auR">${roleOpts({rsel:au.rs||""})}</select>
    ${pwRow("auP","पासवर्ड सेट करा <small>(किमान ६ अक्षरे)</small>","",true)}${AUV}
    <div class="err" id="auE" role="alert"></div><button class="btn g" style="width:100%;margin-top:6px" id="auB">नोंदणी सादर करा</button></form>`;
   else body=`<div id="auX"></div><div class="note" id="auH" hidden style="font-size:15px;margin:0">ईमेल नोंदवलेला नसल्यास आपल्या संघटनेच्या <b>तालुकाध्यक्ष</b> किंवा <b>जिल्हाध्यक्षांना</b> (किंवा मास्टर लॉगिनला) “🔑 पासवर्ड रीसेट” करण्यास सांगा. ते आपल्या नावासमोरील बटण दाबतील.<br><br>त्यानंतर <a href="#" data-au="in">“लॉग इन”</a> मध्ये आपला सेवार्थ ID व <b>नवीन पासवर्ड</b> टाका — तोच आपला नवीन पासवर्ड होईल. आपली सर्व माहिती व पद तसेच राहील.</div>`;
-  b.innerHTML=`<div class="card" style="max-width:520px;margin:0 auto;border:2px solid var(--p)"><h3 style="margin:0 0 4px">${t==="reg"?"📝 तलाठी संघटना — नवीन खाते":"🔐 तलाठी संघटना — लॉग इन"}</h3>${tabs}${body}</div><p style="text-align:center;margin:16px 0 0"><a class="btn o sm" href="#talathi" style="text-decoration:none">🔐 तलाठी कामकाज लॉगिन</a></p>`;
+  b.innerHTML=`<div class="card" style="max-width:520px;margin:0 auto;border:2px solid var(--p)"><h3 style="margin:0 0 4px">${MO?(t==="reg"?"📝 मंडळाधिकारी नोंदणी":"🔐 मंडळाधिकारी लॉग इन"):t==="reg"?"📝 तलाठी संघटना — नवीन खाते":"🔐 तलाठी संघटना — लॉग इन"}</h3>${tabs}${body}</div><p style="text-align:center;margin:16px 0 0"><a class="btn o sm" href="#talathi" style="text-decoration:none">🔐 तलाठी कामकाज लॉगिन</a></p>`;
   const E=m=>{const e=document.getElementById("auE");if(e)e.textContent=m},V=id=>(document.getElementById(id)||{}).value||"";
   b.querySelectorAll("[data-au]").forEach(x=>x.onclick=e=>{e.preventDefault();const s=document.getElementById("auS"),q=document.getElementById("auM"),n=document.getElementById("auN");/* लॉग इनच्या रकान्यातील (सेव्ह केलेला) मोबाईल नंबर नोंदणीच्या सेवार्थ ID मध्ये जाऊ नये */if(s){const v=sidN(s.value);if(!n)au.sid=v;else{au.rsv=v;if(okRev(v))au.sid=v}}if(q)au.mob=q.value;if(n){au.nm=n.value;au.ty=document.getElementById("auT").value;au.rs=document.getElementById("auR").value}au.tab=x.dataset.au;go()});
   b.querySelectorAll("[data-eye]").forEach(x=>x.onclick=()=>{const i=document.getElementById(x.dataset.eye);i.type=i.type==="password"?"text":"password"});
   const sI=document.getElementById("auS");if(sI)sI.addEventListener("input",()=>{const p=sI.selectionStart,v=sidN(sI.value);if(v!==sI.value){sI.value=v;try{sI.setSelectionRange(p,p)}catch(e){}}});
   if(t==="fp"){const X=document.getElementById("auX"),H=document.getElementById("auH");mailUrl().then(u=>{if(!X.isConnected)return;if(!u){H.hidden=false;return}
-   mailRst(X,"s",{id:au.sid,back(){au.tab="in";go()},alt:["ईमेल नोंदवलेला नाही?",()=>{H.hidden=!H.hidden}],done:async r=>{const x=await mailIn(r);if(x)return x;au={tab:"in",sid:""};mtRender();return""}})})}
+   mailRst(X,"s",{id:au.sid,back(){au.tab="in";go()},alt:["ईमेल नोंदवलेला नाही?",()=>{H.hidden=!H.hidden}],done:async r=>{const x=await mailIn(r);if(x)return x;au={tab:"in",sid:""};(MO?mdlRender:mtRender)();return""}})})}
   const N=document.getElementById("auN");let nOk="";if(N&&window.mrIME){mrIME(N);mrPick(N);N.addEventListener("blur",()=>setTimeout(()=>{if(document.activeElement!==N)mrInto(N)},60))}
   /* नवीन खाते : जिल्हा, तालुका व सजा (मंडळ अधिकाऱ्यांना महसूल मंडळ) */
   const lc=au.lc=au.lc||{ji:"",ta:"",saja:"",vils:[]};window._auMo=null;
@@ -2926,8 +2927,9 @@ window.newProc=(()=>{
      const q=i=>document.getElementById(i),ms=q("mtMs"),i=q("mtS");q("auzRd").onchange=e=>{lc.ji=e.target.value;lc.ta=lc.saja="";paintL()};q("auzRt").onchange=e=>{lc.ta=e.target.value;lc.saja="";paintL()};
      if(window.mrIME)mrIME(i);i.oninput=()=>{lc.saja=i.value.trim()};if(ms)ms.onchange=()=>{const o=ms.value==="__o";i.hidden=!o;lc.saja=i.value=o?"":ms.value;if(o)i.focus()}};
    T.onchange=()=>{lc.saja="";lc.vils=[];paintL()};O.onchange=()=>{au.org=+O.value};Lb.addEventListener("change",()=>setTimeout(setO,0));paintL();setO()}
-  const F=document.getElementById("auF");if(!F)return;if(t==="in")svFill(sI,document.getElementById("auP"),SVT);
+  const F=document.getElementById("auF");if(!F)return;if(t==="in")svFill(sI,document.getElementById("auP"),SVT,MO?v=>!okMob(v):undefined);
   F.onsubmit=async e=>{e.preventDefault();mailAgain();const sid=sidN(V("auS")),pw=V("auP"),B=document.getElementById("auB"),bt=B.textContent,keep=svKeep("au");if(t==="reg")au.rsv=sid;else au.sid=sid;
+   if(MO&&t==="in"&&okMob(sid))return E("मोबाईल नंबर नाही, सेवार्थ ID टाका.");
    if(t==="in"&&okMob(sid)){if(pw.length<6)return E("पासवर्ड किमान ६ अक्षरांचा असतो.");if(!window.FB)return E("थोडे थांबा — सर्व्हरशी जोडणी होत आहे…");B.disabled=true;B.textContent="थांबा…";
     /* मोबाईल : तलाठी लॉग इन → मग संघटना आपोआप */
     const k=await mtKey(pw).catch(()=>""),r=await FB.staffLogin(sid,pw);if(r.err){B.disabled=false;B.textContent=bt;return E(r.err==="pw"?"मोबाईल नंबर किंवा तलाठी लॉग इनचा पासवर्ड चुकीचा आहे.":mtErr(r.err))}
@@ -2945,7 +2947,7 @@ window.newProc=(()=>{
     /* तलाठी लॉग इनशी जोडलेले खाते : सेवार्थ ID + तलाठी पासवर्ड */
     if(r.err==="pw"){const r2=await MT.login(sid,await mtKey(pw));if(!r2.err)r=r2}
     B.disabled=false;B.textContent=bt;
-    if(r.err)return E(r.err==="exists"?"या सेवार्थ ID चे खाते आधीच आहे — “लॉग इन” करा. पासवर्ड विसरला असल्यास अध्यक्षांकडून रीसेट करून घ्या.":r.err==="noacc"?"या सेवार्थ ID चे खाते नाही. तलाठी असल्यास आपला मोबाईल नंबर टाकून पहा ; नोंदणी नसल्यास “नवीन खाते” तयार करा.":r.err==="pw"?"पासवर्ड चुकीचा आहे. तलाठी असल्यास सेवार्थ ID ऐवजी आपला मोबाईल नंबर टाकून पहा.":mtErr(r.err));
+    if(r.err)return E(r.err==="exists"?"या सेवार्थ ID चे खाते आधीच आहे — “लॉग इन” करा. पासवर्ड विसरला असल्यास अध्यक्षांकडून रीसेट करून घ्या.":r.err==="noacc"?MO?"या सेवार्थ ID चे खाते नाही. “नवीन नोंदणी” करा.":"या सेवार्थ ID चे खाते नाही. तलाठी असल्यास आपला मोबाईल नंबर टाकून पहा ; नोंदणी नसल्यास “नवीन खाते” तयार करा.":r.err==="pw"?MO?"पासवर्ड चुकीचा आहे. पुन्हा तपासा.":"पासवर्ड चुकीचा आहे. तलाठी असल्यास सेवार्थ ID ऐवजी आपला मोबाईल नंबर टाकून पहा.":mtErr(r.err));
     svPut(sid,pw,keep,SVT);au={tab:"in",sid:""};if(r.newpw)st.flash="✓ नवीन पासवर्ड सेट झाला.";scrollTo(0,0)}
    catch(x){B.disabled=false;B.textContent=bt;E(mtErr(x))}};
   b.querySelectorAll("[data-tnew]").forEach(x=>x.addEventListener("click",()=>{window._tlGo=1;setTimeout(()=>{const a=document.getElementById("lgRg");if(a&&/नवीन/.test(a.textContent))a.click()},500)}));
@@ -3012,7 +3014,7 @@ window.newProc=(()=>{
    if(st.loading===key)st.loaded=key}
   catch(e){console.error(e);st.err=mtErr(e)}
   st.loading="";mtRender()}
- window.mtAuthChanged=()=>{D.me=undefined;D.ok=false;D.cntAt=undefined;D.cntEr=0;MA=null;D.mem={};D.news=[];D.cnt=null;try{localStorage.removeItem("tb-mtocnt-v1");localStorage.removeItem("tb-mtcnt-v1");localStorage.removeItem("tb-mtcnt-v2");localStorage.removeItem(CK);localStorage.removeItem(CKA)}catch(e){}D.pics={};picP={};st.loaded="";st.err="";st.org=null;st.od=0;st.all=0;D.ca=undefined;D.caE=0;st.form=null;st.assign=null;st.dist="";st.tal="";st.q="";if(location.hash==="#mitalathi")mtRender();setTimeout(mailAsk,1500)};
+ window.mtAuthChanged=()=>{D.me=undefined;D.ok=false;D.cntAt=undefined;D.cntEr=0;MA=null;D.mem={};D.news=[];D.cnt=null;try{localStorage.removeItem("tb-mtocnt-v1");localStorage.removeItem("tb-mtcnt-v1");localStorage.removeItem("tb-mtcnt-v2");localStorage.removeItem(CK);localStorage.removeItem(CKA)}catch(e){}D.pics={};picP={};st.loaded="";st.err="";st.org=null;st.od=0;st.all=0;D.ca=undefined;D.caE=0;st.form=null;st.assign=null;st.dist="";st.tal="";st.q="";if(location.hash==="#mitalathi")mtRender();else if(location.hash==="#mandal")mdlRender();setTimeout(mailAsk,1500)};
  /* फोल्डरवरील नावे : जितकी मोठी बसतील तितकी. फोल्डरच्या वरखालची 6px मोकळी जागा नावाला (4px) व सदस्यसंख्येला (2px) दिली ; ओळी वाढल्या नाहीत तरच आकार वाढतो — म्हणून फोल्डरचा आकार बदलत नाही */
  const fgFit=()=>{let L=[...document.querySelectorAll("#mtBox .mtFG b")];if(!L.length||!L[0].offsetWidth)return;L.forEach(e=>{e.style.cssText="font-size:15px;line-height:18px"});
   const K=L.map(e=>Math.max(1,Math.round(e.offsetHeight/18)));L=L.map((e,i)=>[e,K[i]*18+4,K[i]]);L.forEach(([e,h,k])=>{e.style.lineHeight=h/k+"px";const c=e.parentNode,s=c.querySelector("small");c.style.paddingTop=c.style.paddingBottom="3px";if(s)s.style.cssText="font-size:15px;line-height:17.6px"});
@@ -3020,7 +3022,17 @@ window.newProc=(()=>{
   L.forEach(([e])=>{e.style.fontSize="15px"})};
  window.addEventListener("resize",()=>{clearTimeout(window._fgT);window._fgT=setTimeout(fgFit,150)});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fgFit());
  /* ===== मुख्य दृश्य ===== */
- window.mtRender=()=>{const b=document.getElementById("mtBox");if(!b)return;
+ /* मंडळाधिकारी लॉगिन (#mandal) : लॉग इन / नोंदणी ; झाल्यावर दैनंदिनी व आवक जावक. फॉर्मचे id संघटनेच्या फॉर्मसारखेच, म्हणून दुसऱ्या पानावरील फॉर्म काढून टाकणे */
+ window.mdlRender=()=>{const b=document.getElementById("mdlBox");if(!b)return;const w=(h)=>{b.innerHTML=`<div class="card">${h}</div>`},mb=document.getElementById("mtBox");if(mb)mb.innerHTML="";
+  if(!window.MT||!MT._ready||!(window.FB&&FB._ready)){if(!window.FB_FAIL){clearTimeout(window._mdlT);window._mdlT=setTimeout(()=>location.hash==="#mandal"&&mdlRender(),400)}return w(`<p style="margin:0;color:var(--mute)">${window.FB_FAIL?"सर्व्हरशी जोडणी झाली नाही. इंटरनेट चालू करून रिफ्रेश करा.":"⏳ माहिती सर्व्हरवरून येत आहे…"}</p>`);}
+  if(st.busy)return;const sid=mySid();if(!sid)return mtAuth(b);
+  const draw=m=>{const mo=m&&m.type==="मंडळ अधिकारी",go=(i,t)=>`<a class="btn g" href="#dainandini" data-dno="${i}" style="width:100%;justify-content:center;margin:0 0 8px">${t}</a>`;
+   b.innerHTML=`<div class="card" style="max-width:520px;margin:0 auto;border:2px solid var(--p)">${st.flash?`<div class="ok" style="margin:0 0 10px;padding:7px 12px;font-size:15px;font-weight:700">${esc(st.flash)}</div>`:""}<div style="margin:0 0 10px;line-height:1.4">${m?`<b style="font-size:18px">${esc(m.nm)}</b><br>${esc(m.type)} · ${mo?"मंडळ":"सजा"} ${esc(m.saja||"-")}, ता. ${esc(m.tal||"-")}, जि. ${esc(m.dist||"-")}<br>`:""}सेवार्थ ID ${esc(mySv(sid))}</div>
+    ${m===null?`<div class="note" style="margin:0 0 8px;font-size:15px">आपली माहिती भरायची बाकी आहे. “तलाठी संघटना” मध्ये ती भरा.</div>`:m&&!mo?`<div class="note" style="margin:0 0 8px;font-size:15px">आपली नोंदणी “तलाठी” म्हणून आहे. मंडळ अधिकारी असल्यास पदनाम बदलून घेण्यासाठी संपर्क करा : 8600202237</div>`:""}
+    ${go("dn3","📖 मंडळाधिकारी दैनंदिनी")}${go("dn4","📮 मंडळाधिकारी आवक जावक")}<a class="btn o" href="#mitalathi" style="width:100%;justify-content:center;margin:0 0 8px">👥 तलाठी संघटना</a><button type="button" class="btn o sm" id="mdlOut">लॉग आउट</button></div>`;
+   st.flash="";b.querySelectorAll("[data-dno]").forEach(x=>x.onclick=()=>{window._dnOpen=x.dataset.dno});document.getElementById("mdlOut").onclick=()=>{MT.out();scrollTo(0,0)}};
+  w(`<p style="margin:0;color:var(--mute)">⏳ माहिती सर्व्हरवरून येत आहे…</p>`);MT.get("mtm",sid).catch(()=>undefined).then(m=>{if(mySid()===sid&&location.hash==="#mandal")draw(m)})};
+ window.mtRender=()=>{const b=document.getElementById("mtBox");if(!b)return;{const o=document.getElementById("mdlBox");if(o)o.innerHTML=""}
   /* दोन्ही लॉगिन (संघटना व तलाठी/मास्टर) तपासून होईपर्यंत एकच संदेश — मध्येच लॉग इन फॉर्म किंवा दुसरा संदेश दिसू नये */
   if(!window.MT||!MT._ready||!(window.FB&&FB._ready)){b.innerHTML=window.FB_FAIL?`<div class="card"><p style="margin:0">सर्व्हरशी जोडणी झाली नाही. इंटरनेट चालू करून रिफ्रेश करा.</p></div>`:`<div class="card"><p style="margin:0;color:var(--mute)">⏳ माहिती सर्व्हरवरून येत आहे…</p></div>`;return}
   if(st.busy)return;/* लॉग इन व सदस्य नोंद पूर्ण होईपर्यंत पान बदलू नये */
@@ -3273,7 +3285,7 @@ window.newProc=(()=>{
    try{await MT.set("mtm",x.sid,memData(n));Object.assign(x,n);window._dirty=0;const wn=[];
     if(mv&&S_ok.has(x.sid))await maSet(x).catch(e=>{console.warn("mtok",e&&e.code);wn.push("सदस्यत्वाची मंजुरी पुन्हा द्या")});
     if(w&&c)await tbApWork(w,mo?{saja:n.saja,ta:n.tal,ji:n.dist,vils:lc.vils.slice()}:null).catch(e=>{console.warn("work",e&&e.code);wn.push("तलाठी कामकाजाची मंजुरी बदलली नाही, “तलाठी मंजुरी” मध्ये बदला")});
-    pdM=`✓ ${esc(x.nm)} : ${esc(n.type)}, ${mo?"सजा":"मंडळ"} ${esc(n.saja)}${wn.length?`<br><span style="color:#92400e">⚠️ ${wn.join(" ; ")}</span>`:""}${mo&&!w?`<br>तलाठी कामासाठी त्यांनी एकदा “नवीन तलाठी नोंदणी” करावी, पासवर्ड तोच ठेवावा. <a target="_blank" rel="noopener" href="https://wa.me/91${esc(x.mob)}?text=${encodeURIComponent(`नमस्कार ${x.nm},\n“तलाठी भाऊसाहेब” वर आपले पदनाम तलाठी (सजा ${n.saja}) असे दुरुस्त केले आहे.\n\nशेतकऱ्यांचे अर्ज पाहण्यासाठी एकदा नोंदणी करा :\n१) ${TLURL} उघडून “तलाठी लॉगिन” दाबा\n२) “नवीन तलाठी नोंदणी” मध्ये हाच मोबाईल नंबर व सेवार्थ ID टाका\n३) पासवर्ड संघटनेच्या लॉग इनचाच ठेवा`)}">WhatsApp वर कळवा</a>`:!mo?`<br><a target="_blank" rel="noopener" href="https://wa.me/91${esc(x.mob)}?text=${encodeURIComponent(`नमस्कार ${x.nm},\n“तलाठी भाऊसाहेब” वर आपले पदनाम मंडळ अधिकारी (मंडळ ${n.saja}) असे दुरुस्त केले आहे.\nतलाठी संघटनेत नेहमीप्रमाणेच लॉग इन करा. पासवर्ड बदललेला नाही.`)}">WhatsApp वर कळवा</a>`:""}`;
+    pdM=`✓ ${esc(x.nm)} : ${esc(n.type)}, ${mo?"सजा":"मंडळ"} ${esc(n.saja)}${wn.length?`<br><span style="color:#92400e">⚠️ ${wn.join(" ; ")}</span>`:""}${mo&&!w?`<br>तलाठी कामासाठी त्यांनी एकदा “नवीन तलाठी नोंदणी” करावी, पासवर्ड तोच ठेवावा. <a target="_blank" rel="noopener" href="https://wa.me/91${esc(x.mob)}?text=${encodeURIComponent(`नमस्कार ${x.nm},\n“तलाठी भाऊसाहेब” वर आपले पदनाम तलाठी (सजा ${n.saja}) असे दुरुस्त केले आहे.\n\nशेतकऱ्यांचे अर्ज पाहण्यासाठी एकदा नोंदणी करा :\n१) ${TLURL} उघडून “तलाठी, मंडळ लॉग इन” → “तलाठी लॉग इन” दाबा\n२) “नवीन तलाठी नोंदणी” मध्ये हाच मोबाईल नंबर व सेवार्थ ID टाका\n३) पासवर्ड संघटनेच्या लॉग इनचाच ठेवा`)}">WhatsApp वर कळवा</a>`:!mo?`<br><a target="_blank" rel="noopener" href="https://wa.me/91${esc(x.mob)}?text=${encodeURIComponent(`नमस्कार ${x.nm},\n“तलाठी भाऊसाहेब” वर आपले पदनाम मंडळ अधिकारी (मंडळ ${n.saja}) असे दुरुस्त केले आहे.\nतलाठी संघटनेत नेहमीप्रमाणेच लॉग इन करा. पासवर्ड बदललेला नाही.`)}">WhatsApp वर कळवा</a>`:""}`;
     PD=null;pdBusy=0;pdQ="";const Q=$("pdQ");if(Q)Q.value="";maDone()}
    catch(e){pdBusy=0;B.disabled=false;B.textContent="✓ बदल जतन करा";E.textContent=mtErr(e)}}};
  const pdBind=()=>{const f=document.getElementById("pdF"),q=document.getElementById("pdQ");if(!f)return;f.ontoggle=()=>{window._pdO=f.open;if(f.open&&!PD)pdPaint()};q.oninput=()=>{pdQ=q.value;pdM="";if(PD){PD=null}pdPaint()};if(f.open)pdPaint()};
@@ -3603,7 +3615,7 @@ window.goBack=()=>{const p=HST[HST.length-1]||"home";
  if(inner&&inner()){scrollTo(0,0);return}
  HST.pop();const prev=HST[HST.length-1]||"home";backing=true;if(location.hash==="#"+prev)route();else location.hash=prev};
 /* मुख्य पानावरील "तलाठी लॉगिन" शॉर्टकट → थेट तलाठी लॉग इन ; बाकी सर्व "अर्ज करा" लिंक → शेतकरी अर्ज */
-document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('#p-home a[href="#income"]');if(a)window._tlGo=a.hasAttribute("data-tl")?1:0},true);
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest(':is(#p-home,#p-login) a[href="#income"]');if(a)window._tlGo=a.hasAttribute("data-tl")?1:0},true);
 /* कलम ८५ : पान उघडल्यावरच त्याचा प्रोग्राम आणणे */
 /* K85V : व्हेरिफाईड युजर व तलाठी यांचा संपूर्ण फॉर्मॅट. 0 = कुलूप (“८ जानेवारीपासून उपलब्ध होईल”), 1 = सुरू */
 window.k85X={on:K85V,esc,mr,en,norm,loadLib,saveFile,waSend,fbGateHTML,fbGateBind,tPend,fbu:()=>FBU};
@@ -3633,10 +3645,10 @@ window.ctN=(()=>{let W="",G=0,Z={},mem=null,tw=0;const LG=k=>{try{return JSON.pa
 function ctOpen(){if(window.ctRender)return ctRender();loadLib("chat.js?v=7").catch(()=>{tbRef("net");const b=document.getElementById("ctBox");if(b)b.innerHTML=`<div class="card">इंटरनेट तपासा व रिफ्रेश करा.</div>`})}
 window.svX={esc,mr,fbu:()=>FBU,saveFile};
 function svOpen(){if(window.svRender)return svRender();loadLib("suvidha.js?v=1").catch(()=>tbRef("net"))}
-function dnOpen(){if(window.dnRender)return dnRender();loadLib("dainandini.js?v=9").catch(()=>{tbRef("net");const b=document.getElementById("dnBox");if(b)b.innerHTML=`<div class="card">इंटरनेट तपासा व रिफ्रेश करा.</div>`})}
+function dnOpen(){if(window.dnRender)return dnRender();loadLib("dainandini.js?v=10").catch(()=>{tbRef("net");const b=document.getElementById("dnBox");if(b)b.innerHTML=`<div class="card">इंटरनेट तपासा व रिफ्रेश करा.</div>`})}
 function route(){const h=location.hash.slice(1),p=PAGES.includes(h)?h:"home";if(backing)backing=false;else if(HST[HST.length-1]!==p)HST.push(p);if(HST.length>50)HST.shift();{const bb=document.getElementById("backBtn");if(bb)bb.hidden=p==="home"}
  document.querySelectorAll(".page").forEach(s=>s.classList.toggle("on",s.id==="p-"+p));
- document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+p));if(p==="tahsil"||p==="ncl"||p==="rahiwasi")newProc(p);if(p==="panchname"&&window.pnPrep){pnPrep();if(window.pnTalBox)pnTalBox()}if(p==="admin"&&window.admRender)admRender();if(p==="talathi"&&window.talHub)talHub();if(p==="master"&&window.mstRender)mstRender();if(p==="mycerts"&&window.mcRender)mcRender();if(p==="bazar"&&window.bzRender)bzRender();if(p==="suvidha")svOpen();if(p==="mitalathi"&&window.mtRender)mtRender();if(p==="vatap")k85Open();if(p==="dainandini")dnOpen();if(p==="chat")ctOpen();if(p==="contact")document.querySelectorAll('#nav a[href="#about"]').forEach(a=>a.classList.add("on"));if(p==="income"&&window._tlGo!==undefined){const w=window._tlGo;window._tlGo=undefined;if(w&&role!=="talathi"){role="talathi";view=null;otp=null;otpMob=""}else if(!w&&role==="talathi"&&!sess.talathi){role="farmer";view=null;fmode=""}}if(p==="income"&&typeof render==="function")render();scrollTo(0,0);if(p==="panchname"&&window._openPnTal){const o=window._openPnTal;window._openPnTal="";setTimeout(()=>{const tc=document.getElementById("pnTalCard");if(tc&&tc.hidden)document.getElementById("pnTalBtn").click();setTimeout(()=>{const t=o==="fold"?document.getElementById("pnPrevU"):tc;const el=t&&(t.closest(".card")||t);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},150)},50)}}
+ document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+p));if(p==="tahsil"||p==="ncl"||p==="rahiwasi")newProc(p);if(p==="panchname"&&window.pnPrep){pnPrep();if(window.pnTalBox)pnTalBox()}if(p==="admin"&&window.admRender)admRender();if(p==="talathi"&&window.talHub)talHub();if(p==="master"&&window.mstRender)mstRender();if(p==="mycerts"&&window.mcRender)mcRender();if(p==="bazar"&&window.bzRender)bzRender();if(p==="suvidha")svOpen();if(p==="mitalathi"&&window.mtRender)mtRender();if(p==="mandal"&&window.mdlRender)mdlRender();if(p==="vatap")k85Open();if(p==="dainandini")dnOpen();if(p==="chat")ctOpen();if(p==="contact")document.querySelectorAll('#nav a[href="#about"]').forEach(a=>a.classList.add("on"));if(p==="income"&&window._tlGo!==undefined){const w=window._tlGo;window._tlGo=undefined;if(w&&role!=="talathi"){role="talathi";view=null;otp=null;otpMob=""}else if(!w&&role==="talathi"&&!sess.talathi){role="farmer";view=null;fmode=""}}if(p==="income"&&typeof render==="function")render();scrollTo(0,0);if(p==="panchname"&&window._openPnTal){const o=window._openPnTal;window._openPnTal="";setTimeout(()=>{const tc=document.getElementById("pnTalCard");if(tc&&tc.hidden)document.getElementById("pnTalBtn").click();setTimeout(()=>{const t=o==="fold"?document.getElementById("pnPrevU"):tc;const el=t&&(t.closest(".card")||t);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},150)},50)}}
 
 /* ===== दुष्काळ मदत 2026-27 : तहसीलची शीट + गावाचा ८-अ + पंचनामा शीट → अंतिम एक्सेल =====
    सर्व काम याच मोबाईल / कॉम्प्युटरमध्ये होते. तलाठ्याने खूण ठेवल्यास फक्त पंचनामा शीटची प्रत (खाजगी अंक लपवून) मास्टर लॉगिनला जाते. */
@@ -5164,7 +5176,7 @@ function fbLoginHTML(kind,p){
   <div class="err" id="${p}E"></div>
   <button class="btn g" style="width:100%" id="${p}B">लॉग इन करा</button>
   <p style="margin:12px 0 0;font-size:15px"><a href="#" id="${p}Rg">नवीन तलाठी नोंदणी</a><a href="#" id="${p}Fg" hidden style="float:right">पासवर्ड विसरलात?</a></p>
- </form><div id="${p}X" hidden></div>`}
+ </form><div id="${p}X" hidden></div>${p==="lg"||p==="th"?`<a class="btn g mdlL" href="#mandal">🔐 मंडळाधिकारी लॉगिन →</a>`:""}`}
 function fbBindLogin(p,kind,done){const $=id=>document.getElementById(p+id),f=$("F");if(!f)return;let mode="in";pinShow(p,"P");revBind($("Sv"));
  const LC={ji:"",ta:"",saja:"",vils:[]},loc=["lg","th","pnT"].includes(p),SV=loc?svFill($("M"),$("P"),SVT,okMob):null;
  /* नाव नेहमी मराठीत : टाइप करताना पर्याय ; पेस्ट / ऑटोफिल झालेले इंग्रजी नाव रकान्याबाहेर जाताच बदलते */
@@ -5231,7 +5243,7 @@ async function tlNone(ji,ta,v){if(!ji||!ta||!v||!window.FB||!FB.tlMark)return fa
   return!fbInVils({vils:(X||[]).filter(x=>x.t||x.f).map(x=>x.vil)},v)})(),new Promise(r=>setTimeout(()=>r(false),6000))])}catch(e){console.warn("tlNone",e&&e.code);return false}}
 const TLURL="https://talathibhausaheb.com";
 const tlWa=t=>"https://wa.me/?text="+encodeURIComponent(t);
-const tlHow=`नोंदणी : ${TLURL} उघडा → “तलाठी लॉगिन” → “नवीन तलाठी नोंदणी”`;
+const tlHow=`नोंदणी : ${TLURL} उघडा → “तलाठी, मंडळ लॉग इन” → “तलाठी लॉग इन” → “नवीन तलाठी नोंदणी”`;
 const tlFarTxt=v=>`नमस्कार तलाठी भाऊसाहेब,\nमी “तलाठी भाऊसाहेब” ॲपवर उत्पन्नाच्या दाखल्यासाठी अर्ज केला आहे.\nगाव : ${v.v}${v.ta?`, ता. ${v.ta}`:""}\nअर्ज क्रमांक : ${v.no}\nआपण ॲपवर नोंदणी केल्यावर माझा अर्ज आपल्याला दिसेल व निकाली काढता येईल.\n${tlHow}`;
 const tlBoxHTML=v=>`<div id="tlBox" style="border:3px solid #d97706;background:#fff7e6;border-radius:14px;padding:14px;margin:0 0 16px;color:#7c2d12">
    <p style="font-size:22px;font-weight:800;line-height:1.45;margin:0 0 10px">आपल्या गावचे (${esc(v.v)}) तलाठी अजून “तलाठी भाऊसाहेब” ॲपवर रजिस्टर नाहीत.</p>
