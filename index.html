@@ -655,7 +655,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="khoj.js?v=kh2" defer></script><script src="app.js?v=vw20270101j" defer></script>
+<script src="khoj.js?v=kh2" defer></script><script src="app.js?v=vw20270101k" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -1116,7 +1116,7 @@ try{
   FB._ready=1;window.fbAuth&&window.fbAuth(FB);
   if(FB.kind==="staff"&&["master","admin"].includes(FB.role)){setTimeout(()=>FB.vqAll().catch(()=>{}),6000);let last=0;try{last=+localStorage.getItem("tb-stsync-v2")||0}catch(e){}
    if(Date.now()-last>3*3600e3)ST.recount().then(o=>{try{localStorage.setItem("tb-stsync-v2",String(Date.now()))}catch(e){}window.tbStatsLoad&&tbStatsLoad()}).catch(e=>console.warn("recount",e))}});
-}catch(e){console.error(e);window.FB_FAIL=1;window.fbAuth&&window.fbAuth(null);window.mtRender&&mtRender()}
+}catch(e){console.error(e);window.FB_FAIL=1;window.tbRef&&tbRef("net");window.fbAuth&&window.fbAuth(null);window.mtRender&&mtRender()}
 </script>
 <!-- "ॲप इंस्टॉल करा" खिडकी : talathibhausaheb.com/app ही शेअर-लिंक उघडल्यावर आपोआप दिसते -->
 <div id="appPanel" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(20,10,40,.62);align-items:flex-end;justify-content:center">
