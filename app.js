@@ -3630,7 +3630,7 @@ window.ctN=(()=>{let W="",G=0,Z={},mem=null,tw=0;const LG=k=>{try{return JSON.pa
    if(!ok){if(!mem||mem.u!==id()){const u=id();mem={u,x:null};if(FB.cmMe)FB.cmMe().then(x=>{if(mem.u===u&&x&&x.m&&!x.b){mem.x=x;run()}}).catch(()=>{})}ok=!!mem.x}}
   const R=ok?["g","q","f","pq",...(ms?["pg","pf","r"]:[])]:["pq","pg","pf"],w=id()+"|"+R.join();if(w===W)return paint();W=w;stop();paint();R.forEach(k=>go(k,G))};
  return{run,num,txt,t:k=>Z[k]?Z[k].t:0,read:()=>{keep();paint()}}})();
-function ctOpen(){if(window.ctRender)return ctRender();loadLib("chat.js?v=6").catch(()=>{tbRef("net");const b=document.getElementById("ctBox");if(b)b.innerHTML=`<div class="card">इंटरनेट तपासा व रिफ्रेश करा.</div>`})}
+function ctOpen(){if(window.ctRender)return ctRender();loadLib("chat.js?v=7").catch(()=>{tbRef("net");const b=document.getElementById("ctBox");if(b)b.innerHTML=`<div class="card">इंटरनेट तपासा व रिफ्रेश करा.</div>`})}
 function dnOpen(){if(window.dnRender)return dnRender();loadLib("dainandini.js?v=6").catch(()=>{tbRef("net");const b=document.getElementById("dnBox");if(b)b.innerHTML=`<div class="card">इंटरनेट तपासा व रिफ्रेश करा.</div>`})}
 function route(){const h=location.hash.slice(1),p=PAGES.includes(h)?h:"home";if(backing)backing=false;else if(HST[HST.length-1]!==p)HST.push(p);if(HST.length>50)HST.shift();{const bb=document.getElementById("backBtn");if(bb)bb.hidden=p==="home"}
  document.querySelectorAll(".page").forEach(s=>s.classList.toggle("on",s.id==="p-"+p));

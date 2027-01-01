@@ -655,7 +655,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="khoj.js?v=kh2" defer></script><script src="app.js?v=vw20270101l" defer></script>
+<script src="khoj.js?v=kh2" defer></script><script src="app.js?v=vw20270101m" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -1007,6 +1007,8 @@ try{
   cmMany(L){const b=Fs.writeBatch(db);L.forEach(x=>b.set(d("chatmem",x.m),{...FB._cb(),...(x.nm?{nm:x.nm}:{})},{merge:true}));return b.commit()},
   async cmCount(){return(await Fs.getCountFromServer(Fs.collection(db,"chatmem"))).data().count},
   async cmList(n,after,q){const c=Fs.collection(db,"chatmem"),s=await Fs.getDocs(q?Fs.query(c,Fs.orderBy("nm"),Fs.startAt(q),Fs.endAt(q+"\uf8ff"),Fs.limit(n)):Fs.query(c,Fs.orderBy("at","desc"),...(after?[Fs.startAfter(after)]:[]),Fs.limit(n)));return s.docs.map(x=>({id:x.id,...x.data()}))},
+  /* लाईक / इमोजी : संदेशातील lk मध्ये फक्त स्वतःची नोंद (n = 0 : काढणे) */
+  chLike(k,id,n){return Fs.updateDoc(Fs.doc(db,"chat",k,"m",id),{["lk."+auth.currentUser.uid]:n||Fs.deleteField()})},
   chDel(k,id){return Fs.deleteDoc(Fs.doc(db,"chat",k,"m",id))},
   chRep(o){return Fs.setDoc(Fs.doc(db,"chat","r","m",auth.currentUser.uid+"_"+o.mid),{...FB._cw(),...o})},
   async mkGet(){const u=auth.currentUser;if(!u)return"";const s=await Fs.getDoc(d("staff",u.uid));return s.exists()&&s.data().mk||""},
