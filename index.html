@@ -194,7 +194,8 @@ main{min-height:100vh} /* वेगासाठी : पान तयार ह�
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <style>/* ॲप १.१४ च्या खिडकीत : फक्त कागदपत्रे, नोंदणी व लॉग इन */html.tbWV header,html.tbWV footer,html.tbWV #appPanel{display:none!important}</style>
-<style>/* मुख्य पानावरील ३ फोल्डर : उंची १०% कमी, नाव १०% मोठे, खरे वाटणारे लोगो */
+<style>/* तलाठी चॅट : कलम ८५ खाली, त्याच मापाचे */section#p-home .hero .hTiles>a.hTc{flex-direction:row!important;gap:7px!important;background:#f5eaf7;color:#8B2990}section#p-home .hero .hTiles>a.hTc img{height:33px!important;width:auto}.inApp section#p-home .hero .hTiles>a.hTc img{height:30px!important}@media(min-width:900px){section#p-home .hero .hTiles>a.hTk:not(.hTc){grid-row:1!important;align-self:end!important}section#p-home .hero .hTiles>a.hTc{grid-row:2!important;align-self:start!important}section#p-home .hero .hTiles>a.hTk{height:38px!important}}
+/* मुख्य पानावरील ३ फोल्डर : उंची १०% कमी, नाव १०% मोठे, खरे वाटणारे लोगो */
 #p-home .hTiles>a.hT{width:124px;min-height:111px;height:111px;border:3px solid #ffd166;box-sizing:border-box;padding:4px 2px;border-radius:18px;background:#fff;color:#8B2990;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;box-shadow:0 8px 22px rgba(0,0,0,.25);text-align:center;line-height:1.1}
 #p-home .hTiles>a.hTg{background:#e8f5e9;color:#1b5e20}#p-home .hTiles>a.hTk{background:#fff7e0;color:#7a1f3c}
 #p-home .hTiles>a.hT img{height:49px;width:auto;max-width:112px;object-fit:contain;display:block}#p-home .hTiles>a.hTg img{height:53px}#p-home .hTiles>a.hT b{font-size:21px!important;font-weight:800}
@@ -248,6 +249,7 @@ try{if(sessionStorage.getItem("tbApp")==="1"||/[?&](src=twa|src=webview|app=andr
       <a class="hT" href="#mitalathi" aria-label="तलाठी संघटना"><img src="sanghatana-logo.webp?v=1" width="176" height="168" alt=""><b>तलाठी<br>संघटना</b></a>
       <a class="hT hTg" href="#bazar" aria-label="शेतकरी उत्पादने"><img src="utpadane-logo.webp?v=1" width="183" height="174" alt=""><b>शेतकरी<br>उत्पादने</b></a>
       <a class="hT hTk" href="#vatap" aria-label="कलम ८५ जमीन वाटप"><b>कलम ८५</b></a>
+      <a class="hT hTk hTc" href="#chat" aria-label="तलाठी चॅट"><img src="chat-logo.webp?v=1" width="132" height="132" alt=""><b>चॅट</b></a>
       <a class="apkBox apkD" href="talathi-bhausaheb.apk" download="talathi-bhausaheb.apk"><span class="apkI" aria-hidden="true">📲</span><span><b>अँड्रॉइड ॲप डाउनलोड करा</b><small data-apkn hidden></small></span></a>
      </div>
     </div>
@@ -400,6 +402,7 @@ try{if(sessionStorage.getItem("tbApp")==="1"||/[?&](src=twa|src=webview|app=andr
 <section class="page" id="p-talathi"><div class="band"><div class="wrap" style="max-width:900px"><h1>तलाठी लॉगिन</h1><div id="talBox"></div></div></div></section>
 <section class="page" id="p-bazar"><div class="band"><div class="wrap" style="max-width:1000px"><!-- app.js येईपर्यंत दिसणारे फोल्डर (नंतर app.js हेच पुन्हा काढतो ; नाव बदलल्यास app.js मधील FOLD सोबत इथेही बदला) -->
 <div id="bzBox"><button type="button" id="bzPk" onclick="location.href='pakharya.html'"><img class="pkB" src="/pakharya.webp?v=1" width="373" height="280" alt="" loading="lazy"><span><b>पाखऱ्या</b><small>जनावरे खरेदी विक्री</small></span></button><button type="button" class="bzFo" data-bzm="kanda" onclick="location.href='pakharya.html?m=kanda'"><i style="background-position:0 0%"></i><span><b>कांदा, मका व कांद्याचे रोप</b><small>चारा, बियाणे, धान्य, भाजीपाला</small></span></button><button type="button" class="bzFo" data-bzm="phal" onclick="location.href='pakharya.html?m=phal'"><i style="background-position:0 20%"></i><span><b>फळांची खरेदी विक्री</b><small>लिंबू, द्राक्ष, पेरू, केळी, संत्रा</small></span></button><button type="button" class="bzFo" data-bzm="dudh" onclick="location.href='pakharya.html?m=dudh'"><i style="background-position:0 40%"></i><span><b>पनीर व दूध</b><small>दही, तूप, ताक, लोणी, खवा</small></span></button><button type="button" class="bzFo" data-bzm="avjar" onclick="location.href='pakharya.html?m=avjar'"><i style="background-position:0 60%"></i><span><b>ट्रॅक्टर व शेती अवजारे</b><small>ट्रॉली, नांगर, टिपण, रोटर</small></span></button><button type="button" class="bzFo" data-bzm="itar" onclick="location.href='pakharya.html?m=itar'"><i style="background-position:0 80%"></i><span><b>शेती संबंधी इतर खरेदी विक्री</b><small>जे विकायचे असेल ते टाका</small></span></button><button type="button" class="bzFo" data-bzm="gadi" onclick="location.href='pakharya.html?m=gadi'"><i style="background-position:0 100%"></i><span><b>ड्रायव्हर / गाडी भाड्याने मिळवा</b><small>टेम्पो, पिकअप, कार, ट्रक, JCB</small></span></button></div></div></div></section><script>if(location.hash==="#bazar"&&!window.goBack)document.getElementById("p-bazar").classList.add("on")</script>
+<section class="page" id="p-chat"><div class="band" style="padding-top:12px"><div class="wrap" style="max-width:1120px"><div id="ctBox"></div></div></div></section>
 <section class="page" id="p-dainandini"><div class="band" style="padding-top:12px"><div class="wrap" style="max-width:820px"><h1 style="margin:0 0 10px">तलाठी दैनंदिनी व आवक-जावक</h1><div id="dnBox"></div></div></div></section>
 <section class="page" id="p-vatap"><div class="band" style="padding-top:12px"><div class="wrap" style="max-width:820px"><h1 style="margin:0 0 10px">कलम ८५ : जमीन वाटप</h1><div id="k85Box"></div></div></div></section>
 <section class="page" id="p-mitalathi"><div class="band"><div class="wrap" style="max-width:900px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px"><h1 style="margin:0">👤 तलाठी संघटना</h1></div><div id="mtBox"></div></div></div></section>
@@ -652,7 +655,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="khoj.js?v=kh2" defer></script><script src="app.js?v=vw20270101b" defer></script>
+<script src="khoj.js?v=kh2" defer></script><script src="app.js?v=vw20270101e" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -976,8 +979,8 @@ try{
   staffNm(uid,nm){return Fs.updateDoc(d("staff",uid),{nm})},
   /* संघटनेचा सेवार्थ ID स्वतःच्या खात्यात — दुसऱ्या मोबाईलवर पुन्हा विचारावा लागू नये (सर्व्हरने नाकारले तर फक्त पुन्हा विचारला जातो) */
   svSave(sid){const u=auth.currentUser;FB.sv=sid;return u?Fs.updateDoc(d("staff",u.uid),{sv:sid}).catch(e=>console.warn("sv",e&&e.code)):null},
-  /* मास्टरने निवडलेला सजा + मंजुरी एकाच वेळी ; दरम्यान तलाठींनी स्वतः सजा निवडला असेल तर तो बदलत नाही */
-  async staffTsOk(uid,ts,ok){const r=d("staff",uid),s=await Fs.getDocFromServer(r),t=s.exists()&&s.data().ts;if(!s.exists())throw{code:"not-found"};if(t&&Array.isArray(t.vils)&&t.vils.length)return{own:t,ok:s.data().ok||null};await Fs.updateDoc(r,{ts:clean(ts),ok:clean(ok),rj:null});return{}},
+  /* मास्टरने भरलेली माहिती (नाव, सेवार्थ ID, सजा + मंजुरी) एकाच वेळी ; यादी आल्यानंतर तलाठींनी स्वतः सजा निवडला / बदलला असेल तर काहीही बदलत नाही */
+  async staffFill(uid,o,was){const r=d("staff",uid),s=await Fs.getDocFromServer(r),t=s.exists()&&s.data().ts,K=x=>x&&Array.isArray(x.vils)&&x.vils.length?[x.ji,x.ta,x.saja,...x.vils].join("|"):"";if(!s.exists())throw{code:"not-found"};if(o.ts&&K(t)&&K(t)!==K(was))return{own:t,ok:s.data().ok||null};await Fs.updateDoc(r,clean(o));return{}},
   staffOk(uid,o){return Fs.updateDoc(d("staff",uid),o?{ok:clean(o),rj:null}:{ok:null})},
   /* नोंदणी माघारी (k:r) / रद्द (k:x) : ok मध्ये कधीही लिहायचे नाही — ok असणे म्हणजेच मंजुरी. k:s = तलाठ्याने दुरुस्त करून पुन्हा पाठवले */
   staffRj(uid,o){return Fs.updateDoc(d("staff",uid),{ok:null,rj:clean(o)})},
@@ -985,6 +988,16 @@ try{
   staffDel(uid){return Fs.deleteDoc(d("staff",uid))},
   /* मास्टरने संघटनेत थेट नोंदणी : mk = संघटना खात्याचा तात्पुरता गुप्त पासवर्ड (फक्त तो तलाठी व मास्टर वाचू शकतात) ; पहिल्या लॉग इनला तलाठ्याचाच पासवर्ड बसतो व mk पुसला जातो */
   staffMk(uid,o){return Fs.updateDoc(d("staff",uid),o)},
+  /* ===== 💬 तलाठी चॅट : chat/{q प्रश्न | g चर्चा | f अभिप्राय | r तक्रारी}/m/{id} ; फक्त मंजूर तलाठी व मास्टर (Firebase नियम) ===== */
+  _cm(s){const o=s.data({serverTimestamps:"estimate"}),t=o.at&&o.at.toMillis?o.at.toMillis():Date.now();return{...o,id:s.id,t,w:!!(s.metadata&&s.metadata.hasPendingWrites)}},
+  _cc(k){return Fs.collection(db,"chat",k,"m")},
+  chLive(k,n,cb,er){return Fs.onSnapshot(Fs.query(FB._cc(k),Fs.orderBy("at","desc"),Fs.limit(n)),{includeMetadataChanges:n>1},s=>cb(s.docs.map(FB._cm),s.docChanges().filter(c=>c.type==="removed").map(c=>c.doc.id),s.size===n),er)},
+  async chOld(k,t,n){const s=await Fs.getDocs(Fs.query(FB._cc(k),Fs.orderBy("at","desc"),Fs.startAfter(Fs.Timestamp.fromMillis(t)),Fs.limit(n)));return s.docs.map(FB._cm)},
+  _cw(){const m=["master","admin"].includes(FB.role);return{u:auth.currentUser.uid,nm:String(FB.nm||(m?"तलाठी भाऊसाहेब":"")).slice(0,100),tl:m?"":String(FB.ok&&FB.ok.ta||""),at:Fs.serverTimestamp(),...(m?{ms:1}:{})}},
+  /* मास्टरने नुकतेच नाव / तालुका बदलले असल्यास सर्व्हर जुन्या नावाचा संदेश नाकारतो : नवीन नाव आणून एकदा पुन्हा */
+  async chAdd(k,o){const r=Fs.doc(FB._cc(k)),go=()=>Fs.setDoc(r,{...FB._cw(),...o});try{return await go()}catch(e){if(!e||e.code!=="permission-denied")throw e;const s=await Fs.getDocFromServer(d("staff",auth.currentUser.uid)),v=s.exists()&&s.data();if(!v||v.nm===FB.nm&&(v.ok&&v.ok.ta)===(FB.ok&&FB.ok.ta))throw e;FB.nm=v.nm||"";FB.ok=v.ok||null;return go()}},
+  chDel(k,id){return Fs.deleteDoc(Fs.doc(db,"chat",k,"m",id))},
+  chRep(o){return Fs.setDoc(Fs.doc(db,"chat","r","m",auth.currentUser.uid+"_"+o.mid),{...FB._cw(),...o})},
   async mkGet(){const u=auth.currentUser;if(!u)return"";const s=await Fs.getDoc(d("staff",u.uid));return s.exists()&&s.data().mk||""},
   mkClr(){const u=auth.currentUser;return u?Fs.updateDoc(d("staff",u.uid),{mk:null}).catch(e=>console.warn("mk",e&&e.code)):null},
   async staffRe(nm){const u=auth.currentUser,o={...(FB.rj||{}),k:"s",at:Date.now()};await Fs.updateDoc(d("staff",u.uid),{nm,rj:o});FB.nm=nm;FB.rj=o},
