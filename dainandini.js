@@ -35,7 +35,7 @@ window.dnFlush=()=>{if(!WHO)return Promise.resolve();diff(0);wr();return sync()}
 addEventListener("online",()=>WHO&&sync());document.addEventListener("visibilitychange",()=>{if(!WHO)return;if(document.visibilityState==="hidden"){if(left())sync()}else if(Date.now()-gotAt>60000)sync(1)});
 const p2=n=>String(n).padStart(2,"0"),iso=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`,today=()=>iso(new Date()),pd=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)},dmy=s=>s?mr(s.split("-").reverse().join("/")):"";
 const MN="जानेवारी फेब्रुवारी मार्च एप्रिल मे जून जुलै ऑगस्ट सप्टेंबर ऑक्टोबर नोव्हेंबर डिसेंबर".split(" "),WD="रविवार सोमवार मंगळवार बुधवार गुरुवार शुक्रवार शनिवार".split(" ");
-const HOL="शासकीय सुट्टी",WORK="पंचनामा केला|फेरफार नोंदी घेतल्या|महसूल वसुली केली|पीक पाहणी केली|तहसील कार्यालयात बैठकीस हजर|दाखल्यांच्या अर्जांची चौकशी केली|स्थळ पाहणी केली".split("|");
+const MU="मुख्यालय",HOL="शासकीय सुट्टी",WORK="पंचनामा केला|फेरफार नोंदी घेतल्या|महसूल वसुली केली|पीक पाहणी केली|तहसील कार्यालयात बैठकीस हजर|दाखल्यांच्या अर्जांची चौकशी केली|स्थळ पाहणी केली".split("|");
 /* गाव, तालुका, जिल्हा : तलाठी लॉग इन असल्यास आपोआप */
 const T=()=>X.ts(),L=()=>{const t=T();if(!S.L||t&&!S.L.ji&&!S.L.v)S.L={ji:t?t.ji:"",ta:t?t.ta:"",v:t?(t.vils.includes(t.saja)?t.saja:t.vils[0]):"",vo:"",nm:S.L?S.L.nm:"",sj:S.L&&S.L.sj||(t?t.saja||"":"")};return S.L},vil=()=>norm(L().v===O?L().vo:L().v);
 let OE=null;/* दुरुस्तीआधीची दैनंदिनीची नोंद : {s:दिनांक, o:जुनी नोंद} */
@@ -54,7 +54,10 @@ const inp=(id,v,o="")=>`<input id="${id}" value="${esc(v)}" autocomplete="off" $
 
 /* ===== १. तलाठी दैनंदिनी ===== */
 const H1=["दिनांक","कोठून","कोठे","केलेल्या कामाचा तपशील","शेरा"],W1=[14,14,14,40,18];
-function dn(){const r=row(D),V=[...new Set(["मुख्यालय",...(T()?T().vils:[]),vil(),"तहसील कार्यालय, "+(L().ta||"")].filter(Boolean))],y0=new Date().getFullYear();
+function dn(){const r=row(D),had=!!(S.d[mk()]||{})[D];
+ /* नवीन नोंद : सुट्टीचे दिवस (शनिवार-रविवार) सोडून "कोठून" मध्ये आपोआप "मुख्यालय" (बदलता येते). फक्त तेवढेच असेल व जतन केले नसेल तर नोंद धरली जात नाही */
+ if(!had&&!isH(D))r.a=MU;
+ const V=[...new Set([MU,...(T()?T().vils:[]),vil(),"तहसील कार्यालय, "+(L().ta||"")].filter(Boolean))],y0=new Date().getFullYear();
  $("dn1").innerHTML=how("dainandini-namuna.pdf")
   +locH("dn",`<div class="row lr"><div><label for="dnMo">महिना</label><select id="dnMo">${MN.map((m,i)=>`<option value="${i+1}" ${i+1===M?"selected":""}>${m}</option>`).join("")}</select></div><div><label for="dnYr">वर्ष</label><select id="dnYr">${[...new Set([y0+1,y0,y0-1,y0-2,Y])].sort((a,b)=>b-a).map(y=>`<option value="${y}" ${y===Y?"selected":""}>${mr(y)}</option>`).join("")}</select></div></div>`)+`
   <div class="dnDt"><label for="dnDa">दिनांक</label><input id="dnDa" type="date" value="${D}" min="${ds(1)}" max="${ds(days())}"><b id="dnWd">${WD[pd(D).getDay()]}</b></div>
@@ -67,14 +70,15 @@ function dn(){const r=row(D),V=[...new Set(["मुख्यालय",...(T()?T
  locB("dn",()=>{head();F={}});prev();
  $("dnMo").onchange=$("dnYr").onchange=()=>{OE=null;M=+$("dnMo").value;Y=+$("dnYr").value;const t=today();if(t.startsWith(mk()))D=t;else{let n=1;while(n<days()&&(S.d[mk()]||{})[ds(n)])n++;D=ds(n)}dn()};
  $("dnDa").onchange=e=>{const v=e.target.value;if(!v)return;OE=null;D=v;Y=+v.slice(0,4);M=+v.slice(5,7);dn()};
- const put=()=>{const m=S.d[mk()]=S.d[mk()]||{},o={a:norm($("dna").value),b:norm($("dnb").value),c:$("dnc").value.trim(),r:$("dnr").value.trim()};m[D]=o;if(!o.a&&!o.b&&!o.r&&(isH(D)?o.c===HOL:!o.c))delete m[D];F={};return save()};
- let t=0;["dna","dnb","dnc","dnr"].forEach(i=>{const f=()=>{clearTimeout(t);put();prev()};$(i).addEventListener("input",f);$(i).addEventListener("change",f)});
+ const put=sv=>{const m=S.d[mk()]=S.d[mk()]||{},o={a:norm($("dna").value),b:norm($("dnb").value),c:$("dnc").value.trim(),r:$("dnr").value.trim()};m[D]=o;if((!o.a||o.a===MU&&!had&&!sv)&&!o.b&&!o.r&&(isH(D)?o.c===HOL:!o.c))delete m[D];F={};return save()};
+ $("dna").addEventListener("focus",e=>{if(e.target.value===MU)e.target.select()});const D0=D;/* इतर सण-सुट्टी : तपशिलात "सुट्टी" लिहिल्यास "मुख्यालय" काढणे */$("dnc").addEventListener("input",e=>{if(/सुट्टी/.test(e.target.value)&&$("dna").value===MU)$("dna").value=""});
+ let t=0;["dna","dnb","dnc","dnr"].forEach(i=>{const f=()=>{if(D!==D0)return;clearTimeout(t);put();prev()};$(i).addEventListener("input",f);$(i).addEventListener("change",f)});
  document.querySelectorAll("#dn1 .dnC button").forEach(b=>b.onclick=()=>{const c=$("dnc"),v=c.value.trim();c.value=(!v||v===HOL?"":v+", ")+b.textContent;put();prev()});
  /* दुरुस्ती संपली : आजच्या (किंवा त्या महिन्याच्या) नोंदीवर परत */
  const back=t=>{OE=null;if(today().startsWith(mk()))D=today();dn();$("dnOk").textContent=t;$("dnOk").scrollIntoView({block:"center",behavior:"smooth"})};
  if(OE){$("dnCn").onclick=()=>{const m=S.d[mk()]=S.d[mk()]||{};if(OE.o)m[D]=OE.o;else delete m[D];F={};save();back("बदल रद्द केला. जुनी नोंद तशीच आहे.")};
   $("dnDl").onclick=()=>{if(!confirm(`${dmy(D)} ची नोंद काढायची?`))return;const s=D;if(S.d[mk()])delete S.d[mk()][D];F={};save();back(`${dmy(s)} ची नोंद काढली.`)}}
- $("dnSv").onclick=()=>{const ok=put();later(50);if(OE){const s=D;return ok?back(`✅ ${dmy(s)} च्या नोंदीत बदल जतन झाला.`):void($("dnOk").textContent="जतन झाली नाही. मोबाईलमधील जागा तपासा.")}const nx=pd(D);nx.setDate(nx.getDate()+1);const n=iso(nx);if(ok&&n<=today()&&n.startsWith(mk())){const s=D;D=n;dn();$("dnOk").textContent=`✅ ${dmy(s)} ची नोंद जतन झाली.`}else{prev();$("dnOk").textContent=ok?`✅ ${dmy(D)} ची नोंद जतन झाली.`:"जतन झाली नाही. मोबाईलमधील जागा तपासा."}};
+ $("dnSv").onclick=()=>{const ok=put(1);later(50);if(OE){const s=D;return ok?back(`✅ ${dmy(s)} च्या नोंदीत बदल जतन झाला.`):void($("dnOk").textContent="जतन झाली नाही. मोबाईलमधील जागा तपासा.")}const nx=pd(D);nx.setDate(nx.getDate()+1);const n=iso(nx);if(ok&&n<=today()&&n.startsWith(mk())){const s=D;D=n;dn();$("dnOk").textContent=`✅ ${dmy(s)} ची नोंद जतन झाली.`}else{prev();$("dnOk").textContent=ok?`✅ ${dmy(D)} ची नोंद जतन झाली.`:"जतन झाली नाही. मोबाईलमधील जागा तपासा."}};
  $("dnNm").oninput=e=>{L().nm=e.target.value;F={};save()};$("dnSj").oninput=e=>{L().sj=e.target.value;F={};save()};bindA("dn1","dn",doc1)}
 /* ✏️ : त्या ओळीची नोंद वरच्या चौकटींत येते */
 const edD=s=>{if(OE&&s===D)return;D=s;const o=(S.d[mk()]||{})[s];OE={s,o:o?{...o}:null};dn();$("dnDa").scrollIntoView({block:"center",behavior:"smooth"})},edA=i=>{ED=i;E={...nw(),...AJ()[i]};aj();$("ajq").scrollIntoView({block:"center",behavior:"smooth"})};
