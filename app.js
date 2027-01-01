@@ -3611,7 +3611,25 @@ function k85Open(){if(window.k85Render)return k85Render();const b=document.getEl
 window.dnX={esc,mr,en,norm,loadLib,saveFile,waSend,locRow,ts:()=>myTS(),who:()=>String(sess.talathi||"")};
 /* तलाठी चॅट */
 window.ctX={esc,mr,en,xl:()=>loadXLSX(),tPend,wait:()=>tsWait(),fbu:()=>FBU};
-function ctOpen(){if(window.ctRender)return ctRender();loadLib("chat.js?v=3").catch(()=>{const b=document.getElementById("ctBox");if(b)b.innerHTML=`<div class="card">इंटरनेट तपासा व पान पुन्हा उघडा.</div>`})}
+/* चॅटमधील न वाचलेल्या संदेशांचा आकडा (मुख्य पानावरील "चॅट" बटण व चॅटमधील प्रत्येक खिडकी). मोजलेला आकडा फोनमध्ये जतन राहतो,
+   म्हणून प्रत्येक संदेश एकदाच मोजला जातो व पुढच्या वेळी सर्व्हरवरून फक्त नवीन संदेश येतात. ९९ नंतर "९९+" */
+window.ctN=(()=>{let W="",G=0,Z={},mem=null,tw=0;const LG=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}},id=()=>FBU?FBU.uid||"":"",rk=()=>"tb-ct-v1|"+id(),nk=()=>"tb-ct-n|"+id(),rd=k=>((LG(rk())||{}).r||{})[k]||0;
+ const num=k=>{const z=Z[k];if(!z)return 0;const r=rd(k),me=id(),H=(LG(rk())||{}).h||[];let n=z.bt>r?z.b:0;z.S.forEach(x=>{if(x.t>r&&x.u!==me&&!H.includes(x.u))n++});return n};
+ const txt=n=>n>99?mr(99)+"+":mr(n);
+ const paint=()=>{let n=0;Object.keys(Z).forEach(k=>n+=num(k));const e=document.getElementById("ctNb");if(e){e.hidden=!n;e.textContent=n?txt(n):"";const a=e.closest("a");if(a)a.setAttribute("aria-label","तलाठी चॅट"+(n?`, ${txt(n)} नवीन संदेश`:""))}window.ctNList&&ctNList()};
+ const keep=()=>{const o={};Object.keys(Z).forEach(k=>{const z=Z[k];if(z.sv)o[k]={n:num(k),t:z.t}});try{localStorage.setItem(nk(),JSON.stringify({...(LG(nk())||{}),...o}))}catch(e){}};
+ const stop=()=>{G++;Object.values(Z).forEach(z=>z.un&&z.un());Z={}};
+ const go=(k,g)=>{const p=(LG(nk())||{})[k]||{},z=Z[k]={b:+p.n||0,bt:+p.t||0,t:+p.t||0,S:new Map(),pg:0,sv:0,un:null},from=Math.max(z.t,rd(k))+1;
+  const add=L=>L.forEach(x=>{if(x.w)return;z.S.set(x.id,{t:x.t,u:x.u});if(x.t>z.t)z.t=x.t});
+  z.un=FB.chNew(k,from,async(L,rm,full,cache)=>{if(g!==G)return;const lo=full&&L.length?L[L.length-1].t:0;rm.forEach(i=>{const o=z.S.get(i);if(o&&o.t>=lo)z.S.delete(i)});
+   if(full&&!cache&&!z.pg){z.pg=1;let b=lo;try{for(let i=0;i<3&&num(k)<100;i++){const O=await FB.chNewOld(k,from,b);if(g!==G)return;add(O);if(O.length<30)break;b=O[O.length-1].t}}catch(e){console.warn("ctN",e&&e.code)}}
+   add(L);if(!cache)z.sv=1;if(z.sv)keep();paint()},e=>{console.warn("ctN",k,e&&e.code);if(g===G){delete Z[k];paint()}})};
+ const run=()=>{if(!window.FB||!FB._ready||!FB.chNew)return;const f=FBU,st=!!(f&&f.kind==="staff"),ms=st&&f.role==="master",ad=st&&["master","admin"].includes(f.role);let ok=ad;
+  if(st&&!ad){if(tsWait()){clearTimeout(tw);tw=setTimeout(run,1500);return}ok=!tPend();
+   if(!ok){if(!mem||mem.u!==id()){const u=id();mem={u,x:null};if(FB.cmMe)FB.cmMe().then(x=>{if(mem.u===u&&x&&x.m&&!x.b){mem.x=x;run()}}).catch(()=>{})}ok=!!mem.x}}
+  const R=ok?["g","q","f","pq",...(ms?["pg","pf","r"]:[])]:["pq","pg","pf"],w=id()+"|"+R.join();if(w===W)return paint();W=w;stop();paint();R.forEach(k=>go(k,G))};
+ return{run,num,txt,t:k=>Z[k]?Z[k].t:0,read:()=>{keep();paint()}}})();
+function ctOpen(){if(window.ctRender)return ctRender();loadLib("chat.js?v=5").catch(()=>{const b=document.getElementById("ctBox");if(b)b.innerHTML=`<div class="card">इंटरनेट तपासा व पान पुन्हा उघडा.</div>`})}
 function dnOpen(){if(window.dnRender)return dnRender();loadLib("dainandini.js?v=3").catch(()=>{const b=document.getElementById("dnBox");if(b)b.innerHTML=`<div class="card">इंटरनेट तपासा व पान पुन्हा उघडा.</div>`})}
 function route(){const h=location.hash.slice(1),p=PAGES.includes(h)?h:"home";if(backing)backing=false;else if(HST[HST.length-1]!==p)HST.push(p);if(HST.length>50)HST.shift();{const bb=document.getElementById("backBtn");if(bb)bb.hidden=p==="home"}
  document.querySelectorAll(".page").forEach(s=>s.classList.toggle("on",s.id==="p-"+p));
@@ -5245,7 +5263,7 @@ function fbWatch(){if(fbUnsub){try{fbUnsub()}catch(e){}fbUnsub=null}apps.splice(
    fbRefresh(false);try{purgeOld()}catch(x){}},e=>{console.error(e);fbToast("अर्जांची यादी सर्व्हरवरून आली नाही: "+fbErr(e&&e.code||"net"))},o)}
 window.fbRewatch=()=>{if(FBU&&FBU.kind==="staff")fbWatch()};
 window._dirty=0;box.addEventListener("input",()=>window._dirty=1);
-function fbRefresh(force){if(location.hash==="#chat"&&window.ctRender)ctRender();const pg=(location.hash||"#home").slice(1),call=f=>{try{typeof window[f]==="function"&&window[f]()}catch(e){console.error(e)}};
+function fbRefresh(force){try{ctN.run()}catch(e){console.warn("ctN",e)}if(location.hash==="#chat"&&window.ctRender)ctRender();const pg=(location.hash||"#home").slice(1),call=f=>{try{typeof window[f]==="function"&&window[f]()}catch(e){console.error(e)}};
  if(force||!window._dirty){/* "अर्ज माघारी पाठवला / डिलीट केला" अशी सूचना सर्व्हरचे उत्तर येताच पुसली जाऊ नये */const m0=force?null:document.getElementById("msg"),h0=m0&&!view?m0.innerHTML:"";render();if(h0){const m1=document.getElementById("msg");if(m1&&!view&&!m1.innerHTML)m1.innerHTML=h0}}else if(pg==="income"&&!document.getElementById("fbNew")){box.insertAdjacentHTML("afterbegin",`<div class="note noprint" id="fbNew" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">सर्व्हरवर नवीन माहिती आली आहे. <button type="button" class="btn o sm" id="fbNewB">यादी ताजी करा</button></div>`);document.getElementById("fbNewB").onclick=()=>render()}
  {const pm=document.getElementById("prM");if(force||!(window._hubBusy||(pm&&pm.value)))call("talHub")}call("mcRender");call("nvPaint");if(force){call("admRender");call("mstRender");call("pnTalBox")}}
 /* तलाठी / ॲडमिनने केलेले बदल सर्व्हरवर */

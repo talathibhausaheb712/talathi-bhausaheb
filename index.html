@@ -194,7 +194,7 @@ main{min-height:100vh} /* वेगासाठी : पान तयार ह�
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <style>/* ॲप १.१४ च्या खिडकीत : फक्त कागदपत्रे, नोंदणी व लॉग इन */html.tbWV header,html.tbWV footer,html.tbWV #appPanel{display:none!important}</style>
-<style>/* तलाठी चॅट : कलम ८५ खाली, त्याच मापाचे */section#p-home .hero .hTiles>a.hTc{flex-direction:row!important;gap:7px!important;background:#f5eaf7;color:#8B2990}section#p-home .hero .hTiles>a.hTc img{height:33px!important;width:auto}.inApp section#p-home .hero .hTiles>a.hTc img{height:30px!important}@media(min-width:900px){section#p-home .hero .hTiles>a.hTk:not(.hTc){grid-row:1!important;align-self:end!important}section#p-home .hero .hTiles>a.hTc{grid-row:2!important;align-self:start!important}section#p-home .hero .hTiles>a.hTk{height:38px!important}}
+<style>/* तलाठी चॅट : कलम ८५ खाली, त्याच मापाचे */section#p-home .hero .hTiles>a.hTc{flex-direction:row!important;gap:7px!important;background:#f5eaf7;color:#8B2990}section#p-home .hero .hTiles>a.hTc img{height:33px!important;width:auto}.inApp section#p-home .hero .hTiles>a.hTc img{height:30px!important}section#p-home .hero .hTiles>a.hTc{position:relative;overflow:visible!important}#ctNb{position:absolute;top:-11px;right:-9px;min-width:27px;height:27px;box-sizing:border-box;padding:0 6px;border-radius:99px;background:#d50000;color:#fff;border:2px solid #fff;font:800 16px/23px Mukta,sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.35)}#ctNb[hidden]{display:none}@media(min-width:900px){section#p-home .hero .hTiles>a.hTk:not(.hTc){grid-row:1!important;align-self:end!important}section#p-home .hero .hTiles>a.hTc{grid-row:2!important;align-self:start!important}section#p-home .hero .hTiles>a.hTk{height:38px!important}}
 /* मुख्य पानावरील ३ फोल्डर : उंची १०% कमी, नाव १०% मोठे, खरे वाटणारे लोगो */
 #p-home .hTiles>a.hT{width:124px;min-height:111px;height:111px;border:3px solid #ffd166;box-sizing:border-box;padding:4px 2px;border-radius:18px;background:#fff;color:#8B2990;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;box-shadow:0 8px 22px rgba(0,0,0,.25);text-align:center;line-height:1.1}
 #p-home .hTiles>a.hTg{background:#e8f5e9;color:#1b5e20}#p-home .hTiles>a.hTk{background:#fff7e0;color:#7a1f3c}
@@ -249,7 +249,7 @@ try{if(sessionStorage.getItem("tbApp")==="1"||/[?&](src=twa|src=webview|app=andr
       <a class="hT" href="#mitalathi" aria-label="तलाठी संघटना"><img src="sanghatana-logo.webp?v=1" width="176" height="168" alt=""><b>तलाठी<br>संघटना</b></a>
       <a class="hT hTg" href="#bazar" aria-label="शेतकरी उत्पादने"><img src="utpadane-logo.webp?v=1" width="183" height="174" alt=""><b>शेतकरी<br>उत्पादने</b></a>
       <a class="hT hTk" href="#vatap" aria-label="कलम ८५ जमीन वाटप"><b>कलम ८५</b></a>
-      <a class="hT hTk hTc" href="#chat" aria-label="तलाठी चॅट"><img src="chat-logo.webp?v=2" width="132" height="132" alt=""><b>चॅट</b></a>
+      <a class="hT hTk hTc" href="#chat" aria-label="तलाठी चॅट"><img src="chat-logo.webp?v=2" width="132" height="132" alt=""><b>चॅट</b><i id="ctNb" hidden></i></a>
       <a class="apkBox apkD" href="talathi-bhausaheb.apk" download="talathi-bhausaheb.apk"><span class="apkI" aria-hidden="true">📲</span><span><b>अँड्रॉइड ॲप डाउनलोड करा</b><small data-apkn hidden></small></span></a>
      </div>
     </div>
@@ -655,7 +655,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="khoj.js?v=kh2" defer></script><script src="app.js?v=vw20270101f" defer></script>
+<script src="khoj.js?v=kh2" defer></script><script src="app.js?v=vw20270101h" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -992,6 +992,9 @@ try{
   _cm(s){const o=s.data({serverTimestamps:"estimate"}),t=o.at&&o.at.toMillis?o.at.toMillis():Date.now();return{...o,id:s.id,t,w:!!(s.metadata&&s.metadata.hasPendingWrites)}},
   _cc(k){return Fs.collection(db,"chat",k,"m")},
   chLive(k,n,cb,er){return Fs.onSnapshot(Fs.query(FB._cc(k),Fs.orderBy("at","desc"),Fs.limit(n)),{includeMetadataChanges:n>1},s=>cb(s.docs.map(FB._cm),s.docChanges().filter(c=>c.type==="removed").map(c=>c.doc.id),s.size===n),er)},
+  /* न वाचलेल्या संदेशांचा आकडा : t नंतर आलेलेच संदेश (नियम : एका वेळी जास्तीत जास्त ३०) */
+  chNew(k,t,cb,er){return Fs.onSnapshot(Fs.query(FB._cc(k),Fs.where("at",">=",Fs.Timestamp.fromMillis(t)),Fs.orderBy("at","desc"),Fs.limit(30)),{includeMetadataChanges:true},s=>cb(s.docs.map(FB._cm),s.docChanges().filter(c=>c.type==="removed").map(c=>c.doc.id),s.size===30,s.metadata.fromCache),er)},
+  async chNewOld(k,t,b){const s=await Fs.getDocs(Fs.query(FB._cc(k),Fs.where("at",">=",Fs.Timestamp.fromMillis(t)),Fs.orderBy("at","desc"),Fs.startAfter(Fs.Timestamp.fromMillis(b)),Fs.limit(30)));return s.docs.map(FB._cm)},
   async chOld(k,t,n){const s=await Fs.getDocs(Fs.query(FB._cc(k),Fs.orderBy("at","desc"),Fs.startAfter(Fs.Timestamp.fromMillis(t)),Fs.limit(n)));return s.docs.map(FB._cm)},
   _cw(){if(FB.kind==="farmer")return{u:auth.currentUser.uid,nm:"शेतकरी",tl:"",fm:1,at:Fs.serverTimestamp()};const m=["master","admin"].includes(FB.role);return{u:auth.currentUser.uid,nm:String(FB.nm||(m?"तलाठी भाऊसाहेब":"")).slice(0,100),tl:m?"":String(FB.ok&&FB.ok.ta||""),at:Fs.serverTimestamp(),...(m?{ms:1}:{})}},
   /* मास्टरने नुकतेच नाव / तालुका बदलले असल्यास सर्व्हर जुन्या नावाचा संदेश नाकारतो : नवीन नाव आणून एकदा पुन्हा */
