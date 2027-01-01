@@ -194,7 +194,10 @@ main{min-height:100vh} /* वेगासाठी : पान तयार ह�
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <style>/* ॲप १.१४ च्या खिडकीत : फक्त कागदपत्रे, नोंदणी व लॉग इन */html.tbWV header,html.tbWV footer,html.tbWV #appPanel{display:none!important}</style>
-<style>/* तलाठी चॅट : कलम ८५ खाली, त्याच मापाचे */section#p-home .hero .hTiles>a.hTc{flex-direction:row!important;gap:7px!important;background:#f5eaf7;color:#8B2990}section#p-home .hero .hTiles>a.hTc img{height:33px!important;width:auto}.inApp section#p-home .hero .hTiles>a.hTc img{height:30px!important}section#p-home .hero .hTiles>a.hTc{position:relative;overflow:visible!important}#ctNb{position:absolute;top:-11px;right:-9px;min-width:27px;height:27px;box-sizing:border-box;padding:0 6px;border-radius:99px;background:#d50000;color:#fff;border:2px solid #fff;font:800 16px/23px Mukta,sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.35)}#ctNb[hidden]{display:none}@media(min-width:900px){section#p-home .hero .hTiles>a.hTk:not(.hTc){grid-row:1!important;align-self:end!important}section#p-home .hero .hTiles>a.hTc{grid-row:2!important;align-self:start!important}section#p-home .hero .hTiles>a.hTk{height:38px!important}}
+<style>/* तलाठी संवाद (चॅट) : अँड्रॉइड डाउनलोडच्या जागी. chM मोबाईल, chD कॉम्प्युटर */
+.chB{position:relative;display:flex;align-items:center;gap:6px;box-sizing:border-box;width:fit-content;max-width:100%;background:#f5eaf7;color:#8B2990;border:3px solid #ffd166;border-radius:16px;padding:2px 10px 2px 6px;text-decoration:none;box-shadow:0 8px 22px rgba(0,0,0,.28);line-height:1.25}.chB img{height:36px;width:auto;flex:none}.chB b{font-weight:800;white-space:nowrap}section#p-home .hero .chM{margin-top:6px;justify-content:center;width:clamp(150px,51.6vw,224px)}section#p-home .hero .chM b{font-size:clamp(17px,5.3vw,21px)}
+.ctNb{position:absolute;top:-12px;right:-9px;min-width:27px;height:27px;box-sizing:border-box;padding:0 6px;border-radius:99px;background:#d50000;color:#fff;border:2px solid #fff;font:800 16px/23px Mukta,sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.35)}.ctNb[hidden]{display:none}
+
 /* मुख्य पानावरील ३ फोल्डर : उंची १०% कमी, नाव १०% मोठे, खरे वाटणारे लोगो */
 #p-home .hTiles>a.hT{width:124px;min-height:111px;height:111px;border:3px solid #ffd166;box-sizing:border-box;padding:4px 2px;border-radius:18px;background:#fff;color:#8B2990;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;box-shadow:0 8px 22px rgba(0,0,0,.25);text-align:center;line-height:1.1}
 #p-home .hTiles>a.hTg{background:#e8f5e9;color:#1b5e20}#p-home .hTiles>a.hTk{background:#fff7e0;color:#7a1f3c}
@@ -240,17 +243,15 @@ try{if(sessionStorage.getItem("tbApp")==="1"||/[?&](src=twa|src=webview|app=andr
   <div class="band hero"><div class="wrap" style="max-width:none">
     <div class="hTop" style="display:flex;gap:14px;align-items:flex-start;justify-content:space-between">
      <div class="hTxt" style="flex:1;min-width:0"><h1 style="margin:0">गावातील दाखले आता मोबाईलवरच</h1>
-      <a class="btn hBtn" href="#income"><span>शेतकरी लॉग इन →</span></a>
-      <a class="btn hBtn hTl" href="#login"><span>🔐 तलाठी, मंडळ लॉग इन →</span></a>
+      <a class="btn hBtn hLg" href="#income"><span>शेतकरी लॉग इन →</span></a>
+      <a class="btn hBtn hTl hLg" href="#login"><span>🔐 तलाठी, मंडळ लॉग इन →</span></a>
       <a class="btn hBtn hTl hDn" href="#dainandini"><span>तलाठी, मंडळ दैनंदिनी</span> <span>व आवक-जावक →</span></a>
       <p class="pvtL">खासगी मदत ॲप · शासकीय नाही</p>
-      <a class="apkBox apkM" href="talathi-bhausaheb.apk" download="talathi-bhausaheb.apk"><span class="apkI" aria-hidden="true">📲</span><span><b>अँड्रॉइड ॲप डाउनलोड करा</b><small data-apkn hidden></small></span></a></div>
+      <a class="chB chM" href="#chat" aria-label="तलाठी संवाद"><img src="chat-logo.webp?v=2" width="132" height="132" alt=""><b>तलाठी संवाद</b><i class="ctNb" hidden></i></a></div>
      <div class="hTiles" style="flex:0 0 auto;display:flex;flex-direction:column;gap:10px">
       <a class="hT" href="#mitalathi" aria-label="तलाठी संघटना"><img src="sanghatana-logo.webp?v=1" width="176" height="168" alt=""><b>तलाठी<br>संघटना</b></a>
       <a class="hT hTg" href="#bazar" aria-label="शेतकरी उत्पादने"><img src="utpadane-logo.webp?v=1" width="183" height="174" alt=""><b>शेतकरी<br>उत्पादने</b></a>
       <a class="hT hTk" href="#vatap" aria-label="कलम ८५ जमीन वाटप"><b>कलम ८५</b></a>
-      <a class="hT hTk hTc" href="#chat" aria-label="तलाठी चॅट"><img src="chat-logo.webp?v=2" width="132" height="132" alt=""><b>चॅट</b><i id="ctNb" hidden></i></a>
-      <a class="apkBox apkD" href="talathi-bhausaheb.apk" download="talathi-bhausaheb.apk"><span class="apkI" aria-hidden="true">📲</span><span><b>अँड्रॉइड ॲप डाउनलोड करा</b><small data-apkn hidden></small></span></a>
      </div>
     </div>
   </div>
@@ -665,7 +666,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="khoj.js?v=kh2" defer></script><script src="app.js?v=vw20270101u" defer></script>
+<script src="khoj.js?v=kh2" defer></script><script src="app.js?v=vw20270101v" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -1306,7 +1307,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 /* ===== 📲 अँड्रॉइड ॲप डाउनलोड बॉक्स : मोबाईलवर अर्जाच्या बटणाखाली, कॉम्प्युटरवर बटणाशेजारील मोकळ्या जागेत ===== */
 .apkBox{display:flex;align-items:center;gap:10px;box-sizing:border-box;background:#ffd166;color:#4a148c;border:3px solid #fff;border-radius:16px;padding:9px 14px;text-decoration:none;box-shadow:0 8px 22px rgba(0,0,0,.28);line-height:1.25}
 .apkBox:hover{background:#ffdc85;color:#4a148c}.apkBox .apkI{font-size:28px;line-height:1;flex:none}.apkBox b{font-size:18px;display:block}.apkBox i{display:block;font-style:normal;color:#a3123f}.apkBox small{display:block;font-size:14px;font-weight:600;color:#2b0b52;margin-top:4px}.apkBox [hidden]{display:none}
-#mstBox>.who>span:first-child,#admBox>.who>span:first-child{color:#fff!important}#p-home .hero .hTxt .hTl{display:flex;margin-top:10px!important;background:#ffd166;border-color:#fff}.mdlL{width:100%;justify-content:center;margin:14px 0 0;background:#ffd166!important;color:#4a148c!important;border:2px solid #4a148c}.lnB{width:100%;min-height:62px;justify-content:center;flex-direction:column;gap:0;margin:0 0 10px;background:#ffd166;color:#4a148c;border:3px solid #fff;font-size:20px;line-height:1.25}/* लॉग इन बटण : उंची १०% कमी */#p-home .hero .hTxt .hTl:not(.hDn){min-height:0!important;height:39.6px;padding-block:0}@media(max-width:600px){#p-home .hero .hTxt .hTl:not(.hDn){height:43.2px}}#p-home .hero .hTxt .hDn{background:#e3f2fd;color:#0d3c78;border-color:#ffd166}#p-home .hero .apkM{margin-top:14px;width:fit-content;max-width:100%}#p-home .hero .apkD{display:none}
+#mstBox>.who>span:first-child,#admBox>.who>span:first-child{color:#fff!important}#p-home .hero .hTxt .hTl{display:flex;margin-top:10px!important;background:#ffd166;border-color:#fff}.mdlL{width:100%;justify-content:center;margin:14px 0 0;background:#ffd166!important;color:#4a148c!important;border:2px solid #4a148c}.lnB{width:100%;min-height:62px;justify-content:center;flex-direction:column;gap:0;margin:0 0 10px;background:#ffd166;color:#4a148c;border:3px solid #fff;font-size:20px;line-height:1.25}/* शेतकरी व तलाठी, मंडळ लॉग इन : मोठी अक्षरे, फोल्डर तेवढाच */#p-home .hero .hTxt .hLg{font-size:19.5px!important;min-height:0!important;height:39.6px;padding-block:0}@media(max-width:600px){#p-home .hero .hTxt .hLg{font-size:clamp(13px,4.75vw,19px)!important;height:43.2px;padding-inline:7px}}@media(max-width:345px){#p-home .hero .hTxt .hLg{font-size:14px!important;padding-inline:4px}}/* लॉग इन बटण : उंची १०% कमी */#p-home .hero .hTxt .hTl:not(.hDn){min-height:0!important;height:39.6px;padding-block:0}@media(max-width:600px){#p-home .hero .hTxt .hTl:not(.hDn){height:43.2px}}#p-home .hero .hTxt .hDn{background:#e3f2fd;color:#0d3c78;border-color:#ffd166}#p-home .hero .apkM{margin-top:14px;width:fit-content;max-width:100%}#p-home .hero .apkD{display:none}
 @media(min-width:1180px){#p-home .hero .apkM{display:none}#p-home .hero .hTiles{align-items:flex-end}
  #p-home .hero .hTiles>a.apkD{display:flex;flex-direction:column;justify-content:center;gap:8px;text-align:center;flex:1 1 0;width:auto!important;min-width:180px;max-width:270px;min-height:162px!important;margin:-60px 0 0 8px;padding:8px 12px;gap:4px}#p-home .hero .hTiles>a.apkD.on>.apkI{display:none}
  #p-home .hero .hTiles>a.apkD>span:first-child{font-size:40px!important}#p-home .hero .hTiles>a.apkD b{font-size:22px!important}}
@@ -1377,5 +1378,33 @@ addEventListener("load",()=>{const c=navigator.connection||{},D={},im=u=>{if(!D[
 if(!c.saveData&&!/2g/.test(c.effectiveType||""))setTimeout(()=>idle(()=>{im("/pakharya.webp?v=1");im("/bajar-folder.webp?v=2");const l=document.createElement("link");l.rel="prefetch";l.href="/pakharya.js?v=pk20261227a";document.head.appendChild(l)}),1200);
 /* फोल्डरवर बोट ठेवताच त्याचे फोटो मागवणे */
 document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest("#bzPk,.bzFo");if(b){const m=b.dataset.bzm;im(m?"/bajar-"+m+".webp?v=1":"/pakharya-prani.webp?v=2")}},{passive:true})})</script>
+<style media="(min-width:1000px)">/* ===== संगणक (१०००px व रुंद) : मोबाईल व ॲपवर काहीही लागू नाही ===== */
+html:not(.inApp){--dw:1480px;--dp:max(6.5vw,calc((100vw - var(--dw))/2))}
+html:not(.inApp) header{position:sticky;top:0;z-index:50;box-shadow:0 4px 18px rgba(20,8,50,.35)}
+html:not(.inApp) .top{max-width:none;padding:9px var(--dp);flex-wrap:nowrap;column-gap:18px}
+html:not(.inApp) .top #nav{display:flex;align-items:center;gap:10px;flex:none}
+html:not(.inApp) .top #nav a{font-size:18px;font-weight:700;line-height:1.2;padding:5px 18px 5px 10px;gap:9px;min-height:46px;border-radius:99px;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.42);box-shadow:none;white-space:nowrap;transition:background .15s,transform .15s}
+html:not(.inApp) .top #nav a img{width:33px;height:33px;object-fit:contain}
+html:not(.inApp) .top #nav a:hover{background:rgba(255,255,255,.28);transform:translateY(-1px)}
+html:not(.inApp) .top #nav a.on{background:#ffd166;border-color:#fff;color:#4a148c}
+html:not(.inApp) #p-home .band{padding-inline:var(--dp)!important}
+html:not(.inApp) #p-home .band>.wrap{max-width:none}
+html:not(.inApp) section#p-home .hero{grid-template-columns:auto minmax(0,1fr)!important;gap:clamp(26px,4vw,80px)!important;padding-block:22px 26px!important;align-items:center}
+html:not(.inApp) section#p-home .hero h1{font-size:clamp(31px,2.5vw,44px)!important;white-space:nowrap;margin:0 0 16px!important;line-height:1.2}
+html:not(.inApp) section#p-home .hero .hTop{display:grid!important;grid-template-columns:auto auto;gap:0 clamp(18px,2vw,34px)!important;align-items:stretch!important;justify-content:start!important}
+html:not(.inApp) section#p-home .hero .hTxt{display:contents}
+html:not(.inApp) section#p-home .hero .hTxt>*{grid-column:1}html:not(.inApp) section#p-home .hero .hTxt>h1{grid-column:1/-1}
+html:not(.inApp) section#p-home .hero .hTxt>:is(.hBtn,.chM){width:clamp(330px,26vw,430px)!important;max-width:none;height:50px!important;min-height:0!important;margin:0 0 10px!important;padding:0 18px!important;justify-content:flex-start;border-radius:14px;flex-wrap:nowrap;gap:8px}
+html:not(.inApp) section#p-home .hero .hTxt>.hLg{font-size:21px!important}html:not(.inApp) section#p-home .hero .hTxt>.hDn{font-size:18px!important}html:not(.inApp) section#p-home .hero .chM b{font-size:21px!important}
+html:not(.inApp) section#p-home .hero .hTxt>.pvtL{order:9;margin:0!important}
+html:not(.inApp) section#p-home .hero .hTiles{grid-column:2;grid-row:2/6;display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;gap:10px!important;width:clamp(200px,16vw,260px)!important;margin:0 0 10px!important;align-items:stretch!important}
+html:not(.inApp) section#p-home .hero .hTiles>a.hT{width:100%!important;max-width:none;margin:0!important;border-radius:16px!important}
+html:not(.inApp) section#p-home .hero .hTiles>a.hT:not(.hTk){flex:1 1 0!important;height:auto!important;min-height:84px!important;flex-direction:row!important;gap:12px!important;justify-content:flex-start!important;padding:4px 14px!important;text-align:left}
+html:not(.inApp) section#p-home .hero .hTiles>a.hT:not(.hTk) img{height:58px!important;width:62px}html:not(.inApp) section#p-home .hero .hTiles>a.hT b{font-size:21px!important;line-height:1.12}
+html:not(.inApp) section#p-home .hero .hTiles>a.hTk{height:50px!important;flex:none!important;align-self:stretch!important}
+html:not(.inApp) section#p-home .hero .fig{width:100%;max-width:500px;justify-self:end;align-self:center;min-height:0!important;max-height:none!important;height:auto;aspect-ratio:2.35}
+html:not(.inApp) section#p-home #certs{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px!important}
+html:not(.inApp) section#p-home #certs .cert{transition:transform .15s,box-shadow .15s}html:not(.inApp) section#p-home #certs .cert:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(20,8,50,.35)}
+</style>
 </body>
 </html>

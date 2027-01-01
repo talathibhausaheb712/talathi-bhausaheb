@@ -3629,7 +3629,7 @@ window.ctX={esc,mr,en,xl:()=>loadXLSX(),tPend,wait:()=>tsWait(),fbu:()=>FBU};
 window.ctN=(()=>{let W="",G=0,Z={},mem=null,tw=0;const LG=k=>{try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}},id=()=>FBU?FBU.uid||"":"",rk=()=>"tb-ct-v1|"+id(),nk=()=>"tb-ct-n|"+id(),rd=k=>((LG(rk())||{}).r||{})[k]||0;
  const num=k=>{const z=Z[k];if(!z)return 0;const r=rd(k),me=id(),H=(LG(rk())||{}).h||[];let n=z.bt>r?z.b:0;z.S.forEach(x=>{if(x.t>r&&x.u!==me&&!H.includes(x.u))n++});return n};
  const txt=n=>n>99?mr(99)+"+":mr(n);
- const paint=()=>{let n=0;Object.keys(Z).forEach(k=>n+=num(k));const e=document.getElementById("ctNb");if(e){e.hidden=!n;e.textContent=n?txt(n):"";const a=e.closest("a");if(a)a.setAttribute("aria-label","तलाठी चॅट"+(n?`, ${txt(n)} नवीन संदेश`:""))}window.ctNList&&ctNList()};
+ const paint=()=>{let n=0;Object.keys(Z).forEach(k=>n+=num(k));document.querySelectorAll(".ctNb").forEach(e=>{e.hidden=!n;e.textContent=n?txt(n):"";const a=e.closest("a");if(a)a.setAttribute("aria-label","तलाठी संवाद"+(n?`, ${txt(n)} नवीन संदेश`:""))});window.ctNList&&ctNList()};
  const keep=()=>{const o={};Object.keys(Z).forEach(k=>{const z=Z[k];if(z.sv)o[k]={n:num(k),t:z.t}});try{localStorage.setItem(nk(),JSON.stringify({...(LG(nk())||{}),...o}))}catch(e){}};
  const stop=()=>{G++;Object.values(Z).forEach(z=>z.un&&z.un());Z={}};
  const go=(k,g)=>{const p=(LG(nk())||{})[k]||{},z=Z[k]={b:+p.n||0,bt:+p.t||0,t:+p.t||0,S:new Map(),pg:0,sv:0,un:null},from=Math.max(z.t,rd(k))+1;
