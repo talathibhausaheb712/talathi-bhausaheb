@@ -403,7 +403,7 @@ try{if(sessionStorage.getItem("tbApp")==="1"||/[?&](src=twa|src=webview|app=andr
 <section class="page" id="p-bazar"><div class="band"><div class="wrap" style="max-width:1000px"><!-- app.js येईपर्यंत दिसणारे फोल्डर (नंतर app.js हेच पुन्हा काढतो ; नाव बदलल्यास app.js मधील FOLD सोबत इथेही बदला) -->
 <div id="bzBox"><button type="button" id="bzPk" onclick="location.href='pakharya.html'"><img class="pkB" src="/pakharya.webp?v=1" width="373" height="280" alt="" loading="lazy"><span><b>पाखऱ्या</b><small>जनावरे खरेदी विक्री</small></span></button><button type="button" class="bzFo" data-bzm="kanda" onclick="location.href='pakharya.html?m=kanda'"><i style="background-position:0 0%"></i><span><b>कांदा, मका व कांद्याचे रोप</b><small>चारा, बियाणे, धान्य, भाजीपाला</small></span></button><button type="button" class="bzFo" data-bzm="phal" onclick="location.href='pakharya.html?m=phal'"><i style="background-position:0 20%"></i><span><b>फळांची खरेदी विक्री</b><small>लिंबू, द्राक्ष, पेरू, केळी, संत्रा</small></span></button><button type="button" class="bzFo" data-bzm="dudh" onclick="location.href='pakharya.html?m=dudh'"><i style="background-position:0 40%"></i><span><b>पनीर व दूध</b><small>दही, तूप, ताक, लोणी, खवा</small></span></button><button type="button" class="bzFo" data-bzm="avjar" onclick="location.href='pakharya.html?m=avjar'"><i style="background-position:0 60%"></i><span><b>ट्रॅक्टर व शेती अवजारे</b><small>ट्रॉली, नांगर, टिपण, रोटर</small></span></button><button type="button" class="bzFo" data-bzm="itar" onclick="location.href='pakharya.html?m=itar'"><i style="background-position:0 80%"></i><span><b>शेती संबंधी इतर खरेदी विक्री</b><small>जे विकायचे असेल ते टाका</small></span></button><button type="button" class="bzFo" data-bzm="gadi" onclick="location.href='pakharya.html?m=gadi'"><i style="background-position:0 100%"></i><span><b>ड्रायव्हर / गाडी भाड्याने मिळवा</b><small>टेम्पो, पिकअप, कार, ट्रक, JCB</small></span></button></div></div></div></section><script>if(location.hash==="#bazar"&&!window.goBack)document.getElementById("p-bazar").classList.add("on")</script>
 <section class="page" id="p-chat"><div class="band" style="padding-top:12px"><div class="wrap" style="max-width:1120px"><div id="ctBox"></div></div></div></section>
-<section class="page" id="p-dainandini"><div class="band" style="padding-top:12px"><div class="wrap" style="max-width:820px"><h1 style="margin:0 0 10px">तलाठी दैनंदिनी व आवक-जावक</h1><div id="dnBox"></div></div></div></section>
+<section class="page" id="p-dainandini"><div class="band" style="padding-top:12px"><div class="wrap" style="max-width:820px"><h1 style="margin:0 0 10px">दैनंदिनी व आवक-जावक</h1><div id="dnBox"></div></div></div></section>
 <section class="page" id="p-vatap"><div class="band" style="padding-top:12px"><div class="wrap" style="max-width:820px"><h1 style="margin:0 0 10px">कलम ८५ : जमीन वाटप</h1><div id="k85Box"></div></div></div></section>
 <section class="page" id="p-mitalathi"><div class="band"><div class="wrap" style="max-width:900px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px"><h1 style="margin:0">👤 तलाठी संघटना</h1></div><div id="mtBox"></div></div></div></section>
 <section class="page" id="p-mycerts"><div class="band"><div class="wrap" style="max-width:900px"><h1>📂 माझे दाखले</h1><p style="color:var(--mute);margin-top:-6px">तुम्हाला मिळालेले अंतिम दाखले — उत्पन्न, नॉन क्रीमी लेयर, रहिवासी — एकाच ठिकाणी.</p><div id="mcBox"></div></div></div></section>
@@ -661,7 +661,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="khoj.js?v=kh2" defer></script><script src="app.js?v=vw20270101o" defer></script>
+<script src="khoj.js?v=kh2" defer></script><script src="app.js?v=vw20270101p" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -972,8 +972,10 @@ try{
   /* 📔 तलाठी दैनंदिनी व आवक-जावक : talnond/{uid}/m/{महिना}. फक्त त्याच तलाठ्याला वाचता / लिहिता येते (Firebase नियम).
      e = {नोंद:{j:मजकूर,t:वेळ}} ; दोन मोबाईलवर लिहिले तरी प्रत्येक नोंदीची शेवटची प्रत राहते */
   _nu(m){const u=auth.currentUser;if(!u||u.email!==sEmail(m))throw{code:"auth"};return u.uid},
-  async nonGet(m){const s=await Fs.getDocsFromServer(Fs.collection(db,"talnond",FB._nu(m),"m")),o={};s.docs.forEach(x=>{o[x.id]=x.data().e||{}});return o},
-  nonPut(m,id,e){const R=Fs.doc(db,"talnond",FB._nu(m),"m",id);return Fs.runTransaction(db,async x=>{const s=await x.get(R),o=s.exists()&&s.data().e||{},n={};for(const k in e)if(!o[k]||e[k].t>=o[k].t)n[k]=e[k];if(Object.keys(n).length)x.set(R,{e:n,at:Fs.serverTimestamp()},{merge:true});return{...o,...n}})},
+  /* मंडळ अधिकारी (फक्त संघटनेचे लॉग इन, m = "mt:सेवार्थ ID") : mannond/{सेवार्थ ID}/m/{महिना} */
+  _nr(m){if(!String(m).startsWith("mt:"))return[db,"talnond",FB._nu(m)];if(!MT.sid||"mt:"+MT.sid!==m)throw{code:"auth"};return[mdb,"mannond",MT.sid]},
+  async nonGet(m){const s=await Fs.getDocsFromServer(Fs.collection(...FB._nr(m),"m")),o={};s.docs.forEach(x=>{o[x.id]=x.data().e||{}});return o},
+  nonPut(m,id,e){const N=FB._nr(m),R=Fs.doc(...N,"m",id);return Fs.runTransaction(N[0],async x=>{const s=await x.get(R),o=s.exists()&&s.data().e||{},n={};for(const k in e)if(!o[k]||e[k].t>=o[k].t)n[k]=e[k];if(Object.keys(n).length)x.set(R,{e:n,at:Fs.serverTimestamp()},{merge:true});return{...o,...n}})},
   sgSave(o){const u=auth.currentUser;if(!u)return Promise.reject({code:"auth"});return Fs.setDoc(d("stamp",u.uid),{img:o.img,at:o.at})},
   async tsGet(){const u=auth.currentUser;if(!u)return null;const s=await Fs.getDoc(d("staff",u.uid));return s.exists()?(s.data().ts||null):null},
   tsSave(o){const u=auth.currentUser;if(!u)return Promise.reject({code:"auth"});return Fs.updateDoc(d("staff",u.uid),{ts:o?clean(o):null})},
