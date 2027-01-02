@@ -251,6 +251,8 @@ try{if(sessionStorage.getItem("tbApp")==="1"||/[?&](src=twa|src=webview|app=andr
      <div class="hTiles" style="flex:0 0 auto;display:flex;flex-direction:column;gap:10px">
       <a class="hT" href="#mitalathi" aria-label="तलाठी संघटना"><img src="sanghatana-logo.webp?v=1" width="176" height="168" alt=""><b>तलाठी<br>संघटना</b></a>
       <a class="hT hTg" href="#bazar" aria-label="शेतकरी उत्पादने"><img src="utpadane-logo.webp?v=1" width="183" height="174" alt=""><b>शेतकरी<br>उत्पादने</b></a>
+      <a class="hT hTs" href="#sahitya" aria-label="आमचे लेख, कविता, ग्रंथ"><b>आमचे लेख,<br>कविता, ग्रंथ</b></a>
+      <a class="hT hTs hTb" href="#bhakti" aria-label="भक्तिसागर"><b>भक्तिसागर</b></a>
       <a class="hT hTk" href="#vatap" aria-label="कलम ८५ जमीन वाटप"><b>कलम ८५</b></a>
      </div>
     </div>
@@ -441,7 +443,21 @@ try{if(sessionStorage.getItem("tbApp")==="1"||/[?&](src=twa|src=webview|app=andr
   var w=window.open(U,"aaplichawdi");if(w){try{w.focus()}catch(x){}}else location.href=U}})})();</script>
 
 <!-- WhatsApp वरील सुविधा, तलाठी पुस्तके, शासन निर्णय -->
-<section class="page" id="p-suvidha"><style>#p-suvidha details{margin:12px 0 0}#p-suvidha summary{font-weight:700;cursor:pointer;font-size:19px}#p-suvidha details.card{padding:4px 10px 8px;margin-top:8px}#p-suvidha details.card:not([open]){padding-bottom:4px}#p-suvidha details.card>summary{min-height:44px;padding:9px 0;margin:0;line-height:26px;box-sizing:border-box}#p-suvidha .svR{display:flex;align-items:center;gap:10px;min-height:46px;border:1px solid var(--p);border-radius:10px;padding:4px 6px 4px 9px;margin:5px 0 0;background:var(--g2);color:inherit;text-decoration:none}#p-suvidha .svR>span{flex:1;min-width:0}#p-suvidha .svR b,#p-suvidha .svR small{display:block;line-height:1.2}#p-suvidha .svR b{font-size:15.5px}#p-suvidha .svR small{font-size:13px;color:var(--mute)}#p-suvidha .svR i{flex:none;font-style:normal;font-weight:700;font-size:15px;padding:5px 12px;border:2px solid var(--b,#006EB6);border-radius:9px;background:#fff}#p-suvidha .svG{border:1px solid var(--p);border-radius:10px;background:var(--g2);padding:0 10px;margin:8px 0 0}#p-suvidha .svG summary{font-size:17px;padding:10px 0}#p-suvidha .svB{display:flex;gap:6px;align-items:center;border-top:1px solid var(--line);padding:7px 0}#p-suvidha .svB b{flex:1;min-width:0;font-size:16px;font-weight:500;line-height:1.3}#p-suvidha .svB .btn{flex:none;text-decoration:none;padding-left:10px;padding-right:10px}</style>
+<style>/* साहित्य व भक्तिसागर : वर फोल्डर, दाबलेल्या फोल्डरमधील यादी खाली */
+.shT{display:flex;gap:5px;margin:0}.shT button{flex:1 1 auto;min-width:0;min-height:44px;padding:2px 3px;border:2px solid #ffd166;border-radius:12px;background:#fff;color:#4a148c;font:800 clamp(14px,4.35vw,19px)/1.2 Mukta,sans-serif;white-space:nowrap;cursor:pointer}.shT button.on{background:#ffd166;border-color:#fff}
+.shT.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.shT.g3 button{min-height:48px;font-size:clamp(15.5px,4.9vw,20px)}.shC{padding:4px 12px 10px;margin:8px 0 0}</style>
+<section class="page" id="p-sahitya"><div class="band"><div class="wrap" style="max-width:760px">
+  <h1>आमचे लेख, कविता, ग्रंथ</h1>
+  <div class="shT " role="tablist"><button type="button" role="tab" data-sht="l" aria-selected="true" class="on">लेख</button><button type="button" role="tab" data-sht="k" aria-selected="false">कविता</button><button type="button" role="tab" data-sht="c" aria-selected="false">चारोळ्या</button><button type="button" role="tab" data-sht="j" aria-selected="false">जोक्स</button><button type="button" role="tab" data-sht="h" aria-selected="false">ग्रंथ</button></div>
+  <div class="card shC"><div data-sv="l" role="tabpanel"></div><div data-sv="k" role="tabpanel" hidden></div><div data-sv="c" role="tabpanel" hidden></div><div data-sv="j" role="tabpanel" hidden></div><div data-sv="h" role="tabpanel" hidden></div></div>
+</div></div></section>
+<section class="page" id="p-bhakti"><div class="band"><div class="wrap" style="max-width:760px">
+  <h1>भक्तिसागर</h1>
+  <div class="shT g3" role="tablist"><button type="button" role="tab" data-sht="a" aria-selected="true" class="on">भगवद्गीता</button><button type="button" role="tab" data-sht="d" aria-selected="false">ज्ञानेश्वरी</button><button type="button" role="tab" data-sht="q" aria-selected="false">कुराण</button><button type="button" role="tab" data-sht="i" aria-selected="false">बायबल</button><button type="button" role="tab" data-sht="m" aria-selected="false">महापुरुष</button><button type="button" role="tab" data-sht="s" aria-selected="false">समाजसेवक</button></div>
+  <div class="card shC"><div data-sv="a" role="tabpanel"></div><div data-sv="d" role="tabpanel" hidden></div><div data-sv="q" role="tabpanel" hidden></div><div data-sv="i" role="tabpanel" hidden></div><div data-sv="m" role="tabpanel" hidden></div><div data-sv="s" role="tabpanel" hidden></div></div>
+</div></div></section>
+<script>document.addEventListener("click",e=>{const b=e.target.closest("[data-sht]");if(!b)return;const P=b.closest(".page");P.querySelectorAll("[data-sht]").forEach(x=>{const o=x===b;x.classList.toggle("on",o);x.setAttribute("aria-selected",o)});P.querySelectorAll(".shC>[data-sv]").forEach(x=>{x.hidden=x.dataset.sv!==b.dataset.sht})})</script>
+<section class="page" id="p-suvidha"><style>:is(#p-suvidha,#p-sahitya,#p-bhakti) details{margin:12px 0 0}:is(#p-suvidha,#p-sahitya,#p-bhakti) summary{font-weight:700;cursor:pointer;font-size:19px}:is(#p-suvidha,#p-sahitya,#p-bhakti) details.card{padding:4px 10px 8px;margin-top:8px}:is(#p-suvidha,#p-sahitya,#p-bhakti) details.card:not([open]){padding-bottom:4px}:is(#p-suvidha,#p-sahitya,#p-bhakti) details.card>summary{min-height:44px;padding:9px 0;margin:0;line-height:26px;box-sizing:border-box}:is(#p-suvidha,#p-sahitya,#p-bhakti) .svR{display:flex;align-items:center;gap:10px;min-height:46px;border:1px solid var(--p);border-radius:10px;padding:4px 6px 4px 9px;margin:5px 0 0;background:var(--g2);color:inherit;text-decoration:none}:is(#p-suvidha,#p-sahitya,#p-bhakti) .svR>span{flex:1;min-width:0}:is(#p-suvidha,#p-sahitya,#p-bhakti) .svR b,:is(#p-suvidha,#p-sahitya,#p-bhakti) .svR small{display:block;line-height:1.2}:is(#p-suvidha,#p-sahitya,#p-bhakti) .svR b{font-size:15.5px}:is(#p-suvidha,#p-sahitya,#p-bhakti) .svR small{font-size:13px;color:var(--mute)}:is(#p-suvidha,#p-sahitya,#p-bhakti) .svR i{flex:none;font-style:normal;font-weight:700;font-size:15px;padding:5px 12px;border:2px solid var(--b,#006EB6);border-radius:9px;background:#fff}:is(#p-suvidha,#p-sahitya,#p-bhakti) .svG{border:1px solid var(--p);border-radius:10px;background:var(--g2);padding:0 10px;margin:8px 0 0}:is(#p-suvidha,#p-sahitya,#p-bhakti) .svG summary{font-size:17px;padding:10px 0}:is(#p-suvidha,#p-sahitya,#p-bhakti) .svB{display:flex;gap:6px;align-items:center;border-top:1px solid var(--line);padding:7px 0}:is(#p-suvidha,#p-sahitya,#p-bhakti) .svB b{flex:1;min-width:0;font-size:16px;font-weight:500;line-height:1.3}:is(#p-suvidha,#p-sahitya,#p-bhakti) .svB .btn{flex:none;text-decoration:none;padding-left:10px;padding-right:10px}</style>
 <div class="band"><div class="wrap" style="max-width:760px">
   <h1>शासन निर्णय, पुस्तके व व्हॉट्सअप सेवा</h1>
   <details class="card"><summary>📜 शासन निर्णय</summary>
@@ -667,7 +683,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="khoj.js?v=kh2" defer></script><script src="app.js?v=vw20270102g" defer></script>
+<script src="khoj.js?v=kh2" defer></script><script src="app.js?v=vw20270102i" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -1371,7 +1387,11 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 </style>
 <style>/* कलम ८५ : मोबाईलवर शासन निर्णय फोल्डरच्या डावीकडे ; कॉम्प्युटरवर पूर्वीच्याच जागी */
 .k85L{display:none}@media(max-width:899px){section#p-home .waR{display:flex;gap:6px;align-items:stretch;margin:0 0 8px}section#p-home .waR h2.waH{flex:0 0 auto;max-width:none;margin:0!important}section#p-home .k85L{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;box-sizing:border-box;background:#fff7e0;color:#7a1f3c;border:2px solid #ffd166;border-radius:12px;font-weight:800;font-size:clamp(13.5px,4.5vw,21px);line-height:1.1;white-space:nowrap;text-decoration:none}
-section#p-home .hero .hTiles>a.hTk{display:none!important}section#p-home .hero .hTiles>a.hT:not(.hTk){flex:1 1 0;height:auto!important;min-height:102px!important}section#p-home .hero .hTiles>a.hT:not(.hTk) img{height:58px!important}}@media(max-width:345px){section#p-home .hero .pvtL{font-size:12px!important}}</style>
+section#p-home .hero .hTiles>a.hTk{display:none!important}section#p-home .hero .hTiles>a.hT:not(.hTk){flex:1 1 0;height:auto!important;min-height:102px!important}section#p-home .hero .hTiles>a.hT:not(.hTk) img{height:58px!important}}@media(max-width:345px){section#p-home .hero .pvtL{font-size:12px!important}}
+/* आमचे साहित्य व भक्तिसागर : फक्त नाव, अक्षरे कलम ८५ पेक्षा मोठी */
+section#p-home .hero .hTiles>a.hTs{background:#eaf3ff;color:#0b3d7a;padding:4px 2px}section#p-home .hero .hTiles>a.hTb{background:#fff1dc;color:#b3400a}section#p-home .hero .hTiles>a.hTs b{line-height:1.2;white-space:nowrap}
+@media(max-width:899px){section#p-home .hero .hTiles>a.hT.hTs{flex:0 0 auto!important;min-height:0!important;border-radius:14px}section#p-home .hero .hTiles>a.hT:not(.hTk):not(.hTs){min-height:99px!important}section#p-home .hero .hTiles>a.hT:not(.hTk):not(.hTs) img{height:39px!important}section#p-home .hero .hTiles>a.hTs b{font-size:clamp(16.5px,5.1vw,22px)!important}section#p-home .hero .hTiles>a.hTb b{font-size:clamp(18px,5.7vw,24px)!important}}
+@media(min-width:900px){section#p-home .hero .hTiles>a.hT.hTs{justify-content:center!important;text-align:center!important}section#p-home .hero .hTiles>a.hTs b{font-size:21.5px!important;width:100%;text-align:center}section#p-home .hero .hTiles>a.hTb{height:50px!important;min-height:0!important}section#p-home .hero .hTiles>a.hTb b{font-size:25px!important}}</style>
 <script>
 /* 📲 ॲप डाउनलोड बॉक्स : दाबल्यावर पुढची पायरी सांगतो */
 (function(){
