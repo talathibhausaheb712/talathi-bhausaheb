@@ -3714,7 +3714,7 @@ window.ctN=(()=>{let W="",G=0,Z={},mem=null,tw=0;const LG=k=>{try{return JSON.pa
  return{run,num,txt,t:k=>Z[k]?Z[k].t:0,read:()=>{keep();paint()}}})();
 function ctOpen(){if(window.ctRender)return ctRender();loadLib("chat.js?v=7").catch(()=>{tbRef("net");const b=document.getElementById("ctBox");if(b)b.innerHTML=`<div class="card">इंटरनेट तपासा व रिफ्रेश करा.</div>`})}
 window.svX={esc,mr,fbu:()=>FBU,saveFile};
-function svOpen(){const q=document.getElementById("svGr"),Q=q&&q.closest("details");if(Q&&!Q._o){Q._o=1;Q.open=true}/* पहिला फोल्डर (शासन निर्णय) पान उघडल्यावरच उघडतो */if(window.svRender)return svRender();loadLib("suvidha.js?v=5").catch(()=>tbRef("net"))}
+function svOpen(){const q=document.getElementById("svGr"),Q=q&&q.closest("details");if(Q&&!Q._o){Q._o=1;Q.open=true}/* पहिला फोल्डर (शासन निर्णय) पान उघडल्यावरच उघडतो */if(window.svRender)return svRender();loadLib("suvidha.js?v=6").catch(()=>tbRef("net"))}
 function dnOpen(){if(window.dnRender)return dnRender();loadLib("dainandini.js?v=10").catch(()=>{tbRef("net");const b=document.getElementById("dnBox");if(b)b.innerHTML=`<div class="card">इंटरनेट तपासा व रिफ्रेश करा.</div>`})}
 function route(){const h=location.hash.slice(1),p=PAGES.includes(h)?h:"home";if(backing)backing=false;else if(HST[HST.length-1]!==p)HST.push(p);if(HST.length>50)HST.shift();{const bb=document.getElementById("backBtn");if(bb)bb.hidden=p==="home"}
  document.querySelectorAll(".page").forEach(s=>s.classList.toggle("on",s.id==="p-"+p));
