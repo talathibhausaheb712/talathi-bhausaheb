@@ -5391,28 +5391,34 @@ async function ntOpen(){let L=await nlGet();
  if(pushMst()&&L.some(x=>/^staff-/.test(x.g))&&window.apStat)try{S=await apStat();if(o.isConnected)paint()}catch(e){console.warn("apStat",e)}}
 let pushSt={s:"",e:""};
 function pushUI(){let b=document.getElementById("pushBtn");const o=pushCtx();fpPaint();
- if(!o){if(b)b.remove();return}
- const can=pushCan(),perm=can?Notification.permission:"nosup";
+ const can=!!o&&pushCan(),perm=can?Notification.permission:"nosup";
  /* वेग : आधी नोंदणी झालेली असेल तर घंटा लगेच हिरवी; खात्री मागून शांतपणे */
  if(can&&perm==="granted"&&!pushBoot){pushBoot=1;let prev="";try{prev=localStorage.getItem("tb-push-ok")||""}catch(e){}
   if(prev===JSON.stringify(o)){pushSt={s:"ok",e:""};pushBusy=1;pushReg(false).then(r=>{if(!(r&&r.ok))pushSt={s:"err",e:r&&r.err||"?"}}).catch(e=>{pushSt={s:"err",e:e&&(e.code||e.message)||"net"}}).finally(()=>{pushBusy=0;pushUI()})}}
  if(can&&perm==="granted"&&!pushBusy&&pushSt.s!=="ok"&&pushSt.s!=="err"){pushBusy=1;pushSt={s:"wait",e:""};
   pushReg(false).then(r=>{pushSt=r&&r.ok?{s:"ok",e:""}:{s:"err",e:r&&r.err||"?"}}).catch(e=>{console.error(e);pushSt={s:"err",e:e&&(e.code||e.message)||"net"}}).finally(()=>{pushBusy=0;pushUI()})}
  if(can&&perm==="granted"&&pushSt.s==="ok"&&pushDone&&!pushDone.endsWith("|"+JSON.stringify(o)))pushSt={s:"",e:""};
- if(!b){b=document.createElement("button");b.id="pushBtn";b.type="button";b.onclick=()=>pushClick()}
+ if(!b){b=document.createElement("button");b.id="pushBtn";b.type="button";b.onclick=()=>pushCtx()?pushClick():ntGuest()}
  /* 🔔 घंटी : वरच्या पट्टीत, "तलाठी भाऊसाहेब" नावाच्या शेजारी — पिवळी पार्श्वभूमी, निळी-जांभळी-गुलाबी घंटा.
     स्थिती लहान ठिपक्याने — हिरवा = चालू, लाल = बंद / अडचण, राखाडी = नोंदणी होत आहे, ठिपका नाही = चालू करा */
  {const logo=document.querySelector("header .logo");if(logo&&b.previousElementSibling!==logo)logo.after(b);else if(!logo&&!b.isConnected)document.body.appendChild(b)}
  const st=(dot,off,lbl)=>{b.style.cssText="position:relative;flex:none;width:40px;height:40px;padding:0;margin:0 auto 0 -8px;border:2px solid #fff;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#ffd166;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer";
-  if(BADGE>0)lbl+=" — नवीन "+BADGE;const want=dot+"|"+off+"|"+BADGE;
+  const BG=o?BADGE:0;if(BG>0)lbl+=" — नवीन "+BG;const want=dot+"|"+off+"|"+BG;
   if(b.dataset.k!==want){b.dataset.k=want;
    b.innerHTML=`<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="tbBellG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1565c0"/><stop offset=".5" stop-color="#8B2990"/><stop offset="1" stop-color="#c2185b"/></linearGradient></defs><path d="M12 2.5a1.6 1.6 0 0 1 1.6 1.6v.6A6.2 6.2 0 0 1 18.2 10.8v3.6l1.7 2.6a.9.9 0 0 1-.75 1.4H4.85a.9.9 0 0 1-.75-1.4l1.7-2.6v-3.6A6.2 6.2 0 0 1 10.4 4.7v-.6A1.6 1.6 0 0 1 12 2.5z" fill="url(#tbBellG)"/><path d="M9.6 19.6a2.4 2.4 0 0 0 4.8 0z" fill="url(#tbBellG)"/>${off?'<path d="M4 3.5l16 17" stroke="#b91c1c" stroke-width="2.4" stroke-linecap="round"/>':""}</svg>`
     +(dot?`<span style="position:absolute;right:-2px;bottom:-2px;width:12px;height:12px;border-radius:50%;background:${dot};border:2px solid #fff"></span>`:"")
-    +(BADGE>0?`<span style="position:absolute;top:-8px;right:-9px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#dc2626;color:#fff;font:800 13px/18px sans-serif;border:2px solid #fff;box-sizing:border-box;text-align:center">${BADGE>99?"९९+":mr(BADGE)}</span>`:"")}
+    +(BG>0?`<span style="position:absolute;top:-8px;right:-9px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#dc2626;color:#fff;font:800 13px/18px sans-serif;border:2px solid #fff;box-sizing:border-box;text-align:center">${BG>99?"९९+":mr(BG)}</span>`:"")}
   b.title=lbl;b.setAttribute("aria-label",lbl)};
- if(perm==="granted"){if(pushSt.s==="ok")st("#16a34a",0,"नोटिफिकेशन चालू आहे");else if(pushSt.s==="err")st("#dc2626",0,"नोटिफिकेशन नोंदणी झाली नाही — दाबा");else st("#9ca3af",0,"नोटिफिकेशन नोंदणी होत आहे")}
+ if(!o)st("",0,"सूचना");
+ else if(perm==="granted"){if(pushSt.s==="ok")st("#16a34a",0,"नोटिफिकेशन चालू आहे");else if(pushSt.s==="err")st("#dc2626",0,"नोटिफिकेशन नोंदणी झाली नाही — दाबा");else st("#9ca3af",0,"नोटिफिकेशन नोंदणी होत आहे")}
  else if(perm==="denied")st("#dc2626",1,"नोटिफिकेशन बंद आहेत — दाबा");
  else st("",0,pushFar()?"दाखला तयार झाल्याचे नोटिफिकेशन चालू करा":pushMst()?"मंजुरीच्या विनंतीचे नोटिफिकेशन चालू करा":"नवीन अर्जाचे नोटिफिकेशन चालू करा")}
+/* 🔔 लॉगिन नसताना / नोंदणी अपूर्ण असताना घंटी दाबली तर : कोठे लॉग इन करायचे ते */
+function ntGuest(){const old=document.getElementById("ntP");if(old)old.remove();const sf=!!(FBU&&FBU.kind==="staff"&&sess.talathi),wait=!window.FB&&!window.FB_FAIL;
+ const o=document.createElement("div");o.id="ntP";o.setAttribute("role","dialog");o.setAttribute("aria-label","सूचना");o.style.cssText="position:fixed;inset:0;z-index:998;background:rgba(20,10,40,.55);display:flex;align-items:flex-start;justify-content:center;padding:64px 12px 12px";
+ const B=(u,t)=>`<a class="btn y" href="${u}" data-ntg style="display:flex;justify-content:center;width:100%;min-height:50px;margin:10px 0 0;font-size:18px">${t}</a>`;
+ o.innerHTML=`<div style="background:#fff;border-radius:16px;width:100%;max-width:520px;overflow:hidden"><div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line)"><b style="font-size:19px">🔔 सूचना</b><button type="button" class="btn o sm" data-ntc aria-label="बंद करा">✕</button></div><div style="padding:12px 14px 16px"><p style="margin:0;font-size:17px">${wait?"लॉगिन तपासत आहे. थोड्या वेळाने घंटी पुन्हा दाबा.":sf?"नोंदणीची माहिती पूर्ण होऊन मंजुरी मिळाल्यावर सूचना सुरू होतील.":"सूचना पाहण्यासाठी लॉग इन करा."}</p>${wait?"":sf?B("#login","माझी नोंदणी पहा →"):B("#mycerts","शेतकरी लॉग इन →")+B("#login","तलाठी, मंडळ लॉग इन →")}</div></div>`;
+ o.onclick=e=>{if(e.target===o||e.target.closest("[data-ntc],[data-ntg]"))o.remove()};document.body.appendChild(o)}
 async function pushClick(tst){const b=document.getElementById("pushBtn");const ios=/iPhone|iPad|iPod/.test(navigator.userAgent),inst=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
  if(!pushCan()){alert(ios&&!inst?"iPhone वर नोटिफिकेशनसाठी : आधी Safari मध्ये Share ⬆️ → \"Add to Home Screen\" करा, मग होम स्क्रीनवरील तलाठी भाऊसाहेब ॲप उघडून हे बटण दाबा. (iOS 16.4 किंवा नवीन लागते)":"या ब्राउझरमध्ये नोटिफिकेशन चालत नाहीत. Android वर Chrome मधून वेबसाईट उघडा.");return}
  if(Notification.permission==="denied"){alert("नोटिफिकेशन बंद (Block) केलेले आहेत.\nचालू करण्यासाठी : Chrome मध्ये पत्त्याजवळील 🔒/⚙️ चिन्ह → Permissions / Notifications → Allow.\nॲप म्हणून इंस्टॉल असल्यास : फोन Settings → Apps → तलाठी भाऊसाहेब → Notifications → चालू करा.");return}
