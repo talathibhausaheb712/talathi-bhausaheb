@@ -247,11 +247,11 @@ try{if(sessionStorage.getItem("tbApp")==="1"||/[?&](src=twa|src=webview|app=andr
       <a class="btn hBtn hTl hLg" href="#login"><span>🔐 तलाठी, मंडळ लॉग इन →</span></a>
       <a class="btn hBtn hTl hDn" href="#dainandini"><span>तलाठी, मंडळ दैनंदिनी</span> <span>व आवक-जावक →</span></a>
       <p class="pvtL">खासगी मदत ॲप · शासकीय नाही</p>
-      <a class="chB chM" href="#chat" aria-label="तलाठी संवाद"><img src="chat-logo.webp?v=2" width="132" height="132" alt=""><b>तलाठी संवाद</b><i class="ctNb" hidden></i></a>
-      <a class="chB chM shM" href="#sahitya" aria-label="आमचे लेख, कविता, ग्रंथ"><b>आमचे लेख, कविता, ग्रंथ</b></a></div>
+      <a class="chB chM" href="#chat" aria-label="तलाठी संवाद"><img src="chat-logo.webp?v=2" width="132" height="132" alt=""><b>तलाठी संवाद</b><i class="ctNb" hidden></i></a></div>
      <div class="hTiles" style="flex:0 0 auto;display:flex;flex-direction:column;gap:10px">
       <a class="hT" href="#mitalathi" aria-label="तलाठी संघटना"><img src="sanghatana-logo.webp?v=1" width="176" height="168" alt=""><b>तलाठी<br>संघटना</b></a>
       <a class="hT hTg" href="#bazar" aria-label="शेतकरी उत्पादने"><img src="utpadane-logo.webp?v=1" width="183" height="174" alt=""><b>शेतकरी<br>उत्पादने</b></a>
+      <a class="hT hTs" href="#sahitya" aria-label="आमचे लेख, कविता, ग्रंथ"><b>आमचे लेख,<br>कविता, ग्रंथ</b></a>
       <a class="hT hTs hTb" href="#bhakti" aria-label="भक्तिसागर"><b>भक्तिसागर</b></a>
       <a class="hT hTk" href="#vatap" aria-label="कलम ८५ जमीन वाटप"><b>कलम ८५</b></a>
      </div>
@@ -1387,16 +1387,11 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 </style>
 <style>/* कलम ८५ : मोबाईलवर शासन निर्णय फोल्डरच्या डावीकडे ; कॉम्प्युटरवर पूर्वीच्याच जागी */
 .k85L{display:none}@media(max-width:899px){section#p-home .waR{display:flex;gap:6px;align-items:stretch;margin:0 0 8px}section#p-home .waR h2.waH{flex:0 0 auto;max-width:none;margin:0!important}section#p-home .k85L{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;box-sizing:border-box;background:#fff7e0;color:#7a1f3c;border:2px solid #ffd166;border-radius:12px;font-weight:800;font-size:clamp(13.5px,4.5vw,21px);line-height:1.1;white-space:nowrap;text-decoration:none}
-section#p-home .hero .hTiles>a.hTk{display:none!important}section#p-home .hero .hTiles>a.hT:not(.hTk){flex:1 1 0;height:auto!important;min-height:102px!important}section#p-home .hero .hTiles>a.hT:not(.hTk) img{height:58px!important}}@media(max-width:345px){section#p-home .hero .pvtL{font-size:12px!important}}
-/* आमचे साहित्य व भक्तिसागर : फक्त नाव, अक्षरे कलम ८५ पेक्षा मोठी */
+section#p-home .hero .hTiles>a.hTk{display:none!important}}@media(max-width:345px){section#p-home .hero .pvtL{font-size:12px!important}}
+/* आमचे लेख, कविता, ग्रंथ व भक्तिसागर : शेतकरी उत्पादने खाली. या दोन फोल्डरचा सर्व कोड फक्त येथेच */
 section#p-home .hero .hTiles>a.hTs{background:#eaf3ff;color:#0b3d7a;padding:4px 2px}section#p-home .hero .hTiles>a.hTb{background:#fff1dc;color:#b3400a}section#p-home .hero .hTiles>a.hTs b{line-height:1.2;white-space:nowrap}
-@media(max-width:899px){section#p-home .hero .hTiles>a.hT.hTs{flex:0 0 auto!important;min-height:0!important;border-radius:14px}section#p-home .hero .hTiles>a.hT:not(.hTk):not(.hTs){min-height:99px!important}section#p-home .hero .hTiles>a.hT:not(.hTk):not(.hTs) img{height:39px!important}section#p-home .hero .hTiles>a.hTs b{font-size:clamp(16.5px,5.1vw,22px)!important}section#p-home .hero .hTiles>a.hTb b{font-size:clamp(18px,5.7vw,24px)!important}}
-@media(min-width:900px){section#p-home .hero .hTiles>a.hT.hTs{justify-content:center!important;text-align:center!important}section#p-home .hero .hTiles>a.hTs b{font-size:21.5px!important;width:100%;text-align:center}section#p-home .hero .hTiles>a.hTb{height:50px!important;min-height:0!important}section#p-home .hero .hTiles>a.hTb b{font-size:25px!important}}
-/* आमचे लेख, कविता, ग्रंथ : डाव्या बाजूला ; भक्तिसागर : लहान फोल्डर */
-section#p-home .hero a.shM{background:#eaf3ff;color:#0b3d7a}
-@media(max-width:899px){section#p-home .hero a.shM{margin-top:7px;width:auto;min-width:clamp(150px,51.6vw,224px);height:38px;padding:0 6px;border-radius:14px}section#p-home .hero a.shM b{font-size:clamp(15.5px,4.85vw,20px)}section#p-home .hero .hTiles>a.hT.hTb{height:36px!important;padding:0 2px!important}section#p-home .hero .hTiles>a.hTb b{font-size:clamp(16px,5vw,20px)!important;line-height:1.1}section#p-home .hero .hTiles>a.hT:not(.hTk):not(.hTs){flex:1 1 auto!important}section#p-home .hero .hTiles>a.hT:not(.hTk):not(.hTs) img{height:50px!important}}
-@media(max-width:345px){section#p-home .hero a.shM{min-width:0;width:154px;padding:0 2px}section#p-home .hero a.shM b{font-size:14.6px}}
-@media(min-width:900px){section#p-home .hero a.shM b{font-size:21px!important}section#p-home .hero .hTiles>a.hTb b{font-size:21.5px!important}html:not(.inApp) section#p-home .hero .hTiles{grid-row:2/7!important}html:not(.inApp) section#p-home .hero .hTiles>a.hT.hTb:not(.hTk){flex:none!important;height:44px!important;min-height:0!important;align-self:stretch!important;padding:0 8px!important}}</style>
+@media(max-width:899px){section#p-home .hero .hTiles>a.hT:not(.hTk):not(.hTs){flex:1 1 0;height:auto!important;min-height:99px!important}section#p-home .hero .hTiles>a.hT:not(.hTk):not(.hTs) img{height:39px!important}section#p-home .hero .hTiles>a.hT.hTs:not(.hTk){flex:0 0 auto;height:auto!important;min-height:0!important;border-radius:14px}section#p-home .hero .hTiles>a.hTs b{font-size:clamp(16.5px,5.1vw,22px)!important}section#p-home .hero .hTiles>a.hTb b{font-size:clamp(18px,5.7vw,24px)!important}}
+@media(min-width:900px){section#p-home .hero .hTiles>a.hT.hTs{justify-content:center!important;text-align:center!important}section#p-home .hero .hTiles>a.hTs b{font-size:21.5px!important;width:100%;text-align:center}section#p-home .hero .hTiles>a.hTb{height:50px!important;min-height:0!important}section#p-home .hero .hTiles>a.hTb b{font-size:25px!important}}</style>
 <script>
 /* 📲 ॲप डाउनलोड बॉक्स : दाबल्यावर पुढची पायरी सांगतो */
 (function(){
