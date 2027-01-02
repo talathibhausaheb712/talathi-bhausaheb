@@ -1,5 +1,5 @@
 /* तलाठी भाऊसाहेब — वेगासाठी कॅशे (Service Worker)
-   - मुख्य पान (index.html) : नेहमी आधी इंटरनेटवरून (नवीन बदल लगेच दिसतात); इंटरनेट नसल्यास जतन केलेली प्रत
+   - मुख्य पान (index.html) : आधी इंटरनेटवरून; नवीन आवृत्ती आली असेल तर जुने पान लगेच, नवीन मागून उतरते व पुढच्या वेळी दिसते
    - मुख्य प्रोग्राम (app.js), गावांची यादी (जिल्हानिहाय), फॉन्ट, Firebase व इतर लायब्ररी : मोबाईलमध्ये जतन — पुढच्या भेटीत लगेच उघडतात
    - सर्व्हरवरील माहिती (अर्ज, लॉगिन, शेतकरी यादी) कधीही जतन केली जात नाही */
 const V = "tb-v4";
@@ -14,6 +14,37 @@ self.addEventListener("activate", e => {
 /* आवृत्ती (?v=...) असलेली फाईल जतन करताना त्याच फाईलच्या जुन्या आवृत्त्या काढणे, म्हणजे फोनमधील जागा वाढत नाही */
 const putV = (req, res) => { if (res && res.ok) { const c = res.clone(), p = new URL(req.url).pathname; caches.open(V).then(async ca => { for (const k of await ca.keys()) if (new URL(k.url).pathname === p && k.url !== req.url) await ca.delete(k); await ca.put(req, c); }).catch(() => {}); } return res; };
 const put = (req, res) => { if (res && (res.ok || res.type === "opaque")) { const c = res.clone(); caches.open(V).then(ca => ca.put(req, c)).catch(() => {}); } return res; };
+
+/* ===== वेग : नवीन फाईल्स अपलोड केल्यानंतरचे पहिले उघडणे =====
+   नवीन index.html मधील app.js ची आवृत्ती मोबाईलमध्ये नसेल, तर वापरकर्त्याला थांबवू नये : जुने पान लगेच दाखवून नवीन app.js मागून उतरवणे.
+   असे एका आवृत्तीसाठी एकदाच (NVK) — म्हणजे पुढच्या वेळी नवीन पान नक्की दिसते, कोणीही जुन्या पानावर अडकत नाही. */
+const NVK = "/__nv", appOf = t => (/src="(app\.js\?v=[^"]+)"/.exec(t) || [])[1] || "";
+const oldPage = async r => (await caches.match(r)) || caches.match("./");
+/* जतन केलेले पान पूर्ण चालेल का : त्याचा app.js ही जतन असला पाहिजे */
+const usable = async m => { if (!m) return null; const a = appOf(await m.clone().text()); return a && await caches.match(new URL(a, self.registration.scope).href) ? m : null; };
+async function navPage(r, wait) {
+  const net = fetch(r), old = await oldPage(r).then(usable).catch(() => null);
+  if (!old) { /* पहिली भेट : थेट इंटरनेटवरून */
+    try { const res = await net; put(r, res); return res; } catch (x) { return (await oldPage(r)) || Response.error(); }
+  }
+  const fresh = net.then(async res => {
+    if (!res.ok) return { res };
+    const c = res.clone(), a = appOf(await res.clone().text()), ca = await caches.open(V);
+    const keep = () => ca.put(r, c).catch(() => {});
+    if (!a) return { res };
+    const url = new URL(a, self.registration.scope).href;
+    if (await ca.match(url)) { await keep(); return { res }; }
+    const k = await ca.match(NVK), seen = k ? await k.text() : "";
+    /* ३ सेकंद थांबणे : जुन्या पानाला त्याचा जुना app.js आधी मिळावा */
+    const later = async () => { await ca.put(NVK, new Response(a)); await new Promise(z => setTimeout(z, 3000)); const q = await fetch(url); if (q.ok) { await putV(new Request(url), q); await keep(); } };
+    if (seen === a) { await keep(); return { res }; }
+    return { res, old: 1, later };
+  });
+  /* मागचे काम पान दाखवल्यावरही पूर्ण होऊ देणे */
+  wait(fresh.then(f => f.later && f.later()).catch(() => {}));
+  const slow = new Promise(z => setTimeout(z, 1200, { old: 1 }));
+  try { const f = await Promise.race([fresh, slow]); return f.old ? old : f.res; } catch (x) { return old; }
+}
 
 self.addEventListener("fetch", e => {
   const r = e.request;
@@ -35,21 +66,21 @@ self.addEventListener("fetch", e => {
   /* मुख्य पान : आधी इंटरनेट, नसल्यास जतन केलेले */
   /* PDF / फोटो उघडताना नाही : मंद इंटरनेटवर त्याऐवजी मुख्य पान दिसत असे */
   if ((r.mode === "navigate" && !(same && /\.(pdf|jpe?g|png)$/.test(new URL(u).pathname))) || (same && /\/(index\.html)?$/.test(new URL(u).pathname))) {
-    /* वेग : इंटरनेट २ सेकंदांत उत्तर देत नसेल तर मोबाईलमधील जतन केलेले पान लगेच दाखवा; नवीन पान मागून जतन होते (पुढच्या वेळी दिसते) */
-    const net = fetch(r).then(res => put(r, res));
-    e.waitUntil(net.catch(() => {}));
-    e.respondWith(new Promise(resolve => {
-      let done = false;
-      const fromCache = () => caches.match(r).then(m => m || caches.match("./"));
-      const t = setTimeout(() => { fromCache().then(m => { if (!done && m) { done = true; resolve(m); } }); }, 2000);
-      net.then(res => { if (!done) { done = true; clearTimeout(t); resolve(res); } })
-         .catch(() => fromCache().then(m => { if (!done) { done = true; clearTimeout(t); resolve(m || Response.error()); } }));
-    }));
+    if (same && /\/(index\.html)?$/.test(new URL(u).pathname)) { e.respondWith(navPage(r, p => e.waitUntil(p))); return; }
+    /* इतर पाने (गोपनीयता धोरण इ.) : इंटरनेटवरून, नसल्यास जतन केलेले */
+    e.respondWith(fetch(r).then(res => put(r, res)).catch(() => oldPage(r).then(m => m || Response.error())));
     return;
   }
   /* मुख्य प्रोग्राम (app.js?v=...) व आपले फॉन्ट : आवृत्ती बदलली की नवीन नाव — म्हणून जतन केलेलेच वापरा (खूप जलद) */
   if (same && (/\/(app|pakharya|khoj)\.js$|\.webp$/.test(new URL(u).pathname) && new URL(u).search || /\/mukta-[a-z]+-\d+-normal\.woff2$/.test(new URL(u).pathname))) {
     e.respondWith(caches.match(r).then(m => m || fetch(r).then(res => putV(r, res))));
+    return;
+  }
+  /* फोल्डरचे प्रोग्राम (दुष्काळ मदत, संवाद, शासन निर्णय, दैनंदिनी, कलम ८५, गीता) : जतन केलेला लगेच, मागून ताजा */
+  if (same && /\/(panchname|chat|suvidha|dainandini|kalam85|gita|vachak)\.js$/.test(new URL(u).pathname)) {
+    const f = fetch(r).then(res => putV(r, res));
+    e.waitUntil(f.catch(() => {}));
+    e.respondWith(caches.match(r).then(m => m || f));
     return;
   }
   /* गावांची यादी व इतर स्वतःच्या फाईल्स : जतन केलेली लगेच, मागून नवीन आणून ठेवा */
