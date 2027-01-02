@@ -108,7 +108,7 @@ input,select{width:100%;min-height:48px;font:16px Mukta;padding:8px 12px;border-
 #mcBox .who{color:#fff;font-weight:700}.mcB{display:flex;flex-direction:column;gap:8px;margin:12px 0 0}.mcB .btn{width:100%;margin:0;min-height:50px}@media(min-width:640px){.mcB{flex-direction:row}}#asIe:empty{display:none}
 /* "अर्ज करा" व "तलाठी लॉग इन" : दोन वेगळे फोल्डर — प्रत्येकाला स्वतःची किनार, मागची करडी पट्टी नाही */
 #p-income .panel>.tabs{background:none;padding:0;gap:12px}#p-income .panel>.tabs>.tab{border:2px solid var(--p);border-radius:14px;background:#fff;min-height:54px;box-shadow:0 2px 6px rgba(74,20,140,.14)}#p-income .panel>.tabs>.tab.on{background:var(--grad) border-box;border-color:transparent;color:#fff}
-.mtF{display:flex;flex-direction:column;align-items:flex-end;margin:0 0 6px}.mtFs{border:2px solid var(--p);background:#fff;color:var(--p);border-radius:12px;font:inherit;font-size:16px;font-weight:800;min-height:40px;padding:4px 12px;cursor:pointer}.mtFf{width:100%;margin-top:6px}
+.mtF{display:flex;flex-direction:column;align-items:flex-end;margin:0 0 6px}#talBox>.who>span{color:#fff}.mtF2{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;gap:6px}@media(max-width:420px){.mtF2 .mtFs{font-size:15px;padding:4px 8px}}.ph2{display:flex;gap:6px;align-items:stretch}.ph2 input{flex:1;min-width:0}.ph2b{flex:none;width:46px;border:2px solid var(--p);background:#fff;color:var(--p);border-radius:12px;font:800 24px/1 Mukta,sans-serif;cursor:pointer;padding:0}.ph2b[hidden]{display:none}.mtFs{border:2px solid var(--p);background:#fff;color:var(--p);border-radius:12px;font:inherit;font-size:16px;font-weight:800;min-height:40px;padding:4px 12px;cursor:pointer}.mtFf{width:100%;margin-top:6px}
 .who{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:15px;color:var(--mute);margin-bottom:6px}
 table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-weight:700;color:var(--mute)}
@@ -683,7 +683,7 @@ return{village,landOnly,parseLand,parseIds,guessVillage,devSkel,engSkel,sim};
 })();
 
 </script>
-<script src="khoj.js?v=kh2" defer></script><script src="app.js?v=vw20270102n" defer></script>
+<script src="khoj.js?v=kh2" defer></script><script src="app.js?v=vw20270102o" defer></script>
 <script>
 /* मोबाईल नंबर आपोआप स्वच्छ करणे: +91, 0, जागा, डॅश, मराठी अंक — सर्व मोबाईल नंबर बॉक्समध्ये */
 document.addEventListener("input",e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type!=="tel")return;
@@ -1006,6 +1006,8 @@ try{
   async staffAll(){const s=await Fs.getDocs(Fs.collection(db,"staff"));return s.docs.map(x=>({id:x.id,...x.data()}))},
   /* स्वतःच्या खात्यात नाव नसल्यासच भरणे ; खात्यातील अंतिम नाव परत */
   async nmFix(nm){const u=auth.currentUser,s=await Fs.getDoc(d("staff",u.uid)),o=s.exists()&&s.data().nm||"";if(!o)await Fs.updateDoc(d("staff",u.uid),{nm});return FB.nm=o||nm},
+  /* संपर्क क्रमांक (लॉग इनचा mob बदलत नाही) : ph = {a,b,at} ; nm दिल्यास नावही */
+  async phSave(p,nm){const u=auth.currentUser;if(!u)throw{code:"auth"};await Fs.updateDoc(d("staff",u.uid),{ph:clean(p),...(nm?{nm}:{})});FB.ph=p;if(nm)FB.nm=nm},
   staffNm(uid,nm){return Fs.updateDoc(d("staff",uid),{nm})},
   /* संघटनेचा सेवार्थ ID स्वतःच्या खात्यात — दुसऱ्या मोबाईलवर पुन्हा विचारावा लागू नये (सर्व्हरने नाकारले तर फक्त पुन्हा विचारला जातो) */
   svSave(sid){const u=auth.currentUser;FB.sv=sid;return u?Fs.updateDoc(d("staff",u.uid),{sv:sid}).catch(e=>console.warn("sv",e&&e.code)):null},
@@ -1145,9 +1147,9 @@ try{
  Au.onAuthStateChanged(auth,async u=>{if(FB._pending){try{await FB._pending}catch(e){}}
   /* मध्येच खाते बदलले / PIN चुकल्याने रद्द झाले असल्यास जुनी घटना सोडून देणे ; आधीही लॉग इन नव्हते तर पान पुन्हा काढू नये (फॉर्ममधील सूचना पुसली जाते) */
   if(u!==auth.currentUser&&(u&&u.uid)!==(auth.currentUser&&auth.currentUser.uid))return;if(!u&&FB._ready&&!FB.user)return;
-  FB.user=u;FB.kind=null;FB.mob=null;FB.role=null;FB.ok=FB.rj=null;FB.nm=FB.sv="";let gone=0;
+  FB.user=u;FB.kind=null;FB.mob=null;FB.role=null;FB.ok=FB.rj=null;FB.nm=FB.sv="";FB.ph=null;let gone=0;
   if(u&&u.email){let m=u.email.match(/^(\d{10})v\d+@farmer\./);if(m){if(!await FB.ownPin(m[1])){window.FB_SETPIN=m[1];try{await Au.signOut(auth)}catch(e){}return}FB.kind="farmer";FB.mob=m[1]}
-   else if(m=u.email.match(/^(\d{10})@staff\./)){FB.kind="staff";FB.mob=m[1];try{const s=await Fs.getDoc(d("staff",u.uid));gone=!s.exists()&&!(s.metadata&&s.metadata.fromCache);FB.role=s.exists()?s.data().role:null;FB.rj=s.exists()?s.data().rj||null:null;FB.ok=s.exists()?s.data().ok||null:null;if(s.exists()){FB.nm=s.data().nm||"";FB.sv=s.data().sv||""}}catch(e){}}}
+   else if(m=u.email.match(/^(\d{10})@staff\./)){FB.kind="staff";FB.mob=m[1];try{const s=await Fs.getDoc(d("staff",u.uid));gone=!s.exists()&&!(s.metadata&&s.metadata.fromCache);FB.role=s.exists()?s.data().role:null;FB.rj=s.exists()?s.data().rj||null:null;FB.ok=s.exists()?s.data().ok||null:null;if(s.exists()){FB.nm=s.data().nm||"";FB.sv=s.data().sv||"";FB.ph=s.data().ph||null}}catch(e){}}}
   /* मास्टरने नोंदणी डिलीट केली : लॉग आउट */
   if(gone){window.tsDrop&&tsDrop(FB.mob);FB.kind=null}
   if(u&&!FB.kind){try{await Au.signOut(auth)}catch(e){}return}
